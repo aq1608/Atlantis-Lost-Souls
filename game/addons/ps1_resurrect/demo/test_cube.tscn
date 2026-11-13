@@ -1,0 +1,66 @@
+[gd_scene load_steps=9 format=3 uid="uid://b1ps1cube0demo"]
+
+[ext_resource type="Shader" path="res://addons/ps1_resurrect/shaders/ps1_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://50rws4v2og0h" path="res://addons/ps1_resurrect/demo/cube_albedo.png" id="2_albedo"]
+[ext_resource type="Script" path="res://addons/ps1_resurrect/demo/test_cube.gd" id="3_script"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_cube"]
+size = Vector3(2, 2, 2)
+subdivide_width = 6
+subdivide_height = 6
+subdivide_depth = 6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cube"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/albedo_color = Color(1, 1, 1, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/uv_offset = Vector2(0, 0)
+shader_parameter/use_vertex_color = false
+shader_parameter/alpha_cutout = false
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(40, 40)
+subdivide_width = 39
+subdivide_depth = 39
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/albedo_color = Color(1, 1, 1, 1)
+shader_parameter/uv_scale = Vector2(12, 12)
+shader_parameter/uv_offset = Vector2(0, 0)
+shader_parameter/use_vertex_color = false
+shader_parameter/alpha_cutout = false
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+
+[sub_resource type="Environment" id="Environment_ps1"]
+background_mode = 1
+background_color = Color(0.03, 0.035, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.57, 0.62, 1)
+ambient_light_energy = 0.45
+
+[node name="TestCube" type="Node3D"]
+script = ExtResource("3_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_ps1")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -9)
+mesh = SubResource("PlaneMesh_floor")
+material_override = SubResource("ShaderMaterial_floor")
+
+[node name="Cube" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 0, -0.4, -3)
+mesh = SubResource("BoxMesh_cube")
+material_override = SubResource("ShaderMaterial_cube")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 0.8, 1.2)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 2, 3, 2)
+light_energy = 1.3
