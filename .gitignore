@@ -21,3 +21,9 @@ venv/
 
 # NOTE: .kiro/ is intentionally NOT ignored.
 # The hackathon requires .kiro/ (specs, steering, hooks, settings) to be committed.
+
+# gdUnit4 writes HTML test reports here on each run
+game/reports/
+
+# Graphics-driver log folder left in the project dir during rendering runs
+game/NVIDIA Corporation/
