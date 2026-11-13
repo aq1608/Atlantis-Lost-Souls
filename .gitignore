@@ -1,0 +1,23 @@
+# Godot 4 generated files
+.godot/
+game/.godot/
+export_presets.cfg
+
+# Godot exports / builds
+export/
+build/
+*.tmp
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+
+# Python (gdtoolkit virtualenvs, caches)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# NOTE: .kiro/ is intentionally NOT ignored.
+# The hackathon requires .kiro/ (specs, steering, hooks, settings) to be committed.
