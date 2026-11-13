@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "name": "Log Kiro usage",
+  "description": "Collect notes for the Devpost write-up",
+  "version": "1",
+  "when": { "type": "agentStop" },
+  "then": { "type": "askAgent", "prompt": "If this session used a spec, hook, steering file, MCP tool or property test in a notable way, add one short bullet to docs/kiro-usage.md describing it. Skip if nothing notable happened." }
+}

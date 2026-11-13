@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "godot": {
+      "command": "npx",
+      "args": ["-y", "@coding-solo/godot-mcp@0.1.1"],
+      "env": { "GODOT_PATH": "C:/Users/lophiiformes/AppData/Local/Programs/Godot/Godot_v4.7.2-stable_win64.exe" },
+      "disabled": false,
+      "autoApprove": []
+    },
+    "blender": {
+      "command": "uvx",
+      "args": ["blender-mcp"],
+      "disabled": true,
+      "autoApprove": []
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "name": "Update progress log",
+  "description": "Keep docs/progress.md current for the other agent",
+  "version": "1",
+  "when": { "type": "userTriggered" },
+  "then": { "type": "askAgent", "prompt": "Summarize what changed this session and what is next. Append it to docs/progress.md." }
+}
