@@ -57,8 +57,8 @@ Build/run notes carried from renderer-core:
 
 ## Tasks
 
-- [ ] 1. Extend PS1Math with the pure post-process functions (Req 3, 4, 5)
-  - [ ] 1.1 Add `quantize`, `bayer_threshold`, and `dither` to `PS1Math`
+- [x] 1. Extend PS1Math with the pure post-process functions (Req 3, 4, 5)
+  - [x] 1.1 Add `quantize`, `bayer_threshold`, and `dither` to `PS1Math`
     - In `game/addons/ps1_resurrect/ps1_math.gd`, add the `const BAYER` 4×4 matrix exactly as the
       design specifies (`[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]`, `BAYER[row][col]`).
     - Add `static func quantize(c: float, n: int) -> float` returning
@@ -73,8 +73,8 @@ Build/run notes carried from renderer-core:
       Task 2 so they stay in parity).
     - _Requirements: 3.3, 3.4, 3.8, 3.9, 4.1, 4.2, 4.5, 4.6, 5.1, 5.2, 5.5_
 
-- [ ] 2. Add the post shader and its global uniforms together (Req 3, 4, 8)
-  - [ ] 2.1 Add the five `[shader_globals]` post uniforms to `project.godot`
+- [x] 2. Add the post shader and its global uniforms together (Req 3, 4, 8)
+  - [x] 2.1 Add the five `[shader_globals]` post uniforms to `project.godot`
     - In `game/project.godot` `[shader_globals]`, beside the existing seven renderer-core uniforms,
       add `ps1_post_enabled` (bool `true`), `ps1_quant_enabled` (bool `true`), `ps1_quant_levels`
       (float `32.0`), `ps1_dither_enabled` (bool `true`), and `ps1_dither_strength`
@@ -84,7 +84,7 @@ Build/run notes carried from renderer-core:
       proved a global-reading shader fails to compile without its globals declared).
     - _Requirements: 6.1, 1.2, 3.1, 4.4, 4.5_
 
-  - [ ] 2.2 Write the `ps1_post.gdshader` full-screen post shader
+  - [x] 2.2 Write the `ps1_post.gdshader` full-screen post shader
     - Create `game/addons/ps1_resurrect/shaders/ps1_post.gdshader` as `shader_type canvas_item`.
     - Declare `uniform sampler2D source_tex : filter_nearest;` plus `global uniform bool
       ps1_quant_enabled;`, `global uniform float ps1_quant_levels;`, `global uniform bool
@@ -100,8 +100,8 @@ Build/run notes carried from renderer-core:
     - The shader math MUST match `PS1Math` exactly (parity rule); they are added together.
     - _Requirements: 3.1, 3.2, 3.4, 3.9, 4.1, 4.2, 4.4, 4.5, 4.6, 4.7, 4.8, 8.1, 8.4_
 
-- [ ] 3. Stand up the post-math gdUnit4 suite (Req 5)
-  - [ ] 3.1 Create `test_ps1_post_math.gd` skeleton with fixed-seed config and float32 reference
+- [x] 3. Stand up the post-math gdUnit4 suite (Req 5)
+  - [x] 3.1 Create `test_ps1_post_math.gd` skeleton with fixed-seed config and float32 reference
     - gdUnit4 v6.2.3 is already installed and enabled, so there is nothing to install.
     - Create `game/tests/test_ps1_post_math.gd` extending `GdUnitTestSuite` with
       `const FUZZER_SEED := 42` and `const FUZZER_ITERATIONS := 500`.
@@ -113,14 +113,14 @@ Build/run notes carried from renderer-core:
       `fuzzer_seed`, and assert those values inside each test to keep them referenced.
     - _Requirements: 5.3, 5.4_
 
-- [ ] 4. Write the PS1Math property-based tests (one property = one test) (Req 3, 4, 5)
-  - [ ]* 4.1 Property test — quantize maps to the nearest level
+- [x] 4. Write the PS1Math property-based tests (one property = one test) (Req 3, 4, 5)
+  - [x]* 4.1 Property test — quantize maps to the nearest level
     - Tag: `# Feature: ps1-post-process, Property 1: Quantize maps to the nearest level`
     - Fuzz `c` in `[0, 1]`, `n` in `[2, 256]`; assert `PS1Math.quantize(c, n)` equals
       `floor(c * (n - 1) + 0.5) / (n - 1)` within `1.0e-6`.
     - _Requirements: 3.1, 3.3, 3.5 (Property 1)_
 
-  - [ ]* 4.2 Property test — quantize round-half-up at midpoints (exhaustive)
+  - [x]* 4.2 Property test — quantize round-half-up at midpoints (exhaustive)
     - Tag: `# Feature: ps1-post-process, Property 2: Quantize round-half-up at midpoints`
     - For each `n` in `{2, 3, 5, 9, 17, 33, 65, 129}` (so `n - 1` is a power of two) and each level
       index `i` in `0 .. n - 2`, set the exact half `c = (i + 0.5) / (n - 1)` and assert
@@ -128,26 +128,26 @@ Build/run notes carried from renderer-core:
       all 255 `(n, i)` cases **exhaustively** (not fuzzed); never feed arbitrary midpoint-ish values.
     - _Requirements: 3.4 (Property 2)_
 
-  - [ ]* 4.3 Property test — quantize output is a valid level in range
+  - [x]* 4.3 Property test — quantize output is a valid level in range
     - Tag: `# Feature: ps1-post-process, Property 3: Quantize output is a valid level in range`
     - Fuzz `c` in `[0, 1]`, `n` in `[2, 256]`; assert the result is in `[0, 1]`, equals one of the
       levels `i / (n - 1)`, and differs from `c` by at most half a step (`0.5 / (n - 1)`), all within
       `1.0e-6`.
     - _Requirements: 3.5, 3.6, 3.8 (Property 3)_
 
-  - [ ]* 4.4 Property test — quantize is idempotent
+  - [x]* 4.4 Property test — quantize is idempotent
     - Tag: `# Feature: ps1-post-process, Property 4: Quantize is idempotent`
     - Fuzz `c` in `[0, 1]`, `n` in `[2, 256]`; assert
       `PS1Math.quantize(PS1Math.quantize(c, n), n)` equals `PS1Math.quantize(c, n)` within `1.0e-6`.
     - _Requirements: 3.7 (Property 4)_
 
-  - [ ]* 4.5 Property test — quantize guards level counts below two
+  - [x]* 4.5 Property test — quantize guards level counts below two
     - Tag: `# Feature: ps1-post-process, Property 5: Quantize guards level counts below two`
     - Fuzz `c` in `[0, 1]`, `n` in `[-8, 1]`; assert `PS1Math.quantize(c, n)` treats `n` as `2`,
       returning exactly `0.0` or `1.0` with no division error.
     - _Requirements: 3.9 (Property 5)_
 
-  - [ ]* 4.6 Property test — dither offsets before quantize and stays in range
+  - [x]* 4.6 Property test — dither offsets before quantize and stays in range
     - Tag: `# Feature: ps1-post-process, Property 6: Dither offsets before quantize and stays in
       range`
     - Fuzz `c` in `[0, 1]`, `col`/`row` over a wide int range, `strength` in `[0, 1]`; assert
@@ -155,7 +155,7 @@ Build/run notes carried from renderer-core:
       `clamp(c + (bayer_threshold(col, row) - 0.5) * strength, 0.0, 1.0)` and lies in `[0, 1]`.
     - _Requirements: 4.5, 4.6, 4.7 (Property 6)_
 
-  - [ ]* 4.7 Property test — Bayer thresholds are correct, distinct, and bounded
+  - [x]* 4.7 Property test — Bayer thresholds are correct, distinct, and bounded
     - Tag: `# Feature: ps1-post-process, Property 7: Bayer thresholds are correct, distinct, and
       bounded`
     - Fuzz `col`/`row` over a wide int range (exercises the `mod 4` wrap) and assert
@@ -164,7 +164,7 @@ Build/run notes carried from renderer-core:
       (difference `> 1.0e-6`) and each strictly within `(0, 1)`.
     - _Requirements: 4.1, 4.2, 4.3, 5.2 (Property 7)_
 
-  - [ ]* 4.8 Property test — quantize/dither parity with the shader (float32 reference)
+  - [x]* 4.8 Property test — quantize/dither parity with the shader (float32 reference)
     - Tag: `# Feature: ps1-post-process, Property 8: Quantize/dither parity with the shader`
     - Fuzz `c` in `[0, 1]`, `n` in `[2, 256]`, `col`/`row`, `strength` in `[0, 1]`; assert `PS1Math`
       quantize/dither matches the float32 reference within `0.0001`, EXCEPT for the quantize part
@@ -172,19 +172,19 @@ Build/run notes carried from renderer-core:
       level boundary. The dither part keeps the strict `0.0001` tolerance everywhere.
     - _Requirements: 3.1, 3.4, 4.5, 5.3, 5.4 (Property 8)_
 
-  - [ ]* 4.9 Property test — post math functions are pure and deterministic
+  - [x]* 4.9 Property test — post math functions are pure and deterministic
     - Tag: `# Feature: ps1-post-process, Property 9: Post math functions are pure and deterministic`
     - Call `quantize`, `bayer_threshold`, and `dither` twice with identical arguments and assert
       bit-identical results, depending on no node, GPU, uniform, or external mutable state.
     - _Requirements: 5.1 (Property 9)_
 
-- [ ] 5. Checkpoint — all post-math property tests pass headless
+- [x] 5. Checkpoint — all post-math property tests pass headless
   - Run `game/tests/test_ps1_post_math.gd` headless via `runtest.cmd --ignoreHeadlessMode` and
     ensure Properties 1–9 pass with the fixed seed. Clean up the log and any `reports/` dir. Ask the
     user if questions arise.
 
-- [ ] 6. Build the PS1Viewport present pipeline (Req 1, 2, 7)
-  - [ ] 6.1 Create `ps1_viewport.tscn` with the two-SubViewport + present layout
+- [x] 6. Build the PS1Viewport present pipeline (Req 1, 2, 7)
+  - [x] 6.1 Create `ps1_viewport.tscn` with the two-SubViewport + present layout
     - Create `game/addons/ps1_resurrect/nodes/ps1_viewport.tscn` with root `PS1Viewport` (Control,
       script `ps1_viewport.gd`). Add `SubViewportA` (size 320×240, `render_target_update_mode =
       ALWAYS`, keeps 3D; this is `content_root()`), `SubViewportB` (size 320×240, `disable_3d = true`,
@@ -198,7 +198,7 @@ Build/run notes carried from renderer-core:
       `.import` — do not hand-write it.
     - _Requirements: 1.1, 2.1, 7.1_
 
-  - [ ] 6.2 Create `ps1_viewport.gd` with typed, clamped properties and `content_root()`
+  - [x] 6.2 Create `ps1_viewport.gd` with typed, clamped properties and `content_root()`
     - Create `game/addons/ps1_resurrect/nodes/ps1_viewport.gd` with `class_name PS1Viewport`
       extending `Control` (it is referenced by `PS1Settings.apply_to`, so it gets a `class_name`).
     - Use `@onready` references to `SubViewportA`, `SubViewportB`, `PostRect`, `Letterbox`, `Present`.
@@ -208,14 +208,14 @@ Build/run notes carried from renderer-core:
     - Add `func content_root() -> Node` returning `SubViewportA`.
     - _Requirements: 1.3, 1.4, 2.3_
 
-  - [ ] 6.3 Bind `source_tex` in `_ready()` and wire the post pass
+  - [x] 6.3 Bind `source_tex` in `_ready()` and wire the post pass
     - In `PS1Viewport._ready()`, bind the sampler in code:
       `post_rect.material.set_shader_parameter("source_tex", sub_viewport_a.get_texture())` — never
       from the `.tscn`. Size `PostRect` to the internal resolution so the post pass runs exactly one
       fragment per internal pixel (`FRAGCOORD.xy` = internal coords).
     - _Requirements: 4.4, 7.1_
 
-  - [ ] 6.4 Implement the nearest-upscale + aspect/letterbox present handler
+  - [x] 6.4 Implement the nearest-upscale + aspect/letterbox present handler
     - In `ps1_viewport.gd`, add a resize-aware handler (`_process` or `_notification`) that computes
       `scale = min(window.x / internal_resolution.x, window.y / internal_resolution.y)`, sizes the
       `Present` rect to `internal_resolution * scale`, centers it, points `Present` at
@@ -223,7 +223,7 @@ Build/run notes carried from renderer-core:
       Keep the handler under 40 lines; do not fetch nodes inside it (use the `@onready` refs).
     - _Requirements: 2.1, 2.2, 2.3, 2.4_
 
-  - [ ] 6.5 Implement the bypass (`post_enabled`) contract
+  - [x] 6.5 Implement the bypass (`post_enabled`) contract
     - In `ps1_viewport.gd`, drive present-vs-bypass from the node's own `post_enabled` property
       (never read the editor-only global `ps1_post_enabled` getter at runtime). When FALSE: resize
       `SubViewportA` to the window size, point `Present` at A's texture full-window (no letterbox,
@@ -231,8 +231,8 @@ Build/run notes carried from renderer-core:
       A to `internal_resolution`, set B to `ALWAYS`, run the post pass, and present B letterboxed.
     - _Requirements: 1.2, 1.5_
 
-- [ ] 7. Build the post-process demo scene (Req 7, 8)
-  - [ ] 7.1 Create `ps1_post_demo.tscn` reusing the cube content through PS1Viewport
+- [x] 7. Build the post-process demo scene (Req 7, 8)
+  - [x] 7.1 Create `ps1_post_demo.tscn` reusing the cube content through PS1Viewport
     - Create `game/addons/ps1_resurrect/demo/ps1_post_demo.tscn` that instances `ps1_viewport.tscn`
       and parents the existing demo cube content (a camera + the subdivided textured/lit cube, as in
       `test_cube.tscn`) under `PS1Viewport.content_root()`, with post, quantize, and dither all
@@ -241,14 +241,14 @@ Build/run notes carried from renderer-core:
     - Run a `--headless --import` pass before loading; let Godot generate the `.import`.
     - _Requirements: 7.1, 7.2, 8.1_
 
-  - [ ] 7.2 Create `ps1_post_demo.gd` that mounts content and keeps it present on compile failure
+  - [x] 7.2 Create `ps1_post_demo.gd` that mounts content and keeps it present on compile failure
     - Create `game/addons/ps1_resurrect/demo/ps1_post_demo.gd` (scene-local, so NO `class_name`),
       `extends Node`. Use `@onready` references to the `PS1Viewport` and the cube content. Mount the
       content unconditionally so that, if the post shader fails to compile, the error is reported and
       the 3D content stays present and diagnosable (do not free or hide it).
     - _Requirements: 7.1, 7.5, 8.1_
 
-- [ ] 8. Checkpoint — eye-check the post look and image orientation (Req 2, 7)
+- [x] 8. Checkpoint — eye-check the post look and image orientation (Req 2, 7)
   - Run `ps1_post_demo.tscn` in the editor (Compatibility renderer) and confirm, by eye: zero shader
     compile errors; low-res blocky pixels, color banding, and dither grain all visible together; the
     presented image is aspect-preserved with letterbox bars and is **not** upside down or mirrored
@@ -256,8 +256,8 @@ Build/run notes carried from renderer-core:
     shader UV or set `flip_v`, and re-verify by eye). Ask the user if questions arise.
   - _Requirements: 2.1, 2.2, 2.3, 7.2, 7.4, 7.5_
 
-- [ ] 9. Extend PS1Settings with the post fields and apply/apply_to (Req 6)
-  - [ ] 9.1 Add the five post fields plus `internal_resolution`, extend `apply()`, add `apply_to()`
+- [x] 9. Extend PS1Settings with the post fields and apply/apply_to (Req 6)
+  - [x] 9.1 Add the five post fields plus `internal_resolution`, extend `apply()`, add `apply_to()`
     - In `game/addons/ps1_resurrect/ps1_settings.gd`, beside the existing seven renderer-core fields
       (left untouched), add `@export var post_enabled: bool = true`, `@export var internal_resolution:
       Vector2i = Vector2i(320, 240)` (setter clamps each component `[1, 4096]`), `@export var
@@ -275,27 +275,27 @@ Build/run notes carried from renderer-core:
       each setter and `apply()` under 40 lines.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 1.4_
 
-  - [ ]* 9.2 Edge-case test — PS1Settings post fields clamp to nearest bound
+  - [x]* 9.2 Edge-case test — PS1Settings post fields clamp to nearest bound
     - Add a gdUnit4 example test (e.g. `game/tests/test_ps1_post_settings.gd`) that sets
       `internal_resolution`, `quant_levels`, and `dither_strength` below min and above max and asserts
       each lands on the nearest allowed bound; also assert changing `quant_levels` leaves
       `dither_strength` unchanged (independence).
     - _Requirements: 6.4, 6.2_
 
-  - [ ]* 9.3 Standalone-load test — PS1Settings post fields load in isolation
+  - [x]* 9.3 Standalone-load test — PS1Settings post fields load in isolation
     - Add a test that instantiates `PS1Settings` with no game autoload or scene and asserts the post
       fields construct and expose their defaults, proving addon isolation.
     - _Requirements: 6.5_
 
-- [ ] 10. Wire PS1Settings into the demo for live toggles (Req 6.3, 7.3)
-  - [ ] 10.1 Add Input Map actions on keys 4/5/6
+- [x] 10. Wire PS1Settings into the demo for live toggles (Req 6.3, 7.3)
+  - [x] 10.1 Add Input Map actions on keys 4/5/6
     - FIRST add `ps1_toggle_post`, `ps1_toggle_quant`, and `ps1_toggle_dither` to `[input]` in
       `game/project.godot`, bound to keys 4, 5, and 6 respectively (deliberately avoiding
       renderer-core's 1/2/3 so both demos coexist without input collisions). The actions MUST exist
       before any script reads them.
     - _Requirements: 6.3, 7.3_
 
-  - [ ] 10.2 Drive the demo from a live PS1Settings and apply toggles within a frame
+  - [x] 10.2 Drive the demo from a live PS1Settings and apply toggles within a frame
     - In `ps1_post_demo.gd`, add `var _settings: PS1Settings` (fresh instance) and call
       `_settings.apply_to(viewport)` in `_ready()`. In `_unhandled_input(event)`, on
       `event.is_action_pressed("ps1_toggle_post"/"ps1_toggle_quant"/"ps1_toggle_dither")` flip the
@@ -303,35 +303,35 @@ Build/run notes carried from renderer-core:
       lands within one frame without a scene reload. Input only through the Input Map — no `KEY_*`.
     - _Requirements: 6.3, 7.3_
 
-- [ ] 11. Checkpoint — live toggles visibly change the post pipeline
+- [x] 11. Checkpoint — live toggles visibly change the post pipeline
   - Run `ps1_post_demo.tscn` and confirm keys 4/5/6 flip post/quantize/dither and each change appears
     within a frame (bypass removes the low-res/banding/grain; quantize off removes banding; dither
     off reveals hard bands). Ask the user if questions arise.
   - _Requirements: 6.3, 7.3_
 
-- [ ] 12. Headless integration / smoke checks (Req 7.4, 8.1)
-  - [ ]* 12.1 Scene-load smoke check — zero shader compile errors headless
+- [x] 12. Headless integration / smoke checks (Req 7.4, 8.1)
+  - [x]* 12.1 Scene-load smoke check — zero shader compile errors headless
     - Add a gdUnit4 integration test (e.g. `game/tests/test_ps1_post_smoke.gd`) that loads
       `ps1_post_demo.tscn` headless and asserts the scene instantiates with no shader compilation
       errors reported.
     - _Requirements: 7.4, 8.1_
 
-  - [ ]* 12.2 apply() smoke check — settings push the post globals without error
+  - [x]* 12.2 apply() smoke check — settings push the post globals without error
     - In the same integration test, construct a `PS1Settings`, change a post value, and call `apply()`
       (and `apply_to` with a `PS1Viewport` instance), asserting no error is raised. Note the
       renderer-core limit: headless `global_shader_parameter_get` read-back is unreliable, so assert
       the call runs rather than reading the value back.
     - _Requirements: 6.3_
 
-- [ ] 13. Light documentation of the post-process additions (Req 7 traceability)
-  - [ ]* 13.1 Update the addon README and kiro-usage with the post section
+- [x] 13. Light documentation of the post-process additions (Req 7 traceability)
+  - [x]* 13.1 Update the addon README and kiro-usage with the post section
     - Add a post-process section to the `ps1_resurrect` README (320×240 internal resolution, 32-level
       quantization, 4×4 Bayer dither, `PS1Viewport` usage: instance the scene and parent content under
       `content_root()`, call `apply_to(viewport)`), keeping the existing subdivide/large-surface note.
       Add a `docs/kiro-usage.md` bullet disclosing this spec's additions.
     - _Requirements: documents the post-process pipeline; supports Req 7 traceability_
 
-- [ ] 14. Final checkpoint — full suite green and post pipeline visibly working
+- [x] 14. Final checkpoint — full suite green and post pipeline visibly working
   - Ensure the post-math property tests (Properties 1–9) and the edge-case/integration tests pass
     headless, and the demo visibly shows the low-res, banding, and dither quirks with working live
     toggles on keys 4/5/6, correctly oriented and letterboxed. Ask the user if questions arise.
