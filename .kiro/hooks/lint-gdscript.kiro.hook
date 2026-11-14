@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "name": "Lint GDScript",
+  "description": "Run gdlint and gdformat on edited GDScript files",
+  "version": "1",
+  "when": { "type": "fileEdited", "patterns": ["game/**/*.gd"] },
+  "then": { "type": "askAgent", "prompt": "Run gdformat and gdlint on the edited file. Fix any lint errors." }
+}

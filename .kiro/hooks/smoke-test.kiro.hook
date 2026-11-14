@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "name": "Smoke test",
+  "description": "Run tests and launch the game headless to catch errors",
+  "version": "1",
+  "when": { "type": "userTriggered" },
+  "then": { "type": "askAgent", "prompt": "Run the gdUnit4 tests headless, then run godot --headless --path game --quit-after 300. Report any failures." }
+}

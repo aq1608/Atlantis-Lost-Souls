@@ -1,0 +1,29 @@
+# Godot 4 generated files
+.godot/
+game/.godot/
+export_presets.cfg
+
+# Godot exports / builds
+export/
+build/
+*.tmp
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+
+# Python (gdtoolkit virtualenvs, caches)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# NOTE: .kiro/ is intentionally NOT ignored.
+# The hackathon requires .kiro/ (specs, steering, hooks, settings) to be committed.
+
+# gdUnit4 writes HTML test reports here on each run
+game/reports/
+
+# Graphics-driver log folder left in the project dir during rendering runs
+game/NVIDIA Corporation/

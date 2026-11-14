@@ -1,0 +1,320 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.0 Create the `ps1_resurrect` addon plugin manifest (`plugin.cfg`)": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593208493
+      },
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593217238
+      },
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593295761
+      }
+    ],
+    "1.1 Add a small (≤256×256) albedo texture for the demo": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593209241
+      },
+      {
+        "executionId": "613c7bfb-6173-482a-a02d-cfb217ae0076",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593353001
+      },
+      {
+        "executionId": "613c7bfb-6173-482a-a02d-cfb217ae0076",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593494012
+      }
+    ],
+    "1.2 Build the test cube scene with a subdivided, textured, lit cube": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593209396
+      },
+      {
+        "executionId": "a3729fa2-aebd-41f1-b314-37686f534b7d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593521036
+      },
+      {
+        "executionId": "a3729fa2-aebd-41f1-b314-37686f534b7d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593778099
+      }
+    ],
+    "1.3 Add `test_cube.gd` that builds the cube material in code and keeps geometry present": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593209505
+      },
+      {
+        "executionId": "21ceb4eb-fad0-4846-bbc1-26facf0182b2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593801587
+      },
+      {
+        "executionId": "21ceb4eb-fad0-4846-bbc1-26facf0182b2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593964327
+      }
+    ],
+    "1.4 Run the scene in the Compatibility renderer and confirm zero shader compile errors": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593209630
+      },
+      {
+        "executionId": "18eba38f-a02d-4d2b-9582-d71c23120d64",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794594448856
+      },
+      {
+        "executionId": "18eba38f-a02d-4d2b-9582-d71c23120d64",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794594769687
+      }
+    ],
+    "2. Checkpoint — cube renders and shows all four quirks": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593209757
+      }
+    ],
+    "3.1 Create the tests folder and a PS1Math test-suite skeleton with fixed-seed fuzzing config": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593209876
+      },
+      {
+        "executionId": "213f7d4c-9023-4b20-b091-4636819779be",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794597005372
+      },
+      {
+        "executionId": "213f7d4c-9023-4b20-b091-4636819779be",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794597214140
+      }
+    ],
+    "4.1 Property test — snap parity with the shader": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593209967
+      },
+      {
+        "executionId": "4bdc44d1-eb76-49fd-b668-b60bc73afaf1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794598158757
+      },
+      {
+        "executionId": "4bdc44d1-eb76-49fd-b668-b60bc73afaf1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794599236796
+      }
+    ],
+    "4.2 Property test — snap result lies on the pixel grid": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593210059
+      },
+      {
+        "executionId": "694bf885-b3f8-40ec-9eae-027cf2a57c14",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794599293303
+      },
+      {
+        "executionId": "694bf885-b3f8-40ec-9eae-027cf2a57c14",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794599520177
+      }
+    ],
+    "4.3 Property test — snap is idempotent": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593210143
+      },
+      {
+        "executionId": "b413aede-f39f-40fe-8d4e-0952a133da0e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794599554014
+      },
+      {
+        "executionId": "b413aede-f39f-40fe-8d4e-0952a133da0e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794599718894
+      }
+    ],
+    "4.4 Property test — fog factor stays in range (incl. degenerate far ≤ near)": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593210226
+      },
+      {
+        "executionId": "d8c6c6b4-4aff-4c56-b42b-55491906253c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794599760099
+      },
+      {
+        "executionId": "d8c6c6b4-4aff-4c56-b42b-55491906253c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794600003960
+      }
+    ],
+    "4.5 Property test — fog factor is monotonic in depth": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593210306
+      },
+      {
+        "executionId": "d8c6c6b4-4aff-4c56-b42b-55491906253c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794600011458
+      },
+      {
+        "executionId": "d8c6c6b4-4aff-4c56-b42b-55491906253c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794600361953
+      }
+    ],
+    "4.6 Property test — fog factor endpoints": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593210393
+      },
+      {
+        "executionId": "d8c6c6b4-4aff-4c56-b42b-55491906253c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794600368111
+      },
+      {
+        "executionId": "d8c6c6b4-4aff-4c56-b42b-55491906253c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794600897198
+      }
+    ],
+    "4.7 Property test — fog parity with the shader": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593210479
+      },
+      {
+        "executionId": "d8c6c6b4-4aff-4c56-b42b-55491906253c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794600903363
+      },
+      {
+        "executionId": "d8c6c6b4-4aff-4c56-b42b-55491906253c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794601130826
+      }
+    ],
+    "4.8 Property test — PS1Math functions are pure and deterministic": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593210598
+      },
+      {
+        "executionId": "d8c6c6b4-4aff-4c56-b42b-55491906253c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794601136622
+      },
+      {
+        "executionId": "d8c6c6b4-4aff-4c56-b42b-55491906253c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794601425392
+      }
+    ],
+    "5. Checkpoint — all PS1Math property tests pass": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593210706
+      }
+    ],
+    "6.1 Add a pass-through guard to `PS1Math.snap_ndc`": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593210799
+      }
+    ],
+    "7.1 Create `PS1Settings` with typed, clamped properties and `apply()`": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593210890
+      }
+    ],
+    "8.1 Drive the cube from a live PS1Settings instance": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593210982
+      }
+    ],
+    "8.2 Add Input Map toggle actions and apply changes within a frame": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593211076
+      }
+    ],
+    "9. Checkpoint — live toggles visibly change the cube": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593211164
+      }
+    ],
+    "12. Final checkpoint — full suite green and cube demo complete": [
+      {
+        "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794593211260
+      }
+    ],
+    "1. Create the addon plugin manifest and the test cube demo scene (Req 7)": [
+      {
+        "executionId": "18eba38f-a02d-4d2b-9582-d71c23120d64",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794594769991
+      }
+    ],
+    "3. Stand up the gdUnit4 test harness (Req 8.1)": [
+      {
+        "executionId": "213f7d4c-9023-4b20-b091-4636819779be",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794597214232
+      }
+    ],
+    "4. Write the PS1Math property-based tests (one property = one test)": [
+      {
+        "executionId": "d8c6c6b4-4aff-4c56-b42b-55491906253c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794601425451
+      }
+    ]
+  }
+}
