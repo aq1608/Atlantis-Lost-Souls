@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://dfpscene0level01"]
+
+[ext_resource type="Script" path="res://lost_souls/level/fp_scene.gd" id="1_fpscene"]
+[ext_resource type="PackedScene" uid="uid://cps1viewport0node" path="res://addons/ps1_resurrect/nodes/ps1_viewport.tscn" id="2_viewport"]
+
+[node name="FPScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_fpscene")
+
+[node name="PS1Viewport" parent="." instance=ExtResource("2_viewport")]
+layout_mode = 1
