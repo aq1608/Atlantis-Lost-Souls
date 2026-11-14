@@ -69,8 +69,8 @@ Build/run notes carried from the prior specs:
 
 ## Tasks
 
-- [ ] 1. Create the PlayerMath pure module (Req 9)
-  - [ ] 1.1 Implement `PlayerMath.direction`, `clamp_pitch`, and `footstep_accumulate`
+- [x] 1. Create the PlayerMath pure module (Req 9)
+  - [x] 1.1 Implement `PlayerMath.direction`, `clamp_pitch`, and `footstep_accumulate`
     - Create `game/lost_souls/player/player_math.gd` with `class_name PlayerMath` and
       `extends RefCounted` (referenced by `player.gd`, so it gets a `class_name`). All functions are
       `static`, statically typed, read only their declared parameters, and are each under 40 lines
@@ -92,8 +92,8 @@ Build/run notes carried from the prior specs:
       prove. Verify real tab indentation with `gdlint` after writing.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9_
 
-- [ ] 2. Stand up the PlayerMath gdUnit4 suite and write its tests (Req 9)
-  - [ ] 2.1 Create the `test_player_math.gd` skeleton with fixed-seed fuzzing config
+- [x] 2. Stand up the PlayerMath gdUnit4 suite and write its tests (Req 9)
+  - [x] 2.1 Create the `test_player_math.gd` skeleton with fixed-seed fuzzing config
     - gdUnit4 v6.2.3 is already installed and enabled, so there is nothing to install.
     - Create `game/tests/test_player_math.gd` extending `GdUnitTestSuite` with
       `const FUZZER_SEED := 42` and `const FUZZER_ITERATIONS := 500`.
@@ -102,7 +102,7 @@ Build/run notes carried from the prior specs:
       helpers (e.g. a reference that rebuilds `forward`/`right` from a yaw for the direction tests).
     - _Requirements: 9.1_
 
-  - [ ] 2.2 Property test — direction maps input onto the camera basis with zero Y
+  - [x] 2.2 Property test — direction maps input onto the camera basis with zero Y
     - Tag: `# Feature: first-person-controller, Property 1: Direction maps input onto the camera
       basis with zero Y`
     - Fuzz `input` components in ~`[-1, 1]` and `yaw` in ~`[-PI, PI]`; for non-zero input assert
@@ -111,7 +111,7 @@ Build/run notes carried from the prior specs:
       `y` component is `0.0` within `1.0e-5`.
     - _Requirements: 9.2 (Property 1)_
 
-  - [ ] 2.3 Property test — non-zero input yields a unit-length direction (no faster diagonal)
+  - [x] 2.3 Property test — non-zero input yields a unit-length direction (no faster diagonal)
     - Tag: `# Feature: first-person-controller, Property 2: Non-zero input yields a unit-length
       direction`
     - Fuzz non-zero `input` and any `yaw`; assert `PlayerMath.direction(input, yaw).length()` is
@@ -120,14 +120,14 @@ Build/run notes carried from the prior specs:
       per component.
     - _Requirements: 9.3, 1.4 (Property 2)_
 
-  - [ ] 2.4 Property test — zero input yields exactly the zero vector
+  - [x] 2.4 Property test — zero input yields exactly the zero vector
     - Tag: `# Feature: first-person-controller, Property 3: Zero input yields exactly the zero
       vector`
     - Fuzz `yaw`; assert `PlayerMath.direction(Vector2.ZERO, yaw)` is exactly `(0, 0, 0)` (exact
       equality, not a tolerance).
     - _Requirements: 9.4, 1.5 (Property 3)_
 
-  - [ ] 2.5 Example/edge test — clamp_pitch bounds at the default and a non-default limit
+  - [x] 2.5 Example/edge test — clamp_pitch bounds at the default and a non-default limit
     - Tag: `# Feature: first-person-controller, Property 4: Pitch clamp keeps pitch within
       [-limit, +limit]`
     - Non-fuzzed cases at the default limit (85): `+90 → +85`, `-90 → -85`, `+85 → +85`, `-85 → -85`,
@@ -135,7 +135,7 @@ Build/run notes carried from the prior specs:
       `clamp_pitch(70, 60) → 60`, proving the limit is a parameter.
     - _Requirements: 9.5, 3.2, 3.3 (Property 4)_
 
-  - [ ] 2.6 Property test — footstep accumulation conserves time and counts every interval
+  - [x] 2.6 Property test — footstep accumulation conserves time and counts every interval
     - Tag: `# Feature: first-person-controller, Property 5: Footstep accumulation conserves time and
       counts every interval`
     - Fuzz `accum ≥ 0`, `delta ≥ 0`, `interval > 0` (include deltas that span multiple intervals);
@@ -143,25 +143,25 @@ Build/run notes carried from the prior specs:
       `accum + delta == steps_crossed * interval + remainder` within `1.0e-5`.
     - _Requirements: 9.6, 6.1, 6.6 (Property 5)_
 
-  - [ ] 2.7 Example/edge test — non-positive interval is a safe no-op
+  - [x] 2.7 Example/edge test — non-positive interval is a safe no-op
     - Tag: `# Feature: first-person-controller, Property 6: Non-positive interval is a safe no-op`
     - Non-fuzzed cases `interval = 0` and `interval = -1` (with a few `accum`/`delta` values); assert
       `steps_crossed == 0` and `remainder == accum` within `1.0e-5`, with no divide-by-zero.
     - _Requirements: 9.7 (Property 6)_
 
-  - [ ] 2.8 Property test — PlayerMath is pure and deterministic
+  - [x] 2.8 Property test — PlayerMath is pure and deterministic
     - Tag: `# Feature: first-person-controller, Property 7: PlayerMath is pure and deterministic`
     - Call `direction`, `clamp_pitch`, and `footstep_accumulate` twice with identical arguments and
       assert identical results, depending on no node, physics, Input, or external mutable state.
     - _Requirements: 9.1 (Property 7)_
 
-- [ ] 3. Checkpoint — all PlayerMath tests pass headless
+- [x] 3. Checkpoint — all PlayerMath tests pass headless
   - Run `game/tests/test_player_math.gd` headless via `runtest.cmd --ignoreHeadlessMode` and ensure
     Properties 1–7 pass with the fixed seed `42`. Clean up the log and any `reports/` dir. Ask the
     user if questions arise.
 
-- [ ] 4. Add the movement + sprint Input Map actions (Req 1.1, 2.3)
-  - [ ] 4.1 Add `move_forward`/`move_back`/`move_left`/`move_right`/`sprint` to `project.godot`
+- [x] 4. Add the movement + sprint Input Map actions (Req 1.1, 2.3)
+  - [x] 4.1 Add `move_forward`/`move_back`/`move_left`/`move_right`/`sprint` to `project.godot`
     - Add the five actions to `[input]` in `game/project.godot` using the same safe approach the
       `ps1_toggle_*` actions used — drive `ProjectSettings` through a headless Godot script (physical
       keycodes, `deadzone` 0.5) rather than hand-editing, then save. Bindings: `move_forward`=W,
@@ -173,8 +173,8 @@ Build/run notes carried from the prior specs:
       these actions — never a hardcoded key.
     - _Requirements: 1.1, 2.3_
 
-- [ ] 5. Build the Player scene and script (Req 1, 2, 3, 5, 6)
-  - [ ] 5.1 Create `player.tscn` with the CharacterBody3D rig
+- [x] 5. Build the Player scene and script (Req 1, 2, 3, 5, 6)
+  - [x] 5.1 Create `player.tscn` with the CharacterBody3D rig
     - Create `game/lost_souls/player/player.tscn`: root `Player` (`CharacterBody3D`, script
       `player.gd`) → `CollisionShape3D` (a `CapsuleShape3D`) and `PitchPivot` (`Node3D`) →
       `Camera3D` (named `Player_Camera`, `current = true`). There is **no** `YawPivot` — yaw lives on
@@ -186,7 +186,7 @@ Build/run notes carried from the prior specs:
       hand-write it.
     - _Requirements: 8.2, 3.4, 5.4_
 
-  - [ ] 5.2 Create `player.gd` with exports, state, and the footstep signal
+  - [x] 5.2 Create `player.gd` with exports, state, and the footstep signal
     - Create `game/lost_souls/player/player.gd` with `class_name Player` and
       `extends CharacterBody3D` (referenced by `fp_scene.gd`, so it gets a `class_name`). Add
       `@onready var _pitch_pivot: Node3D = $PitchPivot`.
@@ -198,7 +198,7 @@ Build/run notes carried from the prior specs:
       autoload is created or referenced by this spec.
     - _Requirements: 1.2, 2.1, 3.2, 6.1, 6.5_
 
-  - [ ] 5.3 Implement `_physics_process` — gravity, camera-relative movement, sprint, collision
+  - [x] 5.3 Implement `_physics_process` — gravity, camera-relative movement, sprint, collision
     - In `player.gd`, implement `_physics_process(delta)` (kept under 40 lines): if
       `not is_on_floor()` subtract `_gravity * delta` from `velocity.y` (Req 5.1); elif
       `velocity.y < 0.0` set `velocity.y = 0.0` (rest on landing — Req 5.5). Poll
@@ -211,7 +211,7 @@ Build/run notes carried from the prior specs:
     - Scale by `delta` so distance per real second is frame-rate independent (Req 1.6).
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 2.1, 2.2, 2.3, 2.4, 5.1, 5.2, 5.3, 5.4, 5.5_
 
-  - [ ] 5.4 Implement `apply_look` — yaw on the body, clamped pitch on the pivot, no roll
+  - [x] 5.4 Implement `apply_look` — yaw on the body, clamped pitch on the pivot, no roll
     - In `player.gd`, add `func apply_look(relative: Vector2) -> void`: `rotation.y -= relative.x *
       mouse_sensitivity` (yaw on the body — Req 3.1); `_pitch_deg = PlayerMath.clamp_pitch(_pitch_deg
       - relative.y * rad_to_deg(mouse_sensitivity), pitch_limit)` (Req 3.2, 3.3 — pass `pitch_limit`
@@ -221,7 +221,7 @@ Build/run notes carried from the prior specs:
       capture check is needed here (Req 3.5).
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
-  - [ ] 5.5 Implement `_accumulate_footsteps` — emit while grounded + moving, reset on stop
+  - [x] 5.5 Implement `_accumulate_footsteps` — emit while grounded + moving, reset on stop
     - In `player.gd`, add `func _accumulate_footsteps(delta: float) -> void`: `moving =
       is_on_floor() and Vector2(velocity.x, velocity.z).length() > 0.1`. If not moving, set
       `_step_accum = 0.0` and return (idle Req 6.2, airborne Req 6.3, and the reset-on-stop that
@@ -231,8 +231,8 @@ Build/run notes carried from the prior specs:
       `delta` for frame-rate independence (Req 6.6).
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.6_
 
-- [ ] 6. Build the gray box room (Req 7)
-  - [ ] 6.1 Create `gray_box_room.tscn` with subdivided surfaces, collision, material, and a light
+- [x] 6. Build the gray box room (Req 7)
+  - [x] 6.1 Create `gray_box_room.tscn` with subdivided surfaces, collision, material, and a light
     - Create `game/lost_souls/level/gray_box_room.tscn`: a `StaticBody3D` holding six surfaces —
       floor, four walls, ceiling — each a `MeshInstance3D` with a `BoxMesh` (set
       `subdivide_width/height/depth > 0` so each large face is many quads, not one) and a matching
@@ -252,8 +252,8 @@ Build/run notes carried from the prior specs:
       (Req 7.5). Run a `--headless --import` pass before loading; let Godot generate the `.import`.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ] 7. Build the top-level FP scene (Req 3, 4, 8)
-  - [ ] 7.1 Create `fp_scene.tscn` instancing PS1Viewport and create `fp_scene.gd`
+- [x] 7. Build the top-level FP scene (Req 3, 4, 8)
+  - [x] 7.1 Create `fp_scene.tscn` instancing PS1Viewport and create `fp_scene.gd`
     - Create `game/lost_souls/level/fp_scene.tscn` with a root `Control` (script `fp_scene.gd`) that
       instances `res://addons/ps1_resurrect/nodes/ps1_viewport.tscn` as a child named `PS1Viewport`.
     - Create `game/lost_souls/level/fp_scene.gd` `extends Control` (scene-local, so **no**
@@ -262,7 +262,7 @@ Build/run notes carried from the prior specs:
       loading; let Godot generate the `.import`.
     - _Requirements: 8.1_
 
-  - [ ] 7.2 Mount player + room under `content_root()` and apply PS1Settings in `_ready`
+  - [x] 7.2 Mount player + room under `content_root()` and apply PS1Settings in `_ready`
     - In `fp_scene.gd._ready()`: if `settings == null` set `settings = PS1Settings.new()` (default,
       so the scene never errors on a missing resource); instance/add `player.tscn` and
       `gray_box_room.tscn` under `_viewport.content_root()` (the public API — never a hardcoded
@@ -275,7 +275,7 @@ Build/run notes carried from the prior specs:
       the mouse.
     - _Requirements: 8.1, 8.2, 8.3, 8.5_
 
-  - [ ] 7.3 Own mouse capture — focus in/out, click-to-capture, Esc release
+  - [x] 7.3 Own mouse capture — focus in/out, click-to-capture, Esc release
     - In `fp_scene.gd`, add `_capture_mouse(on: bool)` that sets `Input.mouse_mode` to
       `MOUSE_MODE_CAPTURED` or `MOUSE_MODE_VISIBLE`. In `_notification(what)`: on
       `NOTIFICATION_APPLICATION_FOCUS_IN` capture (native captures now; web engages the lock on the
@@ -286,7 +286,7 @@ Build/run notes carried from the prior specs:
       lock is not held the cursor stays visible and look no-ops (Req 4.4).
     - _Requirements: 4.1, 4.2, 4.3, 4.4_
 
-  - [ ] 7.4 Forward mouse-look and reuse the 1–6 quirk toggles in `_input`
+  - [x] 7.4 Forward mouse-look and reuse the 1–6 quirk toggles in `_input`
     - In `fp_scene.gd`, implement `_input(event)` (NOT `_unhandled_input` — the PS1Viewport's
       full-window `Control` nodes consume mouse events before `_unhandled_input` fires): if `event is
       InputEventMouseMotion and Input.mouse_mode == MOUSE_MODE_CAPTURED`, call
@@ -297,7 +297,7 @@ Build/run notes carried from the prior specs:
       (Req 8.4). These are the addon's own demo actions, reused — no new rendering logic is added.
     - _Requirements: 3.1, 3.5, 4.4, 8.4_
 
-- [ ] 8. Checkpoint — EYE-CHECK the walkable FP scene (manual, user) (Req 1–8)
+- [x] 8. Checkpoint — EYE-CHECK the walkable FP scene (manual, user) (Req 1–8)
   - Run `fp_scene.tscn` in the editor (Compatibility renderer) and confirm by hand (headless cannot
     judge feel, physics, or mouse): WASD moves camera-relative at a walking pace (~2.5 m/s) and
     releasing all keys stops the player; Shift sprints visibly faster (~4 m/s) and sprinting with no
@@ -310,23 +310,23 @@ Build/run notes carried from the prior specs:
     if questions arise.
   - _Requirements: 1, 2, 3, 4, 5, 6, 7, 8_
 
-- [ ] 9. Headless smoke checks (Req 7.5, 8.1)
-  - [ ]* 9.1 Scene-load smoke check — fp_scene, player, and room load headless with zero errors
+- [x] 9. Headless smoke checks (Req 7.5, 8.1)
+  - [x]* 9.1 Scene-load smoke check — fp_scene, player, and room load headless with zero errors
     - Add a gdUnit4 integration test (e.g. `game/tests/test_fp_scene_smoke.gd`) that loads
       `fp_scene.tscn`, `player.tscn`, and `gray_box_room.tscn` headless and asserts each instantiates
       with no script parse or shader compilation errors reported; assert `player_math.gd` and
       `player.gd` parse.
     - _Requirements: 8.1, 7.5_
 
-  - [ ]* 9.2 Scene-structure check — player mounts under content_root() with a current camera
+  - [x]* 9.2 Scene-structure check — player mounts under content_root() with a current camera
     - In the same test, instantiate `fp_scene.tscn` headless and assert the `Player` is reachable via
       `PS1Viewport.content_root().get_node("Player")` (not via a `SubViewportA` path) and that its
       `Player_Camera` has `current == true`, proving the mount and the render camera without a hard
       dependency on addon internals.
     - _Requirements: 8.1, 8.2_
 
-- [ ] 10. Light documentation of the first game-side spec (Req traceability)
-  - [ ]* 10.1 Disclose this spec's additions in `docs/kiro-usage.md`
+- [x] 10. Light documentation of the first game-side spec (Req traceability)
+  - [x]* 10.1 Disclose this spec's additions in `docs/kiro-usage.md`
     - Add a short `docs/kiro-usage.md` bullet disclosing this spec's additions: the first game-side
       spec — a first-person controller (`player.tscn`/`player.gd`) and a gray box room
       (`gray_box_room.tscn`) rendered through the reused `PS1Viewport`, plus the `PlayerMath` pure
@@ -334,7 +334,7 @@ Build/run notes carried from the prior specs:
       the addon).
     - _Requirements: documents the first game-side spec; supports Req 7–9 traceability_
 
-- [ ] 11. Final checkpoint — PlayerMath suite green and the FP scene walkable through the PS1 pipeline
+- [x] 11. Final checkpoint — PlayerMath suite green and the FP scene walkable through the PS1 pipeline
   - Ensure the PlayerMath property/example tests (Properties 1–7) pass headless, and the eye-check in
     Task 8 is confirmed: the player walks the gray box room with camera-relative WASD, sprints with
     Shift, mouse-looks with pitch clamped to ±85° and no roll, collides with walls and stands on the

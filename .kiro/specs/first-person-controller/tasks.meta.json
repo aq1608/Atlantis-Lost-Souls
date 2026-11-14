@@ -1,0 +1,493 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Implement `PlayerMath.direction`, `clamp_pitch`, and `footstep_accumulate`": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663765636
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663774690
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664223695
+      }
+    ],
+    "2.1 Create the `test_player_math.gd` skeleton with fixed-seed fuzzing config": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663765717
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664235175
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664520257
+      }
+    ],
+    "2.2 Property test — direction maps input onto the camera basis with zero Y": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663765759
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664241652
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664521639
+      }
+    ],
+    "2.3 Property test — non-zero input yields a unit-length direction (no faster diagonal)": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663765802
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664243100
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664523074
+      }
+    ],
+    "2.4 Property test — zero input yields exactly the zero vector": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663765846
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664244044
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664523993
+      }
+    ],
+    "2.5 Example/edge test — clamp_pitch bounds at the default and a non-default limit": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663765904
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664245452
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664525455
+      }
+    ],
+    "2.6 Property test — footstep accumulation conserves time and counts every interval": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663765949
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664246848
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664526820
+      }
+    ],
+    "2.7 Example/edge test — non-positive interval is a safe no-op": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663765991
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664248234
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664528234
+      }
+    ],
+    "2.8 Property test — PlayerMath is pure and deterministic": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766043
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664249128
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664529185
+      }
+    ],
+    "3. Checkpoint — all PlayerMath tests pass headless": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766088
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664539130
+      }
+    ],
+    "4.1 Add `move_forward`/`move_back`/`move_left`/`move_right`/`sprint` to `project.godot`": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766134
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664232552
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664530592
+      }
+    ],
+    "5.1 Create `player.tscn` with the CharacterBody3D rig": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766179
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664547075
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664789850
+      },
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794672530862
+      },
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794675715324
+      }
+    ],
+    "5.2 Create `player.gd` with exports, state, and the footstep signal": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766226
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664548385
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664790991
+      }
+    ],
+    "5.3 Implement `_physics_process` — gravity, camera-relative movement, sprint, collision": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766270
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664549828
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664792386
+      }
+    ],
+    "5.4 Implement `apply_look` — yaw on the body, clamped pitch on the pivot, no roll": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766313
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664551252
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664793838
+      }
+    ],
+    "5.5 Implement `_accumulate_footsteps` — emit while grounded + moving, reset on stop": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766357
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664552254
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664794842
+      }
+    ],
+    "6.1 Create `gray_box_room.tscn` with subdivided surfaces, collision, material, and a light": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766404
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664233997
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664531808
+      },
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794672532032
+      },
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794675716153
+      }
+    ],
+    "7.1 Create `fp_scene.tscn` instancing PS1Viewport and create `fp_scene.gd`": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766450
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664805233
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794665166562
+      }
+    ],
+    "7.2 Mount player + room under `content_root()` and apply PS1Settings in `_ready`": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766497
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664808068
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794665165252
+      }
+    ],
+    "7.3 Own mouse capture — focus in/out, click-to-capture, Esc release": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766540
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664806661
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794665164322
+      }
+    ],
+    "7.4 Forward mouse-look and reuse the 1–6 quirk toggles in `_input`": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766585
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664808879
+      },
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794665162893
+      }
+    ],
+    "8. Checkpoint — EYE-CHECK the walkable FP scene (manual, user) (Req 1–8)": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766631
+      },
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794675725114
+      }
+    ],
+    "11. Final checkpoint — PlayerMath suite green and the FP scene walkable through the PS1 pipeline": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794663766682
+      },
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794676230653
+      }
+    ],
+    "1. Create the PlayerMath pure module (Req 9)": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664223761
+      }
+    ],
+    "2. Stand up the PlayerMath gdUnit4 suite and write its tests (Req 9)": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664529306
+      }
+    ],
+    "4. Add the movement + sprint Input Map actions (Req 1.1, 2.3)": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664530682
+      }
+    ],
+    "6. Build the gray box room (Req 7)": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664531919
+      }
+    ],
+    "5. Build the Player scene and script (Req 1, 2, 3, 5, 6)": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794664794967
+      }
+    ],
+    "7. Build the top-level FP scene (Req 3, 4, 8)": [
+      {
+        "executionId": "bdf248f4-825e-4b09-b2ec-7a0fcc2ae5b3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794665166664
+      }
+    ],
+    "9.1 Scene-load smoke check — fp_scene, player, and room load headless with zero errors": [
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794675738331
+      },
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794676224022
+      }
+    ],
+    "9.2 Scene-structure check — player mounts under content_root() with a current camera": [
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794675739730
+      },
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794676221473
+      }
+    ],
+    "10.1 Disclose this spec's additions in `docs/kiro-usage.md`": [
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794675740499
+      },
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794676222849
+      }
+    ],
+    "9. Headless smoke checks (Req 7.5, 8.1)": [
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794676221544
+      }
+    ],
+    "10. Light documentation of the first game-side spec (Req traceability)": [
+      {
+        "executionId": "02852a76-4e5b-431c-9274-773e09159158",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794676222929
+      }
+    ]
+  }
+}
