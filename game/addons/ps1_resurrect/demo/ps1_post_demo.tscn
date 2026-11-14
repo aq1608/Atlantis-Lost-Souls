@@ -1,0 +1,12 @@
+[gd_scene load_steps=4 format=3 uid="uid://dps1postdemo0"]
+
+[ext_resource type="PackedScene" uid="uid://cps1viewport0node" path="res://addons/ps1_resurrect/nodes/ps1_viewport.tscn" id="1_viewport"]
+[ext_resource type="PackedScene" uid="uid://b1ps1cube0demo" path="res://addons/ps1_resurrect/demo/test_cube.tscn" id="2_cube"]
+[ext_resource type="Script" path="res://addons/ps1_resurrect/demo/ps1_post_demo.gd" id="3_script"]
+
+[node name="PS1PostDemo" type="Node"]
+script = ExtResource("3_script")
+
+[node name="PS1Viewport" parent="." instance=ExtResource("1_viewport")]
+
+[node name="TestCube" parent="PS1Viewport/SubViewportA" instance=ExtResource("2_cube")]
