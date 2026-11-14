@@ -91,6 +91,11 @@
         "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1794593209757
+      },
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603010443
       }
     ],
     "3.1 Create the tests folder and a PS1Math test-suite skeleton with fixed-seed fuzzing config": [
@@ -251,6 +256,11 @@
         "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1794593210706
+      },
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603011474
       }
     ],
     "6.1 Add a pass-through guard to `PS1Math.snap_ndc`": [
@@ -258,6 +268,16 @@
         "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1794593210799
+      },
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794602273086
+      },
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794602985535
       }
     ],
     "7.1 Create `PS1Settings` with typed, clamped properties and `apply()`": [
@@ -265,6 +285,16 @@
         "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1794593210890
+      },
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794602277842
+      },
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794602986720
       }
     ],
     "8.1 Drive the cube from a live PS1Settings instance": [
@@ -272,6 +302,16 @@
         "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1794593210982
+      },
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603029511
+      },
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603226452
       }
     ],
     "8.2 Add Input Map toggle actions and apply changes within a frame": [
@@ -279,6 +319,16 @@
         "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1794593211076
+      },
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603231150
+      },
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603463145
       }
     ],
     "9. Checkpoint — live toggles visibly change the cube": [
@@ -286,6 +336,11 @@
         "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1794593211164
+      },
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603659803
       }
     ],
     "12. Final checkpoint — full suite green and cube demo complete": [
@@ -293,6 +348,11 @@
         "executionId": "3b911443-c98e-40ac-90c0-0b9f4c828b09",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1794593211260
+      },
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794604784662
       }
     ],
     "1. Create the addon plugin manifest and the test cube demo scene (Req 7)": [
@@ -314,6 +374,113 @@
         "executionId": "d8c6c6b4-4aff-4c56-b42b-55491906253c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1794601425451
+      }
+    ],
+    "6. Close the snap_ndc non-positive-resolution design gap (Req 1.7)": [
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794602985621
+      }
+    ],
+    "7. Implement the PS1Settings resource (Req 6)": [
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794602986807
+      }
+    ],
+    "8. Wire PS1Settings into the test cube scene for live toggling (Req 6.3, 7.4)": [
+      {
+        "executionId": "30cc491a-decf-4198-bbfb-530a9d08cf60",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603463231
+      }
+    ],
+    "6.2 Edge-case test — snap_ndc passes through for non-positive resolution": [
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603665653
+      },
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794604767423
+      }
+    ],
+    "7.2 Edge-case test — PS1Settings clamps to nearest bound": [
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603667028
+      },
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794604768366
+      }
+    ],
+    "7.3 Standalone-load test — PS1Settings loads with no game dependency": [
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603667974
+      },
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794604769766
+      }
+    ],
+    "10.1 Scene-load smoke check — zero shader compile errors headless": [
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603669375
+      },
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794604771165
+      }
+    ],
+    "10.2 Live-toggle smoke check — apply() changes a global uniform": [
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603670775
+      },
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794604772615
+      }
+    ],
+    "11.1 Note the no-z-buffer / sorting known limit and record contributions": [
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794603672001
+      },
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794604773575
+      }
+    ],
+    "10. Headless integration / smoke checks (Req 7.3, 6.3)": [
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794604771223
+      }
+    ],
+    "11. Light documentation of known limits and contributions": [
+      {
+        "executionId": "64fc80ed-546c-4a16-b52e-8836931de48d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794604773632
       }
     ]
   }
