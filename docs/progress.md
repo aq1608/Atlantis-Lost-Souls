@@ -21,3 +21,18 @@
 ### Next
 - Spec 3: first-person-controller (per the brief schedule): player walks a gray box room through the PS1 renderer.
 - Housekeeping: open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
+
+## Session 2026-11-17
+
+### Spec 3: first-person-controller (COMPLETE)
+- First game-side feature. Consumes the finished ps1_resurrect addon unchanged (no addon edits, no game symbols inside the addon).
+- Player: first-person CharacterBody3D. Camera-relative WASD at 2.5 m/s, sprint 4.0, gravity + wall collision, mouse-look with pitch clamped to +/-85 degrees, a decoupled `footstep` signal emitted every 0.5 s (accumulator resets on stop).
+- PlayerMath pure module (`direction`/`clamp_pitch`/`footstep_accumulate`) with a gdUnit4 property suite (fixed seed, 500+ iterations), mirroring the ps1_math pattern.
+- Gray box room (10x3x10, subdivided surfaces for affine warp, collision, ps1_surface material, one light) rendered through PS1Viewport at 320x240.
+- Input split to work around a SubViewport quirk: movement polled via the Input singleton; mouse-look forwarded from the top-level scene's `_input` (PS1Viewport's full-window Controls consume events before `_unhandled_input`). Click-to-capture, Esc releases.
+- Eye-check passed: fixed camera eye-height to y=0.7 on Camera3D (1.6 m eye line) and swapped the room texture to a generated gray_box_albedo.png.
+- Test suite at 45 tests, 0 failures. All 34 tasks complete. Committed in focused commits (player, level+input, tests, docs).
+
+### Next
+- Spec 4: flashlight (per the brief schedule, 18-20 Nov): toggle, flicker, and battery drain with tests passing. Likely a SpotLight3D on the player camera, toggled through an Input Map action, with pure testable math (battery never below 0, never increases while the light is on).
+- Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
