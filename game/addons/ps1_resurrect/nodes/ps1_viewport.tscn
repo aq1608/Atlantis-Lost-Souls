@@ -1,0 +1,45 @@
+[gd_scene load_steps=4 format=3 uid="uid://cps1viewport0node"]
+
+[ext_resource type="Shader" uid="uid://cps7eumeimf81" path="res://addons/ps1_resurrect/shaders/ps1_post.gdshader" id="1_post"]
+[ext_resource type="Script" path="res://addons/ps1_resurrect/nodes/ps1_viewport.gd" id="2_script"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_post"]
+shader = ExtResource("1_post")
+
+[node name="PS1Viewport" type="Control"]
+script = ExtResource("2_script")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SubViewportA" type="SubViewport" parent="."]
+size = Vector2i(320, 240)
+render_target_update_mode = 3
+
+[node name="SubViewportB" type="SubViewport" parent="."]
+disable_3d = true
+size = Vector2i(320, 240)
+render_target_update_mode = 3
+
+[node name="PostRect" type="ColorRect" parent="SubViewportB"]
+material = SubResource("ShaderMaterial_post")
+offset_right = 320.0
+offset_bottom = 240.0
+
+[node name="Letterbox" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Present" type="TextureRect" parent="Letterbox"]
+texture_filter = 1
+layout_mode = 1
+offset_right = 320.0
+offset_bottom = 240.0
