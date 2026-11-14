@@ -86,7 +86,7 @@ pseudocode).
       files beyond the scene/script/texture above.
     - _Requirements: 7.2, 7.3, 7.5_
 
-- [~] 2. Checkpoint — cube renders and shows all four quirks
+- [x] 2. Checkpoint — cube renders and shows all four quirks
   - Ensure the test cube scene runs with zero shader compile errors and jitter, warping, nearest
     filtering, and fog are all visible. Ask the user if questions arise before continuing.
 
@@ -161,12 +161,12 @@ pseudocode).
       on no node, GPU, uniform, or external mutable state.
     - _Requirements: 8.3 (Property 8)_
 
-- [~] 5. Checkpoint — all PS1Math property tests pass
+- [x] 5. Checkpoint — all PS1Math property tests pass
   - Run `game/tests/test_ps1_math.gd` headless and ensure Properties 1–8 pass with the fixed seed.
     Ask the user if questions arise.
 
-- [ ] 6. Close the snap_ndc non-positive-resolution design gap (Req 1.7)
-  - [~] 6.1 Add a pass-through guard to `PS1Math.snap_ndc`
+- [x] 6. Close the snap_ndc non-positive-resolution design gap (Req 1.7)
+  - [x] 6.1 Add a pass-through guard to `PS1Math.snap_ndc`
     - In `game/addons/ps1_resurrect/ps1_math.gd`, add a guard at the top of `snap_ndc`: if
       `resolution.x <= 0.0 or resolution.y <= 0.0`, return `ndc` unchanged (no division).
     - Keep the function statically typed and under 40 lines; preserve the existing on-grid behavior
@@ -175,13 +175,13 @@ pseudocode).
       non-positive value" contract; note it in a short comment.
     - _Requirements: 1.7_
 
-  - [ ]* 6.2 Edge-case test — snap_ndc passes through for non-positive resolution
+  - [x]* 6.2 Edge-case test — snap_ndc passes through for non-positive resolution
     - In `test_ps1_math.gd`, add a non-fuzzed example test feeding resolutions with a zero and a
       negative component and assert the returned NDC is bit-identical to the input.
     - _Requirements: 1.7_
 
-- [ ] 7. Implement the PS1Settings resource (Req 6)
-  - [~] 7.1 Create `PS1Settings` with typed, clamped properties and `apply()`
+- [x] 7. Implement the PS1Settings resource (Req 6)
+  - [x] 7.1 Create `PS1Settings` with typed, clamped properties and `apply()`
     - Create `game/addons/ps1_resurrect/ps1_settings.gd` with `class_name PS1Settings` and
       `extends Resource`.
     - Add one `@export` property per global uniform mirroring the `[shader_globals]` defaults:
@@ -196,24 +196,24 @@ pseudocode).
     - Reference only engine APIs (`RenderingServer`, `Resource`, built-in types) — no game symbols.
     - _Requirements: 6.1, 6.2, 6.4, 6.5_
 
-  - [ ]* 7.2 Edge-case test — PS1Settings clamps to nearest bound
+  - [x]* 7.2 Edge-case test — PS1Settings clamps to nearest bound
     - Add a gdUnit4 example test (e.g. `game/tests/test_ps1_settings.gd`) that sets
       `snap_resolution`, `fog_color`, `fog_near`, and `fog_far` below min and above max and asserts
       each lands on the nearest allowed bound.
     - _Requirements: 6.4_
 
-  - [ ]* 7.3 Standalone-load test — PS1Settings loads with no game dependency
+  - [x]* 7.3 Standalone-load test — PS1Settings loads with no game dependency
     - Add a test that loads/instantiates `PS1Settings` in isolation (no game autoloads or scene) and
       asserts it constructs and exposes its defaults, proving addon isolation.
     - _Requirements: 6.5_
 
-- [ ] 8. Wire PS1Settings into the test cube scene for live toggling (Req 6.3, 7.4)
-  - [~] 8.1 Drive the cube from a live PS1Settings instance
+- [x] 8. Wire PS1Settings into the test cube scene for live toggling (Req 6.3, 7.4)
+  - [x] 8.1 Drive the cube from a live PS1Settings instance
     - In `test_cube.gd`, add `var _settings: PS1Settings` (a fresh instance), and call
       `_settings.apply()` in `_ready()` so the scene starts from the settings defaults.
     - _Requirements: 6.3, 7.4_
 
-  - [~] 8.2 Add Input Map toggle actions and apply changes within a frame
+  - [x] 8.2 Add Input Map toggle actions and apply changes within a frame
     - FIRST define the toggle actions in the project's Input Map. `project.godot` currently has no
       `[input]` section, so add one declaring `ps1_toggle_snap`, `ps1_toggle_affine`, and
       `ps1_toggle_fog` (each with a key event binding) under `[input]` in `game/project.godot`
@@ -227,32 +227,32 @@ pseudocode).
       `KEY_*` / scancode checks) in the script.
     - _Requirements: 6.3, 7.4_
 
-- [~] 9. Checkpoint — live toggles visibly change the cube
+- [x] 9. Checkpoint — live toggles visibly change the cube
   - Run the scene and confirm each Input Map action flips its quirk and the change appears within a
     frame. Ask the user if questions arise.
 
-- [ ] 10. Headless integration / smoke checks (Req 7.3, 6.3)
-  - [ ]* 10.1 Scene-load smoke check — zero shader compile errors headless
+- [x] 10. Headless integration / smoke checks (Req 7.3, 6.3)
+  - [x]* 10.1 Scene-load smoke check — zero shader compile errors headless
     - Add a gdUnit4 integration test (e.g. `game/tests/test_scene_smoke.gd`) that loads
       `test_cube.tscn` headless and asserts the scene instantiates with no shader compilation errors
       reported.
     - _Requirements: 7.3_
 
-  - [ ]* 10.2 Live-toggle smoke check — apply() changes a global uniform
+  - [x]* 10.2 Live-toggle smoke check — apply() changes a global uniform
     - In the same integration test, construct a `PS1Settings`, change a value, call `apply()`, and
       read back the global uniform via `RenderingServer.global_shader_parameter_get(...)` to confirm
       it changed.
     - _Requirements: 6.3_
 
-- [ ] 11. Light documentation of known limits and contributions
-  - [ ]* 11.1 Note the no-z-buffer / sorting known limit and record contributions
+- [x] 11. Light documentation of known limits and contributions
+  - [x]* 11.1 Note the no-z-buffer / sorting known limit and record contributions
     - Add a short note (in the addon's docs or the existing `docs/` file, per the brief's hooks/
       steering — keep it light) stating that z-buffer/polygon-sorting emulation is an intentional
       known limit, and recording that the PS1 surface shaders were a pre-existing contribution while
       this spec adds `PS1Settings`, the test cube scene, and the gdUnit4 property suite.
     - _Requirements: documents known limit from design "Known limits"; supports Req 7 traceability_
 
-- [~] 12. Final checkpoint — full suite green and cube demo complete
+- [x] 12. Final checkpoint — full suite green and cube demo complete
   - Ensure all property tests (Properties 1–8) and edge-case/integration tests pass headless, and
     the test cube visibly shows all four quirks with working live toggles. Ask the user if questions
     arise.

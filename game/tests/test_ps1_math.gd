@@ -265,3 +265,18 @@ func test_ps1math_functions_are_pure(
 	var fog1 := PS1Math.fog_factor(depth, near, far)
 	var fog2 := PS1Math.fog_factor(depth, near, far)
 	assert_bool(fog1 == fog2).is_true()
+
+
+# Feature: ps1-renderer-core, Req 1.7: snap_ndc pass-through for non-positive resolution
+## Non-positive resolution guard (Req 1.7): when either resolution component is
+## <= 0.0, snap_ndc returns the NDC unchanged (no division). A plain example
+## test (not fuzzed) that locks the guard added in task 6.1 for a zero or
+## negative component. assert_vector(...).is_equal(...) is exact, so these
+## assert the result is bit-identical to the input.
+func test_snap_ndc_passes_through_for_non_positive_resolution() -> void:
+	var ndc := Vector2(0.37, -1.25)
+	assert_vector(PS1Math.snap_ndc(ndc, Vector2(0.0, 240.0))).is_equal(ndc)
+	assert_vector(PS1Math.snap_ndc(ndc, Vector2(320.0, 0.0))).is_equal(ndc)
+	assert_vector(PS1Math.snap_ndc(ndc, Vector2(-320.0, 240.0))).is_equal(ndc)
+	assert_vector(PS1Math.snap_ndc(ndc, Vector2(0.0, 0.0))).is_equal(ndc)
+	assert_vector(PS1Math.snap_ndc(ndc, Vector2(-1.0, -1.0))).is_equal(ndc)

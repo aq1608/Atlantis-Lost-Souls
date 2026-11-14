@@ -1,0 +1,519 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add `quantize`, `bayer_threshold`, and `dither` to `PS1Math`": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649048543
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649056979
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649444521
+      }
+    ],
+    "2.1 Add the five `[shader_globals]` post uniforms to `project.godot`": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649048622
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649057869
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649445534
+      }
+    ],
+    "2.2 Write the `ps1_post.gdshader` full-screen post shader": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649048681
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649452938
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649892448
+      }
+    ],
+    "3.1 Create `test_ps1_post_math.gd` skeleton with fixed-seed config and float32 reference": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649048741
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649454337
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649895042
+      }
+    ],
+    "5. Checkpoint — all post-math property tests pass headless": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649048837
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794651051431
+      }
+    ],
+    "6.1 Create `ps1_viewport.tscn` with the two-SubViewport + present layout": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649048889
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649455783
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649893907
+      }
+    ],
+    "6.2 Create `ps1_viewport.gd` with typed, clamped properties and `content_root()`": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649048946
+      },
+      {
+        "executionId": "a7cbea74-4a93-462e-8ada-b9f1be20a77a",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653199429
+      }
+    ],
+    "6.3 Bind `source_tex` in `_ready()` and wire the post pass": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649049003
+      },
+      {
+        "executionId": "a7cbea74-4a93-462e-8ada-b9f1be20a77a",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653200815
+      }
+    ],
+    "6.4 Implement the nearest-upscale + aspect/letterbox present handler": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649049057
+      },
+      {
+        "executionId": "a7cbea74-4a93-462e-8ada-b9f1be20a77a",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653202065
+      },
+      {
+        "executionId": "9a954906-260e-4ca0-b022-06d433857b00",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653273400
+      },
+      {
+        "executionId": "9a954906-260e-4ca0-b022-06d433857b00",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653453179
+      }
+    ],
+    "6.5 Implement the bypass (`post_enabled`) contract": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649049118
+      },
+      {
+        "executionId": "a7cbea74-4a93-462e-8ada-b9f1be20a77a",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653208119
+      }
+    ],
+    "7.1 Create `ps1_post_demo.tscn` reusing the cube content through PS1Viewport": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649049175
+      },
+      {
+        "executionId": "a7cbea74-4a93-462e-8ada-b9f1be20a77a",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653209525
+      }
+    ],
+    "7.2 Create `ps1_post_demo.gd` that mounts content and keeps it present on compile failure": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649049235
+      },
+      {
+        "executionId": "a7cbea74-4a93-462e-8ada-b9f1be20a77a",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653210513
+      }
+    ],
+    "8. Checkpoint — eye-check the post look and image orientation (Req 2, 7)": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649049287
+      },
+      {
+        "executionId": "9a954906-260e-4ca0-b022-06d433857b00",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653475764
+      }
+    ],
+    "9.1 Add the five post fields plus `internal_resolution`, extend `apply()`, add `apply_to()`": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649049342
+      },
+      {
+        "executionId": "9a8e39f8-51c4-4a69-9a8b-8c7e639d4f0f",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653808781
+      },
+      {
+        "executionId": "9a8e39f8-51c4-4a69-9a8b-8c7e639d4f0f",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653987743
+      }
+    ],
+    "10.1 Add Input Map actions on keys 4/5/6": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649049396
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649456513
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649891501
+      }
+    ],
+    "10.2 Drive the demo from a live PS1Settings and apply toggles within a frame": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649049456
+      },
+      {
+        "executionId": "9a8e39f8-51c4-4a69-9a8b-8c7e639d4f0f",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653995793
+      },
+      {
+        "executionId": "9a8e39f8-51c4-4a69-9a8b-8c7e639d4f0f",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794654210964
+      },
+      {
+        "executionId": "be9a6799-26e2-46d1-a73a-45903461b608",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794654567753
+      },
+      {
+        "executionId": "be9a6799-26e2-46d1-a73a-45903461b608",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794655629481
+      }
+    ],
+    "11. Checkpoint — live toggles visibly change the post pipeline": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649049509
+      },
+      {
+        "executionId": "87c40b75-0f98-468f-b476-bc39b7f0c6d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794656282408
+      }
+    ],
+    "14. Final checkpoint — full suite green and post pipeline visibly working": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649049567
+      },
+      {
+        "executionId": "87c40b75-0f98-468f-b476-bc39b7f0c6d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794656520737
+      }
+    ],
+    "1. Extend PS1Math with the pure post-process functions (Req 3, 4, 5)": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649444589
+      }
+    ],
+    "2. Add the post shader and its global uniforms together (Req 3, 4, 8)": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649892520
+      }
+    ],
+    "3. Stand up the post-math gdUnit4 suite (Req 5)": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649895130
+      }
+    ],
+    "4.1 Property test — quantize maps to the nearest level": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649903612
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794651035035
+      }
+    ],
+    "4.2 Property test — quantize round-half-up at midpoints (exhaustive)": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649914236
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794651036424
+      }
+    ],
+    "4.3 Property test — quantize output is a valid level in range": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649915629
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794651037409
+      }
+    ],
+    "4.4 Property test — quantize is idempotent": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649916613
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794651038770
+      }
+    ],
+    "4.5 Property test — quantize guards level counts below two": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649917980
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794651039722
+      }
+    ],
+    "4.6 Property test — dither offsets before quantize and stays in range": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649918931
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794651041117
+      }
+    ],
+    "4.7 Property test — Bayer thresholds are correct, distinct, and bounded": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649920333
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794651042515
+      }
+    ],
+    "4.8 Property test — quantize/dither parity with the shader (float32 reference)": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649921783
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794651043468
+      }
+    ],
+    "4.9 Property test — post math functions are pure and deterministic": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794649922814
+      },
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794651044605
+      }
+    ],
+    "4. Write the PS1Math property-based tests (one property = one test) (Req 3, 4, 5)": [
+      {
+        "executionId": "caca30a5-5a22-4935-9486-f68f3572aea5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794651035171
+      }
+    ],
+    "6. Build the PS1Viewport present pipeline (Req 1, 2, 7)": [
+      {
+        "executionId": "a7cbea74-4a93-462e-8ada-b9f1be20a77a",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653208205
+      }
+    ],
+    "7. Build the post-process demo scene (Req 7, 8)": [
+      {
+        "executionId": "a7cbea74-4a93-462e-8ada-b9f1be20a77a",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653210571
+      }
+    ],
+    "9. Extend PS1Settings with the post fields and apply/apply_to (Req 6)": [
+      {
+        "executionId": "9a8e39f8-51c4-4a69-9a8b-8c7e639d4f0f",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653987818
+      }
+    ],
+    "9.2 Edge-case test — PS1Settings post fields clamp to nearest bound": [
+      {
+        "executionId": "9a8e39f8-51c4-4a69-9a8b-8c7e639d4f0f",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653997167
+      },
+      {
+        "executionId": "9a8e39f8-51c4-4a69-9a8b-8c7e639d4f0f",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794654208532
+      }
+    ],
+    "9.3 Standalone-load test — PS1Settings post fields load in isolation": [
+      {
+        "executionId": "9a8e39f8-51c4-4a69-9a8b-8c7e639d4f0f",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794653997983
+      },
+      {
+        "executionId": "9a8e39f8-51c4-4a69-9a8b-8c7e639d4f0f",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794654209976
+      }
+    ],
+    "10. Wire PS1Settings into the demo for live toggles (Req 6.3, 7.3)": [
+      {
+        "executionId": "9a8e39f8-51c4-4a69-9a8b-8c7e639d4f0f",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794654211074
+      }
+    ],
+    "12.1 Scene-load smoke check — zero shader compile errors headless": [
+      {
+        "executionId": "87c40b75-0f98-468f-b476-bc39b7f0c6d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794656290479
+      },
+      {
+        "executionId": "87c40b75-0f98-468f-b476-bc39b7f0c6d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794656513235
+      }
+    ],
+    "12.2 apply() smoke check — settings push the post globals without error": [
+      {
+        "executionId": "87c40b75-0f98-468f-b476-bc39b7f0c6d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794656291846
+      },
+      {
+        "executionId": "87c40b75-0f98-468f-b476-bc39b7f0c6d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794656511842
+      }
+    ],
+    "13.1 Update the addon README and kiro-usage with the post section": [
+      {
+        "executionId": "87c40b75-0f98-468f-b476-bc39b7f0c6d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794656292859
+      },
+      {
+        "executionId": "87c40b75-0f98-468f-b476-bc39b7f0c6d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794656514026
+      }
+    ],
+    "12. Headless integration / smoke checks (Req 7.4, 8.1)": [
+      {
+        "executionId": "87c40b75-0f98-468f-b476-bc39b7f0c6d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794656511965
+      }
+    ],
+    "13. Light documentation of the post-process additions (Req 7 traceability)": [
+      {
+        "executionId": "87c40b75-0f98-468f-b476-bc39b7f0c6d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794656514143
+      }
+    ]
+  }
+}
