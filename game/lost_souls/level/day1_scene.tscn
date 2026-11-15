@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://lost_souls/level/day1_scene.gd" id="1_day1scene"]
+[ext_resource type="PackedScene" uid="uid://cps1viewport0node" path="res://addons/ps1_resurrect/nodes/ps1_viewport.tscn" id="2_viewport"]
+[ext_resource type="PackedScene" path="res://lost_souls/ui/day1_hud.tscn" id="3_hud"]
+
+[node name="Day1Scene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_day1scene")
+
+[node name="PS1Viewport" parent="." instance=ExtResource("2_viewport")]
+layout_mode = 1
+
+[node name="Day1Hud" parent="." instance=ExtResource("3_hud")]

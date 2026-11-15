@@ -1,0 +1,88 @@
+class_name Day1Hud
+extends CanvasLayer
+## Day 1 HUD view. Sits on a CanvasLayer above the PS1Viewport so text renders at native window
+## resolution (not downscaled to 320x240). A dumb view: no input polling, no GameState access.
+## The Day1Scene controller calls the methods below.
+
+const CLUE_TEXT: String = (
+	"The Atlantis went down wrong \u2014 fast, and in stages, like the sea was taking her "
+	+ "a deck at a time. Water came through bulkheads that were sealed an hour ago. "
+	+ "Whatever drowned the old land under us is taking the ship the same way. "
+	+ "This was no accident. \u2014 crew, to whoever finds this"
+)
+const EXIT_NUDGE_TEXT: String = "I should find out what happened first."
+const ENDING_TEXT: String = "6 days remain"
+const NUDGE_HOLD_SECONDS: float = 3.0
+const NUDGE_FADE_SECONDS: float = 1.0
+const ENDING_FADE_SECONDS: float = 3.0
+
+var _ending_started: bool = false
+var _nudge_tween: Tween
+var _ending_tween: Tween
+
+@onready var _interact_prompt: Label = $InteractPrompt
+@onready var _clue_display: Panel = $ClueDisplay
+@onready var _clue_label: Label = $ClueDisplay/ClueLabel
+@onready var _exit_nudge: Label = $ExitNudge
+@onready var _ending_screen: ColorRect = $EndingScreen
+@onready var _ending_label: Label = $EndingScreen/EndingLabel
+
+
+func _ready() -> void:
+	_interact_prompt.visible = false
+	_clue_display.visible = false
+	_clue_label.text = CLUE_TEXT
+	_exit_nudge.text = EXIT_NUDGE_TEXT
+	_exit_nudge.visible = false
+	_ending_label.text = ENDING_TEXT
+	_ending_screen.modulate.a = 0.0
+	_ending_screen.visible = false
+
+
+## Show or hide the "look at the clue" interact prompt.
+func show_prompt(on: bool) -> void:
+	_interact_prompt.visible = on
+
+
+## Show the clue panel with the given text (non-blocking overlay).
+func show_clue(text: String = CLUE_TEXT) -> void:
+	_clue_label.text = text
+	_clue_display.visible = true
+
+
+func hide_clue() -> void:
+	_clue_display.visible = false
+
+
+func is_clue_open() -> bool:
+	return _clue_display.visible
+
+
+## Show the exit nudge, hold briefly, then fade it out. Safe to call repeatedly.
+func show_exit_nudge() -> void:
+	if _nudge_tween != null and _nudge_tween.is_valid():
+		_nudge_tween.kill()
+	_exit_nudge.modulate.a = 1.0
+	_exit_nudge.visible = true
+	_nudge_tween = create_tween()
+	_nudge_tween.tween_interval(NUDGE_HOLD_SECONDS)
+	_nudge_tween.tween_property(_exit_nudge, "modulate:a", 0.0, NUDGE_FADE_SECONDS)
+	_nudge_tween.tween_callback(_hide_nudge)
+
+
+## Fade in the "6 days remain" screen. Idempotent; the final state persists.
+func show_ending() -> void:
+	if _ending_started:
+		return
+	_ending_started = true
+	_interact_prompt.visible = false
+	_clue_display.visible = false
+	_exit_nudge.visible = false
+	_ending_screen.modulate.a = 0.0
+	_ending_screen.visible = true
+	_ending_tween = create_tween()
+	_ending_tween.tween_property(_ending_screen, "modulate:a", 1.0, ENDING_FADE_SECONDS)
+
+
+func _hide_nudge() -> void:
+	_exit_nudge.visible = false
