@@ -1,0 +1,372 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Implement `FlashlightMath.drain` and `FlashlightMath.flicker`": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687267846
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687279175
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690106619
+      }
+    ],
+    "2.1 Create the `test_flashlight_math.gd` skeleton with fixed-seed fuzzing config": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687267936
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690112939
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690253258
+      }
+    ],
+    "2.2 Property test — battery never drops below zero": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268035
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690292181
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690579026
+      }
+    ],
+    "2.3 Property test — battery never increases while on": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268100
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690583782
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690588153
+      }
+    ],
+    "2.4 Property test — flicker is always a valid brightness multiplier in `[0, 1]`": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268167
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690592643
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690597076
+      }
+    ],
+    "2.5 Property test — flicker dips are deeper at low battery": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268240
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690601301
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690605517
+      }
+    ],
+    "2.6 Property test — flicker dips are more frequent at low battery": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268314
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690609774
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690614377
+      }
+    ],
+    "2.7 Property test — flashlight math is pure and deterministic": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268390
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690615133
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690619448
+      }
+    ],
+    "3. Checkpoint — all FlashlightMath tests pass headless": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268464
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690625427
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690699683
+      }
+    ],
+    "4.1 Append `flashlight_toggle` (physical key F) to `project.godot`": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268542
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687280343
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690105596
+      }
+    ],
+    "5.1 Create `flashlight.gd` with exports, state, the light ref, and the toggled signal": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268633
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690114071
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690252294
+      }
+    ],
+    "5.2 Implement `_ready` — init OFF at full battery and set the beam geometry once": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268700
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690258583
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690262808
+      }
+    ],
+    "5.3 Implement `_try_toggle` and `_battery_fraction`": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268771
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690267134
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690271601
+      }
+    ],
+    "5.4 Implement `_process` and `_apply_to_light` — poll toggle, drain, auto-off, flicker": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268837
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690276127
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690280392
+      }
+    ],
+    "6.1 Add the SpotLight3D and the Flashlight node under PitchPivot": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268909
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690297275
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690577911
+      }
+    ],
+    "7. Checkpoint — EYE-CHECK the beam in the FP scene (manual, user) (Req 4, 5, 2, 3.3)": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687268982
+      },
+      {
+        "executionId": "2541672e-afde-4a1b-a15c-72d10ff2e943",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794724774841
+      }
+    ],
+    "8.1 Scene-driven smoke test — toggle, auto-off, and empty-battery gating via the Input Map": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687269058
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690704566
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794691109822
+      }
+    ],
+    "9.1 Disclose this spec's additions in `docs/kiro-usage.md`": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687269140
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794691115822
+      },
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794691167120
+      }
+    ],
+    "10. Final checkpoint — FlashlightMath suite green and the flashlight usable through the PS1 pipeline": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794687269210
+      },
+      {
+        "executionId": "2541672e-afde-4a1b-a15c-72d10ff2e943",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794724813517
+      },
+      {
+        "executionId": "2541672e-afde-4a1b-a15c-72d10ff2e943",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794724819686
+      }
+    ],
+    "4. Add the flashlight_toggle Input Map action (Req 1.1)": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690105682
+      }
+    ],
+    "1. Create the FlashlightMath pure module (Req 6)": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690106665
+      }
+    ],
+    "5. Build the Flashlight node script (Req 1, 2, 3, 5)": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690280442
+      }
+    ],
+    "6. Add the flashlight nodes to player.tscn (Req 4, 8.2)": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690577979
+      }
+    ],
+    "2. Stand up the FlashlightMath gdUnit4 suite and write its tests (Req 7)": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794690619491
+      }
+    ],
+    "8. Headless smoke check (Req 1, 3)": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794691109886
+      }
+    ],
+    "9. Light documentation of the flashlight spec (Req traceability / 8.x)": [
+      {
+        "executionId": "34836fd9-cfce-4364-ae53-61032d414065",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794691167169
+      }
+    ]
+  }
+}

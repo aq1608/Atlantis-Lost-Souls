@@ -1,0 +1,119 @@
+[gd_scene load_steps=12 format=3 uid="uid://cq8n2l0grybox1"]
+
+[ext_resource type="Shader" path="res://addons/ps1_resurrect/shaders/ps1_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://8xhn0xx0kvrv" path="res://lost_souls/level/gray_box_albedo.png" id="2_albedo"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/albedo_color = Color(0.5, 0.5, 0.55, 1)
+shader_parameter/uv_scale = Vector2(5, 5)
+shader_parameter/uv_offset = Vector2(0, 0)
+shader_parameter/use_vertex_color = false
+shader_parameter/alpha_cutout = false
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/albedo_color = Color(0.6, 0.6, 0.6, 1)
+shader_parameter/uv_scale = Vector2(5, 1.5)
+shader_parameter/uv_offset = Vector2(0, 0)
+shader_parameter/use_vertex_color = false
+shader_parameter/alpha_cutout = false
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+
+[sub_resource type="BoxMesh" id="BoxMesh_slab"]
+material = SubResource("ShaderMaterial_floor")
+size = Vector3(10.4, 0.2, 10.4)
+subdivide_width = 10
+subdivide_height = 0
+subdivide_depth = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_z"]
+material = SubResource("ShaderMaterial_wall")
+size = Vector3(10, 3, 0.2)
+subdivide_width = 10
+subdivide_height = 6
+subdivide_depth = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_x"]
+material = SubResource("ShaderMaterial_wall")
+size = Vector3(0.2, 3, 10)
+subdivide_width = 0
+subdivide_height = 6
+subdivide_depth = 10
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_slab"]
+size = Vector3(10.4, 0.2, 10.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_z"]
+size = Vector3(10, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_x"]
+size = Vector3(0.2, 3, 10)
+
+[sub_resource type="Environment" id="Environment_room"]
+background_mode = 1
+background_color = Color(0.03, 0.035, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.42, 0.48, 1)
+ambient_light_energy = 0.3
+
+[node name="GrayBoxRoom" type="StaticBody3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_room")
+
+[node name="FloorMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("BoxMesh_slab")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+mesh = SubResource("BoxMesh_slab")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="WallNorthMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -5.1)
+mesh = SubResource("BoxMesh_wall_z")
+
+[node name="WallSouthMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 5.1)
+mesh = SubResource("BoxMesh_wall_z")
+
+[node name="WallWestMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 1.5, 0)
+mesh = SubResource("BoxMesh_wall_x")
+
+[node name="WallEastMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 1.5, 0)
+mesh = SubResource("BoxMesh_wall_x")
+
+[node name="FloorCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_slab")
+
+[node name="CeilingCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+shape = SubResource("BoxShape3D_slab")
+
+[node name="WallNorthCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -5.1)
+shape = SubResource("BoxShape3D_wall_z")
+
+[node name="WallSouthCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 5.1)
+shape = SubResource("BoxShape3D_wall_z")
+
+[node name="WallWestCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 1.5, 0)
+shape = SubResource("BoxShape3D_wall_x")
+
+[node name="WallEastCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 1.5, 0)
+shape = SubResource("BoxShape3D_wall_x")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 2.8, 0)
+light_energy = 1.2
