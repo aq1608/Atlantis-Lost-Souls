@@ -50,3 +50,28 @@
 ### Next
 - Spec 5 per the brief schedule (the stalker enemy / clue, or audio; check kiro-brief.md for the next dated item).
 - Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
+
+
+## Session 2026-11-20
+
+### Spec 5: sunken-ship-day-1 (COMPLETE)
+- First story content. Consumes the ps1_resurrect addon, the first-person-controller Player and the flashlight unchanged (no addon edits, player.gd and flashlight.gd untouched).
+- Level: ~90 m main route plus three side rooms, built from segmented subdivided meshes (CSGBox3D cannot be subdivided, so it is not used for visible surfaces) with the addon's ps1_surface material. Per-segment lights keep each mesh under the Compatibility renderer's 8-lights limit. Dim ambient (0.2) so the route is finishable with the flashlight dead while the beam still reads. Inert stalker placeholder marker only; no enemy behaviour.
+- Clue: a crew distress note in the Crew Room, read with the new interact action (E). Targeting uses the pure InteractMath.is_targetable (distance and angle, no physics raycast): range 2.0 m, 35 degrees. E opens, closes and reopens it, and the player can move while it is open. Clue text uses the Doggerland/Atlantis article as background atmosphere only (paraphrased).
+- Ending: clue-gated. Reaching the exit without the clue shows a nudge. With the clue, a "6 days remain" screen fades in once, the Player is disabled via process_mode, the cursor is released and click-to-capture is blocked. Enter restarts the scene with state reset.
+- GameState autoload (first of the two allowed): thin, with reset(), delegating rules to the pure GameStateLogic (can_end, mark_clue_found, default_state).
+- day1_player.tscn instances player.tscn and overrides the Flashlight's battery_full_seconds to 360 s so the value is present before the Flashlight's _ready copies it.
+- HUD on a CanvasLayer above PS1Viewport so clue text and the ending stay legible at native resolution instead of going through the 320x240 pipeline.
+- Tests: exhaustive 4-case truth table for can_end; four behavioural properties for is_targetable (seed 42, 500 iterations: ahead and in range, behind, beyond range, rotation invariance); mark_clue_found purity; headless smoke test (clean load, battery override, no-clue exit, ending fires once and stops input, real interact press). Suite is 69 tests, 0 failures, 0 orphans.
+- Bugs caught while executing: (1) class_name GameState clashed with the autoload name ("hides an autoload singleton") and the script did not compile, so the class_name was removed and design.md/tasks.md corrected; (2) the SpawnPoint faced -X (measured), toward the start wall, so its transform was fixed and the yaw is now computed from the spawn's forward vector; (3) the scene used window-focus notifications instead of the application-focus ones fp_scene uses, which matters for the web build.
+- Eye-check passed (user): spawn faces +X; no light popping on the flashlight-off walk (max 0.6-point step); clue prompt in at 1.95 m and 33 degrees, out at 2.1 m and 37 degrees; no snags from spawn to exit (32.9 s); ending fires once with a 3 s fade; keys 1-6 toggle and restore. The clue note was nearly invisible, so it now has a pale paper material and a small warm lamp above it.
+- Committed in four commits (pure logic + tests, autoload + input, level/scene/HUD/smoke test, spec + docs).
+
+### Known gaps and decisions for later
+- Route brightness averages 4-7% with the flashlight off. If it is too dark on a laptop screen, raise ambient_light_energy in day1_level.tscn from 0.2 toward 0.3 and lower the corridor omni energy a little so the beam still reads.
+- Side rooms are empty, so a first run takes roughly 2-4 minutes, short of the 5-10 minute target. Needs content (props, a second reason to explore) or a longer route; that is a level-content decision, not a code bug.
+- The ending screen has no restart hint label; Enter restarts but nothing tells the player.
+
+### Next
+- Spec 6: audio-atmosphere (23-25 Nov): ambience, dripping water, footsteps per surface type. The Player already emits a footstep signal; this spec adds the second allowed autoload, AudioManager.
+- Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
