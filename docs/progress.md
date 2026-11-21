@@ -98,3 +98,10 @@
 - Do the listening check, then run the final checkpoint (Task 12).
 - Spec 7: stalker-enemy (25-28 Nov). It reuses the AudioManager footstep cadence (set_stalker_speed) and the StalkerStepEmitter.
 - Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
+
+### Audio blocker found by the recorded mix check (fixed in code, not yet re-measured)
+- Blocker: every AudioStreamPlayer3D was silent in Day 1 (drips and stalker steps about -93 dB). The scene renders inside PS1Viewport SubViewportA, and a SubViewport has audio_listener_enable_3d off by default, so no 3D listener existed. The 114 tests passed because they only check playing and play_count, not what reaches the mix.
+- Fix: day1_scene.gd now sets audio_listener_enable_3d on content_root() after mounting (game-side, so the addon stays unchanged). Smoke case 20 asserts the setting and that a current Camera3D exists. Suite is 115 tests, 0 failures. The new test does not measure audible output; the recorded mix check has to be re-run to confirm the -93 dB result is gone.
+- Measured with the listener on (ambience muted, loudest 0.3 s): ambience bed about -19 dB, drip 3.6 m away -36 dB, stalker step from the Atrium -36 dB at unit_size 6 and -28 dB at unit_size 15. Both sit 10 to 17 dB under the ambience. Confirmed fine: 6 steps 1.33 s apart and once per run; groans at 21 s and 63 s in a 100 s run, about 4 dB over the ambience; no measurable seam at the 80.6 s loop point.
+- Suggested starting point, NOT applied (waiting for the headphone check): stalker unit_size 15 plus volume_db +4, drip unit_size 4.
+- Still open: headphone check for panning and final levels; web build (no export preset or templates yet).

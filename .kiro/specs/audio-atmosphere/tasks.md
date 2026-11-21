@@ -350,7 +350,7 @@ Repo gotchas carried from the prior specs (apply to every write):
     tests, `test_audio_logic.gd`, `test_audio_smoke.gd` and `test_day1_smoke.gd` all pass with no
     errors. Delete the log and `game/reports/`. Ensure all tests pass, ask the user if questions arise.
 
-- [~] 10. Checkpoint — EYE-AND-EAR check (manual, user) (Req 14.7)
+- [-] 10. Checkpoint — EYE-AND-EAR check (manual, user) (Req 14.7)
   - **Editor run with the four shipped files:** play `day1_scene.tscn` in the editor and confirm there
     are no audio errors in the output panel. Walking into the Atrium, finishing the ending, and pressing
     Enter to restart all behave normally.
