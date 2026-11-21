@@ -16,6 +16,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 [autoload]
 
 GameState="*res://lost_souls/game_state.gd"
+AudioManager="*res://lost_souls/audio/audio_manager.gd"
 
 [editor_plugins]
 
