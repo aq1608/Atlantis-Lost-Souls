@@ -105,3 +105,10 @@
 - Measured with the listener on (ambience muted, loudest 0.3 s): ambience bed about -19 dB, drip 3.6 m away -36 dB, stalker step from the Atrium -36 dB at unit_size 6 and -28 dB at unit_size 15. Both sit 10 to 17 dB under the ambience. Confirmed fine: 6 steps 1.33 s apart and once per run; groans at 21 s and 63 s in a 100 s run, about 4 dB over the ambience; no measurable seam at the 80.6 s loop point.
 - Suggested starting point, NOT applied (waiting for the headphone check): stalker unit_size 15 plus volume_db +4, drip unit_size 4.
 - Still open: headphone check for panning and final levels; web build (no export preset or templates yet).
+
+### Audio tuning from the headphone check (applied, needs a second listen)
+- User headphone check agreed with the recorded measurements: the stalker steps were too quiet and the hull groan too loud. No complaints about the drips, the loop seam or the groan timing.
+- Groan: GroanPlayer volume_db is now -10.0 (constant GROAN_VOLUME_DB in audio_manager.gd). Measured before: about 20 dB(A) over the ambience, peaking at -1.3 dBFS. The SFX bus is untouched because the stalker steps share it.
+- Steps: StalkerStepEmitter volume_db is now 6.0 in day1_level.tscn, with unit_size kept at 6 and max_distance 40. Measured before: about level with the ambience from the Atrium. This replaces the earlier suggestion of unit_size 15 plus volume_db +4 for the stalker; drip unit_size stays 2.
+- Smoke case 21 asserts the groan player level and the stalker emitter's volume_db and unit_size. Suite is 116 tests, 0 failures.
+- Still open: a second listen after this change, then the final checkpoint (Task 12); web build unverified.

@@ -59,7 +59,7 @@ stateDiagram-v2
 ├─ GameState (autoload)
 ├─ AudioManager (autoload, NEW)                      ← owns timers, buses, ambience + groan players
 │  ├─ AmbiencePlayer (AudioStreamPlayer, created in start())
-│  └─ GroanPlayer    (AudioStreamPlayer, created in start())
+│  └─ GroanPlayer    (AudioStreamPlayer, created in start(), volume_db GROAN_VOLUME_DB)
 └─ Day1Scene (Control, day1_scene.gd)                ← 3 small edits (see Level wiring)
    └─ PS1Viewport → SubViewportA (content_root())
       └─ ShipInterior (day1_level.tscn)
@@ -73,6 +73,8 @@ stateDiagram-v2
          └─ StalkerPlaceholder (Marker3D, existing, inert)
             └─ StalkerStepEmitter AudioStreamPlayer3D (NEW) group stalker_step_emitter
 ```
+
+The groan player uses `GROAN_VOLUME_DB` (-10 dB) because the groan peaked at about -1.3 dBFS and sat about 20 dB over the ambience in the user's headphone check; the SFX bus is untouched because the stalker steps share it.
 
 ### Per-frame flow
 
@@ -627,7 +629,7 @@ Only audio nodes are added. No geometry, collision or material changes (Req 5.2,
 | `Drip_CorridorC` | `AudioStreamPlayer3D` | `AudioEmitters` | (68.0, 2.7, 0.8) | `drip_emitter` | same |
 | `AtriumTrigger` | `Area3D` | `ShipInterior` | (16.0, 1.5, 0.0) | `atrium_trigger` | `collision_layer` 0, `collision_mask` 1, `monitoring` true, `monitorable` false |
 | `AtriumTriggerShape` | `CollisionShape3D` | `AtriumTrigger` | (0, 0, 0) | none | `BoxShape3D` size (2.0, 3.0, 2.4) |
-| `StalkerStepEmitter` | `AudioStreamPlayer3D` | `StalkerPlaceholder` | (0.0, 1.0, 0.0) | `stalker_step_emitter` | `max_distance` 40, `unit_size` 6, `bus` SFX |
+| `StalkerStepEmitter` | `AudioStreamPlayer3D` | `StalkerPlaceholder` | (0.0, 1.0, 0.0) | `stalker_step_emitter` | `volume_db` 6.0, `max_distance` 40, `unit_size` 6, `bus` SFX |
 
 - Drips sit under the ceiling in the corridors, one in Corridor A, two in Corridor B and one in Corridor C, near existing `Omni_Corridor*` lights so the player sees where the water might be. `Drip_CorridorB2` is 6 m from the stalker spot, so it also fits the area where the footsteps are heard. The Atrium is left without a drip so its size stays quiet and open.
 - **Drip coverage: the Atrium is deliberately the quietest area, not a gap.** Each drip has `max_distance` 14 and `unit_size` 2, so by range alone the drips reach x -9 to 19 (A), x 17 to 45 (B1), x 30 to 58 (B2) and x 54 to 82 (C). They overlap, so no corridor stretch is fully silent. The Atrium (x 15 to 27, centre x 21) is only reached at the far edge of A and B1: its nearest drip is about 10 m from the centre, where the inverse-distance falloff leaves it faint. That keeps the Atrium quiet for the one-time footstep moment. Please do not file this as a bug.
