@@ -588,3 +588,14 @@ func test_scene_no_scheduling_after_stop() -> void:
 	assert_int(AudioManager.scheduled_timer_count()).is_equal(0)
 	for slot: StringName in REAL_SLOTS:
 		assert_int(AudioManager.play_count(slot)).is_equal(counts[slot] as int)
+
+
+# Feature: audio-atmosphere, Smoke case 20: The scene enables the 3D audio listener
+# Without it the 3D emitters are inaudible even though playing is true.
+func test_scene_enables_3d_audio_listener() -> void:
+	var scene: Control = await _spawn_day1()
+	var viewport: PS1Viewport = scene.get_node("PS1Viewport") as PS1Viewport
+	var sub_viewport: SubViewport = viewport.content_root() as SubViewport
+	assert_object(sub_viewport).is_not_null()
+	assert_bool(sub_viewport.audio_listener_enable_3d).is_true()
+	assert_object(sub_viewport.get_camera_3d()).is_not_null()

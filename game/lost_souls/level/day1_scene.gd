@@ -60,11 +60,20 @@ func _resolve_nodes() -> void:
 	var player: Player = PLAYER_SCENE.instantiate() as Player
 	root.add_child(level)
 	root.add_child(player)
+	_enable_audio_listener(root)
 	_place_player(player, level.get_node("SpawnPoint") as Node3D)
 	var clue: Node3D = get_tree().get_first_node_in_group("clue") as Node3D
 	var exit_zone: Area3D = get_tree().get_first_node_in_group("exit_zone") as Area3D
 	_bind_interact(player, clue, _hud_node)
 	_bind_ending(exit_zone)
+
+
+## A SubViewport has no 3D audio listener by default, which silences every AudioStreamPlayer3D.
+## The Player's current Camera3D then acts as the listener. Done here so the addon stays unchanged.
+func _enable_audio_listener(root: Node) -> void:
+	var sub_viewport: SubViewport = root as SubViewport
+	if sub_viewport != null:
+		sub_viewport.audio_listener_enable_3d = true
 
 
 ## Restart-safe audio start (after the level is mounted so the emitters exist) and Atrium trigger.
