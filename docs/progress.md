@@ -75,3 +75,26 @@
 ### Next
 - Spec 6: audio-atmosphere (23-25 Nov): ambience, dripping water, footsteps per surface type. The Player already emits a footstep signal; this spec adds the second allowed autoload, AudioManager.
 - Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
+
+## Session 2026-11-23
+
+### Spec 6: audio-atmosphere (BUILT, listening check and web check still open)
+- Design decision: the player is a ghost (product.md), so the player makes no footsteps and per-surface footsteps were dropped. The stalker's footsteps are the only footsteps in the game, played as a 3D positional sound. The flashlight is called the "soul-light" or "lantern" in player-facing text; code names are unchanged.
+- AudioManager is the second and last autoload (no class_name, which would clash with the autoload name). It is idle until the Day-1 scene calls reset() then start(), owns all timers, has four cue slots, buses Ambience and SFX with no bus effects (web Sample playback does not support them), ResourceLoader.exists() before load(), a cap of 6 positional players, and fades Ambience and SFX (not Master) over Day1Hud.ENDING_FADE_SECONDS at the ending.
+- Pure AudioLogic (next_interval, step_interval) with gdUnit4 property tests (seed 42, 500 iterations) and truth tables. Smoke suite test_audio_smoke.gd (31 cases) includes a simulated restart that frees and re-instantiates the Day-1 scene, because reload_current_scene() would reload the gdUnit4 runner.
+- Four real CC0 sounds are in game/lost_souls/audio/ with effects baked in offline, credited per file in CREDITS.md. The ambience has loop=true in its .ogg.import file; the other three have loop=false. The four .ogg.import files are committed with the .uid files.
+- Suite is 114 tests, 0 failures, 0 orphans.
+- Bug caught by the checkpoint: reset() crashed after the Day-1 scene was freed (the Enter-restart path) because a freed emitter was passed to a typed Object parameter. The emitter caches and the liveness check are now untyped.
+
+### Not verified (do not treat as passed)
+- Web build: no export_presets.cfg exists and no web export templates are installed, so the browser behaviour is untested. Still open: whether Sample playback pans 3D sound in the browser (fallback: stream playback on the five 3D emitters), and whether audio starts after the first click.
+- Listening check (Task 10): not done yet. Level estimates only, not heard: measured over 0.3 s the loudest moments are stalker step -15 dB, ambience -17 dB, hull groan -16.5 dB, drip -21 dB. The stalker emitter is about 22 m from the Atrium trigger; with unit_size 6 the steps are estimated at about -11 dB there, which may sit under the ambience. If too quiet, raise StalkerStepEmitter unit_size (about 12) or move it closer to the Atrium. If they startle, lower its volume_db. Never edit the .ogg, because the effects are baked in.
+- Drips: the Atrium is deliberately the quietest area (nearest drip about 10 m from its centre). Noted in design.md so it is not filed as a bug.
+
+### Later
+- reset() sets Master back to the default, so the future volume slider in the quirk-toggle menu must re-apply the player's saved level after every restart (or Requirement 2.6 must change).
+
+### Next
+- Do the listening check, then run the final checkpoint (Task 12).
+- Spec 7: stalker-enemy (25-28 Nov). It reuses the AudioManager footstep cadence (set_stalker_speed) and the StalkerStepEmitter.
+- Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
