@@ -22,6 +22,7 @@ var _camera: Camera3D
 var _clue: Node3D
 var _hud: Day1Hud
 var _exit_zone: Area3D
+var _atrium_trigger: Area3D
 var _ended: bool = false
 
 @onready var _viewport: PS1Viewport = $PS1Viewport
@@ -41,6 +42,7 @@ func _ready() -> void:
 	GameState.reset()  # Day 1 always starts from defaults; also makes reload-restart clean
 	_apply_settings()
 	_resolve_nodes()
+	_bind_audio()
 	_capture_mouse()
 
 
@@ -63,6 +65,22 @@ func _resolve_nodes() -> void:
 	var exit_zone: Area3D = get_tree().get_first_node_in_group("exit_zone") as Area3D
 	_bind_interact(player, clue, _hud_node)
 	_bind_ending(exit_zone)
+
+
+## Restart-safe audio start (after the level is mounted so the emitters exist) and Atrium trigger.
+func _bind_audio() -> void:
+	AudioManager.reset()
+	AudioManager.start()
+	_atrium_trigger = get_tree().get_first_node_in_group("atrium_trigger") as Area3D
+	if _atrium_trigger != null:
+		_atrium_trigger.body_entered.connect(_on_atrium_trigger_body_entered)
+
+
+## Only the Player triggers the Atrium footstep moment (the manager latches it once per run).
+func _on_atrium_trigger_body_entered(body: Node3D) -> void:
+	if _ended or body != _player:
+		return
+	AudioManager.play_stalker_demo()
 
 
 ## Position and yaw from the SpawnPoint. Set after add_child so global transforms are valid.
@@ -217,5 +235,6 @@ func _run_ending() -> void:
 	_hud.show_prompt(false)
 	_hud.hide_clue()
 	_hud.show_ending()
+	AudioManager.begin_ending_fade(Day1Hud.ENDING_FADE_SECONDS)  # same constant as the visual fade
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

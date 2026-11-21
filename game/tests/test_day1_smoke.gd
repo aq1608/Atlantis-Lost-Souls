@@ -15,6 +15,7 @@ func after_test() -> void:
 	Input.action_release(INTERACT_ACTION)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameState.reset()
+	AudioManager.reset()
 
 
 ## Instance the Day 1 scene under the test suite, let it settle, and return it.
