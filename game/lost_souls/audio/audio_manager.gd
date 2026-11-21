@@ -8,6 +8,8 @@ const BUS_AMBIENCE: StringName = &"Ambience"
 const BUS_SFX: StringName = &"SFX"
 const DEFAULT_BUS_DB: float = 0.0
 const SILENT_DB: float = -80.0
+## Hull groan player level. The groan peaked near -1.3 dBFS, about 20 dB over the ambience.
+const GROAN_VOLUME_DB: float = -10.0
 
 const MAX_POSITIONAL_PLAYERS: int = 6
 
@@ -257,6 +259,7 @@ func _ensure_players() -> void:
 		_groan_player = AudioStreamPlayer.new()
 		_groan_player.name = "GroanPlayer"
 		_groan_player.bus = BUS_SFX
+		_groan_player.volume_db = GROAN_VOLUME_DB
 		add_child(_groan_player)
 
 

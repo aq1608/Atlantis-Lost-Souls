@@ -599,3 +599,17 @@ func test_scene_enables_3d_audio_listener() -> void:
 	assert_object(sub_viewport).is_not_null()
 	assert_bool(sub_viewport.audio_listener_enable_3d).is_true()
 	assert_object(sub_viewport.get_camera_3d()).is_not_null()
+
+
+# Feature: audio-atmosphere, Smoke case 21: Groan player and stalker emitter levels
+func test_groan_and_stalker_levels() -> void:
+	AudioManager.start()
+	var groan: AudioStreamPlayer = AudioManager.get_node("GroanPlayer") as AudioStreamPlayer
+	assert_float(groan.volume_db).is_equal(AudioManager.GROAN_VOLUME_DB)
+	assert_float(AudioManager.GROAN_VOLUME_DB).is_equal(-10.0)
+	await _spawn_day1()
+	assert_float(groan.volume_db).is_equal(AudioManager.GROAN_VOLUME_DB)
+	var nodes: Array[Node] = get_tree().get_nodes_in_group(&"stalker_step_emitter")
+	var emitter: AudioStreamPlayer3D = nodes[0] as AudioStreamPlayer3D
+	assert_float(emitter.volume_db).is_equal(6.0)
+	assert_float(emitter.unit_size).is_equal(6.0)
