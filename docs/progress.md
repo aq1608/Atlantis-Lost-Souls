@@ -119,3 +119,9 @@
 - Two-hit "ti-tak" step is in (committed earlier). Note: the file is 1.64 s but steps come every 1.33 s, so each step restarts the player and cuts the previous echo tail; listen for an abrupt cut.
 - Smoke case 21 expects volume_db 12.0. Suite is 116 tests, 0 failures.
 - Next: a third listen for the steps only (can you now hear all six?). Then Task 12 (final checkpoint). Web build still unverified.
+
+### Audio sign-off (user, third listen)
+- Stalker steps are fine at StalkerStepEmitter volume_db 12.0 (unit_size 6, max_distance 40). The groan was accepted on the second listen and stays at -10 dB. The audio is signed off by the user.
+- Recorded check (Godot Movie Maker, commit bb49ec3): the six steps are each about -30.8 dB(A) against -41.6 for the ambience, with a peak of -9.4 dBFS. All 116 tests pass.
+- Still not verified: the web build (no export preset or templates yet): 3D panning in the browser and audio starting after the first click.
+- Later: reset() sets Master back to the default, so the quirk-toggle menu's volume slider must re-apply the player's saved level after every restart.

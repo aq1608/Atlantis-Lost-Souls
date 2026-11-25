@@ -350,7 +350,7 @@ Repo gotchas carried from the prior specs (apply to every write):
     tests, `test_audio_logic.gd`, `test_audio_smoke.gd` and `test_day1_smoke.gd` all pass with no
     errors. Delete the log and `game/reports/`. Ensure all tests pass, ask the user if questions arise.
 
-- [-] 10. Checkpoint — EYE-AND-EAR check (manual, user) (Req 14.7)
+- [x] 10. Checkpoint — EYE-AND-EAR check (manual, user) (Req 14.7)
   - **Editor run with the four shipped files:** play `day1_scene.tscn` in the editor and confirm there
     are no audio errors in the output panel. Walking into the Atrium, finishing the ending, and pressing
     Enter to restart all behave normally.
@@ -381,7 +381,7 @@ Repo gotchas carried from the prior specs (apply to every write):
       Report any gap to the user. Do not invent or fill in data.
     - _Requirements: 13.5_
 
-- [~] 12. Final checkpoint — everything wired and committed
+- [x] 12. Final checkpoint — everything wired and committed
   - Ensure the full suite is green, the autoload list is exactly `GameState` + `AudioManager`, the four
     `.ogg.import` files are committed (the ambience one with `loop=true`), and every
     new `.gd` has its `.uid` file (`audio_logic.gd.uid`, `audio_manager.gd.uid`, and the new test files'
