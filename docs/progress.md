@@ -112,3 +112,10 @@
 - Steps: StalkerStepEmitter volume_db is now 6.0 in day1_level.tscn, with unit_size kept at 6 and max_distance 40. Measured before: about level with the ambience from the Atrium. This replaces the earlier suggestion of unit_size 15 plus volume_db +4 for the stalker; drip unit_size stays 2.
 - Smoke case 21 asserts the groan player level and the stalker emitter's volume_db and unit_size. Suite is 116 tests, 0 failures.
 - Still open: a second listen after this change, then the final checkpoint (Task 12); web build unverified.
+
+### Second listen (user, headphones)
+- Groan accepted: GroanPlayer stays at -10 dB (GROAN_VOLUME_DB).
+- Stalker steps were still too quiet: only one or two of the six were heard, because the early, distant steps were lost under the ambience. StalkerStepEmitter volume_db raised from 6.0 to 12.0 (unit_size kept at 6, max_distance 40). The change is linear, so the Atrium step should land around -30.5 dB(A): about 11 dB over the ambience and still under the groan (about -27). This is an estimate from the earlier recording, not a new measurement.
+- Two-hit "ti-tak" step is in (committed earlier). Note: the file is 1.64 s but steps come every 1.33 s, so each step restarts the player and cuts the previous echo tail; listen for an abrupt cut.
+- Smoke case 21 expects volume_db 12.0. Suite is 116 tests, 0 failures.
+- Next: a third listen for the steps only (can you now hear all six?). Then Task 12 (final checkpoint). Web build still unverified.
