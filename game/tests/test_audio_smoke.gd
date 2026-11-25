@@ -611,5 +611,5 @@ func test_groan_and_stalker_levels() -> void:
 	assert_float(groan.volume_db).is_equal(AudioManager.GROAN_VOLUME_DB)
 	var nodes: Array[Node] = get_tree().get_nodes_in_group(&"stalker_step_emitter")
 	var emitter: AudioStreamPlayer3D = nodes[0] as AudioStreamPlayer3D
-	assert_float(emitter.volume_db).is_equal(6.0)
+	assert_float(emitter.volume_db).is_equal(12.0)
 	assert_float(emitter.unit_size).is_equal(6.0)
