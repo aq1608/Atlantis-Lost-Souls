@@ -2,11 +2,11 @@
 
 ## Overview
 
-The `stalker-enemy` feature adds the one creature of Day 1 of *Atlantis: Lost Souls*. The player reads the note in the Crew Room. The chase starts behind them, 2.0 s after the note is first closed or as soon as they leave the room, whichever comes first. A tall dark shape appears at `Spawn_B1` (29, 0, 0), at the edge of the fog, and walks toward the player at 4.0 m/s with audible footsteps. It vanishes after 0.75 s of continuous light and reappears behind the player, out of the light, after 3.0 s. The player runs east to a door in the exit chamber, turns around, and closes it. Closing the door is the escape: the stalker is gone and the existing ending plays. If the stalker gets within 1.2 m of the player first, the screen and the sound fade out over 1.0 s and Day 1 restarts. One encounter, one run.
+The `stalker-enemy` feature adds the one creature of Day 1 of *Atlantis: Lost Souls*. The player reads the note in the Crew Room. The chase starts behind them, 2.0 s after the note is first closed or as soon as they leave the room, whichever comes first. A tall dark shape appears at `Spawn_B1` (29, 0, 0), at the edge of the fog, and walks toward the player at 4.0 m/s with audible footsteps. It vanishes after 0.75 s of continuous light and reappears behind the player, out of the light, after 3.0 s. The player runs east to a door in the exit chamber, turns around, and closes it from at least 0.5 m beyond the slab. Closing the door is the escape: the stalker is gone at once, the slab lands with a close sound, the stalker bangs on the door from the other side 1.2 s later, and the existing ending plays 2.0 s after the press. If the stalker gets within 1.2 m of the player first, the screen and the sound fade out over 1.0 s and Day 1 restarts. One encounter, one run.
 
-Every rule is a pure function in `StalkerLogic` that gdUnit4 proves before any scene uses it, the same split as `InteractMath`, `GameStateLogic`, and `AudioLogic`. A thin `Stalker` node owns the state, two countdowns, and the scene references, and calls `StalkerLogic` for every decision. A thin `ExitDoor` node owns one flag and one tween. `Day1Scene` gets a few hooks: it creates and binds the stalker and the door, owns the chase-start countdown, reacts to the `caught` signal, closes the door on the `interact` press, ends the stalker when the ending fires, and restarts the scene after a catch. The `AudioManager` and `GameState` autoloads are used through their public API only, and no third autoload is added.
+Every rule is a pure function in `StalkerLogic` that gdUnit4 proves before any scene uses it, the same split as `InteractMath`, `GameStateLogic`, and `AudioLogic`. A thin `Stalker` node owns the state, two countdowns, and the scene references, and calls `StalkerLogic` for every decision. A thin `ExitDoor` node owns one flag and one tween. `Day1Scene` gets a few hooks: it creates and binds the stalker and the door, owns the chase-start countdown, reacts to the `caught` signal, closes the door on the `interact` press, ends the stalker at that press, runs the 2.0 s door clock (close sound, bang sound, then the existing ending), and restarts the scene after a catch. The `AudioManager` and `GameState` autoloads are used through their public API only, and no third autoload is added.
 
-All new code lives under `game/lost_souls/` and `game/tests/`. This spec does not edit `game/addons/ps1_resurrect/`, `player.gd`, `flashlight.gd`, `audio_manager.gd`, or any `.ogg` file. It touches `day1_scene.gd`, `day1_level.tscn` (five marker nodes, one door node, one group move), `day1_hud.gd` plus `day1_hud.tscn` (one overlay, two text parameters), and the doc comment of `GameStateLogic.can_end`. It updates the existing tests that triggered the ending through the exit zone.
+All new code lives under `game/lost_souls/` and `game/tests/`. This spec does not edit `game/addons/ps1_resurrect/`, `player.gd`, `flashlight.gd`, or any existing `.ogg` file. It makes exactly one addition to `audio_manager.gd` (two door cue slots and two methods, see [AudioManager door addition](#audiomanager-door-addition)), which is the only `audio_manager.gd` edit in this spec, and it commits two new CC0 sounds (`door_close_01.ogg`, `door_bang_01.ogg`) with their `.ogg.import` files. It touches `day1_scene.gd`, `day1_level.tscn` (five marker nodes, one door node with three children, one group move), `day1_hud.gd` plus `day1_hud.tscn` (one overlay, two text parameters), and the doc comment of `GameStateLogic.can_end`. It updates the existing tests that triggered the ending through the exit zone.
 
 ### Key design decisions
 
@@ -15,7 +15,7 @@ All new code lives under `game/lost_souls/` and `game/tests/`. This spec does no
 3. **Straight-line chase with a doorway clamp.** The stalker has no collision and no path finding. `chase_target` clamps the target z to 0.9 m while the stalker is in Corridor B or C, so the line from `Spawn_B1` into the Crew Room goes through its west doorway. See [Spawn markers](#spawn-markers-and-why-a-straight-line-is-safe).
 4. **The first spawn is scripted, later spawns go behind the player.** The first appearance is always `Spawn_B1`, with a pure fallback if the player is within 15 m of it. Relocations choose among markers that are west of the player (lower x) and at least 15 m away, with a seedable `RandomNumberGenerator`, and fall back to the farthest-west marker. Nothing ever spawns ahead of the player, so lighting the stalker pushes it back and never blocks the run.
 5. **`Day1Scene` owns the chase start.** It counts `first_close_elapsed` with `delta` and calls `Stalker.start_chase()` once, through `StalkerLogic.should_start_chase`. The `Stalker` connects to no `GameState` signal. Opening the note starts nothing, so the player is never caught while reading.
-6. **The door is the escape, and the ExitZone is only a hint.** `ExitDoor` starts open and has no collision. One `interact` press closes it when `StalkerLogic.can_close_door` allows, then the existing `_run_ending` plays. The `ExitZone` only shows a nudge.
+6. **The door is the escape, and the ExitZone is only a hint.** `ExitDoor` starts open and has no collision. One `interact` press closes it when `StalkerLogic.can_close_door` allows and starts the door timeline, and the existing `_run_ending` plays 2.0 s later. The `ExitZone` only shows a nudge.
 7. **Catch beats door.** `Day1Scene._process` runs before `Stalker._process` (a parent runs before its children), so the door handler first calls `Stalker.check_catch()` itself, and only then evaluates the door. A catch in the same frame therefore wins.
 8. **The footstep emitter stays in the level.** The node moves the existing `StalkerPlaceholder` marker (the `StalkerStepEmitter` stays its child), so the audio smoke tests that expect exactly one emitter in the Day 1 scene stay valid.
 9. **A dormant stalker never touches the placeholder.** The Atrium demo from the audio spec keeps playing from (38, 0, 1) as foreshadowing.
@@ -23,6 +23,9 @@ All new code lives under `game/lost_souls/` and `game/tests/`. This spec does no
 11. **The catch reuses the ending's audio fade.** `AudioManager.begin_ending_fade(StalkerLogic.CATCH_FADE_S)` fades Ambience and SFX (never Master) and cancels scheduling. `AudioManager.reset()` in the restarted scene restores the buses.
 12. **The restart seam is a signal plus a flag.** `Day1Scene` emits `restart_requested` and calls `reload_current_scene()` only when `auto_restart` is true. Tests set `auto_restart` to false.
 13. **The lit test reuses `InteractMath.is_targetable`.** One tested cone formula serves the clue, the door, and the stalker.
+14. **The door close is a delta-driven timeline in `Day1Scene`.** The press ends the stalker and starts a door clock. The scene's own clock, not a tween signal and not a `SceneTreeTimer`, triggers the close sound at 0.4 s, the bang at 1.6 s, and the unchanged `_run_ending` at 2.0 s, so a test driving `delta` by hand sees every step and a freed scene leaves no stale timer. The ending is delayed so that `begin_ending_fade` (which fades the SFX bus and stops the players after 3 s) starts after the bang and lets the echo tail fade with the screen.
+15. **Door sounds go through the existing `_play_3d` path.** `AudioManager` gets two cue slots and two thin methods (parameter `Variant`, see below), nothing else changes, so the missing-file check, the freed-node check, and the player cap all still apply.
+16. **The door keeps a 0.5 m clearance.** `can_close_door` requires the player x to be strictly greater than the door x plus `DOOR_CLEARANCE_M`, so the slab never drops through the 0.4 m capsule.
 
 ### Why a creature that only light can keep away fits the pillar
 
@@ -67,6 +70,8 @@ A catch while `DORMANT` or `RELOCATING` is ignored by the table. A second `CHASE
 | Door pressed in the same frame as a catch | the catch wins | `_try_close_door` calls `Stalker.check_catch()` first, then evaluates the door |
 | Door pressed while the stalker is `RELOCATING` or `DORMANT` | the door closes | no catch is possible in those states |
 | Door pressed twice | the second press does nothing | `door_closed` and `ended` in `can_close_door` |
+| Catch signal during the 2.0 s wait | ignored, no fade | the stalker is `ENDED` so it never emits, and `_on_stalker_caught` also returns on the `_door_closed` latch |
+| Player at x 82.5 or less | door refused | `can_close_door` needs x strictly greater than `door_x + DOOR_CLEARANCE_M` |
 
 What each state does:
 
@@ -110,7 +115,9 @@ Day1Scene (Control, day1_scene.gd)                     <- hooks added
 │     │  │  └─ StalkerStepEmitter (AudioStreamPlayer3D) existing, exactly one
 │     │  ├─ Spawn_B1 (groups stalker_spawn, stalker_first_spawn), Spawn_B2, Spawn_C1, Spawn_C2, Spawn_C3 (groups stalker_spawn) (Marker3D, NEW)
 │     │  ├─ ExitDoor (Node3D, exit_door.gd, group exit_door, NEW) at (82, 0, 0)
-│     │  │  └─ Slab (MeshInstance3D, 0.1 x 3.0 x 2.2 m, no collision)
+│     │  │  ├─ Slab (MeshInstance3D, 0.1 x 3.0 x 2.2 m, no collision)
+│  │  ├─ CloseEmitter (AudioStreamPlayer3D, local (0, 1.5, 0), volume_db 0, no script, no stream)
+│  │  └─ BangEmitter (AudioStreamPlayer3D, local (-0.5, 1.5, 0), volume_db +6, no script, no stream)
 │     │  └─ ExitZone (Area3D, group exit_zone)          existing, now only shows the nudge
 │     ├─ Player (CharacterBody3D)
 │     │  └─ PitchPivot
@@ -173,14 +180,22 @@ sequenceDiagram
     participant D as Day1Scene
     participant S as Stalker
     participant X as ExitDoor
-    participant H as Day1Hud
+    participant A as AudioManager
     P->>D: interact just pressed (in _update_interact)
     D->>S: check_catch() (catch is evaluated first)
     S-->>D: caught signal if within 1.2 m (then the door is refused)
     D->>D: can_close_door(clue, player x, door x, caught, targetable, closed, ended)
+    Note over D: t = 0.0, door clock starts, door_closed latched
     D->>X: close() (flag set now, slab tweens down over 0.4 s)
-    D->>D: _run_ending(): _ended = true, _end_stalker(), ending screen, audio fade, Player disabled
-    X-->>D: closed signal when the slab lands (optional door-bang hook)
+    D->>S: end_chase() (ENDED, hidden, set_stalker_speed(0))
+    D->>D: Player process_mode = DISABLED
+    Note over D: t = 0.4 (DOOR_CLOSE_S), slab lands
+    D->>A: play_door_close(CloseEmitter)
+    Note over D: t = 1.6 (DOOR_CLOSE_S + DOOR_BANG_DELAY_S)
+    D->>A: play_door_bang(BangEmitter)
+    Note over D: t = 2.0 (DOOR_ENDING_DELAY_S)
+    D->>D: _run_ending() unchanged: _ended = true, ending screen, 3 s fade, audio fade, mouse visible
+    X-->>D: closed signal when the slab lands (visual and observers only, drives no sound)
 ```
 
 **Why `check_catch()` is needed.** Godot calls `_process` on a parent before its children. `Day1Scene` is an ancestor of the `Stalker`, so in a frame where the player presses `interact` the scene handler runs before the stalker's own catch check. Without the explicit call, a stalker that moved within 1.2 m on the previous frame would be checked only after the door had closed. `check_catch()` is the same code `_tick_chasing` ends with, so the order inside the frame becomes: catch first, door second. A stalker that is `RELOCATING`, `DORMANT`, `CAUGHT`, or `ENDED` is not caught by it (the state guard).
@@ -230,11 +245,49 @@ All five sit on a corridor centreline (z = 0, y = 0, the floor top). Only `Spawn
 - **No emitter jump during the echo tail.** The placeholder is not moved when the stalker vanishes, only when it reappears 3.0 s later. The step file is 1.64 s long, so any echo tail has ended before the emitter moves.
 - **Atrium demo (decision).** The demo keeps playing from the placeholder's dormant spot (38, 0, 1). Justification: when the player first enters the Atrium trigger (x = 16) the stalker is always `DORMANT`, because the chase starts only after the clue at x = 52 has been read and closed. The dormant stalker never touches the placeholder, so the demo, the audio smoke tests, and the foreshadowing are unchanged. If the demo were still running when the chase starts, `set_stalker_speed(4.0)` replaces it, which is the right outcome.
 - **Footsteps before a catch.** The speed becomes 4.0 on the same frame the stalker appears. The first step countdown equals the step interval, so the first step plays 0.40 s after the chase starts. The stalker appears 15 m or more from the player and a catch needs it within 1.2 m, so it must cover at least 15 m - 1.2 m = 13.8 m. At 4.0 m/s that takes at least 13.8 / 4.0 = 3.45 s on a motionless player (about 6.7 s from `Spawn_B1`, 28 m from a player at x 57: (28 - 1.2) / 4.0). The first step at 0.40 s is well before 3.45 s, so a catch never comes without audible footsteps first. A smoke test asserts it (Requirement 14.17).
-- **Cadence at 4.0 m/s (settled).** `AudioLogic.step_interval(4.0, 1.6, 0.4, 2.0)` gives 1.6 / 4.0 = 0.40 s per step, which is exactly `STEP_MIN_S`, so the cadence sits on the minimum clamp. `stalker_step_01.ogg` is a two-hit file of 1.64 s, so each step restarts the same `AudioStreamPlayer3D` and clips the previous echo tail. Approved by the user after listening at 4.0 m/s (0.40 s per step, clamped at `STEP_MIN_S`). `STEP_STRIDE_M` (1.6), `STEP_MIN_S` (0.4), `STEP_MAX_S` (2.0), and `DEMO_SPEED` (1.2) stay unchanged, and this spec edits neither `audio_manager.gd` nor any `.ogg` file (Requirement 11.11).
-- **Door bang hook.** `ExitDoor.closed` is emitted when the slab lands, about 0.4 s after the press. `Day1Scene` calls `AudioManager.play_door_bang()` on it only when `AudioManager.has_method(&"play_door_bang")` is true. Today that method does not exist, so the call is a no-op. Adding the cue (a CC0 sound, a credit line in `game/lost_souls/audio/CREDITS.md`, and a method in `audio_manager.gd`) is a later step the user confirms. This spec adds no sound file and no edit to `audio_manager.gd`.
+- **Cadence at 4.0 m/s (settled).** `AudioLogic.step_interval(4.0, 1.6, 0.4, 2.0)` gives 1.6 / 4.0 = 0.40 s per step, which is exactly `STEP_MIN_S`, so the cadence sits on the minimum clamp. `stalker_step_01.ogg` is a two-hit file of 1.64 s, so each step restarts the same `AudioStreamPlayer3D` and clips the previous echo tail. Approved by the user after listening at 4.0 m/s (0.40 s per step, clamped at `STEP_MIN_S`). `STEP_STRIDE_M` (1.6), `STEP_MIN_S` (0.4), `STEP_MAX_S` (2.0), and `DEMO_SPEED` (1.2) stay unchanged, and no existing cue or `.ogg` file changes. The only `audio_manager.gd` edit in this spec is the door addition below (Requirements 11.11 and 15.17).
+- **Door sounds.** `Day1Scene` plays `door_close` on the `CloseEmitter` when its door clock reaches 0.4 s and `door_bang` on the `BangEmitter` at 1.6 s, through `AudioManager.play_door_close` and `play_door_bang` (see [AudioManager door addition](#audiomanager-door-addition)). The `ExitDoor.closed` signal still fires when the tween ends, but it drives no sound, because a tween runs on engine time and a test driving `delta` by hand would never see it.
+- **Why the ending waits 2.0 s.** `begin_ending_fade` fades the Ambience and SFX buses over 3 s and stops the players when the fade finishes. A fade that started at the press would cut the bang off while it plays into a fading bus. Starting the fade at 2.0 s, just after the bang hits at 1.6 s, lets its long hull echo fade out with the screen.
+- **Door emitters and the footstep emitter.** The footstep emitter plays at `volume_db` 12 with `unit_size` 6.0 and `max_distance` 40.0. The door emitters use the same attenuation, starting at 0 dB (close) and +6 dB (bang). The final levels are an ear check.
 - **Catch fade audio.** `begin_ending_fade(1.0)` fades Ambience and SFX to -80 dB over 1.0 s and cancels every scheduled sound. The restarted scene's `_bind_audio` runs `AudioManager.reset()`, which kills the tween and restores both buses (the existing mid-fade reset rule).
 
 ## Components and Interfaces
+
+### AudioManager door addition
+
+This is the ONLY edit to `game/lost_souls/audio/audio_manager.gd` in this spec (Requirements 11.1, 11.11, 13.8, 15.17). `STEP_STRIDE_M`, `STEP_MIN_S`, `STEP_MAX_S`, `DEMO_SPEED`, `MAX_POSITIONAL_PLAYERS`, `_play_3d`, `_positional_playing`, `begin_ending_fade`, `reset()`, and the four existing cues stay as they are.
+
+```gdscript
+# Two new entries at the end of CUES (same {path, bus} shape):
+	&"door_close":
+	{
+		"path": "res://lost_souls/audio/door_close_01.ogg",
+		"bus": BUS_SFX,
+	},
+	&"door_bang":
+	{
+		"path": "res://lost_souls/audio/door_bang_01.ogg",
+		"bus": BUS_SFX,
+	},
+
+
+## Plays the door shutting on a positional emitter. Untyped parameter on purpose: a freed instance
+## cannot be passed to a parameter typed Node or Object (Godot rejects it before the body runs),
+## so the guard is is_instance_valid inside _play_3d.
+func play_door_close(emitter: Variant) -> void:
+	_play_3d(&"door_close", emitter)
+
+
+## Plays the stalker hitting the door from the other side. Same rules as play_door_close.
+func play_door_bang(emitter: Variant) -> void:
+	_play_3d(&"door_bang", emitter)
+```
+
+- **Why `Variant`.** The user's request wrote `emitter: Node`. The audio spec showed that a freed node passed to a typed `Node` or `Object` parameter raises an error before the function body runs, and the Day 1 scene can be freed during the 2.0 s wait. `_play_3d` already takes `target: Variant` and checks `_is_live`, so the two methods inherit the missing-file check (`ResourceLoader.exists()` through `_load_cue`, one warning per slot), the freed-node check, and the cap.
+- **Counting.** `_play_3d` increments `_play_counts[slot]`, so `play_count(&"door_close")` and `play_count(&"door_bang")` work and `reset()` clears them.
+- **Cap budget.** `_positional_playing()` counts only the cached drip emitters and the cached stalker emitter, not the door emitters. At the door moment the stalker is `ENDED` (silent), the level has 4 drip emitters, and the close (1.3 s from t 0.4, ends at t 1.7) and the bang (from t 1.6) overlap by about 0.1 s. At most 4 drips + close + bang = 6 positional players, which fits `MAX_POSITIONAL_PLAYERS` (6). Because the door emitters are not in the counted set, the cap check never sees them: a door sound is refused only when 6 cached emitters are already playing, which cannot happen with 4 drips and a silent stalker.
+- **Ending fade.** `_stop_players()` stops only the cached players, so the door emitters are not stopped by the fade. They are on the SFX bus, which the fade takes to -80 dB, and the bang (3.2 s from t 1.6) ends before the 3 s fade finishes (t 5.0), so the omission is inaudible.
+- **Import.** Both `.ogg.import` files keep `loop=false`, like the drip, groan, and step cues.
 
 ### `StalkerLogic` pure module: `game/lost_souls/enemy/stalker_logic.gd`
 
@@ -285,6 +338,10 @@ const CORRIDOR_C_MIN_X: float = 57.0
 const CORRIDOR_C_MAX_X: float = 82.0
 ## Largest |z| of the chase target inside a corridor. The doorways are 2.0 m wide (|z| < 1.0).
 const DOORWAY_Z_LIMIT_M: float = 0.9
+## The Player must stand more than this far beyond the door x before the door may close. The
+## Player capsule radius is 0.4 m and the slab is 0.1 m thick, so at x 82.1 the Player stands in
+## the doorway. With 0.5 the capsule edge is at x 82.1 or more, clear of the slab (x 81.95 to 82.05).
+const DOOR_CLEARANCE_M: float = 0.5
 ```
 
 **`is_lit`** delegates the cone to `InteractMath.is_targetable`, so range-first, normalized forward, the zero-direction case (enemy at the camera is lit), and the zero-forward case (reduces to the range test) are inherited and already tested.
@@ -497,10 +554,12 @@ static func should_start_chase(
 	return first_close_elapsed >= CHASE_START_DELAY_S
 
 
-## True when the exit door may close: the clue is found, the player is on the chamber side (x greater
-## than the door x), the stalker has not caught the player, the door is aimed at, not already
-## closed, and the ending has not started. Lives here, not in GameStateLogic, because it takes the
-## stalker's caught state and the file already holds the catch rules.
+## True when the exit door may close: the clue is found, the player is clear on the chamber side
+## (x strictly greater than door_x + DOOR_CLEARANCE_M, so the slab never drops through the capsule),
+## the stalker has not caught the player, the door is aimed at, not already closed, and the ending
+## has not started. At x just above 82.5 the player is still inside the 2.0 m prompt range of the
+## slab. Lives here, not in GameStateLogic, because it takes the stalker's caught state and the
+## file already holds the catch rules.
 static func can_close_door(
 	clue_found: bool,
 	player_x: float,
@@ -514,7 +573,7 @@ static func can_close_door(
 		return false
 	if stalker_caught or door_closed or ended:
 		return false
-	return player_x > door_x
+	return player_x > door_x + DOOR_CLEARANCE_M
 ```
 
 **`next_state`** implements the table. Out-of-range ints return the input state.
@@ -573,7 +632,7 @@ static func next_state(state: int, event: int) -> int:
 | Elapsed exactly 2.0 | `should_start_chase` | true |
 | Elapsed negative or NaN, no leave | `should_start_chase` | false |
 | `already_started` true | `should_start_chase` | false for every input |
-| Player x equal to the door x | `can_close_door` | false (strictly greater) |
+| Player x below or equal to `door_x + DOOR_CLEARANCE_M` (82.5), including the doorway at x 82.1 | `can_close_door` | false (strictly greater) |
 | Unknown state or event integer | `next_state` | input state |
 
 Every function is under 30 lines.
@@ -911,6 +970,21 @@ var _caught: bool = false
 var _chase_started: bool = false
 ## Seconds since the first close of the note. Negative while the note has not been closed yet.
 var _first_close_elapsed: float = -1.0
+
+## Door timeline, all in seconds counted with delta (no SceneTreeTimer, no real-time clock).
+## The slab tween length is read from ExitDoor so there is one value.
+const DOOR_CLOSE_S: float = ExitDoor.CLOSE_SECONDS  # 0.4, slab lands, close sound
+const DOOR_BANG_DELAY_S: float = 1.2  # after landing, so the bang plays at 1.6
+const DOOR_ENDING_DELAY_S: float = 2.0  # after the press, the Ending starts
+
+var _door_closed: bool = false
+## Seconds since the press. Negative while the door has not been closed.
+var _door_clock: float = -1.0
+var _door_close_played: bool = false
+var _door_bang_played: bool = false
+# Untyped on purpose: the scene can free them, and a typed var would reject the freed instance.
+var _close_emitter: Variant = null
+var _bang_emitter: Variant = null
 ```
 
 In `_resolve_nodes`, two new lines after `_bind_ending(exit_zone)`:
@@ -919,10 +993,11 @@ In `_resolve_nodes`, two new lines after `_bind_ending(exit_zone)`:
 	_bind_stalker(root, level, player)
 	_door = get_tree().get_first_node_in_group("exit_door") as ExitDoor
 	if _door != null:
-		_door.closed.connect(_on_door_closed)
+		_close_emitter = _door.get_node_or_null("CloseEmitter")
+		_bang_emitter = _door.get_node_or_null("BangEmitter")
 ```
 
-In `_process`, the existing early return for `_ended` stays. The chase-start countdown runs before the interact update (the unused parameter `_delta` is renamed `delta`):
+In `_process`, the existing early return for `_ended` stays, so Enter restarts only after the Ending, never during the door wait. The door clock and the chase-start countdown run before the interact update (the unused parameter `_delta` is renamed `delta`):
 
 ```gdscript
 func _process(delta: float) -> void:
@@ -930,6 +1005,7 @@ func _process(delta: float) -> void:
 		if Input.is_action_just_pressed("ui_accept"):
 			get_tree().reload_current_scene()
 		return
+	advance_door_sequence(delta)
 	advance_chase_start(delta)
 	_update_interact()
 ```
@@ -946,7 +1022,7 @@ func notify_note_closed() -> void:
 ## Per-frame, delta-driven. Counts the 2.0 s, then asks StalkerLogic whether the chase starts.
 ## Stops once the chase has started, the ending has fired, or a catch is latched.
 func advance_chase_start(delta: float) -> void:
-	if _chase_started or _ended or _caught:
+	if _chase_started or _ended or _caught or _door_closed:
 		return
 	if not is_instance_valid(_stalker) or _player == null:
 		return
@@ -962,7 +1038,7 @@ The interact update. The clue prompt and press handling are unchanged. The door 
 
 ```gdscript
 func _update_interact() -> void:
-	if _ended or _caught or not _interact_ready():
+	if _ended or _caught or _door_closed or not _interact_ready():
 		return
 	var targetable: bool = _is_clue_targetable()
 	var open: bool = _hud.is_clue_open()
@@ -1025,22 +1101,44 @@ func close_exit_door() -> bool:
 
 
 ## Catch first (Requirement 15.10), then the door. Returns true when the door was closed and the
-## ending started. A catch found by check_catch() latches _caught through the caught signal.
+## door timeline started (the Ending comes 2.0 s later). A catch found by check_catch() latches
+## _caught through the caught signal.
 func _try_close_door(targetable: bool) -> bool:
 	if is_instance_valid(_stalker):
 		_stalker.check_catch()
 	if not _door_allows_close(targetable):
 		return false
+	_door_closed = true  # latch first: nothing below can start a second close
+	_door_clock = 0.0
 	_door.close()
-	_run_ending()
+	_end_stalker()
+	_hud.show_prompt(false)
+	_hud.hide_clue()
+	_player.process_mode = Node.PROCESS_MODE_DISABLED  # same as _run_ending does at the Ending
 	return true
 
 
-## Optional door-bang hook. A no-op until AudioManager gets a play_door_bang method.
-func _on_door_closed() -> void:
-	if AudioManager.has_method(&"play_door_bang"):
-		AudioManager.call(&"play_door_bang")
+## Advances the door clock with delta and fires each step once, in order: close sound at
+## DOOR_CLOSE_S, bang sound at DOOR_CLOSE_S + DOOR_BANG_DELAY_S, then the unchanged _run_ending at
+## DOOR_ENDING_DELAY_S. Public so that _process and the tests use the same path. Does nothing
+## before the press or after the Ending. A freed emitter is skipped by AudioManager.
+func advance_door_sequence(delta: float) -> void:
+	if not _door_closed or _ended:
+		return
+	_door_clock += maxf(delta, 0.0)
+	if not _door_close_played and _door_clock >= DOOR_CLOSE_S:
+		_door_close_played = true
+		AudioManager.play_door_close(_close_emitter)
+	if not _door_bang_played and _door_clock >= DOOR_CLOSE_S + DOOR_BANG_DELAY_S:
+		_door_bang_played = true
+		AudioManager.play_door_bang(_bang_emitter)
+	if _door_clock >= DOOR_ENDING_DELAY_S:
+		_run_ending()
 ```
+
+`_resolve_nodes` caches the two emitters once, after it finds the door, as untyped `Variant` fields (`var _close_emitter: Variant` and `var _bang_emitter: Variant`, set with `get_node_or_null("CloseEmitter")` and `get_node_or_null("BangEmitter")`), so `advance_door_sequence` calls no `get_node`. A freed or null field is passed through unchanged, which is why the `AudioManager` parameters are `Variant`.
+
+Floating-point note: the clock adds `delta` steps, so a test that needs a threshold hit exactly uses a step that divides it (0.05) and asserts "just before" at 1.95 s and "just after" at 2.0 s plus a small margin, never an equality on a float sum.
 
 The ExitZone handler only shows a nudge:
 
@@ -1048,7 +1146,7 @@ The ExitZone handler only shows a nudge:
 ## Only the Player counts. The exit zone no longer ends the game. It shows "Close the door." once
 ## the clue is found and the old hint before that.
 func _on_exit_zone_body_entered(body: Node3D) -> void:
-	if _ended or _caught or body != _player:
+	if _ended or _caught or _door_closed or body != _player:
 		return
 	if GameStateLogic.can_end(GameState.clue_found, true):
 		_hud.show_exit_nudge(Day1Hud.DOOR_NUDGE_TEXT)
@@ -1074,7 +1172,7 @@ func _bind_stalker(root: Node, level: Node3D, player: Player) -> void:
 
 ## Idempotent catch. Ignored when the ending has fired or a catch is already latched.
 func _on_stalker_caught() -> void:
-	if _ended or _caught:
+	if _ended or _caught or _door_closed:
 		return
 	_caught = true
 	_hud.show_prompt(false)
@@ -1100,7 +1198,7 @@ func _request_restart() -> void:
 		get_tree().reload_current_scene()
 
 
-## Hook called from _run_ending. A freed or missing stalker is skipped.
+## Hook called from _try_close_door at the press. A freed or missing stalker is skipped.
 func _end_stalker() -> void:
 	if is_instance_valid(_stalker):
 		_stalker.end_chase()
@@ -1112,10 +1210,12 @@ func is_caught() -> bool:
 
 Guard edits (one condition each, existing logic otherwise untouched):
 
-- `_run_ending`: one new line `_end_stalker()` directly after `_ended = true`. The body is otherwise unchanged. `_run_ending` is called only from `_try_close_door`, which refuses once `_caught` is latched (through `_stalker_caught()`), so an ending after a catch cannot start.
+- `_run_ending`: NO edit. The stalker now ends at the press inside `_try_close_door`, and `_run_ending` is called only from `advance_door_sequence`, which runs only after a press that `_try_close_door` accepted (it refuses once `_caught` is latched, through `_stalker_caught()`), so an ending after a catch cannot start.
 - `_on_exit_zone_body_entered`: no longer calls `_run_ending`. See above.
-- `_update_interact`: `if _ended or _caught or not _interact_ready():`. The prompt, the clue, and the door do not come back over the fade.
-- `_input`: `if _ended or _caught:`. Mouse-look, click-to-capture, and quirk keys stop during the fade, so a click cannot re-capture the mouse.
+- `_update_interact`: `if _ended or _caught or _door_closed or not _interact_ready():`. The prompt, the clue, and the door do not come back over the fade or during the door wait, and a closed door cannot be closed again.
+- `_input`: `if _ended or _caught or _door_closed:`. Mouse-look, click-to-capture, and quirk keys stop during the fade and during the door wait (the Player is disabled), so a click cannot re-capture the mouse. `_run_ending` still releases the mouse at 2.0 s.
+- `_on_stalker_caught`: also returns on `_door_closed`, a second guard behind the `ENDED` stalker.
+- `_on_exit_zone_body_entered`: also returns on `_door_closed`, so no nudge appears over the door wait.
 
 Behaviour table for the ordering cases:
 
@@ -1125,6 +1225,9 @@ Behaviour table for the ordering cases:
 | Door closed, then the stalker would catch | the stalker is `ENDED` and never emits. `_on_stalker_caught` also returns on `_ended` |
 | Interact press with the stalker within 1.2 m | `check_catch()` emits `caught` first, `_caught` latches, and `can_close_door` refuses. The catch wins |
 | Door press while the stalker is `RELOCATING` | the door closes and the stalker ends. No catch is possible |
+| Enter during the 2.0 s door wait | ignored: `_process` reads Enter only when `_ended`, which is set at 2.0 s |
+| Scene restarted or freed during the door wait | the clock is a plain field, nothing is scheduled, so no restart request, no audio call, and no stale timer remain. The ExitDoor tween dies with the door |
+| Door sound files missing | `play_door_close` and `play_door_bang` return on a null stream with one warning per slot, and the clock still fires `_run_ending` at 2.0 s |
 | Second `caught` signal | returns on `_caught`, so no second fade, tween, or restart |
 | Scene freed during the fade | the tween dies with the node, `_request_restart` never runs |
 | Enter key after a catch | `_process` only handles Enter when `_ended`, so a catch does not read Enter. The automatic restart does the work |
@@ -1142,7 +1245,9 @@ extends Node3D
 ## door stays closed. No collision on purpose: the stalker has none, the player is already on the
 ## chamber side, and the ending disables the player, so a collider could only block the run.
 
-## Emitted when the slab has landed. Hook for an optional door-bang sound.
+## Emitted when the slab has landed. For the visual and for observers only: the door sounds are
+## driven by the Day1Scene door clock, because a tween runs on engine time and a test driving
+## delta by hand would never see this signal.
 signal closed
 
 const OPEN_LIFT_M: float = 3.1
@@ -1184,8 +1289,10 @@ func interact_point() -> Vector3:
 - **Open pose.** The slab sits 3.1 m higher (y 4.6 at its centre, bottom edge at y 3.1), above the ceiling boxes (top at 3.2 m) and out of sight from inside. The opening is free, and the open door has no collider, so nothing blocks the run.
 - **Closing animation.** A tween over 0.4 s with a quadratic ease-in, so the slab accelerates and lands hard. `is_closed()` is true from the first call, so every guard sees the lock at once. A tween belongs to the node, so a freed door leaves nothing behind.
 - **Material.** The `Slab` uses the level's existing `ShaderMaterial_wall` sub-resource (the `ps1_surface` shader), so the door reads as part of the ship. No new texture or addon.
-- **Reach.** `interact_point()` is the slab centre at 1.5 m height. With the range of 2.0 m, the player must be within about 2 m of the door (x at most about 84) when pressing `interact`, so a player who runs to the far end of the chamber has to step back toward the door. The prompt appears only in that range. This reach is a tuning item for the user's playtest.
-- **Wiring.** `Day1Scene` finds the node through the group `exit_door`, calls `close()` only through `_try_close_door`, and connects `closed` to `_on_door_closed`.
+- **Reach.** `interact_point()` is the slab centre at 1.5 m height. With the range of 2.0 m, the player must be within about 2 m of the door (x at most about 84) when pressing `interact`, so a player who runs to the far end of the chamber has to step back toward the door. Together with the clearance, the usable window is x just above 82.5 to about 84. The prompt appears only in that range. This reach is a tuning item for the user's playtest.
+- **Emitters.** `CloseEmitter` is at local (0, 1.5, 0), world (82, 1.5, 0), at the slab on the chamber side, `volume_db` 0. `BangEmitter` is at local (-0.5, 1.5, 0), world (81.5, 1.5, 0), on the corridor side where the stalker is, `volume_db` +6. Both are `AudioStreamPlayer3D` with `unit_size` 6.0, `max_distance` 40.0, bus `SFX`, no script, no stream assigned, and no group, like the footstep emitter. `AudioManager` assigns the stream when it plays.
+- **Clearance.** The slab spans x 81.95 to 82.05. The Player must be at x greater than 82.5 to close it (`DOOR_CLEARANCE_M`), so the capsule (radius 0.4) edge is at x 82.1 or more and the slab never drops through the Player. At x just above 82.5 the Player is within the 2.0 m prompt range.
+- **Wiring.** `Day1Scene` finds the node through the group `exit_door`, calls `close()` only through `_try_close_door`, and caches the two emitters. It does not connect to `closed`.
 
 ### Day 1 HUD changes: `day1_hud.gd` and `day1_hud.tscn`
 
@@ -1273,7 +1380,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.5, 0.0)
 mesh = SubResource("BoxMesh_exit_door")
 ```
 
-The sub-resource `BoxMesh_exit_door` has `size = Vector3(0.1, 3.0, 2.2)` and `material = SubResource("ShaderMaterial_wall")`. The scene file shows the slab closed, and `ExitDoor._ready` lifts it to the open pose. The `ExitZone` node and its shape stay as they are.
+```
+[node name="CloseEmitter" type="AudioStreamPlayer3D" parent="ExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.5, 0.0)
+unit_size = 6.0
+max_distance = 40.0
+bus = &"SFX"
+
+[node name="BangEmitter" type="AudioStreamPlayer3D" parent="ExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.5, 0.0)
+volume_db = 6.0
+unit_size = 6.0
+max_distance = 40.0
+bus = &"SFX"
+```
+
+The sub-resource `BoxMesh_exit_door` has `size = Vector3(0.1, 3.0, 2.2)` and `material = SubResource("ShaderMaterial_wall")`. The scene file shows the slab closed, and `ExitDoor._ready` lifts it to the open pose. The emitters carry no stream, no script, and no group. The `ExitZone` node and its shape stay as they are.
 
 ## Data Models
 
@@ -1295,8 +1417,26 @@ The sub-resource `BoxMesh_exit_door` has `size = Vector3(0.1, 3.0, 2.2)` and `ma
 | `CORRIDOR_B_MIN_X`, `CORRIDOR_B_MAX_X` | `float` | 27.0, 47.0 | Corridor B |
 | `CORRIDOR_C_MIN_X`, `CORRIDOR_C_MAX_X` | `float` | 57.0, 82.0 | Corridor C |
 | `DOORWAY_Z_LIMIT_M` | `float` | 0.9 | doorway opening is 2.0 m wide (z within ±1.0), 0.1 m margin |
+| `DOOR_CLEARANCE_M` | `float` | 0.5 | Player capsule radius 0.4 m plus the 0.1 m slab. The door closes only at x greater than 82.5 |
 
-`Stalker` fields: `_state: int`, `_chase_started: bool`, `_lit_timer: float`, `_reappear_left: float`, `_beam_range: float`, `_beam_half_angle_deg: float`, `_spawns: Array[Vector3]`, `_first_index: int`, `_rng`, and four cached node references. `Day1Scene` fields: `_stalker`, `_door`, `_caught`, `_chase_started`, `_first_close_elapsed`, `auto_restart`. `ExitDoor` fields: `_closed`, `_tween`. `Day1Hud` fields: `_catch_started`, `_catch_tween`.
+### Door constants (in `Day1Scene`)
+
+| Name | Type | Value | Tied to |
+| --- | --- | --- | --- |
+| `DOOR_CLOSE_S` | `float` | 0.4 | `ExitDoor.CLOSE_SECONDS`, the slab tween length. The close sound plays when the door clock reaches it |
+| `DOOR_BANG_DELAY_S` | `float` | 1.2 | seconds after landing, so the bang plays at 1.6 s |
+| `DOOR_ENDING_DELAY_S` | `float` | 2.0 | seconds after the press. Must stay greater than `DOOR_CLOSE_S` + `DOOR_BANG_DELAY_S` so the fade starts after the bang |
+
+### Door timeline
+
+| Time (door clock) | Event | Source | Sound |
+| --- | --- | --- | --- |
+| 0.0 s | Press passes `can_close_door`: `door_closed` latched, `Stalker.end_chase()` (ENDED, speed 0, footsteps stop), Player disabled, slab tween starts, prompt and clue hidden | `_try_close_door` | none |
+| 0.4 s (`DOOR_CLOSE_S`) | Slab lands | `advance_door_sequence` | `door_close` on `CloseEmitter` (1.3 s, until 1.7 s) |
+| 1.6 s (`DOOR_CLOSE_S` + `DOOR_BANG_DELAY_S`) | Stalker hits the door from the other side | `advance_door_sequence` | `door_bang` on `BangEmitter` (3.2 s, until 4.8 s) |
+| 2.0 s (`DOOR_ENDING_DELAY_S`) | `_run_ending` unchanged: `_ended` latched, ending screen, 3 s fade, audio fade, mouse visible | `advance_door_sequence` | the fade then takes the SFX bus to silence at 5.0 s |
+
+`Stalker` fields: `_state: int`, `_chase_started: bool`, `_lit_timer: float`, `_reappear_left: float`, `_beam_range: float`, `_beam_half_angle_deg: float`, `_spawns: Array[Vector3]`, `_first_index: int`, `_rng`, and four cached node references. `Day1Scene` fields: `_stalker`, `_door`, `_caught`, `_chase_started`, `_first_close_elapsed`, `auto_restart`, `_door_closed`, `_door_clock`, `_door_close_played`, `_door_bang_played`, `_close_emitter`, `_bang_emitter`. `ExitDoor` fields: `_closed`, `_tween`. `Day1Hud` fields: `_catch_started`, `_catch_tween`.
 
 The spawn candidates are plain `Vector3` world positions copied from the markers once at chase start. The pure functions never see a node.
 
@@ -1433,7 +1573,7 @@ Prework classified every acceptance criterion as a property, an example, an edge
 
 ### Property 19: A door close needs every precondition
 
-*For any* combination of inputs in which at least one of these holds, `can_close_door` returns false: the clue is not found, the player x is not greater than the door x, the stalker has caught the player, the door is not aimed at, the door is already closed, or the ending has fired.
+*For any* combination of inputs in which at least one of these holds, `can_close_door` returns false: the clue is not found, the player x is not greater than the door x plus `DOOR_CLEARANCE_M`, the stalker has caught the player, the door is not aimed at, the door is already closed, or the ending has fired.
 
 **Validates: Requirements 15.8, 15.12, 15.13, 14.23**
 
@@ -1455,7 +1595,10 @@ Prework classified every acceptance criterion as a property, an example, an edge
 | The player reads the note, leaves the room, and presses `interact` on the door before the stalker has spawned | The chase has already started at the room exit, so the stalker exists. The door still closes and the stalker goes to `ENDED` from `CHASING`. |
 | Scene freed mid-fade (catch or ending) | The restart tween is a child of `Day1Scene`; Godot frees a node's tweens when the node is freed, so `_request_restart` never fires for a freed scene, and no `reload_current_scene()` call reaches a wrong instance. The door tween dies with the door. |
 | `stalker_step` cue file missing | `AudioManager.resolve_stream` already warns once and returns `null`; `_play_3d` is a no-op on a null stream. The stalker keeps calling `set_stalker_speed`, so the chase continues silently with no error (Requirement 11.8). |
-| `play_door_bang` does not exist on `AudioManager` | `_on_door_closed` checks `has_method` and does nothing. |
+| `door_close_01.ogg` or `door_bang_01.ogg` missing | `_play_3d` goes through `resolve_stream`, which warns once for the slot and returns null, so nothing plays. The door clock still runs and `_run_ending` fires at `DOOR_ENDING_DELAY_S`. |
+| `CloseEmitter`, `BangEmitter`, or the whole scene freed during the door wait | `_close_emitter` and `_bang_emitter` are untyped `Variant` fields passed to `play_door_close(emitter: Variant)` and `play_door_bang(emitter: Variant)`, which guard with `is_instance_valid`, so no error is raised and nothing plays. A freed scene stops running `_process`, so no restart is requested and no timer is left. |
+| The door emitters would exceed the player cap | At the door moment the stalker is silent, and at most 4 drips + close + bang = 6 positional players, which fits `MAX_POSITIONAL_PLAYERS`. The door emitters are not in `_positional_playing()`, so only 6 playing cached emitters could block a door sound, which cannot happen. |
+| The Player stands in the doorway (x 82.5 or less) | `can_close_door` is false, the prompt for the door does not show, and the door stays open. |
 | Countdown timers (`_lit_timer`, `_reappear_left`, `_first_close_elapsed`) on scene free | All are plain `float` fields, freed with their node; no `SceneTreeTimer` is used for them, so there is nothing to cancel explicitly. |
 | `choose_relocation` given a NaN or out-of-[0,1] roll | Clamped to [0, 1]; NaN is treated as 0 before clamping (`is_nan` check precedes `clampf`). |
 | `should_start_chase` given a NaN or negative elapsed time | Returns false unless the player has left the room. |
@@ -1487,8 +1630,8 @@ Prework classified every acceptance criterion as a property, an example, an edge
 | `test_chase_target_clamps_in_corridors` | Property 16 | fuzz stalker x inside and outside the ranges, fuzz player z and x |
 | `test_choose_first_spawn_rules` | Property 17 | fuzz markers, preferred index, player position |
 | `test_should_start_chase_latch_and_delay` | Property 18 | fuzz elapsed and the two flags |
-| `test_can_close_door_needs_every_precondition` | Property 19 | fuzz the booleans and the two x values, assert false whenever one precondition fails |
-| `test_can_close_door_truth_table` | Requirement 14.23 | exhaustive: 2^6 boolean combinations times three player x values (below, equal to, above the door x) with a literal expectation that exactly one combination returns true |
+| `test_can_close_door_needs_every_precondition` | Property 19 | fuzz the booleans and the two x values, assert false whenever one precondition fails (including a player x at or below `door_x + DOOR_CLEARANCE_M`) |
+| `test_can_close_door_truth_table` | Requirement 14.23 | exhaustive: 2^5 = 32 boolean combinations (clue found, stalker caught, targetable, door closed, ended) times three player x values (below, equal to, and above `door_x + DOOR_CLEARANCE_M`, that is 82.4, 82.5, 82.6 for the door at 82.0), 96 cases, with a literal expectation that exactly one combination returns true: the allowing booleans with x above (equal is not allowed) |
 | `test_is_lit_edge_cases` | Requirement 2.3, 2.4 | example: enemy at camera, zero forward, exact range/angle boundary |
 | `test_is_caught_edge_cases` | Requirement 9.2 | example: negative radius, distance exactly the radius, zero distance |
 | `test_choose_relocation_behind_min_and_fallback_examples` | Requirement 14.21 | examples: a candidate with x equal to the player x is skipped, a candidate 14.9 m away is skipped and 15.0 m is accepted, and with no eligible candidate the lowest x is returned (the farthest west) |
@@ -1496,7 +1639,7 @@ Prework classified every acceptance criterion as a property, an example, an edge
 | `test_has_left_crew_room_boundaries` | Requirement 6.7 | example: x 46.99 and 57.01 with the clue found are outside, x 47 and 57 are inside, any x without the clue is false |
 | `test_should_start_chase_boundaries` | Requirement 6.4 to 6.6 | example: 1.99 s false, 2.0 s true, -1 false, NaN false, leaving the room true at 0.0, already started false |
 | `test_choose_relocation_beam_rejects_when_min_distance_is_small` | Requirement 14.18 (Note B) | example only, never a property: call with `min_distance = 5.0` (below `BEAM_RANGE_M`) and one candidate 6 m behind the player inside the cone; assert it is rejected and a second candidate behind the player outside the cone at the same distance is accepted |
-| `test_named_constants` | Requirement 1.16 | example: asserts the 17 constant values |
+| `test_named_constants` | Requirement 1.16 | example: asserts the 18 constant values, including `DOOR_CLEARANCE_M` 0.5 |
 
 ### `test_stalker_smoke.gd` (scene-level example tests)
 
@@ -1518,14 +1661,20 @@ Prework classified every acceptance criterion as a property, an example, an edge
 | `test_lit_relocates_and_hides` | 3.7, 3.8, 5.2, 14.11 | per test note 1; place the stalker in the beam, `tick()` in 0.1 s steps; within `LIT_LIMIT_S` + one frame it is hidden (`visible` false) and speed is 0; after `REAPPEAR_DELAY_S` more it reappears at a marker at least 15 m from the player with an x below the player x |
 | `test_footsteps_before_catch` | 11.9, 14.17 | per test note 2; on chase start, `get_stalker_speed()` equals `CHASE_SPEED` and `play_count(&"stalker_step")` is 0; ticking in frame-sized steps (each `Stalker.tick(delta)` paired with `AudioManager.advance(delta)`), there is no step before 0.40 s after the chase starts and the first step has played by 0.40 s plus one frame, so `play_count(&"stalker_step")` goes from 0 to at least 1; that first step is recorded before the stalker is ticked into catch range; speed is 0 in `DORMANT`, `RELOCATING`, `CAUGHT`, `ENDED` |
 | `test_catch_fades_and_restarts_once` | 9.3, 9.4, 9.12, 14.12 | set `auto_restart = false`; start the chase with `start_chase()`; tick the stalker onto the player; assert `caught` latched once, Player `process_mode` disabled, mouse visible, `AudioManager.is_ending()` true, `restart_requested` emitted exactly once after the fade, no second emission from a repeated catch check |
-| `test_catch_ignored_after_ending` | 9.9, 10.1 | close the door first (through `close_exit_door()`), then force a catch check; `caught` handler is a no-op (`is_caught()` stays false), stalker stays `ENDED` |
+| `test_catch_ignored_after_ending` | 9.9, 10.1 | close the door first (through `close_exit_door()`) and advance the door clock past `DOOR_ENDING_DELAY_S`, then force a catch check; `caught` handler is a no-op (`is_caught()` stays false), stalker stays `ENDED` |
 | `test_door_ignored_after_catch` | 9.10, 15.13 | latch a catch, then call `close_exit_door()`; it returns false, `is_ended()` stays false, the door stays open |
-| `test_ending_despawns_stalker` | 10.1, 15.11 | closing the door hides the stalker, sets speed to 0, and a subsequent catch check emits nothing |
+| `test_door_press_despawns_stalker` | 10.1, 15.11 | at the press (door clock 0.0, before any step) the stalker is `ENDED`, hidden, speed 0, and a subsequent catch check emits nothing |
 | `test_door_and_catch_same_frame_resolves_to_catch` | 15.10, 15.13, 14.24 | chasing stalker placed 0.5 m from the player, player at x 86 with the clue found; `close_exit_door()` returns false, `is_caught()` is true, `is_ended()` is false, the door is open |
-| `test_door_close_rules` | 15.8, 15.9, 15.11, 15.5, 14.24 | player at x 86 with the clue found: `close_exit_door()` returns true, the door `is_closed()`, `is_ended()` true, the stalker `ENDED`, the Player disabled; a second call returns false; with the clue not found, with the player at x 80 (west of the door), and with the ending already fired it returns false and the door stays open |
-| `test_door_interact_press_closes_it` | 15.6, 15.7, 15.9 | per Requirement 16.4: the Player at (84, 0.9, 0) facing the door (yaw so forward is +X, pitch aimed at the slab centre), clue found; the prompt text is "[E] Close door"; press the real `interact` action for one frame; the door closes and the ending starts. Aiming away does not close it |
+| `test_door_close_rules` | 15.8, 15.9, 15.11, 15.5, 14.24 | player at x 86 with the clue found: `close_exit_door()` returns true, the door `is_closed()`, `is_ended()` still false, the stalker `ENDED`, the Player disabled; after `advance_door_sequence(DOOR_ENDING_DELAY_S)` `is_ended()` is true; a second `close_exit_door()` returns false; with the clue not found, with the player at x 80 (west of the door), and with the ending already fired it returns false and the door stays open |
+| `test_door_clearance_in_scene` | 15.8, 14.29 | clue found, door aimed at: player at x 82.1 (in the doorway) refuses, at exactly 82.5 refuses, at 82.6 closes; the prompt shows "[E] Close door" at 82.6 |
+| `test_door_interact_press_closes_it` | 15.6, 15.7, 15.9 | per Requirement 16.4: the Player at (84, 0.9, 0) facing the door (yaw so forward is +X, pitch aimed at the slab centre), clue found; the prompt text is "[E] Close door"; press the real `interact` action for one frame; the door closes and the timeline starts, and the ending starts after `DOOR_ENDING_DELAY_S` of `delta`. Aiming away does not close it |
+| `test_door_timeline_order_and_timing` | 15.19, 14.25 | `scene.set_process(false)` and `AudioManager.set_process(false)`; close the door at x 86; step 0.05 s at a time, pairing `advance_door_sequence(0.05)` with `AudioManager.advance(0.05)`, and record `play_count(&"door_close")`, `play_count(&"door_bang")`, and `is_ended()` after each step. Asserts: close 0 and bang 0 until the clock passes 0.4 s, then close 1; bang 0 until the clock passes 1.6 s, then bang 1 with close still 1 (order); `is_ended()` false at 1.95 s and true at 2.05 s; each count stays 1 afterwards. Uses only counts and order, not the emitters' playing state, so a missing import in a headless run cannot break the order check |
+| `test_no_catch_during_door_wait` | 15.20, 14.26 | close the door; teleport the (ENDED) stalker onto the Player; step the clock to 1.9 s and call `check_catch()` and `tick()`; no `caught` signal (monitored), `is_caught()` false, `Day1Hud.is_catch_started()` false, `AudioManager.is_ending()` false until 2.0 s; the simulated Enter press does not restart (`is_ended()` false) |
+| `test_free_scene_during_door_wait` | 15.20, 14.27 | `auto_restart = false` and `restart_requested` monitored; close the door, step the clock to 1.0 s, free the scene and wait two frames; assert no error, `restart_requested` was never emitted (a counter connected before the free), `play_count(&"door_bang")` is still 0 (nothing fires on a freed scene), no `reload_current_scene()` call (the `auto_restart` seam), and a second scene instance starts clean with the door open |
+| `test_door_missing_files_still_ends_on_time` | 15.21, 14.28 | free `CloseEmitter` and `BangEmitter` before the press (the freed-or-null path), close the door, step to 2.05 s: no error, `play_count` of both slots 0, `is_ended()` true. Separately `AudioManager._resolve_path(&"door_close", "res://lost_souls/audio/missing.ogg")` returns null and `has_warned(&"door_close")` is true after exactly one warning |
 | `test_exit_zone_only_nudges` | 15.14, 15.15 | emit `body_entered` on the ExitZone with the Player: without the clue the nudge text is "I should find out what happened first."; with the clue it is "Close the door."; `is_ended()` stays false in both |
-| `test_simulated_restart_is_clean` | 10.2, 10.5, 14.12, 14.14 | free the first scene instance (never `reload_current_scene()` under gdUnit4) and instantiate a second; assert the new stalker is `DORMANT`, `chase_started` false, lit timer 0, speed 0, the door open, the chase-start counter unset, and that freeing the first instance caused no error |
+| `test_simulated_restart_is_clean` | 10.2, 10.5, 14.12, 14.14 | free the first scene instance (never `reload_current_scene()` under gdUnit4) and instantiate a second; assert the new stalker is `DORMANT`, `chase_started` false, lit timer 0, speed 0, the door open, the chase-start counter unset, the door clock unset (`_door_closed` false), and that freeing the first instance caused no error |
+| `test_door_cues_in_audio_manager` | 15.17, 14.30 | `CUES` has `door_close` and `door_bang` with the bus `SFX` and the two `res://lost_souls/audio/` paths; `play_door_close` and `play_door_bang` on a live `AudioStreamPlayer3D` raise `play_count` of their slot to 1; with `MAX_POSITIONAL_PLAYERS` cached emitters playing the call plays nothing; a freed instance passed to either method raises no error (this is why the parameter is `Variant`); the `.ogg.import` files have `loop=false` |
 | `test_spawn_markers_layout` | 4.7, 4.11, 4.12, 14.19 | group `stalker_spawn` has 5 markers, all at `y = 0, z = 0`; 2 are in Corridor B (27-47) and 3 in Corridor C (57-82); group `stalker_first_spawn` has exactly 1 marker, `Spawn_B1` at x 29 |
 | `test_relocation_sweep_on_route` | 4.19, 4.20, 14.19 | sweep the player's x from 44 to 90 in whole metres on the centreline: at least one marker is eligible (no fallback); for whole x below 44 `choose_relocation` returns the `Spawn_B1` index |
 | `test_fog_far_within_spawn_distance` | 5.7, 14.20 | the Day 1 scene's `PS1Settings.fog_far` is at most `StalkerLogic.SPAWN_MIN_DISTANCE_M` |
@@ -1538,8 +1687,9 @@ Every existing test that triggered the ending by emitting `body_entered` on the 
 | File and test | Today | After the change |
 | --- | --- | --- |
 | `test_day1_smoke.gd`: `test_exit_without_clue_does_not_end` | emits `body_entered` on the exit zone without the clue, asserts the ending did not start | moves the Player to (86, 0.9, 0), leaves the clue unfound, calls `close_exit_door()`, asserts it returns false, `is_ended()` is false, the door is open, and the Player is not disabled. It may also emit the exit zone `body_entered` to assert that the nudge shows and nothing ends |
-| `test_day1_smoke.gd`: `test_exit_with_clue_ends_once` | marks the clue, emits `body_entered`, asserts the ending, the disabled Player, the visible mouse, and idempotence | marks the clue, moves the Player to (86, 0.9, 0), calls `close_exit_door()`, asserts it returns true and the same ending outcomes, then asserts a second call returns false and the state stays ended |
-| `test_audio_smoke.gd`: helper `_trigger_ending` (called by `test_scene_ending_fades_buses_over_hud_constant`, `test_scene_ending_then_simulated_restart`, `test_scene_restart_mid_fade_is_not_silent`) | marks the clue and emits `body_entered` on `exit_zone` with the Player | marks the clue, moves the Player to (86, 0.9, 0), and calls `scene.call("close_exit_door")`; the three tests keep their assertions unchanged |
+| `test_day1_smoke.gd`: `test_exit_with_clue_ends_once` | marks the clue, emits `body_entered`, asserts the ending, the disabled Player, the visible mouse, and idempotence | marks the clue, moves the Player to (86, 0.9, 0), calls `close_exit_door()` (returns true), calls `advance_door_sequence(DOOR_ENDING_DELAY_S)` with `scene.set_process(false)`, asserts the same ending outcomes, then asserts a second call returns false and the state stays ended |
+| `test_audio_smoke.gd`: helper `_trigger_ending` (called by `test_scene_ending_fades_buses_over_hud_constant`, `test_scene_ending_then_simulated_restart`, `test_scene_restart_mid_fade_is_not_silent`) | marks the clue and emits `body_entered` on `exit_zone` with the Player | marks the clue, moves the Player to (86, 0.9, 0), calls `scene.call("close_exit_door")`, then calls `advance_door_sequence(DOOR_ENDING_DELAY_S)` (with `AudioManager.set_process(false)` and `scene.set_process(false)`), so `begin_ending_fade` has started; the three tests keep their assertions unchanged. The `door_close` and `door_bang` cues play on the way. `REAL_SLOTS` and `_total_plays()` in that file cover only the four original slots ("the four shipped cue slots"), so they ignore the door slots and need no change |
+| `test_audio_smoke.gd`: `REAL_SLOTS` tests (`test_real_slots_resolve_without_warning`, `test_scene_plays_all_four_real_slots`) | the four original slots, `_warned.size()` equal to 0 after a Day 1 run without a door close | unchanged. The door slots are covered by `test_door_cues_in_audio_manager`, and no existing test closes the door and then asserts `_warned.size()` is 0 |
 | `test_day1_smoke.gd`: `test_interact_action_marks_clue` | presses `interact` near the clue | unchanged. The press path now also calls `check_catch()` on the dormant stalker, which does nothing |
 | `test_game_state_logic.gd`: `test_can_end_truth_table` | four-case truth table of `can_end` | unchanged. `can_end` keeps its behaviour and now selects the nudge text |
 | `test_audio_smoke.gd`: Atrium demo and emitter-count tests | emit `body_entered` on `atrium_trigger` | unchanged. They do not touch the exit zone |
@@ -1553,8 +1703,8 @@ New tests added for this change: `test_exit_zone_only_nudges` (the exit zone no 
 | Property test (seed 42, 500+ iterations) | 1-4 (pure rules), 6.4-6.6, 7.2-7.9, 8.1-8.7, 9.1-9.2, 15.8, 3.9-3.11 (steering) | `test_stalker_logic.gd` |
 | Truth table (exhaustive) | 8.1-8.7 (25 pairs), 15.8 (`can_close_door`), `is_lit`/`is_caught` edge cases | `test_stalker_logic.gd` |
 | Example test (deliberately not a property) | 14.18 (beam-rejection with a lowered `min_distance`), 14.21, 6.6, 6.7 (boundaries), 1.16 (constants) | `test_stalker_logic.gd` |
-| Headless smoke test | 5, 6, 8.8-8.11, 9.3-9.13, 10, 11.2-11.4, 11.7, 11.9-11.10, 13, 15, 16, 4.7-4.20, 5.7 | `test_stalker_smoke.gd`, `test_day1_smoke.gd`, `test_audio_smoke.gd` |
-| User's eye-and-ear check | 5.4, 5.5, 12 (silhouette, PS1 warp), 11.1, 11.5, 11.6, 11.11 (footstep audibility; the 0.40 s cadence at 4.0 m/s is already approved by the user), whether the stalker is seen at the door | manual, noted in [Audio integration](#audio-integration) |
+| Headless smoke test | 5, 6, 8.8-8.11, 9.3-9.13, 10, 11.2-11.4, 11.7, 11.9-11.10, 13, 15 (including the Door_Timeline 15.17-15.21 and the clearance 15.8), 16, 4.7-4.20, 5.7 | `test_stalker_smoke.gd`, `test_day1_smoke.gd`, `test_audio_smoke.gd` |
+| User's eye-and-ear check | 5.4, 5.5, 12 (silhouette, PS1 warp), 11.1, 11.5, 11.6, 11.11 (footstep audibility; the 0.40 s cadence at 4.0 m/s is already approved by the user), whether the stalker is seen at the door, the final door close (0 dB start) and bang (+6 dB start) levels, and whether the bang's echo fades with the screen (15.17 to 15.19, Requirement 14.15) | manual, noted in [Audio integration](#audio-integration) |
 | Playtest and tuning | 7.1, 7.6, 7.11, 9.5 (chase speed, escape chance, catch radius, fade length), 15.6 (door reach), the [Tuning notes](#tuning-notes-arithmetic-not-playtest-evidence) | manual |
 | Unverified by this spec | web export behaviour | out of scope, noted in requirements |
 
@@ -1562,12 +1712,12 @@ New tests added for this change: `test_exit_zone_only_nudges` (the exit zone no 
 
 - **Addon independence.** No file under `game/addons/ps1_resurrect/` is created or edited; the stalker's material is a plain `ShaderMaterial` resource referencing the addon's shader, the same pattern `day1_level.tscn` already uses.
 - **Autoloads.** Still exactly `GameState` and `AudioManager`; the stalker, the door, and the HUD overlay add no autoload.
-- **Signals between nodes.** `Stalker.caught` and `Stalker.relocated` toward `Day1Scene`; `ExitDoor.closed` toward `Day1Scene`. `Day1Scene.restart_requested` is new and lets smoke tests observe the restart without calling `reload_current_scene()`. The chase start is a direct call from the scene that owns the countdown, so there is no polling of `GameState`.
+- **Signals between nodes.** `Stalker.caught` and `Stalker.relocated` toward `Day1Scene`; `ExitDoor.closed` is emitted for observers and the visual (no listener in the scene, because the sounds are clock-driven). `Day1Scene.restart_requested` is new and lets smoke tests observe the restart without calling `reload_current_scene()`. The chase start is a direct call from the scene that owns the countdown, so there is no polling of `GameState`.
 - **Functions under 40 lines.** Every `StalkerLogic`, `Stalker`, and `ExitDoor` function listed above is under 40 lines (most under 20); `Day1Scene`'s new and edited methods are each a handful of lines.
 - **Input Map.** No new Input Map action; the door uses the existing `interact` action and the stalker reads no key.
 - **`@onready` / no `get_node` in `_process`.** `Stalker` caches all cross-scene references through `bind()`, called once from `Day1Scene`; `_process`/`tick` only call cached fields and `StalkerLogic`. `ExitDoor._slab` and `Day1Hud._catch_screen` use `@onready`. `Day1Scene` finds the door once in `_resolve_nodes`.
 - **Underscore-prefixed private members.** All internal `Stalker`, `ExitDoor`, `Day1Scene`, and `Day1Hud` fields and helper methods added by this spec follow the existing convention.
-- **`delta`-driven timers.** `_lit_timer`, `_reappear_left`, and `_first_close_elapsed` all advance by the `delta` passed into `tick`/`_process`, never a real-time clock. The door tween and the restart tween are engine tweens owned by their nodes.
+- **`delta`-driven timers.** `_lit_timer`, `_reappear_left`, and `_first_close_elapsed` all advance by the `delta` passed into `tick`/`_process`, never a real-time clock. The door clock, `_door_clock`, also advances only by `delta` and drives the close sound, the bang sound, and the Ending with no `SceneTreeTimer`. The slab tween and the restart tween are engine tweens owned by their nodes and drive no sound.
 - **Naming.** `stalker_logic.gd`, `stalker.gd`, `stalker.tscn` under `game/lost_souls/enemy/` (snake_case files, new folder consistent with `structure.md`'s `enemy/` entry); `exit_door.gd` under `game/lost_souls/level/`; node names `Stalker` and `ExitDoor` (PascalCase, match `class_name`).
 
 ## Requirements Coverage
@@ -1586,7 +1736,7 @@ New tests added for this change: `test_exit_zone_only_nudges` (the exit zone no 
 | 10 (ending interaction, clean restart) | `end_chase`, `next_state` absorbing `CAUGHT`/`ENDED`; `test_ending_despawns_stalker`, `test_simulated_restart_is_clean` |
 | 11 (footsteps, Atrium demo) | `_update_audio`, `_follow_placeholder`; Audio integration section (settled cadence of 0.40 s at 4.0 m/s); `test_footsteps_before_catch`; `test_existing_audio_smoke_suite_still_passes` |
 | 12 (stalker form) | `stalker.tscn` mesh table, material, shadow/light rules |
-| 13 (scene wiring, constraints) | `_bind_stalker`, guard edits in `Day1Scene`, level edits; Steering compliance notes |
+| 13 (scene wiring, constraints, door assets) | `_bind_stalker`, guard edits in `Day1Scene`, level edits, the one `audio_manager.gd` addition, the two CC0 sounds with `loop=false` imports, `CREDITS.md` rows (already written); Steering compliance notes |
 | 14 (verification) | Testing Strategy section in full, including the verification map by kind |
-| 15 (exit door) | `can_close_door`, `ExitDoor`, `_try_close_door`, `close_exit_door`, HUD text parameters; Property 19; the door truth table; `test_door_close_rules`, `test_door_and_catch_same_frame_resolves_to_catch`, `test_door_interact_press_closes_it`, `test_exit_zone_only_nudges` |
+| 15 (exit door) | `can_close_door` with `DOOR_CLEARANCE_M`, `ExitDoor` with `CloseEmitter` and `BangEmitter`, `_try_close_door`, `close_exit_door`, `advance_door_sequence` (door clock constants `DOOR_CLOSE_S`, `DOOR_BANG_DELAY_S`, `DOOR_ENDING_DELAY_S`), [AudioManager door addition](#audiomanager-door-addition), HUD text parameters; Property 19; the 96-case door truth table; `test_door_close_rules`, `test_door_clearance_in_scene`, `test_door_timeline_order_and_timing`, `test_no_catch_during_door_wait`, `test_free_scene_during_door_wait`, `test_door_missing_files_still_ends_on_time`, `test_door_cues_in_audio_manager`, `test_door_and_catch_same_frame_resolves_to_catch`, `test_door_interact_press_closes_it`, `test_exit_zone_only_nudges` |
 | 16 (existing tests follow the new trigger) | the table of changed tests in [Existing tests that change](#existing-tests-that-change-requirement-16) |
