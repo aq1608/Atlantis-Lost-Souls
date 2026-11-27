@@ -37,7 +37,8 @@ The order follows the design so a beginner can confirm progress one small step a
 1. Build the **pure logic** first: `StalkerLogic` with its 18 constants and every function, in three
    sequential edits to one file, with no scene and no autoload.
 2. Prove it with `test_stalker_logic.gd` (property tests at seed 42 with 500+ iterations, the 96-case
-   `can_close_door` table, the 25-pair `next_state` table, the beam-check example, behind-only
+   `can_close_door` table, the 25-pair 
+ext_state` table, the beam-check example, behind-only
    relocation, first-spawn fallback, `chase_target` clamp), then checkpoint with the baseline of 116
    tests still passing.
 3. Build the **door script** and the **level nodes** (spawn markers, `ExitDoor`), the **Stalker node**
@@ -133,8 +134,8 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
 
 ## Tasks
 
-- [ ] 1. Create the pure StalkerLogic module (Req 1 to 4, 6 to 9, 15.8), three sequential edits to ONE file
-  - [ ] 1.1 Declarations, constants, `is_lit`, `advance_lit_timer`, `should_relocate`, `step_toward`, `is_caught`
+- [x] 1. Create the pure StalkerLogic module (Req 1 to 4, 6 to 9, 15.8), three sequential edits to ONE file
+  - [x] 1.1 Declarations, constants, `is_lit`, `advance_lit_timer`, `should_relocate`, `step_toward`, `is_caught`
     - Create `game/lost_souls/enemy/stalker_logic.gd` (the `enemy/` folder already exists, create it only
       if missing) with `class_name StalkerLogic`, `extends RefCounted`, the two enums `State` (DORMANT,
       CHASING, RELOCATING, CAUGHT, ENDED) and `Event` (CHASE_TRIGGERED, LIT_LIMIT_REACHED,
@@ -153,7 +154,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - Do not add any function that refers to one defined in 1.2 or 1.3. Lint after writing.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.13, 1.14, 1.16, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 7.2, 7.3, 7.4, 7.5, 9.1, 9.2_
     - _Design: StalkerLogic pure module, is_lit, advance_lit_timer and should_relocate, step_toward, is_caught_
-  - [ ] 1.2 Add `choose_relocation`, `_is_eligible`, `_farthest_west`, `choose_first_spawn`, `_flat_distance`, `chase_target`
+  - [x] 1.2 Add `choose_relocation`, `_is_eligible`, `_farthest_west`, `choose_first_spawn`, `_flat_distance`, `chase_target`
     - Edit the same file (after 1.1). `choose_relocation(candidates: Array[Vector3], cam_pos, cam_forward,
       min_distance, beam_range, beam_half_angle_deg, roll) -> int`: empty gives -1; eligible means
       candidate x strictly less than `cam_pos.x`, horizontal distance at least `min_distance`, and outside
@@ -170,7 +171,8 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - Lint after writing.
     - _Requirements: 1.7, 1.8, 1.9, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.14, 4.15, 4.16, 4.17, 4.18, 7.7, 7.8, 7.9_
     - _Design: choose_relocation, choose_first_spawn, chase_target, Spawn markers and why a straight line is safe_
-  - [ ] 1.3 Add `has_left_crew_room`, `should_start_chase`, `can_close_door`, `next_state`
+  - [x] 1.3 Add `has_left_crew_room`, `should_start_chase`, `can_close_door`, 
+ext_state`
     - Edit the same file (after 1.2). `has_left_crew_room(clue_found, player_x)`: false without the clue,
       otherwise `player_x < 47` or `player_x > 57` (47 and 57 are inside). `should_start_chase(
       first_close_elapsed, left_crew_room, already_started)`: already started is false; left the room is
@@ -178,7 +180,8 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - `can_close_door(clue_found, player_x, door_x, stalker_caught, targetable, door_closed, ended)`: true
       only when the clue is found, the door is aimed at, the stalker has not caught, the door is not
       closed, the ending has not fired, and `player_x > door_x + DOOR_CLEARANCE_M` (strictly greater).
-    - `next_state(state, event) -> int`: the 25-pair table from the design. `CAUGHT` and `ENDED` are
+    - 
+ext_state(state, event) -> int`: the 25-pair table from the design. `CAUGHT` and `ENDED` are
       absorbing (including `CAUGHT` with `ENDING_STARTED`); `ENDING_STARTED` sends every other state to
       `ENDED`; DORMANT + CHASE_TRIGGERED is CHASING; CHASING + LIT_LIMIT_REACHED is RELOCATING; CHASING +
       CAUGHT_PLAYER is CAUGHT; RELOCATING + REAPPEAR_ELAPSED is CHASING; an out-of-range state returns
@@ -187,8 +190,8 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 1.10, 1.11, 1.12, 6.4, 6.5, 6.6, 6.7, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 15.8_
     - _Design: Chase start and door rules, next_state, Transition table_
 
-- [ ] 2. Write the StalkerLogic gdUnit4 suite (Req 14.1 to 14.8, 14.18, 14.21 to 14.23), three sequential edits to ONE file
-  - [ ] 2.1 Lit, timer, step and catch: properties 1 to 11 and their edge-case tables
+- [x] 2. Write the StalkerLogic gdUnit4 suite (Req 14.1 to 14.8, 14.18, 14.21 to 14.23), three sequential edits to ONE file
+  - [x] 2.1 Lit, timer, step and catch: properties 1 to 11 and their edge-case tables
     - Create `game/tests/test_stalker_logic.gd` extending `GdUnitTestSuite`, with `FUZZER_SEED := 42` and
       `FUZZER_ITERATIONS := 500` at the top, mirroring `test_audio_logic.gd`. One test per property, each
       tagged `# Feature: stalker-enemy, Property N: <text>`. Assert relations, never repeat the
@@ -204,7 +207,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       distance), and `test_named_constants` (the 18 values).
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.7, 14.8, 1.16_
     - _Design: Correctness Properties 1 to 11, test_stalker_logic.gd table_
-  - [ ] 2.2 Relocation and first spawn: properties 12 to 14, 16, 17 and the examples
+  - [x] 2.2 Relocation and first spawn: properties 12 to 14, 16, 17 and the examples
     - Append to the same file. Properties 12 (**relocation chooses only eligible candidates behind the
       player**: asserts only the behind and 15 m halves, never the beam rejecting), 13 (deterministic,
       empty gives -1, no eligible candidate gives the lowest x), 14 (ordered and monotonic in roll), 16
@@ -221,7 +224,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       index -1 gives the nearest west marker.
     - _Requirements: 14.5, 14.18, 14.21, 14.22, 4.1, 4.2, 4.3, 4.4, 4.14, 4.15, 4.16, 4.17, 4.18, 7.7, 7.8, 7.9_
     - _Design: Properties 12, 13, 14, 16, 17, Note B, test_stalker_logic.gd table_
-  - [ ] 2.3 Chase start, door rule and state table: properties 15, 18, 19 and the truth tables
+  - [x] 2.3 Chase start, door rule and state table: properties 15, 18, 19 and the truth tables
     - Append to the same file. Properties 15 (transition table total, `CAUGHT` and `ENDED` absorbing), 18
       (chase start is a latch with a 2.0 s delay), 19 (**a door close needs every precondition**, fuzzing
       the booleans and two x values).
@@ -237,15 +240,15 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 14.6, 14.23, 14.8, 6.4, 6.5, 6.6, 6.7, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 15.8_
     - _Design: Properties 15, 18, 19, test_stalker_logic.gd table_
 
-- [ ] 3. Checkpoint: StalkerLogic suite green
+- [x] 3. Checkpoint: StalkerLogic suite green
   - Run `--headless --import` once so the editor knows `StalkerLogic`, then run the whole suite headless
     (`GODOT_BIN` set, output redirected to a log in `cmd` and read with the file reader). Ensure
     `test_stalker_logic.gd` passes and the **baseline 116 tests still pass with 0 orphans**. Report the new
     total. Delete the logs and `game/reports/` with a separate `Remove-Item -Recurse -Force`. Ensure all
     tests pass, ask the user if questions arise.
 
-- [ ] 4. ExitDoor script and the level nodes (Req 4.7, 4.11, 4.12, 15.1 to 15.5, 15.18, 13.10)
-  - [ ] 4.1 Create `exit_door.gd`
+- [x] 4. ExitDoor script and the level nodes (Req 4.7, 4.11, 4.12, 15.1 to 15.5, 15.18, 13.10)
+  - [x] 4.1 Create `exit_door.gd`
     - Create `game/lost_souls/level/exit_door.gd` with `class_name ExitDoor`, `extends Node3D`, the
       `closed` signal, constants `OPEN_LIFT_M` 3.1, `CLOSED_Y` 1.5, `CLOSE_SECONDS` 0.4, fields `_closed`
       and `_tween`, `@onready var _slab: MeshInstance3D = $Slab`.
@@ -255,7 +258,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - The script adds no `CollisionObject3D` and no `Area3D`. Lint after writing.
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 7.13_
     - _Design: Exit door_
-  - [ ] 4.2 Add the five spawn markers to `day1_level.tscn`
+  - [x] 4.2 Add the five spawn markers to `day1_level.tscn`
     - Edit `game/lost_souls/level/day1_level.tscn` with precise text edits (UTF-8 no BOM, LF). Add five
       `Marker3D` nodes under the root, each at y = 0 and z = 0: `Spawn_B1` (29), `Spawn_B2` (36),
       `Spawn_C1` (62), `Spawn_C2` (70), `Spawn_C3` (78). All five are in group `stalker_spawn`. **Only
@@ -264,7 +267,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - No other node, geometry, material or light changes.
     - _Requirements: 4.7, 4.11, 4.12, 13.10, 11.2_
     - _Design: Spawn markers and why a straight line is safe, Level changes_
-  - [ ] 4.3 Add the `ExitDoor` node with `Slab`, `CloseEmitter`, `BangEmitter` to `day1_level.tscn`
+  - [x] 4.3 Add the `ExitDoor` node with `Slab`, `CloseEmitter`, `BangEmitter` to `day1_level.tscn`
     - Edit the same file (after 4.1 and 4.2). Add an ext_resource for `res://lost_souls/level/exit_door.gd`
       and a sub-resource `BoxMesh_exit_door` (`size = Vector3(0.1, 3.0, 2.2)`, `material =
       SubResource("ShaderMaterial_wall")`), and raise `load_steps` by 2.
@@ -277,8 +280,8 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 15.1, 15.2, 15.18, 13.10_
     - _Design: Exit door, Level changes_
 
-- [ ] 5. The Stalker node and scene (Req 5, 6.10, 6.13, 7, 8, 10, 11, 12)
-  - [ ] 5.1 `stalker.gd`: declarations, signals, public interface, state machine, audio hook
+- [x] 5. The Stalker node and scene (Req 5, 6.10, 6.13, 7, 8, 10, 11, 12)
+  - [x] 5.1 `stalker.gd`: declarations, signals, public interface, state machine, audio hook
     - Create `game/lost_souls/enemy/stalker.gd` with `class_name Stalker`, `extends Node3D`, signals
       `caught` and `relocated(spawn_position: Vector3)`, constants `GROUP_SPAWN`, `GROUP_FIRST_SPAWN`,
       `PARK_POSITION`, and the private fields from the design (`_state`, `_chase_started`,
@@ -298,7 +301,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       file parses and lints. The stalker connects to no `GameState` signal.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 6.10, 6.13, 6.15, 8.8, 8.9, 8.10, 8.11, 10.1, 10.4, 10.5, 10.7, 11.3, 11.4, 13.4, 13.5, 13.6_
     - _Design: Stalker node, State application_
-  - [ ] 5.2 `stalker.gd`: chasing, relocating, lit test, relocation pick
+  - [x] 5.2 `stalker.gd`: chasing, relocating, lit test, relocation pick
     - Edit the same file (after 5.1). Complete `_tick_chasing(delta)` in the design order: refs alive,
       lit test, `advance_lit_timer`, `should_relocate` (relocate wins over the catch), `chase_target`,
       `step_toward` at `CHASE_SPEED`, `_face`, `_follow_placeholder`, `check_catch()`.
@@ -311,7 +314,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - No `get_node` call anywhere, no thread, no physics body. Lint, check functions under 40 lines.
     - _Requirements: 2.7, 2.8, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 4.9, 7.1, 7.11, 7.12, 7.13, 11.2, 11.6, 10.6_
     - _Design: Chasing and relocating, Helpers, Per-frame flow_
-  - [ ] 5.3 Create `stalker.tscn`
+  - [x] 5.3 Create `stalker.tscn`
     - Create `game/lost_souls/enemy/stalker.tscn` (UTF-8 no BOM, LF). Root `Stalker` (`Node3D`, script
       `stalker.gd`, `visible = false`, position (0, -100, 0)) with a child `Body` (`Node3D`) holding six
       `MeshInstance3D` nodes from the design table: `Torso`, `Head`, `LegL`, `LegR`, `ArmL`, `ArmR` (boxes
@@ -324,8 +327,8 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 5.1, 5.5, 7.13_
     - _Design: Stalker scene_
 
-- [ ] 6. The ONE `audio_manager.gd` addition (Req 11.1, 11.11, 13.8, 15.17)
-  - [ ] 6.1 Add the `door_close` and `door_bang` cue slots and the two methods
+- [x] 6. The ONE `audio_manager.gd` addition (Req 11.1, 11.11, 13.8, 15.17)
+  - [x] 6.1 Add the `door_close` and `door_bang` cue slots and the two methods
     - Edit `game/lost_souls/audio/audio_manager.gd` **only to add**: two new entries at the end of `CUES`
       (`&"door_close"` with path `res://lost_souls/audio/door_close_01.ogg`, `&"door_bang"` with path
       `res://lost_souls/audio/door_bang_01.ogg`, both bus `BUS_SFX`, same `{path, bus}` shape) and two
@@ -340,7 +343,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       check; the files are already committed).
     - _Requirements: 15.17, 11.1, 11.11, 13.8, 13.12, 13.13_
     - _Design: AudioManager door addition_
-  - [ ] 6.2 Add the AudioManager addition tests to `test_audio_smoke.gd`
+  - [x] 6.2 Add the AudioManager addition tests to `test_audio_smoke.gd`
     - Append to the existing `game/tests/test_audio_smoke.gd` (add cases only; the `_trigger_ending`
       change comes later in task 10.2). Both new slots exist in `CUES` with bus `SFX` and the two paths;
       `play_door_close` and `play_door_bang` on a live `AudioStreamPlayer3D` raise `play_count` of their
@@ -357,14 +360,14 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 14.28, 14.30, 15.17, 15.21_
     - _Design: AudioManager door addition (cap budget), test_door_cues_in_audio_manager_
 
-- [ ] 7. HUD: catch overlay and text parameters (Req 9.5, 13.10, 15.7, 15.15)
-  - [ ] 7.1 Add the `CatchScreen` node to `day1_hud.tscn`
+- [x] 7. HUD: catch overlay and text parameters (Req 9.5, 13.10, 15.7, 15.15)
+  - [x] 7.1 Add the `CatchScreen` node to `day1_hud.tscn`
     - Edit `game/lost_souls/ui/day1_hud.tscn` with a precise text edit. Append `CatchScreen` (`ColorRect`)
       **after** `EndingScreen` so it draws on top: `visible = false`, `modulate = Color(1, 1, 1, 0)`,
       full-rect anchors, `mouse_filter = 2`, `color = Color(0, 0, 0, 1)`. No other node changes.
     - _Requirements: 9.5, 13.10_
     - _Design: Day 1 HUD changes_
-  - [ ] 7.2 Edit `day1_hud.gd`: catch methods and text parameters
+  - [x] 7.2 Edit `day1_hud.gd`: catch methods and text parameters
     - Edit `game/lost_souls/ui/day1_hud.gd` (after 7.1). Add constants `PROMPT_READ_TEXT` ("[E] Read note"),
       `PROMPT_DOOR_TEXT` ("[E] Close door"), `DOOR_NUDGE_TEXT` ("Close the door."), fields
       `_catch_started` and `_catch_tween`, `@onready var _catch_screen: ColorRect = $CatchScreen`.
@@ -377,8 +380,8 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 9.5, 13.10, 15.7, 15.15_
     - _Design: Day 1 HUD changes_
 
-- [ ] 8. Register the new classes
-  - [ ] 8.1 Import twice and confirm the new scripts compile
+- [x] 8. Register the new classes
+  - [x] 8.1 Import twice and confirm the new scripts compile
     - Run `--headless --import` **twice** (output read with the file reader) so `stalker_logic.gd`,
       `stalker.gd`, `exit_door.gd` and the new test file get `.uid` files and `Stalker`, `StalkerLogic` and
       `ExitDoor` are in the global class cache. Confirm no parse error and no "hides an autoload
@@ -390,8 +393,8 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 10.3, 13.8, 13.6_
     - _Design: Steering compliance notes_
 
-- [ ] 9. Day1Scene hooks (Req 6, 9, 10, 13, 15), five sequential edits to ONE file
-  - [ ] 9.1 Instantiate and bind the stalker and the door
+- [x] 9. Day1Scene hooks (Req 6, 9, 10, 13, 15), five sequential edits to ONE file
+  - [x] 9.1 Instantiate and bind the stalker and the door
     - Edit `game/lost_souls/level/day1_scene.gd` only. Add `const STALKER_SCENE: PackedScene =
       preload("res://lost_souls/enemy/stalker.tscn")`, `signal restart_requested`, `var auto_restart: bool
       = true`, and the fields `_stalker: Stalker`, `_door: ExitDoor`, `_caught`, `_chase_started`,
@@ -408,19 +411,21 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - Leave `_handle_interact_press`, `_run_ending`, `_capture_mouse` and `_bind_audio` unaltered. Lint.
     - _Requirements: 13.1, 13.2, 13.3, 10.5_
     - _Design: Day 1 scene hooks, Stalker binding_
-  - [ ] 9.2 The chase-start trigger
-    - Edit the same file (after 9.1). Add `notify_note_closed()` (sets `_first_close_elapsed` to 0.0 only
+  - [x] 9.2 The chase-start trigger
+    - Edit the same file (after 9.1). Add 
+otify_note_closed()` (sets `_first_close_elapsed` to 0.0 only
       while it is still below 0) and `advance_chase_start(delta)` (returns once started, ended, caught or
       door-closed; counts `_first_close_elapsed` with `maxf(delta, 0.0)`; asks `StalkerLogic.has_left_crew_room`
       and `should_start_chase`; latches `_chase_started` and calls `_stalker.start_chase()` exactly once).
     - In `_process` rename the unused `_delta` to `delta` and call `advance_chase_start(delta)` before
       `_update_interact()`; the early return for `_ended` stays. In `_update_interact`, after the existing
       `_handle_interact_press(targetable, open)` call, add the note-closed hook: if the note was open and is
-      not open now, call `notify_note_closed()`. Opening the note starts nothing, and the chase is not
+      not open now, call 
+otify_note_closed()`. Opening the note starts nothing, and the chase is not
       started from any `GameState` signal.
     - _Requirements: 6.1, 6.2, 6.3, 6.8, 6.9, 6.11, 6.12, 6.14, 6.16, 10.6_
     - _Design: Chase start, Day 1 scene hooks_
-  - [ ] 9.3 The catch handler and restart seam
+  - [x] 9.3 The catch handler and restart seam
     - Edit the same file (after 9.2). Complete `_on_stalker_caught()` (returns on `_ended`, `_caught` or
       `_door_closed`; latches `_caught`; hides the prompt and the clue; `_hud.show_catch(
       StalkerLogic.CATCH_FADE_S)`; `AudioManager.begin_ending_fade(StalkerLogic.CATCH_FADE_S)`; sets the
@@ -432,7 +437,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - **No test may call `reload_current_scene()`.** Lint.
     - _Requirements: 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.11, 9.12, 9.13_
     - _Design: Catch sequence, Stalker binding, catch, restart, and ending hooks, guard edits_
-  - [ ] 9.4 The door interaction
+  - [x] 9.4 The door interaction
     - Edit the same file (after 9.3). Add `_is_door_targetable()` (`InteractMath.is_targetable` against
       `_door.interact_point()` with the existing `max_range` and `max_angle_deg`), `_door_allows_close(
       targetable)` (calls `StalkerLogic.can_close_door` with `GameState.clue_found`, the Player x, the door
@@ -447,7 +452,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - Guard every use of `_door` and `_stalker` with `is_instance_valid`. Lint.
     - _Requirements: 15.6, 15.7, 15.8, 15.9, 15.10, 15.11, 15.12, 15.13, 9.10, 10.1_
     - _Design: Exit door sequence, The door close, Catch and door guards_
-  - [ ] 9.5 The delta-driven door timeline
+  - [x] 9.5 The delta-driven door timeline
     - Edit the same file (after 9.4). Add constants `DOOR_CLOSE_S: float = ExitDoor.CLOSE_SECONDS`,
       `DOOR_BANG_DELAY_S: float = 1.2`, `DOOR_ENDING_DELAY_S: float = 2.0`, and the public
       `advance_door_sequence(delta)`: returns before the press or after the Ending; adds `maxf(delta, 0.0)`
@@ -460,8 +465,8 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 15.11, 15.12, 15.19, 15.20, 15.21, 10.6, 13.3_
     - _Design: Day 1 scene hooks (advance_door_sequence), Door timeline_
 
-- [ ] 10. Update the existing tests that triggered the ending through `ExitZone` (Req 16)
-  - [ ] 10.1 Update `test_day1_smoke.gd`
+- [x] 10. Update the existing tests that triggered the ending through `ExitZone` (Req 16)
+  - [x] 10.1 Update `test_day1_smoke.gd`
     - Edit `game/tests/test_day1_smoke.gd`. **Update, do not delete**, these two tests:
       `test_exit_without_clue_does_not_end` (move the Player to (86, 0.9, 0) with the clue unfound, call
       `close_exit_door()`, assert it returns false, `is_ended()` is false, the door is open, the Player is
@@ -477,7 +482,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       in `after_test`. Run the file headless.
     - _Requirements: 16.1, 16.5_
     - _Design: Existing tests that change_
-  - [ ] 10.2 Update the `_trigger_ending` helper in `test_audio_smoke.gd`
+  - [x] 10.2 Update the `_trigger_ending` helper in `test_audio_smoke.gd`
     - Edit `game/tests/test_audio_smoke.gd` (after 6.2). Change the helper `_trigger_ending(scene)` to mark
       the clue, `scene.set_process(false)`, `AudioManager.set_process(false)`, move the Player to (86, 0.9,
       0), call `scene.call("close_exit_door")`, then `scene.call("advance_door_sequence",
@@ -489,13 +494,20 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - Its three dependants (`test_scene_ending_fades_buses_over_hud_constant`,
       `test_scene_ending_then_simulated_restart`, `test_scene_restart_mid_fade_is_not_silent`) **keep their
       assertions**. Do not touch the Atrium demo and emitter-count tests or `REAL_SLOTS`.
+    - Found by the 9.5 suite run: `test_scene_positional_player_cap_and_groups` (line about 443) counts EVERY
+      `AudioStreamPlayer3D` node in the Day-1 scene and asserts at most 6, which now fails (7) because the two door
+      emitters (`CloseEmitter` and `BangEmitter`) are 3D players too. The cap in `AudioManager` counts only the 4 drips and
+      the footstep emitter (`_positional_playing()`), so update that test to count only the nodes in the groups
+      `drip_emitter` and `stalker_step_emitter` (expect 4 and 1, 5 in total, below the cap) and to assert separately
+      that the scene has exactly 2 door emitters under `ExitDoor`; keep the playing-count-over-time assertion (at most
+      `MAX_POSITIONAL_PLAYERS`). Do not change `AudioManager`.
     - Run `grep` over `game/tests/` for `exit_zone` and `body_entered` to confirm no other test still ends
       the game through the zone. Run `test_audio_smoke.gd` headless.
     - _Requirements: 16.2, 16.5, 11.7_
     - _Design: Existing tests that change_
 
-- [ ] 11. Remove the ExitZone ending trigger (Req 15.14, 15.15, 15.16)
-  - [ ] 11.1 `_on_exit_zone_body_entered` only nudges; `can_end` doc comment
+- [x] 11. Remove the ExitZone ending trigger (Req 15.14, 15.15, 15.16)
+  - [x] 11.1 `_on_exit_zone_body_entered` only nudges; `can_end` doc comment
     - Edit `game/lost_souls/level/day1_scene.gd`. `_on_exit_zone_body_entered(body)` returns when `_ended`,
       `_caught`, `_door_closed` or `body != _player`; otherwise it calls
       `_hud.show_exit_nudge(Day1Hud.DOOR_NUDGE_TEXT)` when `GameStateLogic.can_end(GameState.clue_found,
@@ -507,8 +519,8 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 15.14, 15.15, 15.16, 13.11_
     - _Design: The ExitZone handler only shows a nudge_
 
-- [ ] 12. Stalker smoke tests (Req 14.9 to 14.30), seven sequential appends to ONE file
-  - [ ] 12.1 Scaffolding, dormant state, layout and fog checks
+- [x] 12. Stalker smoke tests (Req 14.9 to 14.30), seven sequential appends to ONE file
+  - [x] 12.1 Scaffolding, dormant state, layout and fog checks
     - Create `game/tests/test_stalker_smoke.gd` extending `GdUnitTestSuite`. `before_test` and `after_test`
       call `GameState.reset()` and `AudioManager.reset()` and release the `interact` action. Helpers: spawn
       the Day 1 scene, `set_process(false)` on the scene, the stalker and `AudioManager`, `seed_rng(42)`,
@@ -522,7 +534,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       below 44 returns the `Spawn_B1` index), `test_fog_far_within_spawn_distance`.
     - _Requirements: 14.9, 14.13, 14.19, 14.20, 5.1, 5.7, 4.7, 4.11, 4.12, 4.19, 4.20, 12.6_
     - _Design: test_stalker_smoke.gd table_
-  - [ ] 12.2 Chase start tests
+  - [x] 12.2 Chase start tests
     - Append to the same file. `test_note_open_starts_no_chase`, `test_first_close_starts_chase_after_delay`
       (1.9 s still DORMANT, 2.0 s CHASING, `visible` true, speed 4.0, position (29, 0, 0)),
       `test_leaving_crew_room_starts_chase_early` (x 58 and x 46; walking through 47 to 57 without the clue
@@ -532,7 +544,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `scene.notify_note_closed()`.
     - _Requirements: 14.10, 6.1, 6.2, 6.3, 6.5, 6.9, 6.10, 6.11, 4.13, 4.15, 5.4_
     - _Design: Chase start, test_stalker_smoke.gd table_
-  - [ ] 12.3 Lit relocation, speed and footsteps tests
+  - [x] 12.3 Lit relocation, speed and footsteps tests
     - Append to the same file. `test_lit_relocates_and_hides` (light turned on **through the Flashlight
       node**, stalker placed in the beam, 0.1 s ticks; hidden within `LIT_LIMIT_S` plus one frame; speed 0
       while hidden; after `REAPPEAR_DELAY_S` it reappears at a marker at least 15 m away with x below the
@@ -542,7 +554,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       one frame, `play_count(&"stalker_step")` at least 1 **before** the stalker is ticked into catch range).
     - _Requirements: 14.11, 14.17, 3.7, 3.8, 3.9, 11.6, 11.9_
     - _Design: Test note 1 (lit path), Test note 2 (footsteps before a catch)_
-  - [ ] 12.4 Catch tests
+  - [x] 12.4 Catch tests
     - Append to the same file. `test_catch_fades_and_restarts_once` (`auto_restart = false`; the chase
       started, the stalker ticked onto the player; `caught` once, Player disabled, mouse visible,
       `AudioManager.is_ending()` true, `Day1Hud.is_catch_started()` true, `restart_requested` emitted
@@ -551,7 +563,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `test_free_scene_during_catch_fade` (no restart request after freeing).
     - _Requirements: 14.12, 14.14, 9.3, 9.4, 9.8, 9.9, 9.10, 9.12, 9.13_
     - _Design: Catch sequence, test_stalker_smoke.gd table_
-  - [ ] 12.5 Door rule tests
+  - [x] 12.5 Door rule tests
     - Append to the same file. `test_door_close_rules` (Player at x 86 with the clue: true, door closed,
       stalker ENDED, Player disabled, `is_ended()` false until `advance_door_sequence(DOOR_ENDING_DELAY_S)`;
       a second close false; no clue, x 80, or after the ending: false and the door stays open),
@@ -563,7 +575,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       starts, the Ending after `DOOR_ENDING_DELAY_S`; aiming away does not close it).
     - _Requirements: 14.24, 14.29, 15.6, 15.7, 15.8, 15.9, 15.10, 15.11, 15.12, 15.13, 16.4_
     - _Design: Exit door sequence, test_stalker_smoke.gd table_
-  - [ ] 12.6 Door timeline tests
+  - [x] 12.6 Door timeline tests
     - Append to the same file. **`test_door_timeline_order_and_timing`** (scene and `AudioManager` on
       explicit steps; 0.05 s steps; record `play_count(&"door_close")`, `play_count(&"door_bang")` and
       `is_ended()` after each step: close 0 and bang 0 until the clock passes 0.4 s, close 1 after; bang 0
@@ -575,7 +587,13 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `CloseEmitter` and `BangEmitter`: no error, both counts 0, `is_ended()` true at 2.05 s).
     - _Requirements: 14.25, 14.26, 14.27, 14.28, 15.19, 15.20, 15.21_
     - _Design: Door timeline, test_stalker_smoke.gd table_
-  - [ ] 12.7 ExitZone, restart and regression tests
+  - [x] 12.7 ExitZone, restart and regression tests
+    - **First split the suite (found by 12.6).** `test_stalker_smoke.gd` reached 1080 lines and fails gdlint's
+      `max-file-lines: 1000`. Before adding anything, move the shared helpers, constants and `before_test`/`after_test` into
+      a new base script `game/tests/stalker_smoke_base.gd` (`extends GdUnitTestSuite`, no `test_` prefix so gdUnit4 does not
+      run it as a suite), make `test_stalker_smoke.gd` extend it, and move the door tests (12.5 and 12.6: the door rules
+      and the door timeline) into a second suite `game/tests/test_stalker_door_smoke.gd` that also extends the base. Keep
+      every test name, assertion and smoke-case tag unchanged; each file stays under 1000 lines and lints clean.
     - Append to the same file. `test_exit_zone_only_nudges` (emitting `body_entered` on `exit_zone` with the
       Player: "I should find out what happened first." without the clue, "Close the door." with it,
       `is_ended()` false in both; Req 16.3), `test_simulated_restart_is_clean` (free the first scene,
@@ -587,14 +605,14 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 16.3, 14.12, 14.13, 14.14, 10.2, 11.7, 11.10_
     - _Design: test_exit_zone_only_nudges, test_simulated_restart_is_clean_
 
-- [ ] 13. Checkpoint: full suite green
+- [x] 13. Checkpoint: full suite green
   - Run `--headless --import` twice, then the whole suite headless (log read with the file reader).
     Ensure the baseline 116 tests, `test_stalker_logic.gd`, `test_stalker_smoke.gd`, the updated
     `test_day1_smoke.gd` and `test_audio_smoke.gd` all pass with **0 failures and 0 orphans**. Report the new
     total. Delete the logs and `game/reports/` with a separate `Remove-Item -Recurse -Force`. Ensure all
     tests pass, ask the user if questions arise.
 
-- [ ] 14. Checkpoint: EYE-AND-EAR check (manual, user, human task) (Req 14.15)
+- [~] 14. Checkpoint: EYE-AND-EAR check (manual, user, human task) (Req 14.15)
   - **Not executed by an agent.** The user plays `day1_scene.tscn` in the editor and confirms there are
     no errors in the output panel. Check by eye and ear:
   - **The look:** the stalker's silhouette in the fog (dim at 12 to 15 m, PS1 vertex snap and affine warp
@@ -615,15 +633,16 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
   - **Web build:** still unverified by this spec.
   - Ensure all checks pass, ask the user if questions arise.
 
-- [ ] 15. Document this spec's additions
-  - [ ] 15.1 Append the stalker-enemy bullet to `docs/kiro-usage.md`
+- [x] 15. Document this spec's additions
+  - [x] 15.1 Append the stalker-enemy bullet to `docs/kiro-usage.md`
     - Append **one bullet** in the established style: Kiro (stalker-enemy spec, via spec-task-execution)
       added the one Day 1 creature: a **primitive humanoid** built from six boxes and a sphere with the
       existing `ps1_surface` material (no Blender, no `.glb`); the **door-closing escape** (the player runs
       to the exit door, turns, and closes it, then a 2.0 s timeline of close sound, bang from the other
       side and the ending); the **pure `StalkerLogic`** with its gdUnit4 property tests (seed 42, 500+
       iterations, including the steering rule "the enemy always relocates within 1 second of continuous
-      light") and exhaustive truth tables for `next_state` and `can_close_door`; the **one `audio_manager.gd`
+      light") and exhaustive truth tables for 
+ext_state` and `can_close_door`; the **one `audio_manager.gd`
       addition** (two door cue slots and two methods); the HUD catch overlay; and that the addon,
       `player.gd` and `flashlight.gd` were **consumed unchanged**.
     - Do **not** repeat the door-sound disclosure line (already written) and do **not** touch
@@ -631,7 +650,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 13.8, 13.12_
     - _Design: Steering compliance notes_
 
-- [ ] 16. Final checkpoint: everything wired and committed
+- [~] 16. Final checkpoint: everything wired and committed
   - Ensure the full suite is green with the new total and 0 orphans. Ensure every new `.gd` has its `.uid`
     file and they are tracked (`stalker_logic.gd.uid`, `stalker.gd.uid`, `exit_door.gd.uid`,
     `test_stalker_logic.gd.uid`, `test_stalker_smoke.gd.uid`). Ensure `git diff` of
