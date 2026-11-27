@@ -469,6 +469,10 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `scene.set_process(false)`, call `close_exit_door()` (true), `advance_door_sequence(DOOR_ENDING_DELAY_S
       + 0.05)`, assert the same ending outcomes as before (ended, Player disabled, mouse visible), then a
       second `close_exit_door()` returns false and the state stays ended).
+    - In this file's scene-spawn helper (the one that instantiates `day1_scene.tscn`), set
+      `scene.auto_restart = false` right after instantiating (before `add_child`), so a catch in any
+      long-running existing test can never call `reload_current_scene()` under gdUnit4 (it would reload the
+      runner).
     - `test_interact_action_marks_clue` and every other test stay unchanged. Keep `AudioManager.reset()`
       in `after_test`. Run the file headless.
     - _Requirements: 16.1, 16.5_
@@ -478,6 +482,10 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       the clue, `scene.set_process(false)`, `AudioManager.set_process(false)`, move the Player to (86, 0.9,
       0), call `scene.call("close_exit_door")`, then `scene.call("advance_door_sequence",
       DOOR_ENDING_DELAY_S + 0.05)`, so `begin_ending_fade` has started.
+    - In this file's scene-spawn helper (`_spawn_day1()`), set `scene.auto_restart = false` right after
+      instantiating (before `add_child`), so a catch in any long-running existing test can never call
+      `reload_current_scene()` under gdUnit4 (it would reload the runner). Production still restarts,
+      because `auto_restart` defaults to true.
     - Its three dependants (`test_scene_ending_fades_buses_over_hud_constant`,
       `test_scene_ending_then_simulated_restart`, `test_scene_restart_mid_fade_is_not_silent`) **keep their
       assertions**. Do not touch the Atrium demo and emitter-count tests or `REAL_SLOTS`.
