@@ -5,7 +5,8 @@ extends RefCounted
 ## so gdUnit4 can test it headless. Mirrors the player_math.gd / flashlight_math.gd pattern.
 
 
-## The ending may fire only when the clue is found AND the player is inside the exit zone.
+## Decides which exit nudge text to show: the "Close the door." nudge only when the clue is found
+## AND the player is inside the exit zone. The ending itself is triggered by the exit door.
 ## Exhaustive truth table: true only for (true, true); false for every other combination.
 static func can_end(clue_found: bool, in_exit_zone: bool) -> bool:
 	return clue_found and in_exit_zone

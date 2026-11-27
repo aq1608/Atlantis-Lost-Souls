@@ -1,7 +1,8 @@
-[gd_scene load_steps=64 format=3 uid="uid://bday1level00blk"]
+[gd_scene load_steps=66 format=3 uid="uid://bday1level00blk"]
 
 [ext_resource type="Shader" path="res://addons/ps1_resurrect/shaders/ps1_surface.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" uid="uid://8xhn0xx0kvrv" path="res://lost_souls/level/gray_box_albedo.png" id="2_albedo"]
+[ext_resource type="Script" path="res://lost_souls/level/exit_door.gd" id="3_exit_door"]
 
 [sub_resource type="Environment" id="Environment_route"]
 background_mode = 3
@@ -319,6 +320,13 @@ subdivide_depth = 1
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_exit"]
 size = Vector3(8, 3, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exit_door"]
+material = SubResource("ShaderMaterial_wall")
+size = Vector3(0.3, 3.0, 2.2)
+subdivide_width = 1
+subdivide_height = 6
+subdivide_depth = 3
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_atrium"]
 size = Vector3(2, 3, 2.4)
@@ -1039,3 +1047,40 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.0, 2.7, 0.8)
 unit_size = 2.0
 max_distance = 14.0
 bus = &"Ambience"
+
+[node name="Spawn_B1" type="Marker3D" parent="." groups=["stalker_spawn", "stalker_first_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.0, 0.0, 0.0)
+
+[node name="Spawn_B2" type="Marker3D" parent="." groups=["stalker_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.0, 0.0, 0.0)
+
+[node name="Spawn_C1" type="Marker3D" parent="." groups=["stalker_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.0, 0.0, 0.0)
+
+[node name="Spawn_C2" type="Marker3D" parent="." groups=["stalker_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.0, 0.0, 0.0)
+
+[node name="Spawn_C3" type="Marker3D" parent="." groups=["stalker_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.0, 0.0, 0.0)
+
+[node name="ExitDoor" type="Node3D" parent="." groups=["exit_door"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.0, 0.0, 0.0)
+script = ExtResource("3_exit_door")
+
+[node name="Slab" type="MeshInstance3D" parent="ExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 4.6, 0.0)
+mesh = SubResource("BoxMesh_exit_door")
+
+[node name="CloseEmitter" type="AudioStreamPlayer3D" parent="ExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.5, 0.0)
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 40.0
+bus = &"SFX"
+
+[node name="BangEmitter" type="AudioStreamPlayer3D" parent="ExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.5, 0.0)
+volume_db = 6.0
+unit_size = 6.0
+max_distance = 40.0
+bus = &"SFX"
