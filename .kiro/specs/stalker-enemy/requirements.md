@@ -292,7 +292,7 @@ The `stalker-enemy` feature adds the one creature of Day 1 in the Kiroween 2026 
 8. IF the `stalker_step` cue is missing, THEN THE Stalker SHALL keep chasing silently with no error.
 9. WHILE the Stalker is in `CHASING`, THE Stalker_Speed SHALL equal the Chase_Speed (greater than 0), and WHILE the Stalker is in `DORMANT` (outside the Atrium demo), `RELOCATING`, `CAUGHT`, or `ENDED`, THE Stalker_Speed SHALL be 0, so that footsteps are audible before any catch can occur.
 10. WHILE the Stalker is in `DORMANT`, THE Stalker SHALL leave the Stalker_Placeholder at its level position (38, 0, 1), so that the Atrium demo plays from the same spot as before this spec.
-11. THE design SHALL list the footstep cadence at the Chase_Speed (`AudioLogic.step_interval(4.0, 1.6, 0.4, 2.0)` is 0.4 s, exactly the `STEP_MIN_S` clamp, against a 1.64 s step file) as a listening-check item for the user, and SHALL name two possible later mitigations (raise `STEP_MIN_S`, or shorten the step file) without applying them.
+11. THE footstep cadence at the Chase_Speed of 4.0 m/s is settled: `AudioLogic.step_interval(4.0, 1.6, 0.4, 2.0)` is 0.40 s per step, exactly the `STEP_MIN_S` clamp against a 1.64 s step file, so each step restarts the player and clips the previous echo tail. The user listened to this cadence and approved it, and THE spec SHALL NOT change `STEP_STRIDE_M`, `STEP_MIN_S`, `STEP_MAX_S`, or `DEMO_SPEED`, and SHALL NOT edit `audio_manager.gd` or any `.ogg` file.
 
 ### Requirement 12: Stalker form
 
@@ -345,7 +345,7 @@ The `stalker-enemy` feature adds the one creature of Day 1 in the Kiroween 2026 
 12. THE headless smoke test SHALL assert the catch path (one fade, one latch, one restart request, and the Player disabled), the ignored catch after the Ending, the ignored Door_Close after a catch, and the clean state after a restart, by freeing the scene and instantiating a new one instead of calling `reload_current_scene()`, which under gdUnit4 would reload the runner.
 13. THE smoke tests SHALL reset `GameState` and `AudioManager` in `before_test` and `after_test`, because autoload state survives between gdUnit4 tests.
 14. THE smoke tests SHALL assert that a freed Stalker causes no error in the Day1_Scene hooks.
-15. THE look of the Stalker, the sound of the footsteps (including the cadence at 4.0 m/s), the feel of the chase, and the visibility of the Stalker at the door SHALL be verified by the user's eye-and-ear check, and the web build SHALL remain unverified by this spec.
+15. THE look of the Stalker, the sound of the footsteps (the 0.40 s cadence at 4.0 m/s is already approved), the feel of the chase, and the visibility of the Stalker at the door SHALL be verified by the user's eye-and-ear check, and the web build SHALL remain unverified by this spec.
 16. THE tests SHALL live under `game/tests/` and define no symbol inside `game/addons/ps1_resurrect/`.
 17. THE headless smoke test SHALL assert that `AudioManager.get_stalker_speed()` equals the Chase_Speed whenever the Stalker is in `CHASING` and equals 0 whenever the Stalker is in `DORMANT`, `RELOCATING`, `CAUGHT`, or `ENDED`, and that at least one `stalker_step` was played before a catch fires; the test SHALL call `AudioManager.set_process(false)` and then `AudioManager.advance(delta)` alongside each Stalker tick, because otherwise the step countdown does not run under the test runner.
 18. THE test suite SHALL include an example test of `choose_relocation` with `min_distance` smaller than `beam_range` in which a candidate that passes the distance and Behind tests but lies inside the Beam is rejected.
@@ -420,7 +420,8 @@ The `stalker-enemy` feature adds the one creature of Day 1 in the Kiroween 2026 
 | 11.9 (footsteps before a catch) | A step plays before the catch | Smoke test with `AudioManager.set_process(false)` and `AudioManager.advance(delta)` per Stalker tick (Requirement 14.17, test note 2) |
 | 9 | Catch latch, fade, audio fade, restart request, Player disabled, catch ignored after the Ending, Door_Close refused after a catch, no restart after free | Headless smoke test with a freed and re-instantiated scene (Requirement 14.12) |
 | 15, 16 | Door rules, catch-versus-door exclusion, ExitZone nudge text, updated existing tests | Headless smoke tests (Requirement 14.24, 16) and the `can_close_door` truth table (Requirement 14.23) |
-| 5.4, 5.5, 12 (look), 11.1, 11.5, 11.6, 11.11 (sound) | Silhouette in fog, PS1 warp, footstep audibility, step cadence at 4.0 m/s, clipping of the echo tail | User's eye-and-ear check |
+| 5.4, 5.5, 12 (look), 11.1, 11.5, 11.6 (sound) | Silhouette in fog, PS1 warp, footstep audibility | User's eye-and-ear check |
+| 11.11 | Step cadence at 4.0 m/s (0.40 s, `STEP_MIN_S` clamp) | Approved by the user after listening; no check left |
 | 7.1, 7.6, 7.11, 9.5, 15.6 (feel) | Chase speed, whether the Stalker is seen at the door, escape chance, catch radius, fade length, reach of the door prompt | Playtest and tuning by the user |
 | Web build | Single-threaded web behaviour | Unverified by this spec |
 
@@ -437,7 +438,7 @@ The former open decisions are closed. "User" marks a decision the user made, "De
 7. **Atrium demo (Design):** it keeps playing from the Stalker_Placeholder's dormant spot (38, 0, 1), because a dormant Stalker never moves the Stalker_Placeholder. See Requirement 11.10.
 8. **Catch_Fade length and audio (User):** 1.0 s in `StalkerLogic.CATCH_FADE_S`, with `AudioManager.begin_ending_fade` called with the same value. See Requirements 9.5 and 9.12.
 9. **Chase speed 4.0 m/s (User):** at 3.0 m/s a walking Player reached the door with the Stalker about 23 m back, inside the 15 m fog, so it was never seen. At 4.0 m/s the gap is about 13 m and the Stalker comes out of the fog as the Player turns to close the door. A sprinting Player keeps the gap but no longer widens it. The user accepted this.
-10. **Cadence at 4.0 m/s (open listening check for the user):** `step_interval(4.0, 1.6, 0.4, 2.0)` is 0.4 s, the `STEP_MIN_S` clamp, and each step restarts the player and clips the 1.64 s file's echo tail more than at 3.0 m/s. No edit to the `.ogg` or `audio_manager.gd` is allowed here. The two possible later mitigations are raising `STEP_MIN_S` or shortening the step file. See Requirement 11.11.
+10. **Cadence at 4.0 m/s (User, approved):** `step_interval(4.0, 1.6, 0.4, 2.0)` is 0.40 s, the `STEP_MIN_S` clamp, and each step restarts the player and clips the 1.64 s file's echo tail. The user listened to it and approved it. No constant in `audio_manager.gd` and no `.ogg` changes. See Requirement 11.11.
 11. **Shadow and light interaction (Design):** no shadow and no extra light. See Requirement 12.5.
 12. **Lit_Point height and cone width (User for the cone, Design for the height):** the full `spot_angle` is the half-angle, and the Lit_Point is 1.2 m above the Stalker origin.
 13. **Difficulty note (User, simulation evidence):** a top-down simulation of the earlier values played as intended. The new values (4.0 m/s, start behind the Player) are tuned by playtest.
