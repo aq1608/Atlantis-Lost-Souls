@@ -1,0 +1,444 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Implement `InteractMath.is_targetable`": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466325
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727473690
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727960895
+      }
+    ],
+    "2.1 Implement `GameStateLogic.can_end`, `mark_clue_found`, and `default_state`": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466415
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727475183
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727962246
+      }
+    ],
+    "3.1 Write `test_interact_math.gd` — four behavioural properties + edge cases": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466458
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727972844
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794728535773
+      }
+    ],
+    "3.2 Write `test_game_state_logic.gd` — truth table, purity, determinism": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466503
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727974277
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794728536909
+      }
+    ],
+    "4. Checkpoint — pure-logic suites green headless": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466561
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794728547755
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729463823
+      }
+    ],
+    "5.1 Create `game_state.gd` — thin singleton delegating to GameStateLogic": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466596
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727975228
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794728538366
+      }
+    ],
+    "5.2 Register `GameState` as the only autoload in `project.godot`": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466638
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794728548715
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729520879
+      }
+    ],
+    "6.1 Append `interact` (physical key E) to `project.godot`": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466684
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727476495
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727963751
+      }
+    ],
+    "7.1 Block out the segmented geometry and collision": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466745
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727477489
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727964622
+      }
+    ],
+    "7.2 Build the subdivided surfaces carrying the ps1_surface material": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466785
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727976360
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794728539403
+      }
+    ],
+    "7.3 Add Route_Lighting — dim ambient plus per-segment lights": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466821
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794728549997
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729464056
+      }
+    ],
+    "7.4 Add the clue object, exit zone, and inert stalker placeholder": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466864
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729527019
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729626814
+      }
+    ],
+    "8.1 Create the HUD CanvasLayer scene above the viewport": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466914
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729633063
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729726921
+      }
+    ],
+    "8.2 Implement interact targeting + clue reveal in `day1_scene.gd`": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727466974
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729727068
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729788202
+      }
+    ],
+    "8.3 Implement the clue-gated ending and the exit nudge in `day1_scene.gd`": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727467015
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729788338
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729844454
+      }
+    ],
+    "9.1 Create `day1_scene.tscn` instancing PS1Viewport, Player, interior, and HUD": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727467060
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729844646
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729921967
+      }
+    ],
+    "9.2 Mount content under `content_root()`, reset state, apply settings, own capture": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727467104
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729922137
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794730123505
+      }
+    ],
+    "9.3 Forward mouse-look and handle capture from the top-level `_input`": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727467167
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794730123659
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794730183711
+      }
+    ],
+    "10. Checkpoint — EYE-CHECK the Day-1 scene (manual, user) (Req 1-6, 10)": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727467208
+      },
+      {
+        "executionId": "62567ff1-8aa0-4bb2-a00d-4a6916f1accd",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794734308713
+      }
+    ],
+    "11.1 Write `test_day1_smoke.gd` — load zero errors, ending gate both ways": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727467245
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794730183908
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794730283823
+      }
+    ],
+    "12.1 Disclose the additions in `docs/kiro-usage.md`": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727467288
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794730284072
+      },
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794730335953
+      }
+    ],
+    "13. Final checkpoint — pure-logic + smoke suites green and Day 1 playable through the PS1 pipeline": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727467329
+      },
+      {
+        "executionId": "62567ff1-8aa0-4bb2-a00d-4a6916f1accd",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794734314236
+      },
+      {
+        "executionId": "62567ff1-8aa0-4bb2-a00d-4a6916f1accd",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794734376151
+      }
+    ],
+    "1. Create the pure InteractMath look-at module (Req 7)": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727960955
+      }
+    ],
+    "2. Create the pure GameStateLogic progress + ending-gate module (Req 7)": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727962295
+      }
+    ],
+    "6. Add the `interact` Input Map action (Req 4.1)": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794727963792
+      }
+    ],
+    "3. Write the pure-logic gdUnit4 suites (Req 8)": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794728537025
+      }
+    ],
+    "5. Add the GameState autoload (Req 5)": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729521006
+      }
+    ],
+    "7. Build the ship-interior level (Req 1, 2, 10)": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729626876
+      }
+    ],
+    "8. Build the HUD and wire interact, clue, and the ending (Req 4, 6)": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794729844528
+      }
+    ],
+    "9. Assemble the top-level Day-1 scene (Req 3, 5.5, 11)": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794730183785
+      }
+    ],
+    "11. Headless smoke test of the level and ending-gate wiring (Req 9)": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794730283921
+      }
+    ],
+    "12. Document this spec's additions (Req traceability)": [
+      {
+        "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1794730335999
+      }
+    ]
+  }
+}

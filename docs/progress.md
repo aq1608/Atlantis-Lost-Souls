@@ -50,3 +50,78 @@
 ### Next
 - Spec 5 per the brief schedule (the stalker enemy / clue, or audio; check kiro-brief.md for the next dated item).
 - Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
+
+
+## Session 2026-11-20
+
+### Spec 5: sunken-ship-day-1 (COMPLETE)
+- First story content. Consumes the ps1_resurrect addon, the first-person-controller Player and the flashlight unchanged (no addon edits, player.gd and flashlight.gd untouched).
+- Level: ~90 m main route plus three side rooms, built from segmented subdivided meshes (CSGBox3D cannot be subdivided, so it is not used for visible surfaces) with the addon's ps1_surface material. Per-segment lights keep each mesh under the Compatibility renderer's 8-lights limit. Dim ambient (0.2) so the route is finishable with the flashlight dead while the beam still reads. Inert stalker placeholder marker only; no enemy behaviour.
+- Clue: a crew distress note in the Crew Room, read with the new interact action (E). Targeting uses the pure InteractMath.is_targetable (distance and angle, no physics raycast): range 2.0 m, 35 degrees. E opens, closes and reopens it, and the player can move while it is open. Clue text uses the Doggerland/Atlantis article as background atmosphere only (paraphrased).
+- Ending: clue-gated. Reaching the exit without the clue shows a nudge. With the clue, a "6 days remain" screen fades in once, the Player is disabled via process_mode, the cursor is released and click-to-capture is blocked. Enter restarts the scene with state reset.
+- GameState autoload (first of the two allowed): thin, with reset(), delegating rules to the pure GameStateLogic (can_end, mark_clue_found, default_state).
+- day1_player.tscn instances player.tscn and overrides the Flashlight's battery_full_seconds to 360 s so the value is present before the Flashlight's _ready copies it.
+- HUD on a CanvasLayer above PS1Viewport so clue text and the ending stay legible at native resolution instead of going through the 320x240 pipeline.
+- Tests: exhaustive 4-case truth table for can_end; four behavioural properties for is_targetable (seed 42, 500 iterations: ahead and in range, behind, beyond range, rotation invariance); mark_clue_found purity; headless smoke test (clean load, battery override, no-clue exit, ending fires once and stops input, real interact press). Suite is 69 tests, 0 failures, 0 orphans.
+- Bugs caught while executing: (1) class_name GameState clashed with the autoload name ("hides an autoload singleton") and the script did not compile, so the class_name was removed and design.md/tasks.md corrected; (2) the SpawnPoint faced -X (measured), toward the start wall, so its transform was fixed and the yaw is now computed from the spawn's forward vector; (3) the scene used window-focus notifications instead of the application-focus ones fp_scene uses, which matters for the web build.
+- Eye-check passed (user): spawn faces +X; no light popping on the flashlight-off walk (max 0.6-point step); clue prompt in at 1.95 m and 33 degrees, out at 2.1 m and 37 degrees; no snags from spawn to exit (32.9 s); ending fires once with a 3 s fade; keys 1-6 toggle and restore. The clue note was nearly invisible, so it now has a pale paper material and a small warm lamp above it.
+- Committed in four commits (pure logic + tests, autoload + input, level/scene/HUD/smoke test, spec + docs).
+
+### Known gaps and decisions for later
+- Route brightness averages 4-7% with the flashlight off. If it is too dark on a laptop screen, raise ambient_light_energy in day1_level.tscn from 0.2 toward 0.3 and lower the corridor omni energy a little so the beam still reads.
+- Side rooms are empty, so a first run takes roughly 2-4 minutes, short of the 5-10 minute target. Needs content (props, a second reason to explore) or a longer route; that is a level-content decision, not a code bug.
+- The ending screen has no restart hint label; Enter restarts but nothing tells the player.
+
+### Next
+- Spec 6: audio-atmosphere (23-25 Nov): ambience, dripping water, footsteps per surface type. The Player already emits a footstep signal; this spec adds the second allowed autoload, AudioManager.
+- Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
+
+## Session 2026-11-23
+
+### Spec 6: audio-atmosphere (BUILT, listening check and web check still open)
+- Design decision: the player is a ghost (product.md), so the player makes no footsteps and per-surface footsteps were dropped. The stalker's footsteps are the only footsteps in the game, played as a 3D positional sound. The flashlight is called the "soul-light" or "lantern" in player-facing text; code names are unchanged.
+- AudioManager is the second and last autoload (no class_name, which would clash with the autoload name). It is idle until the Day-1 scene calls reset() then start(), owns all timers, has four cue slots, buses Ambience and SFX with no bus effects (web Sample playback does not support them), ResourceLoader.exists() before load(), a cap of 6 positional players, and fades Ambience and SFX (not Master) over Day1Hud.ENDING_FADE_SECONDS at the ending.
+- Pure AudioLogic (next_interval, step_interval) with gdUnit4 property tests (seed 42, 500 iterations) and truth tables. Smoke suite test_audio_smoke.gd (31 cases) includes a simulated restart that frees and re-instantiates the Day-1 scene, because reload_current_scene() would reload the gdUnit4 runner.
+- Four real CC0 sounds are in game/lost_souls/audio/ with effects baked in offline, credited per file in CREDITS.md. The ambience has loop=true in its .ogg.import file; the other three have loop=false. The four .ogg.import files are committed with the .uid files.
+- Suite is 114 tests, 0 failures, 0 orphans.
+- Bug caught by the checkpoint: reset() crashed after the Day-1 scene was freed (the Enter-restart path) because a freed emitter was passed to a typed Object parameter. The emitter caches and the liveness check are now untyped.
+
+### Not verified (do not treat as passed)
+- Web build: no export_presets.cfg exists and no web export templates are installed, so the browser behaviour is untested. Still open: whether Sample playback pans 3D sound in the browser (fallback: stream playback on the five 3D emitters), and whether audio starts after the first click.
+- Listening check (Task 10): not done yet. Level estimates only, not heard: measured over 0.3 s the loudest moments are stalker step -15 dB, ambience -17 dB, hull groan -16.5 dB, drip -21 dB. The stalker emitter is about 22 m from the Atrium trigger; with unit_size 6 the steps are estimated at about -11 dB there, which may sit under the ambience. If too quiet, raise StalkerStepEmitter unit_size (about 12) or move it closer to the Atrium. If they startle, lower its volume_db. Never edit the .ogg, because the effects are baked in.
+- Drips: the Atrium is deliberately the quietest area (nearest drip about 10 m from its centre). Noted in design.md so it is not filed as a bug.
+
+### Later
+- reset() sets Master back to the default, so the future volume slider in the quirk-toggle menu must re-apply the player's saved level after every restart (or Requirement 2.6 must change).
+
+### Next
+- Do the listening check, then run the final checkpoint (Task 12).
+- Spec 7: stalker-enemy (25-28 Nov). It reuses the AudioManager footstep cadence (set_stalker_speed) and the StalkerStepEmitter.
+- Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
+
+### Audio blocker found by the recorded mix check (fixed in code, not yet re-measured)
+- Blocker: every AudioStreamPlayer3D was silent in Day 1 (drips and stalker steps about -93 dB). The scene renders inside PS1Viewport SubViewportA, and a SubViewport has audio_listener_enable_3d off by default, so no 3D listener existed. The 114 tests passed because they only check playing and play_count, not what reaches the mix.
+- Fix: day1_scene.gd now sets audio_listener_enable_3d on content_root() after mounting (game-side, so the addon stays unchanged). Smoke case 20 asserts the setting and that a current Camera3D exists. Suite is 115 tests, 0 failures. The new test does not measure audible output; the recorded mix check has to be re-run to confirm the -93 dB result is gone.
+- Measured with the listener on (ambience muted, loudest 0.3 s): ambience bed about -19 dB, drip 3.6 m away -36 dB, stalker step from the Atrium -36 dB at unit_size 6 and -28 dB at unit_size 15. Both sit 10 to 17 dB under the ambience. Confirmed fine: 6 steps 1.33 s apart and once per run; groans at 21 s and 63 s in a 100 s run, about 4 dB over the ambience; no measurable seam at the 80.6 s loop point.
+- Suggested starting point, NOT applied (waiting for the headphone check): stalker unit_size 15 plus volume_db +4, drip unit_size 4.
+- Still open: headphone check for panning and final levels; web build (no export preset or templates yet).
+
+### Audio tuning from the headphone check (applied, needs a second listen)
+- User headphone check agreed with the recorded measurements: the stalker steps were too quiet and the hull groan too loud. No complaints about the drips, the loop seam or the groan timing.
+- Groan: GroanPlayer volume_db is now -10.0 (constant GROAN_VOLUME_DB in audio_manager.gd). Measured before: about 20 dB(A) over the ambience, peaking at -1.3 dBFS. The SFX bus is untouched because the stalker steps share it.
+- Steps: StalkerStepEmitter volume_db is now 6.0 in day1_level.tscn, with unit_size kept at 6 and max_distance 40. Measured before: about level with the ambience from the Atrium. This replaces the earlier suggestion of unit_size 15 plus volume_db +4 for the stalker; drip unit_size stays 2.
+- Smoke case 21 asserts the groan player level and the stalker emitter's volume_db and unit_size. Suite is 116 tests, 0 failures.
+- Still open: a second listen after this change, then the final checkpoint (Task 12); web build unverified.
+
+### Second listen (user, headphones)
+- Groan accepted: GroanPlayer stays at -10 dB (GROAN_VOLUME_DB).
+- Stalker steps were still too quiet: only one or two of the six were heard, because the early, distant steps were lost under the ambience. StalkerStepEmitter volume_db raised from 6.0 to 12.0 (unit_size kept at 6, max_distance 40). The change is linear, so the Atrium step should land around -30.5 dB(A): about 11 dB over the ambience and still under the groan (about -27). This is an estimate from the earlier recording, not a new measurement.
+- Two-hit "ti-tak" step is in (committed earlier). Note: the file is 1.64 s but steps come every 1.33 s, so each step restarts the player and cuts the previous echo tail; listen for an abrupt cut.
+- Smoke case 21 expects volume_db 12.0. Suite is 116 tests, 0 failures.
+- Next: a third listen for the steps only (can you now hear all six?). Then Task 12 (final checkpoint). Web build still unverified.
+
+### Audio sign-off (user, third listen)
+- Stalker steps are fine at StalkerStepEmitter volume_db 12.0 (unit_size 6, max_distance 40). The groan was accepted on the second listen and stays at -10 dB. The audio is signed off by the user.
+- Recorded check (Godot Movie Maker, commit bb49ec3): the six steps are each about -30.8 dB(A) against -41.6 for the ambience, with a peak of -9.4 dBFS. All 116 tests pass.
+- Still not verified: the web build (no export preset or templates yet): 3D panning in the browser and audio starting after the first click.
+- Later: reset() sets Master back to the default, so the quirk-toggle menu's volume slider must re-apply the player's saved level after every restart.
