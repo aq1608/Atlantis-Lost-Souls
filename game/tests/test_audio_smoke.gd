@@ -18,11 +18,20 @@ const REAL_SLOTS: Array[StringName] = [
 ## A path that never exists, used for the missing-file path.
 const MISSING_PATH: String = "res://lost_souls/audio/__missing__.ogg"
 
+## A path that never exists, used for the door missing-file case.
+const MISSING_DOOR_PATH: String = "res://lost_souls/audio/__missing_door__.ogg"
+
 ## Slice used when driving time in small steps.
 const STEP_S: float = 0.1
 
 ## The Day 1 scene used by the scene-based cases.
 const DAY1_SCENE_PATH: String = "res://lost_souls/level/day1_scene.tscn"
+
+## Seconds after the door press when the scene starts the ending (mirrors the scene constant).
+const DOOR_ENDING_DELAY_S: float = 2.0
+
+## A spot in the corridor beyond the exit door (x 82), where the door may close.
+const BEYOND_DOOR_POSITION: Vector3 = Vector3(86.0, 0.9, 0.0)
 
 
 func before_test() -> void:
@@ -343,6 +352,7 @@ func test_master_volume_clamps() -> void:
 func _spawn_day1() -> Control:
 	var packed: PackedScene = load(DAY1_SCENE_PATH) as PackedScene
 	var scene: Control = auto_free(packed.instantiate()) as Control
+	scene.set("auto_restart", false)  # a catch must never reload the gdUnit4 runner
 	add_child(scene)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -359,10 +369,15 @@ func _zone(group: StringName) -> Area3D:
 	return get_tree().get_first_node_in_group(group) as Area3D
 
 
-## Marks the clue and walks the Player into the exit zone (starts the ending).
+## Marks the clue, puts the Player beyond the door, closes it and runs the door timeline to its
+## end, so the ending (and AudioManager.begin_ending_fade) has started.
 func _trigger_ending(scene: Node) -> void:
 	GameState.mark_clue_found()
-	_zone(&"exit_zone").body_entered.emit(_player_of(scene))
+	scene.set_process(false)
+	AudioManager.set_process(false)
+	_player_of(scene).global_position = BEYOND_DOOR_POSITION
+	scene.call("close_exit_door")
+	scene.call("advance_door_sequence", DOOR_ENDING_DELAY_S + 0.05)
 
 
 ## Counts AudioStreamPlayer3D nodes below a node by walking the tree.
@@ -437,9 +452,16 @@ func test_scene_drips_within_max_interval() -> void:
 # Feature: audio-atmosphere, Smoke case 9 (scene): Positional player cap and group sizes
 func test_scene_positional_player_cap_and_groups() -> void:
 	var scene: Control = await _spawn_day1()
-	assert_int(_count_3d_players(scene)).is_less_equal(AudioManager.MAX_POSITIONAL_PLAYERS)
-	assert_int(get_tree().get_nodes_in_group(&"drip_emitter").size()).is_equal(4)
-	assert_int(get_tree().get_nodes_in_group(&"stalker_step_emitter").size()).is_equal(1)
+	var drips: int = get_tree().get_nodes_in_group(&"drip_emitter").size()
+	var steps: int = get_tree().get_nodes_in_group(&"stalker_step_emitter").size()
+	assert_int(drips).is_equal(4)
+	assert_int(steps).is_equal(1)
+	assert_int(drips + steps).is_less_equal(AudioManager.MAX_POSITIONAL_PLAYERS)
+	var door: Node = scene.find_child("ExitDoor", true, false)
+	assert_object(door).is_not_null()
+	assert_int(_count_3d_players(door)).is_equal(2)
+	assert_object(door.get_node_or_null("CloseEmitter")).is_instanceof(AudioStreamPlayer3D)
+	assert_object(door.get_node_or_null("BangEmitter")).is_instanceof(AudioStreamPlayer3D)
 	var peak: int = 0
 	var elapsed: float = 0.0
 	while elapsed < AudioManager.DRIP_MAX_S + 1.0:
@@ -613,3 +635,83 @@ func test_groan_and_stalker_levels() -> void:
 	var emitter: AudioStreamPlayer3D = nodes[0] as AudioStreamPlayer3D
 	assert_float(emitter.volume_db).is_equal(12.0)
 	assert_float(emitter.unit_size).is_equal(6.0)
+
+
+# ---------------------------------------------------------------------------
+# Door cues (stalker-enemy, Task 6.2)
+# ---------------------------------------------------------------------------
+
+
+## One throwaway door-style emitter that is not in any group; auto_free owns it.
+func _make_door_emitter() -> AudioStreamPlayer3D:
+	var emitter: AudioStreamPlayer3D = auto_free(AudioStreamPlayer3D.new())
+	add_child(emitter)
+	return emitter
+
+
+# Feature: stalker-enemy, Requirement 15.17: Both door slots resolve on the SFX bus, no warning
+func test_door_slots_resolve_without_warning_on_sfx_bus() -> void:
+	for slot: StringName in [&"door_close", &"door_bang"]:
+		var stream: AudioStream = AudioManager.resolve_stream(slot)
+		assert_object(stream).is_not_null()
+		assert_bool(AudioManager.has_warned(slot)).is_false()
+		var entry: Dictionary = AudioManager.CUES[slot]
+		assert_str(str(entry["bus"])).is_equal(str(AudioManager.BUS_SFX))
+
+
+# Feature: stalker-enemy, Requirement 15.17: Each door method plays exactly once on a live emitter
+func test_door_methods_raise_play_count_by_one() -> void:
+	var emitter: AudioStreamPlayer3D = _make_door_emitter()
+	AudioManager.play_door_close(emitter)
+	assert_int(AudioManager.play_count(&"door_close")).is_equal(1)
+	assert_int(AudioManager.play_count(&"door_bang")).is_equal(0)
+	AudioManager.play_door_bang(emitter)
+	assert_int(AudioManager.play_count(&"door_bang")).is_equal(1)
+	assert_int(AudioManager.play_count(&"door_close")).is_equal(1)
+
+
+# Feature: stalker-enemy, Requirement 15.17: A freed or null emitter does nothing
+func test_door_methods_ignore_freed_and_null_emitters() -> void:
+	var stale: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
+	add_child(stale)
+	var stale_ref: Variant = stale
+	stale.free()
+	AudioManager.play_door_close(stale_ref)
+	AudioManager.play_door_bang(stale_ref)
+	AudioManager.play_door_close(null)
+	AudioManager.play_door_bang(null)
+	assert_int(AudioManager.play_count(&"door_close")).is_equal(0)
+	assert_int(AudioManager.play_count(&"door_bang")).is_equal(0)
+
+
+# Feature: stalker-enemy, Requirement 15.17: A missing door file returns null with one warning
+func test_door_missing_file_returns_null_with_one_warning() -> void:
+	var stream: AudioStream = AudioManager._resolve_path(&"test_door_missing", MISSING_DOOR_PATH)
+	assert_object(stream).is_null()
+	assert_bool(AudioManager.has_warned(&"test_door_missing")).is_true()
+	assert_int(AudioManager._warned.size()).is_equal(1)
+	AudioManager._resolve_path(&"test_door_missing", MISSING_DOOR_PATH)
+	assert_int(AudioManager._warned.size()).is_equal(1)
+
+
+# Feature: stalker-enemy, Requirement 14.30: Door sounds play with 4 drips and the step
+func test_door_sounds_play_with_all_five_positional_emitters_playing() -> void:
+	var drips: Array[AudioStreamPlayer3D] = _make_emitters(&"drip_emitter", 4)
+	var steps: Array[AudioStreamPlayer3D] = _make_emitters(&"stalker_step_emitter", 1)
+	AudioManager.start()
+	var drip_stream: AudioStream = AudioManager.resolve_stream(&"drip")
+	var step_stream: AudioStream = AudioManager.resolve_stream(&"stalker_step")
+	for drip: AudioStreamPlayer3D in drips:
+		drip.stream = drip_stream
+		drip.play()
+	steps[0].stream = step_stream
+	steps[0].play()
+	assert_int(_count_playing(drips) + _count_playing(steps)).is_equal(5)
+	assert_int(AudioManager._positional_playing()).is_equal(5)
+	assert_int(AudioManager._positional_playing()).is_less(AudioManager.MAX_POSITIONAL_PLAYERS)
+	var close_before: int = AudioManager.play_count(&"door_close")
+	var bang_before: int = AudioManager.play_count(&"door_bang")
+	AudioManager.play_door_close(_make_door_emitter())
+	AudioManager.play_door_bang(_make_door_emitter())
+	assert_int(AudioManager.play_count(&"door_close")).is_equal(close_before + 1)
+	assert_int(AudioManager.play_count(&"door_bang")).is_equal(bang_before + 1)
