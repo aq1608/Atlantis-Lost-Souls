@@ -213,6 +213,16 @@
         "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795864855854
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872082930
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872145919
       }
     ],
     "3.2 Import twice and check the `.import` settings": [
@@ -489,6 +499,16 @@
         "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795864751836
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872149861
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872215620
       }
     ],
     "8.2 Add `test_ship_dressing_seam_smoke.gd`": [
@@ -496,6 +516,16 @@
         "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795864751903
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872219252
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872308585
       }
     ],
     "8.3 Import and run the suite": [
@@ -503,6 +533,11 @@
         "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795864751966
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872312276
       }
     ],
     "9. Checkpoint: EYE-AND-EAR check (manual, user, human task)": [

@@ -408,14 +408,14 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     into **its own commit** so one `git revert` removes it (and its test file). The user's comparison at
     Corridor C x 60 and Corridor B x 30 (task 9) decides keep or revert. It is not part of the automated
     acceptance of any other requirement. Leaves are sequential.
-  - [~] 8.1 Raise `subdivide_width` on the five long-wall `BoxMesh` resources
+  - [x] 8.1 Raise `subdivide_width` on the five long-wall `BoxMesh` resources
     - In `day1_level.tscn` set `subdivide_width` to 2 per metre, `ceil(size.x * 2)`: `BoxMesh_1`
       (15.4 m) 31, `BoxMesh_9` (20.4 m) 41, `BoxMesh_15` (13.4 m) 27, `BoxMesh_16` (25.4 m) 51 and
       `BoxMesh_corridor_c_wall_west` (10.4 m) 21. Change nothing else: sizes, `subdivide_height`,
       `subdivide_depth`, room meshes and collision stay unchanged. Check for CR bytes.
     - _Requirements: 10.1, 10.2, 10.3_
     - _Design: Seam fix (own task, own commit)_
-  - [~] 8.2 Add `test_ship_dressing_seam_smoke.gd`
+  - [x] 8.2 Add `test_ship_dressing_seam_smoke.gd`
     - A new file (so reverting the seam commit removes the file with it) that extends
       `res://tests/stalker_smoke_base.gd`. Assert the five `subdivide_width` values 31, 41, 27, 51 and 21,
       that sizes and `subdivide_height` and `subdivide_depth` are unchanged, and that every Room_Mesh
@@ -423,7 +423,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `AudioManager` in `before_test` and `after_test`.
     - _Requirements: 10.1, 10.2, 11.16_
     - _Design: Testing Strategy (group 16)_
-  - [~] 8.3 Import and run the suite
+  - [-] 8.3 Import and run the suite
     - Run `--headless --import` twice, run the new seam file alone and then the whole suite (logs read
       with the file reader). Report the new total and 0 failures. Delete the logs and `game/reports/`
       with a separate command. Leave the change uncommitted for the user to commit separately.
