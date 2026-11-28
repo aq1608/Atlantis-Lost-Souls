@@ -298,6 +298,16 @@
         "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795864750933
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892597688
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892634287
       }
     ],
     "6.1 Create `test_ship_dressing_smoke.gd`: material assignment and no shared mesh": [
@@ -492,6 +502,16 @@
         "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795864751772
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892597840
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892634503
       }
     ],
     "8.1 Raise `subdivide_width` on the five long-wall `BoxMesh` resources": [

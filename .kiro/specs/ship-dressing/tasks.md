@@ -285,7 +285,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 2.9, 11.10_
     - _Design: Existing suite stays green_
 
-- [~] 5. Checkpoint: the level is dressed and still loads
+- [x] 5. Checkpoint: the level is dressed and still loads
   - Run the whole suite headless (log read with the file reader). Ensure the **217 existing tests still
     pass** with 0 failures and 0 orphans, and that the level logs no shader or resource error. Confirm
     with `git diff` that `player.gd`, `flashlight.gd`, `stalker.gd`, `audio_manager.gd`, `exit_door.gd`
@@ -414,7 +414,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 11.10, 11.11, 11.12, 11.13, 11.14_
     - _Design: Testing Strategy_
 
-- [~] 7. Checkpoint: the whole suite is green
+- [x] 7. Checkpoint: the whole suite is green
   - Ensure the whole suite passes (217 plus the new tests) with 0 failures and 0 orphans, the existing
     light-budget and door tests pass, every new `.gd` has its `.uid` file, and each new test file is
     under 1000 lines. Delete the logs and `game/reports/` with a separate command. Report the total.
