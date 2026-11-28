@@ -14,4 +14,6 @@ required, but it is given here for disclosure.
 
 hazard_stripe.png is original to this project.
 
+ship_sign_exit.png (the single stencilled EXIT sign) is original to this project. It was generated with Python (numpy, Pillow) by a throwaway script from hand-drawn pixel glyphs, with no third-party font or image.
+
 Processing was done with Python (numpy, Pillow).
