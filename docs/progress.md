@@ -125,3 +125,37 @@
 - Recorded check (Godot Movie Maker, commit bb49ec3): the six steps are each about -30.8 dB(A) against -41.6 for the ambience, with a peak of -9.4 dBFS. All 116 tests pass.
 - Still not verified: the web build (no export preset or templates yet): 3D panning in the browser and audio starting after the first click.
 - Later: reset() sets Master back to the default, so the quirk-toggle menu's volume slider must re-apply the player's saved level after every restart.
+
+## Session 2026-11-27
+
+### Spec 7: stalker-enemy (BUILT and playtested by script, eye-and-ear check still open)
+- Branch: feature/stalker-enemy (created at the commit that held the first nine stalker commits; feature/project-setup still points at that same commit, so it also carries them). Nothing is pushed.
+- Flow: the player reads the note and closes it; the chase starts 2.0 s later or when the player leaves the Crew Room; the stalker spawns at Spawn_B1 and chases at 4.0 m/s along the corridors; lit for 0.75 s it vanishes and reappears 3 s later behind the player (15 m or more away); within 1.2 m it catches (1 s fade to black with the audio, then the scene restarts). Closing the exit door is the escape: clue found, player beyond x 82.5, not caught, a catch in the same frame wins. Close plays door_close at 0.4 s and door_bang at 1.6 s, and the unchanged ending starts at 2.0 s. All timers are counted with delta.
+- Pure StalkerLogic with property tests (seed 42, 500+ iterations; the steering property "always relocates within 1 second of continuous light" holds), a 25-pair state table and a 96-case door-rule table. Smoke suites test_stalker_smoke, test_stalker_door_smoke and a shared stalker_smoke_base. The one allowed audio_manager.gd edit added the door_close and door_bang cues.
+- Door: its own interact range DOOR_RANGE_M = 4.0 (the clue keeps 2.0). Visuals (Req 17): the open slab lifts 2.5 m (bottom edge y 2.5), a yellow and black hazard band, a rusted frame (visual only, 2.0 m opening) and a dim red lamp above the door.
+- Suite: 217 tests, 0 failures, 0 orphans.
+
+### Playtest notes (scripted autoplay, user)
+- Full run works with no errors: chase starts after the note is closed, stalker spawns at B1, door closes, close sound and bang play, then the ending.
+- Door reach: prompt and close worked from x 84.2, so the 4.0 m range works.
+- Pacing: sprint (4.0) equals the chase speed, so a sprinting player keeps the head start and only stopping or walking (2.5) loses ground. The autoplay stopped twice to look back (about 5 s in total) and the stalker was 4.2 m behind when the door was pressed. A player who stares at it will be caught, which seems intended. No change requested.
+- Test tooling only: Input.action_press("interact") from a SceneTree -s script was not picked up by is_action_just_pressed; the autoplay called _handle_interact_press and _try_close_door directly. Not a game bug.
+
+### Not yet judged by eye and ear (do not treat as passed)
+- Red lamp visibility. The surface shader fogs fully at 15 m (fog_far), so a lamp on the door can only show on surfaces within 15 m of the camera: from x 60 the door is about 22 m away and is hidden by the fog whatever the lamp's range. A larger range (8 to 10 m) would spread the red tint onto the corridor floor and walls nearer the door (x 72 to 82); it will not make the door visible from x 60. omni_range stays 5.0 until the user has looked.
+- Stalker footsteps at 0.40 s against the +12 dB step level; the door sounds at 0 dB and +6 dB; the bang's echo fading out with the ending screen.
+- The catch: the 1 s fade to black and the restart.
+- Relocation: it reappears 26 to 61 m back; check the chase still feels tense after lighting it.
+- Wall clipping: in the Crew Room the stalker heads straight at the player; check the corner of the x 57 doorway when the player is off to one side in Corridor C.
+
+### Known issues and open items
+- Door slab is 0.3 m thick (x 81.85 to 82.15) but DOOR_CLEARANCE_M = 0.5 assumes a thinner slab: a player at x 82.51 has the capsule edge at 82.11, about 0.04 m inside the slab. Visual only (no collision). DOOR_CLEARANCE_M = 0.6 would fix it, but it changes the door rule and its truth-table positions; the user decides.
+- The lamp has no bulb mesh, so it shows as red light on the door end, not a point of light.
+- Web build still not verified (no export preset or web export templates): the red lamp, 3D panning and audio start after the first click.
+- reset() sets Master back to the default, so the future volume slider in the quirk-toggle menu must re-apply the player's saved level after every restart.
+- One full-suite run during task 9.5 reported 141 tests instead of about 155; later runs gave 150 and 208 with no suite missing. Cause not found.
+
+### Next
+- User does the eye-and-ear pass (task 14); then the final checkpoint (task 17).
+- Spec 8: quirk-toggle-menu (28 to 29 Nov): an in-game menu that turns each quirk on and off live. Then web-export-and-addon-release.
+- Housekeeping (unchanged): open a PR; fill in the LICENSE copyright holder before the repo goes public.
