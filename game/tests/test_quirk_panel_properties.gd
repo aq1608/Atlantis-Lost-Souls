@@ -174,3 +174,47 @@ func _check_display_property(fuzzer: Fuzzer) -> void:
 	_assert_rows_match()
 	_live_scene().call("_toggle_quirk_panel")
 	assert_bool(panel.is_open()).is_false()
+
+
+# Feature: quirk-toggle-menu
+# Feature: quirk-toggle-menu,
+# Property 4: Opening then closing the panel restores process_mode exactly
+# Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5
+func test_open_close_restores_process_mode_exactly() -> void:
+	_scene = await _spawn_manual()
+	seed(FUZZER_SEED)
+	var fuzzer: Fuzzer = FloatFuzzer.new(0.0, 1.0)
+	for iteration: int in range(FUZZER_ITERATIONS):
+		_check_process_mode_property(fuzzer)
+
+
+func _random_mode(fuzzer: Fuzzer) -> Node.ProcessMode:
+	var modes: Array[Node.ProcessMode] = [
+		Node.PROCESS_MODE_INHERIT,
+		Node.PROCESS_MODE_PAUSABLE,
+		Node.PROCESS_MODE_ALWAYS,
+		Node.PROCESS_MODE_WHEN_PAUSED,
+	]
+	return modes[_index_from(fuzzer.next_value(), modes.size())]
+
+
+func _check_process_mode_property(fuzzer: Fuzzer) -> void:
+	var player: Node = _live_scene().get("_player") as Node
+	var stalker: Node = _live_scene().get("_stalker") as Node
+	assert_object(player).is_not_null()
+	assert_object(stalker).is_not_null()
+	var cycles: int = 1 + _index_from(fuzzer.next_value(), 4)
+	for cycle: int in range(cycles):
+		# Modes may change between cycles while the panel is closed; each open must capture them.
+		var player_mode: Node.ProcessMode = _random_mode(fuzzer)
+		var stalker_mode: Node.ProcessMode = _random_mode(fuzzer)
+		player.process_mode = player_mode
+		stalker.process_mode = stalker_mode
+		_live_scene().call("_toggle_quirk_panel")
+		assert_bool(_panel().is_open()).is_true()
+		assert_int(player.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
+		assert_int(stalker.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
+		_live_scene().call("_toggle_quirk_panel")
+		assert_bool(_panel().is_open()).is_false()
+		assert_int(player.process_mode).is_equal(player_mode)
+		assert_int(stalker.process_mode).is_equal(stalker_mode)
