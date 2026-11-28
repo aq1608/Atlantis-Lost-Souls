@@ -1,5 +1,10 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "1.3 Write the panel's standalone smoke and property tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1795895460355
+    }
+  },
   "executionHistory": {
     "0.1 Fix the ship-dressing date in `docs/progress.md`": [
       {
@@ -57,6 +62,16 @@
         "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795894674456
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894780829
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894838075
       }
     ],
     "2.1 Register the action in `project.godot`": [
@@ -64,6 +79,16 @@
         "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795894674524
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894739116
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894775979
       }
     ],
     "3.1 Instance the panel and add `set_quirk`": [
@@ -71,6 +96,16 @@
         "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795894674622
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894843075
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894934211
       }
     ],
     "3.2 Add the toggle, pause and `_input` order": [
@@ -78,6 +113,16 @@
         "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795894674703
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894939227
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895023435
       }
     ],
     "3.3 Gate `_process` and re-apply the Saved_Volume after reset": [
@@ -85,6 +130,16 @@
         "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795894674794
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895023988
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895090603
       }
     ],
     "4. Checkpoint - Ensure all tests pass": [
@@ -92,6 +147,16 @@
         "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795894674860
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795897137107
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795897137479
       }
     ],
     "5.1 Add `show_hint`/`hide_hint`/`advance_hint` to `day1_hud.gd`": [
@@ -99,6 +164,16 @@
         "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795894674927
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895111037
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895142244
       }
     ],
     "5.2 Add the `HintLine` node to `day1_hud.tscn`": [
@@ -106,6 +181,26 @@
         "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795894674992
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895142421
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895264297
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895267875
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895321957
       }
     ],
     "5.3 Call the Hint_Line from `day1_scene.gd`": [
@@ -113,6 +208,16 @@
         "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795894675054
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895322461
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895397080
       }
     ],
     "7.1 Update `docs/kiro-usage.md` and `docs/progress.md`": [
@@ -120,6 +225,16 @@
         "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795894675118
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795896929720
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795897132414
       }
     ],
     "0. Housekeeping (docs)": [
@@ -127,6 +242,194 @@
         "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795894731738
+      }
+    ],
+    "2. Add the `ps1_toggle_panel` Input Map action (Req 1.1)": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894776041
+      }
+    ],
+    "1. Build the `Day1QuirkPanel` scene and script (Req 1, 3, 4, 6)": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894838167
+      }
+    ],
+    "3. Wire `day1_scene.gd`: set_quirk, input order, pause, process gate, volume survival (Req 1-4)": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895090693
+      }
+    ],
+    "1.3 Write the panel's standalone smoke and property tests": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895100709
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895407860
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895482489
+      }
+    ],
+    "5.4 Write the Hint_Line tests": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895100967
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895482710
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895541199
+      }
+    ],
+    "6.1 Write the named scene tests": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895101775
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895541645
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895663715
+      }
+    ],
+    "6.2 Write Properties 1 and 2 (set_quirk)": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895102613
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895664319
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795896457762
+      }
+    ],
+    "6.3 Write Property 4 (process_mode round trip)": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895103380
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795896458290
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795896574716
+      }
+    ],
+    "6.4 Write Property 5 (Saved_Volume mirrors the slider)": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895104179
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795896575585
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795896626978
+      }
+    ],
+    "6.5 Write Property 6 (Saved_Volume survives a same-instance reset)": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895104984
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795896628022
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795896706035
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795896709726
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795896868440
+      }
+    ],
+    "6.6 Write the Req 4.5 edge-case test": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895105779
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795896869233
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795896924065
+      }
+    ],
+    "5. Add the Hint_Line to the HUD (Req 5)": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895397146
+      }
+    ],
+    "6. Scene tests and property tests (Req 1-4)": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795895663837
+      }
+    ],
+    "7. Final checkpoint - Ensure all tests pass and update docs": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795897132493
       }
     ]
   }

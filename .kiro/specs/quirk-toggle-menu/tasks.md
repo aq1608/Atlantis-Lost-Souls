@@ -84,7 +84,7 @@ Repo gotchas carried from the prior specs:
       style of the existing entries.
     - _Requirements: (housekeeping, no requirement reference)_
 
-- [ ] 1. Build the `Day1QuirkPanel` scene and script (Req 1, 3, 4, 6)
+- [x] 1. Build the `Day1QuirkPanel` scene and script (Req 1, 3, 4, 6)
   - [x] 1.1 Create `day1_quirk_panel.gd`
     - Create `game/lost_souls/ui/day1_quirk_panel.gd` with `class_name Day1QuirkPanel extends
       CanvasLayer`, the `QUIRK_ROWS` constant (six entries, labels and cause text worded from
@@ -95,7 +95,7 @@ Repo gotchas carried from the prior specs:
       `_on_volume_slider_value_changed(value)` (calls `AudioManager.set_master_volume`, emits), exactly
       as designed. Set `focus_mode = Control.FOCUS_NONE` on every row `Button` and on the slider.
     - _Requirements: 1.2, 1.3, 1.8, 3.1, 3.2, 3.3, 3.7, 3.8, 4.1, 4.2, 4.3, 7.1, 7.4_
-  - [~] 1.2 Create `day1_quirk_panel.tscn`
+  - [x] 1.2 Create `day1_quirk_panel.tscn`
     - Create `game/lost_souls/ui/day1_quirk_panel.tscn`: a `CanvasLayer` root (script attached,
       `visible = false`) with a `Panel` (dark `StyleBoxFlat`, matching `day1_hud.tscn`'s `ClueDisplay`)
       centered and sized to stay inside the 320x240 letterboxed safe area (Req 6.4). Inside: a
@@ -105,7 +105,7 @@ Repo gotchas carried from the prior specs:
       font (no custom font resource). No `Tween` node or animation track. Run `--headless --import`
       twice; commit the `.uid` files.
     - _Requirements: 1.2, 1.8, 6.1, 6.2, 6.3, 6.4, 7.1_
-  - [ ]* 1.3 Write the panel's standalone smoke and property tests
+  - [x]* 1.3 Write the panel's standalone smoke and property tests
     - Create `game/tests/test_quirk_panel_smoke.gd` (`extends GdUnitTestSuite`): instantiate the panel
       scene with a fresh `PS1Settings`, call `bind`, and assert: it starts hidden; `open()` shows
       exactly six rows with the designed labels and cause text and the slider at the passed volume;
@@ -119,16 +119,16 @@ Repo gotchas carried from the prior specs:
     - **Validates: Requirements 3.3**
     - _Requirements: 1.2, 1.3, 1.8, 3.1, 3.2, 3.3, 3.7_
 
-- [ ] 2. Add the `ps1_toggle_panel` Input Map action (Req 1.1)
-  - [~] 2.1 Register the action in `project.godot`
+- [x] 2. Add the `ps1_toggle_panel` Input Map action (Req 1.1)
+  - [x] 2.1 Register the action in `project.godot`
     - Add the `ps1_toggle_panel` action block (Tab, `physical_keycode` 4194306) to the `[input]` section
       of `game/project.godot`, directly after `ps1_toggle_dither` and before `move_forward`, with a
       precise text edit that leaves the rest of the file untouched. Run `--headless --import` once to
       confirm it parses.
     - _Requirements: 1.1_
 
-- [ ] 3. Wire `day1_scene.gd`: set_quirk, input order, pause, process gate, volume survival (Req 1-4)
-  - [~] 3.1 Instance the panel and add `set_quirk`
+- [x] 3. Wire `day1_scene.gd`: set_quirk, input order, pause, process gate, volume survival (Req 1-4)
+  - [x] 3.1 Instance the panel and add `set_quirk`
     - Add `QUIRK_PANEL_SCENE`, `QUIRK_KEYS`, the `_quirk_panel`, `_saved_volume` (`-1.0`),
       `_player_mode_before_panel` and `_stalker_mode_before_panel` fields, and `_bind_quirk_panel()`
       (instantiate, `add_child`, `bind(settings)`, connect `quirk_row_pressed` to `set_quirk`, and
@@ -139,7 +139,7 @@ Repo gotchas carried from the prior specs:
     - Rewrite `_flip_quirk(event)` to map the six `ps1_toggle_*` actions to keys and call `set_quirk`; it
       must no longer assign booleans or call `apply_to` itself.
     - _Requirements: 3.4, 3.5, 3.6, 3.8, 7.4_
-  - [~] 3.2 Add the toggle, pause and `_input` order
+  - [x] 3.2 Add the toggle, pause and `_input` order
     - Add `_toggle_quirk_panel()`, `_on_quirk_panel_opened()` (save and disable `process_mode` on the
       Player and, if `is_instance_valid(_stalker)`, the Stalker; mouse mode visible;
       `_hud_node.hide_hint()`), `_on_quirk_panel_closed()` (restore both values; leave the mouse
@@ -150,39 +150,39 @@ Repo gotchas carried from the prior specs:
       and mouse-look and click-to-capture are skipped; (4) otherwise run the existing branches
       unchanged.
     - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 2.1, 2.2, 2.3, 2.4, 2.5, 2.8, 3.5, 4.3, 5.4_
-  - [~] 3.3 Gate `_process` and re-apply the Saved_Volume after reset
+  - [x] 3.3 Gate `_process` and re-apply the Saved_Volume after reset
     - In `_process`, after the existing `_ended` branch, return early while `_quirk_panel.is_open()` so
       `advance_chase_start` and `_update_interact` do not run (Chase_Countdown frozen, Req 2.7).
     - Add `_reapply_saved_volume()` (no-op when `_saved_volume < 0.0`) and call it from `_bind_audio()`
       immediately after `AudioManager.reset()` and before `AudioManager.start()`.
     - _Requirements: 2.7, 4.4, 4.5_
 
-- [~] 4. Checkpoint - Ensure all tests pass
+- [x] 4. Checkpoint - Ensure all tests pass
   - Run the full headless suite; ensure it is green with the new total and 0 orphans before adding the
     Hint_Line. Ask the user if questions arise.
 
-- [ ] 5. Add the Hint_Line to the HUD (Req 5)
-  - [~] 5.1 Add `show_hint`/`hide_hint`/`advance_hint` to `day1_hud.gd`
+- [x] 5. Add the Hint_Line to the HUD (Req 5)
+  - [x] 5.1 Add `show_hint`/`hide_hint`/`advance_hint` to `day1_hud.gd`
     - Add `HINT_TEXT`, `HINT_DURATION_S` (5.0), the `_hint_line` `@onready` `Label`, `_hint_elapsed`,
       `_hint_active`, and the three functions exactly as designed.
     - _Requirements: 5.1, 5.2, 5.3_
-  - [~] 5.2 Add the `HintLine` node to `day1_hud.tscn`
+  - [x] 5.2 Add the `HintLine` node to `day1_hud.tscn`
     - Add a `Label` named `HintLine` (`visible = false`) anchored inside the letterboxed safe area, not
       overlapping `InteractPrompt` or `ExitNudge`. No `Tween`. Run `--headless --import` twice.
     - _Requirements: 5.1, 6.1, 6.2, 6.3, 6.4_
-  - [~] 5.3 Call the Hint_Line from `day1_scene.gd`
+  - [x] 5.3 Call the Hint_Line from `day1_scene.gd`
     - Call `_hud_node.show_hint()` once from `_ready()` after `_resolve_nodes()`, and call
       `_hud_node.advance_hint(delta)` in `_process` after the `_ended` branch and before the
       panel-open early return.
     - _Requirements: 5.1, 5.3_
-  - [ ]* 5.4 Write the Hint_Line tests
+  - [x]* 5.4 Write the Hint_Line tests
     - Create `game/tests/test_quirk_panel_scene.gd` (extends `stalker_smoke_base.gd`). Assert: the hint
       is visible right after scene ready; it hides once `advance_hint` has accumulated
       `HINT_DURATION_S` of `delta`; opening the panel hides it immediately.
     - _Requirements: 5.1, 5.3, 5.4_
 
-- [ ] 6. Scene tests and property tests (Req 1-4)
-  - [ ]* 6.1 Write the named scene tests
+- [x] 6. Scene tests and property tests (Req 1-4)
+  - [x]* 6.1 Write the named scene tests
     - In `test_quirk_panel_scene.gd` add:
       - `test_panel_starts_hidden_and_opens_with_six_rows` and `test_second_toggle_closes_panel`
         (Req 1.2, 1.3, 3.1, 4.2).
@@ -202,7 +202,7 @@ Repo gotchas carried from the prior specs:
       - `test_row_click_signal_routes_through_set_quirk`: emit `quirk_row_pressed(&"fog_enabled")` and
         assert the boolean flipped and the row text updated (Req 3.6).
     - _Requirements: 1.2, 1.3, 1.6, 1.7, 2.6, 2.7, 2.8, 3.1, 3.5, 3.6, 4.2_
-  - [ ]* 6.2 Write Properties 1 and 2 (set_quirk)
+  - [x]* 6.2 Write Properties 1 and 2 (set_quirk)
     - Create `game/tests/test_quirk_scene_properties.gd` (extends `stalker_smoke_base.gd`), seed 42, 500+
       iterations each:
       - **Property 1: set_quirk flips exactly the targeted quirk**: fuzz an index in `[0, 5]` and six
@@ -214,7 +214,7 @@ Repo gotchas carried from the prior specs:
         Tag: `# Feature: quirk-toggle-menu, Property 2: The panel display matches PS1Settings after any set_quirk sequence`
     - **Validates: Requirements 3.4, 3.5, 3.6, 3.7**
     - _Requirements: 3.4, 3.5, 3.6, 3.7_
-  - [ ]* 6.3 Write Property 4 (process_mode round trip)
+  - [x]* 6.3 Write Property 4 (process_mode round trip)
     - Create `game/tests/test_quirk_pause_volume.gd` (extends `stalker_smoke_base.gd`). Fuzz the Player's
       and the Stalker's starting `process_mode` from `{PROCESS_MODE_INHERIT, PROCESS_MODE_PAUSABLE,
       PROCESS_MODE_DISABLED}` (500+ iterations, seed 42); open the panel and assert both are
@@ -222,28 +222,28 @@ Repo gotchas carried from the prior specs:
       Tag: `# Feature: quirk-toggle-menu, Property 4: Opening then closing the panel restores process_mode exactly`
     - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5**
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
-  - [ ]* 6.4 Write Property 5 (Saved_Volume mirrors the slider)
+  - [x]* 6.4 Write Property 5 (Saved_Volume mirrors the slider)
     - In `test_quirk_pause_volume.gd`, fuzz a float in `[0.0, 1.0]` (500+ iterations, seed 42) plus
       explicit 0.0 and 1.0 cases; drive the slider and assert `_saved_volume` equals the value and the
       `Master` bus db matches `linear_to_db` of it (`is_equal_approx`, as in `test_audio_smoke.gd`).
       Tag: `# Feature: quirk-toggle-menu, Property 5: The Saved_Volume mirrors the slider's last value`
     - **Validates: Requirements 4.3**
     - _Requirements: 4.3_
-  - [ ]* 6.5 Write Property 6 (Saved_Volume survives a same-instance reset)
+  - [x]* 6.5 Write Property 6 (Saved_Volume survives a same-instance reset)
     - In `test_quirk_pause_volume.gd`, fuzz a float in `[0.0, 1.0]` (500+ iterations, seed 42); set it as
       `_saved_volume`, call `_bind_audio()` again on the same instance, and assert the `Master` bus db
       equals the value's `linear_to_db`, not `AudioManager.DEFAULT_BUS_DB`.
       Tag: `# Feature: quirk-toggle-menu, Property 6: A Saved_Volume survives the owning scene's reset-then-reapply call`
     - **Validates: Requirements 4.4**
     - _Requirements: 4.4_
-  - [ ]* 6.6 Write the Req 4.5 edge-case test
+  - [x]* 6.6 Write the Req 4.5 edge-case test
     - In `test_quirk_pause_volume.gd`, assert that on a fresh scene where `_saved_volume` is `-1.0`,
       calling `_bind_audio()` leaves the `Master` bus at `AudioManager.DEFAULT_BUS_DB`, and that merely
       opening the panel does not set `_saved_volume`.
     - _Requirements: 4.2, 4.5_
 
-- [ ] 7. Final checkpoint - Ensure all tests pass and update docs
-  - [~] 7.1 Update `docs/kiro-usage.md` and `docs/progress.md`
+- [x] 7. Final checkpoint - Ensure all tests pass and update docs
+  - [x] 7.1 Update `docs/kiro-usage.md` and `docs/progress.md`
     - Add a bullet to `docs/kiro-usage.md` for this spec's property-based coverage (Properties 1-6) if
       that file tracks specs individually, matching the existing entries.
     - Append a `docs/progress.md` session entry: what was built, the new test total, that the
