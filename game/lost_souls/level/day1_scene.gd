@@ -257,12 +257,17 @@ func _enable_audio_listener(root: Node) -> void:
 
 ## Restart-safe audio start (after the level is mounted so the emitters exist) and Atrium trigger.
 func _bind_audio() -> void:
-	AudioManager.reset()
-	_reapply_saved_volume()
-	AudioManager.start()
+	_restart_audio()
 	_atrium_trigger = get_tree().get_first_node_in_group("atrium_trigger") as Area3D
 	if _atrium_trigger != null:
 		_atrium_trigger.body_entered.connect(_on_atrium_trigger_body_entered)
+
+
+## Reset the audio manager, restore the remembered volume, start again. Safe to call repeatedly.
+func _restart_audio() -> void:
+	AudioManager.reset()
+	_reapply_saved_volume()
+	AudioManager.start()
 
 
 ## AudioManager.reset() reverts the Master bus; put the remembered volume back (no-op if never set).

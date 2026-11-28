@@ -250,3 +250,39 @@ func _check_volume_property(value: float) -> void:
 	assert_float(_live_scene().get("_saved_volume") as float).is_equal(shown)
 	var expected_db: float = maxf(linear_to_db(shown), AudioManager.SILENT_DB)
 	assert_float(_master_db()).is_equal_approx(expected_db, 0.001)
+
+
+# Feature: quirk-toggle-menu, Property 6: A Saved_Volume survives the owning scene's
+# reset-then-reapply call
+# Validates: Requirements 4.4
+# Calls the scene's _restart_audio (the audio part of _bind_audio) on the same instance, so the
+# Atrium trigger is not connected twice.
+func test_saved_volume_survives_same_instance_reset() -> void:
+	_scene = await _spawn_manual()
+	seed(FUZZER_SEED)
+	var fuzzer: Fuzzer = FloatFuzzer.new(0.0, 1.0)
+	for iteration: int in range(FUZZER_ITERATIONS):
+		_check_reset_property(fuzzer.next_value() as float)
+	AudioManager.reset()
+	assert_float(_master_db()).is_equal_approx(AudioManager.DEFAULT_BUS_DB, 0.001)
+
+
+func _check_reset_property(value: float) -> void:
+	_check_volume_property(value)
+	var chosen_db: float = _master_db()
+	# Bug shown: reset() alone puts the Master bus back to the default.
+	AudioManager.reset()
+	assert_float(_master_db()).is_equal_approx(AudioManager.DEFAULT_BUS_DB, 0.001)
+	# The scene's real restart path on the same instance.
+	_live_scene().call("_restart_audio")
+	assert_float(_master_db()).is_equal_approx(chosen_db, 0.001)
+	AudioManager.reset()
+
+
+# With no Saved_Volume ever set (-1.0), the restart leaves the Master bus at its default.
+func test_restart_audio_without_saved_volume_keeps_default() -> void:
+	_scene = await _spawn_manual()
+	assert_float(_live_scene().get("_saved_volume") as float).is_equal(-1.0)
+	_live_scene().call("_restart_audio")
+	assert_float(_master_db()).is_equal_approx(AudioManager.DEFAULT_BUS_DB, 0.001)
+	AudioManager.reset()
