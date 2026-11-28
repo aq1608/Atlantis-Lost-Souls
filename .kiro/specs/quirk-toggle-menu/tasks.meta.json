@@ -1,0 +1,133 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "0.1 Fix the ship-dressing date in `docs/progress.md`": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894674198
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894687582
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894731459
+      }
+    ],
+    "0.2 Record the ship-dressing merge in `docs/kiro-usage.md`": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894674295
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894687720
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894731678
+      }
+    ],
+    "1.1 Create `day1_quirk_panel.gd`": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894674376
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894687942
+      },
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894732367
+      }
+    ],
+    "1.2 Create `day1_quirk_panel.tscn`": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894674456
+      }
+    ],
+    "2.1 Register the action in `project.godot`": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894674524
+      }
+    ],
+    "3.1 Instance the panel and add `set_quirk`": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894674622
+      }
+    ],
+    "3.2 Add the toggle, pause and `_input` order": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894674703
+      }
+    ],
+    "3.3 Gate `_process` and re-apply the Saved_Volume after reset": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894674794
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894674860
+      }
+    ],
+    "5.1 Add `show_hint`/`hide_hint`/`advance_hint` to `day1_hud.gd`": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894674927
+      }
+    ],
+    "5.2 Add the `HintLine` node to `day1_hud.tscn`": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894674992
+      }
+    ],
+    "5.3 Call the Hint_Line from `day1_scene.gd`": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894675054
+      }
+    ],
+    "7.1 Update `docs/kiro-usage.md` and `docs/progress.md`": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894675118
+      }
+    ],
+    "0. Housekeeping (docs)": [
+      {
+        "executionId": "ac676660-9610-4dc3-8720-063d18c8f159",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795894731738
+      }
+    ]
+  }
+}

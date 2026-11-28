@@ -72,20 +72,20 @@ Repo gotchas carried from the prior specs:
 
 ## Tasks
 
-- [ ] 0. Housekeeping (docs)
+- [x] 0. Housekeeping (docs)
   - Both sub-tasks go in ONE commit. Use LF line endings only (check `git diff` shows only the intended
     lines, with no whole-file line-ending change). No test run is needed beyond `git status`.
-  - [ ] 0.1 Fix the ship-dressing date in `docs/progress.md`
+  - [x] 0.1 Fix the ship-dressing date in `docs/progress.md`
     - Change the ship-dressing session heading `## Session 2026-12-01` to `## Session 2026-11-29`, and
       change any other mention of `2026-12-01` in the file to `2026-11-29`.
     - _Requirements: (housekeeping, no requirement reference)_
-  - [ ] 0.2 Record the ship-dressing merge in `docs/kiro-usage.md`
+  - [x] 0.2 Record the ship-dressing merge in `docs/kiro-usage.md`
     - Add a short note that the ship-dressing branch was pushed and merged as PR #8, matching the
       style of the existing entries.
     - _Requirements: (housekeeping, no requirement reference)_
 
 - [ ] 1. Build the `Day1QuirkPanel` scene and script (Req 1, 3, 4, 6)
-  - [ ] 1.1 Create `day1_quirk_panel.gd`
+  - [x] 1.1 Create `day1_quirk_panel.gd`
     - Create `game/lost_souls/ui/day1_quirk_panel.gd` with `class_name Day1QuirkPanel extends
       CanvasLayer`, the `QUIRK_ROWS` constant (six entries, labels and cause text worded from
       `.kiro/steering/ps1-fidelity.md`), the signals `panel_opened`, `panel_closed`,
@@ -95,7 +95,7 @@ Repo gotchas carried from the prior specs:
       `_on_volume_slider_value_changed(value)` (calls `AudioManager.set_master_volume`, emits), exactly
       as designed. Set `focus_mode = Control.FOCUS_NONE` on every row `Button` and on the slider.
     - _Requirements: 1.2, 1.3, 1.8, 3.1, 3.2, 3.3, 3.7, 3.8, 4.1, 4.2, 4.3, 7.1, 7.4_
-  - [ ] 1.2 Create `day1_quirk_panel.tscn`
+  - [~] 1.2 Create `day1_quirk_panel.tscn`
     - Create `game/lost_souls/ui/day1_quirk_panel.tscn`: a `CanvasLayer` root (script attached,
       `visible = false`) with a `Panel` (dark `StyleBoxFlat`, matching `day1_hud.tscn`'s `ClueDisplay`)
       centered and sized to stay inside the 320x240 letterboxed safe area (Req 6.4). Inside: a
@@ -120,7 +120,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 1.2, 1.3, 1.8, 3.1, 3.2, 3.3, 3.7_
 
 - [ ] 2. Add the `ps1_toggle_panel` Input Map action (Req 1.1)
-  - [ ] 2.1 Register the action in `project.godot`
+  - [~] 2.1 Register the action in `project.godot`
     - Add the `ps1_toggle_panel` action block (Tab, `physical_keycode` 4194306) to the `[input]` section
       of `game/project.godot`, directly after `ps1_toggle_dither` and before `move_forward`, with a
       precise text edit that leaves the rest of the file untouched. Run `--headless --import` once to
@@ -128,7 +128,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 1.1_
 
 - [ ] 3. Wire `day1_scene.gd`: set_quirk, input order, pause, process gate, volume survival (Req 1-4)
-  - [ ] 3.1 Instance the panel and add `set_quirk`
+  - [~] 3.1 Instance the panel and add `set_quirk`
     - Add `QUIRK_PANEL_SCENE`, `QUIRK_KEYS`, the `_quirk_panel`, `_saved_volume` (`-1.0`),
       `_player_mode_before_panel` and `_stalker_mode_before_panel` fields, and `_bind_quirk_panel()`
       (instantiate, `add_child`, `bind(settings)`, connect `quirk_row_pressed` to `set_quirk`, and
@@ -139,7 +139,7 @@ Repo gotchas carried from the prior specs:
     - Rewrite `_flip_quirk(event)` to map the six `ps1_toggle_*` actions to keys and call `set_quirk`; it
       must no longer assign booleans or call `apply_to` itself.
     - _Requirements: 3.4, 3.5, 3.6, 3.8, 7.4_
-  - [ ] 3.2 Add the toggle, pause and `_input` order
+  - [~] 3.2 Add the toggle, pause and `_input` order
     - Add `_toggle_quirk_panel()`, `_on_quirk_panel_opened()` (save and disable `process_mode` on the
       Player and, if `is_instance_valid(_stalker)`, the Stalker; mouse mode visible;
       `_hud_node.hide_hint()`), `_on_quirk_panel_closed()` (restore both values; leave the mouse
@@ -150,27 +150,27 @@ Repo gotchas carried from the prior specs:
       and mouse-look and click-to-capture are skipped; (4) otherwise run the existing branches
       unchanged.
     - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 2.1, 2.2, 2.3, 2.4, 2.5, 2.8, 3.5, 4.3, 5.4_
-  - [ ] 3.3 Gate `_process` and re-apply the Saved_Volume after reset
+  - [~] 3.3 Gate `_process` and re-apply the Saved_Volume after reset
     - In `_process`, after the existing `_ended` branch, return early while `_quirk_panel.is_open()` so
       `advance_chase_start` and `_update_interact` do not run (Chase_Countdown frozen, Req 2.7).
     - Add `_reapply_saved_volume()` (no-op when `_saved_volume < 0.0`) and call it from `_bind_audio()`
       immediately after `AudioManager.reset()` and before `AudioManager.start()`.
     - _Requirements: 2.7, 4.4, 4.5_
 
-- [ ] 4. Checkpoint - Ensure all tests pass
+- [~] 4. Checkpoint - Ensure all tests pass
   - Run the full headless suite; ensure it is green with the new total and 0 orphans before adding the
     Hint_Line. Ask the user if questions arise.
 
 - [ ] 5. Add the Hint_Line to the HUD (Req 5)
-  - [ ] 5.1 Add `show_hint`/`hide_hint`/`advance_hint` to `day1_hud.gd`
+  - [~] 5.1 Add `show_hint`/`hide_hint`/`advance_hint` to `day1_hud.gd`
     - Add `HINT_TEXT`, `HINT_DURATION_S` (5.0), the `_hint_line` `@onready` `Label`, `_hint_elapsed`,
       `_hint_active`, and the three functions exactly as designed.
     - _Requirements: 5.1, 5.2, 5.3_
-  - [ ] 5.2 Add the `HintLine` node to `day1_hud.tscn`
+  - [~] 5.2 Add the `HintLine` node to `day1_hud.tscn`
     - Add a `Label` named `HintLine` (`visible = false`) anchored inside the letterboxed safe area, not
       overlapping `InteractPrompt` or `ExitNudge`. No `Tween`. Run `--headless --import` twice.
     - _Requirements: 5.1, 6.1, 6.2, 6.3, 6.4_
-  - [ ] 5.3 Call the Hint_Line from `day1_scene.gd`
+  - [~] 5.3 Call the Hint_Line from `day1_scene.gd`
     - Call `_hud_node.show_hint()` once from `_ready()` after `_resolve_nodes()`, and call
       `_hud_node.advance_hint(delta)` in `_process` after the `_ended` branch and before the
       panel-open early return.
@@ -243,7 +243,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 4.2, 4.5_
 
 - [ ] 7. Final checkpoint - Ensure all tests pass and update docs
-  - [ ] 7.1 Update `docs/kiro-usage.md` and `docs/progress.md`
+  - [~] 7.1 Update `docs/kiro-usage.md` and `docs/progress.md`
     - Add a bullet to `docs/kiro-usage.md` for this spec's property-based coverage (Properties 1-6) if
       that file tracks specs individually, matching the existing entries.
     - Append a `docs/progress.md` session entry: what was built, the new test total, that the
