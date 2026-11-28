@@ -562,7 +562,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `.gd` files only.
     - _Requirements: 1.2, 1.5, 1.9, 7.1, 7.2, 7.4, 7.5, 7.7, 7.11, 9.1, 11.9, 11.15_
     - _Design: Testing Strategy (groups 4, 9, 13, 14 and 15), Draw-call budget_
-  - [~] 12.4 Run the whole suite and checkpoint
+  - [x] 12.4 Run the whole suite and checkpoint
     - Run the whole suite headless from `game/` (log read with the file reader). The baseline is the 276
       tests that pass now (217 original plus the ship-dressing and seam tests). No test is deleted by
       task 12 and 12.3 adds one (`test_removed_sign_files_are_gone`), so the expected total is **277**
