@@ -4,7 +4,7 @@
 
 The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis: Lost Souls* the look of a ship's interior. Today every wall, floor and ceiling in the level is the same grey-box texture. This spec covers the corridors only. It adds riveted plated walls (a navy lower band up to 1.0 m and a lighter plate above), a tread deck, a riveted ceiling, hull ribs every 2.5 m, pipe and cable runs along the ceiling edge, doorway thresholds, one slanted stencilled EXIT sign with an arrow, and caged bulkhead lamps. All of it is visual only.
 
-**Change request (user-approved, after tasks 1 to 8 were done):** the seven signs became one. Only the EXIT sign at x 77 in Corridor C stays, tilted 7 degrees in the wall plane with its east end lower, like a sign knocked loose when the ship listed. The other six signs (three EXIT, two CREW, one DECK C), their two materials and the crew and deck textures are removed. The single sign texture is a 32 x 12 EXIT PNG (repacked in commit `7f824e9`: 1 px gaps, 2 px margins, full arrow).
+**Change request (user-approved, after tasks 1 to 8 were done):** the seven signs became one. Only the EXIT sign at x 77 in Corridor C stays, tilted 35 degrees in the wall plane with its east end lower, like a sign knocked loose when the ship listed. The other six signs (three EXIT, two CREW, one DECK C), their two materials and the crew and deck textures are removed. The single sign texture is a 32 x 12 EXIT PNG (repacked in commit `7f824e9`: 1 px gaps, 2 px margins, full arrow).
 
 **Why the corridors are dressed (for a beginner):** the player spends most of the 5 to 10 minutes of Day 1 walking down these corridors, and the chase ends at the end of the longest one. A grey box does not say "ship". Plates, pipes, a sign and lamps tell the player where they are without much text, and the exit arrow near the end quietly points the way to the door at x = 82, which helps the player during the chase.
 
@@ -31,7 +31,7 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 
 **Builds on (consumed unchanged):** `ps1-renderer-core`, `ps1-post-process`, `sunken-ship-day-1`, `stalker-enemy` and `audio-atmosphere`. This spec is game-side only. It edits `day1_level.tscn`, adds a few textures and tests, and updates `docs/kiro-usage.md`. It does not edit `player.gd`, `flashlight.gd`, `stalker.gd`, `audio_manager.gd` or anything under `game/addons/ps1_resurrect/`, and it adds no autoload.
 
-**Done when:** all 24 corridor meshes share one ship material and all 46 room meshes keep their grey materials. The corridors show ribs, pipes, thresholds, one slanted EXIT sign with its arrow pointing east, and lamp fittings. The light, ambient and tint values equal the recorded ones. No dressing node has collision or crosses the route envelope. The draw-call and light budgets hold. The whole test suite (217 tests at the start of this spec) still passes together with the new smoke tests. The user's eye check confirms the look and the mood. The optional Seam_Fix is kept only if the user's before-and-after screenshots approve it. The web build stays NOT VERIFIED.
+**Done when:** all 24 corridor meshes share one ship material and all 46 room meshes keep their grey materials. The corridors show ribs, pipes, thresholds, one slanted EXIT sign with its arrow pointing east, and lamp fittings. The light, ambient and tint values equal the recorded ones. No dressing node has collision or crosses the route envelope. The draw-call and light budgets hold. The whole test suite (217 tests at the start of this spec) still passes together with the new smoke tests. The user's eye check confirms the look and the mood. The Seam_Fix (commit `aed17b8`) is approved and kept: the user compared the before-and-after screenshots. The web build stays NOT VERIFIED.
 
 ## Glossary
 
@@ -65,8 +65,8 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 - **Header_Strip**: A flat strip across a doorway ceiling, drawn with the same mesh and material as the Threshold (0.40 x 0.03 x 2.0 m), at y 2.97 to 3.00, that covers the coplanar ceiling overlap at the doorway.
 - **Sign**: A flat stencilled-paint quad on a corridor wall that uses the Sign_Texture. The level has exactly one: `Sign_Exit_77`.
 - **Exit_Arrow**: The Sign, whose texture shows an arrow, placed so that the arrow points toward +X (positive world x component), the direction of the exit door.
-- **Sign_Tilt**: The rotation of the Sign about the world z axis (in the wall plane) by -7 degrees, `Basis(Vector3(0, 0, 1), deg_to_rad(-7.0))`, which lowers the east end of the Sign.
-- **Tilted_AABB**: The world AABB of the tilted Sign quad. Its width is `2.0114 * cos(7 deg) + 0.7543 * sin(7 deg)`, about 2.09 m (2.086 m with the rounded 2.01 x 0.75 m sizes), and its y span is about 1.10 to 2.10.
+- **Sign_Tilt**: The rotation of the Sign about the world z axis (in the wall plane) by -35 degrees, `Basis(Vector3(0, 0, 1), deg_to_rad(-35.0))`, which lowers the east end of the Sign.
+- **Tilted_AABB**: The world AABB of the tilted Sign quad. Its width is `2.0114 * cos(35 deg) + 0.7543 * sin(35 deg)`, about 2.080 m (x 75.960 to 78.040), and its y span is about 0.714 to 2.486 (a vertical span of about 1.77 m).
 - **Bulkhead_Lamp**: A caged lamp fitting, a visual mesh on the ceiling that has no light of its own.
 - **Existing_Lights**: The 11 `OmniLight3D` nodes of the Level at the start of this spec (commit `17d42ba`): `Omni_CorridorA`, `Omni_AtriumW`, `Omni_AtriumE`, `Omni_CorridorB1`, `Omni_CorridorB2`, `Omni_Crew`, `Omni_CorridorC1`, `Omni_CorridorC2`, `Omni_Exit`, `Omni_ClueLamp` and `DoorLamp`.
 - **Mood_Record**: The recorded values, in the smoke test, of the Existing_Lights (position, colour, energy, range, attenuation), of the `Environment_route` resource (background colour, ambient colour, ambient energy, ambient source) and of the Grey_Materials parameters, taken from the Level at commit `17d42ba`.
@@ -186,13 +186,13 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 2. THE arrow of the Exit_Arrow SHALL point toward +X in world space, which means the world direction of the arrow in the texture, after the Sign_Tilt, has a positive x component.
 3. THE Exit_Arrow SHALL have its centre at x between 74 and 80, west of the Door_Keep_Out.
 4. THE Level SHALL contain no Sign that reads `CREW` or `DECK C`, and no node named `Sign_Exit_05`, `Sign_Exit_12`, `Sign_Exit_37`, `Sign_Crew_44`, `Sign_Crew_59` or `Sign_Deck_62`.
-5. THE Sign SHALL be rotated about the world z axis by the Sign_Tilt of -7 degrees (`Basis(Vector3(0, 0, 1), deg_to_rad(-7.0))`, a tolerance of 0.5 degrees), so that the east end of the Sign is lower than the west end and the quad stays in the wall plane.
+5. THE Sign SHALL be rotated about the world z axis by the Sign_Tilt of -35 degrees (`Basis(Vector3(0, 0, 1), deg_to_rad(-35.0))`, a tolerance of 0.5 degrees), so that the east end of the Sign is lower than the west end and the quad stays in the wall plane.
 6. THE Sign SHALL carry no ship name.
 7. THE Sign SHALL be a flat quad, one mesh, mounted on the z = -1.2 long wall, with the sign plane between 0.01 m and 0.05 m in front of the wall face, centred at a height between 1.4 m and 1.8 m, where the quad's own size is at most 2.1 m wide and at most 0.8 m tall.
 8. THE letters of the Sign SHALL be LETTER_HEIGHT_M = 0.44 m tall, so that Letter_Height_Pixels is 8.60, and so at least 8, at a distance of 8 m.
 9. THE Sign SHALL use only the Sign_Texture, rendered with nearest filtering and an albedo tint of at most 0.6 per channel, and the Mean_Linear_Albedo of the Sign_Texture SHALL be at most 0.2.
 10. THE Sign_Texture SHALL read as stencilled paint, in yellow on a plate colour, with flat colours only.
-11. THE Tilted_AABB of the Sign SHALL be at most 2.1 m wide, SHALL stand where a corridor wall mesh covers it, SHALL stay at least 0.10 m clear of every Rib (the ribs at x 75.75 and 78.25 leave a free gap of 2.30 m, so the 2.086 m Tilted_AABB leaves about 0.107 m on each side), and SHALL stand outside the side-room gap (x 67.2 to 68.8) and outside the Hold_Liner (x 63.8 to 72.2) on the z = -1.2 wall of Corridor C.
+11. THE Tilted_AABB of the Sign SHALL be at most 2.1 m wide, SHALL span y 0.7 to 2.5 (below the pipe runs at y 2.79 and above the floor), SHALL stand where a corridor wall mesh covers it, SHALL stay at least 0.10 m clear of every Rib (the ribs at x 75.75 and 78.25 leave a free gap of 2.30 m, so the 2.080 m Tilted_AABB leaves about 0.110 m on each side), and SHALL stand outside the side-room gap (x 67.2 to 68.8) and outside the Hold_Liner (x 63.8 to 72.2) on the z = -1.2 wall of Corridor C.
 12. WHEN the Sign is at a distance of Fog_Far (15 m) or more from the viewer, THE fog SHALL hide the Sign completely, and this spec SHALL record that the Sign is about 46 % fogged at 8 m and about 77 % fogged at 12 m.
 13. THE design SHALL record the readable range of the Sign, including the foreshortening of a Sign that is mounted on a wall parallel to the walking direction.
 14. THE `QuadMesh` of the Sign SHALL have a size of 0.44 * 32 / 7 by 0.44 * 12 / 7 metres (about 2.01 x 0.75 m) and a `subdivide_width` of at least 8, so that the affine texture warp does not bend the letters at grazing angles.
@@ -220,17 +220,17 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 4. THE Light_Count of every existing `MeshInstance3D` within 10 m of x = 82 SHALL stay at most 6, as in the stalker door test.
 5. THE Level SHALL use no thread and no feature that needs a special server header.
 
-### Requirement 10: Wall seam reduction (optional, gated by the user)
+### Requirement 10: Wall seam reduction (approved and kept by the user)
 
-**User Story:** As the designer, I want to reduce the diagonal lighting seam on long walls only if the look still matches the approved preview, so that the walls look cleaner without changing the PS1 vertex-lighting mood.
+**User Story:** As the designer, I want to reduce the diagonal lighting seam on long walls, with the look still matching the approved preview, so that the walls look cleaner without changing the PS1 vertex-lighting mood.
 
 #### Acceptance Criteria
 
-1. WHERE the Seam_Fix is kept, THE Level SHALL set `subdivide_width` of each of the five Long_Wall_Meshes `BoxMesh` resources to `ceil(size.x * 2)`, which is 31 for the 15.4 m wall of A, 41 for the 20.4 m wall of B, 27 for the 13.4 m wall of C, 51 for the 25.4 m wall of C and 21 for the new 10.4 m wall of C.
-2. WHERE the Seam_Fix is kept, THE `BoxMesh` sizes, the `subdivide_height` and `subdivide_depth` values, the room meshes and the collision shapes SHALL stay unchanged.
-3. THE Seam_Fix SHALL be applied in its own task and its own commit, so that reverting that commit removes only the five `subdivide_width` values.
-4. WHEN the Seam_Fix is applied, THE user SHALL compare screenshots from before and after the change, taken at the same eye height (1.6 m) and look direction, in Corridor C at x = 60 and in Corridor B at x = 30.
-5. IF the user judges that the mood no longer matches the approved preview, THEN the Seam_Fix commit SHALL be reverted.
+1. THE Level SHALL set `subdivide_width` of each of the five Long_Wall_Meshes `BoxMesh` resources to `ceil(size.x * 2)`, which is 31 for the 15.4 m wall of A, 41 for the 20.4 m wall of B, 27 for the 13.4 m wall of C, 51 for the 25.4 m wall of C and 21 for the new 10.4 m wall of C.
+2. THE `BoxMesh` sizes, the `subdivide_height` and `subdivide_depth` values, the room meshes and the collision shapes SHALL stay unchanged.
+3. THE Seam_Fix SHALL be applied in its own task and its own commit, so that the five `subdivide_width` values stay separable in the history (commit `aed17b8`).
+4. WHEN the Seam_Fix was applied, THE user compared screenshots from before and after the change, taken at the same eye height (1.6 m) and look direction, in Corridor C at x = 60 and in Corridor B at x = 30. The user did this comparison.
+5. THE Seam_Fix commit `aed17b8` SHALL stay in the branch, because the user approved it after the screenshot comparison.
 6. THE Seam_Fix SHALL NOT be part of the automated acceptance of any other requirement, and its screenshot comparison SHALL be a manual check.
 
 ### Requirement 11: Smoke tests and regression
@@ -254,7 +254,7 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 13. THE new smoke suite SHALL extend `res://tests/stalker_smoke_base.gd` to reuse its helpers, even where a helper name refers to the stalker.
 14. THE new tests SHALL run each property test with at least 500 iterations and the fixed fuzzer seed 42.
 15. THE new smoke tests SHALL assert the 70 `CollisionShape3D` nodes of Requirement 6.8 by path, transform and shape size, and the one-sign set of Requirement 7.1 and 7.4, and SHALL assert that no `BoxMesh` resource is shared between a Corridor_Mesh and a Room_Mesh (Requirement 2.7).
-16. WHERE the Seam_Fix is kept, THE new smoke tests SHALL assert that the five Long_Wall_Meshes `BoxMesh` resources have the `subdivide_width` values of Requirement 10.1 and that every Room_Mesh keeps its original `subdivide_width`.
+16. THE new smoke tests SHALL assert that the five Long_Wall_Meshes `BoxMesh` resources have the `subdivide_width` values of Requirement 10.1 and that every Room_Mesh keeps its original `subdivide_width`.
 
 ### Requirement 12: Disclosure and boundaries
 
@@ -304,14 +304,14 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 | 6.1 to 6.7 | Protrusion limits, route envelope, keep-out, no collision | Smoke test with world AABBs |
 | 6.8, 6.9 | Collision set and earlier-spec nodes unchanged | Smoke test against a recorded expectation, plus the existing stalker and door tests |
 | 6.10 | Stalker clipping through ribs at the clamp edge | Accepted limit; the user's eye check |
-| 7.1 to 7.9, 7.11, 7.14 | One sign only, no other sign, the 7 degree tilt, arrow direction after the tilt, placement, mount offset, size, tilted AABB clear of the ribs, letter height, mesh size and subdivision, tint, mean brightness | Smoke test; the letter height rule is also a property test (500 iterations, seed 42) |
+| 7.1 to 7.9, 7.11, 7.14 | One sign only, no other sign, the 35 degree tilt, arrow direction after the tilt, placement, mount offset, size, tilted AABB clear of the ribs, letter height, mesh size and subdivision, tint, mean brightness | Smoke test; the letter height rule is also a property test (500 iterations, seed 42) |
 | 7.10, 7.12, 7.13 | Stencilled look, readability in the fog, readable range | Computed fog fraction (`PS1Math.fog_factor`) plus the user's eye check |
 | 8.1 to 8.5 | Lamp count, distance to lights, no light node, no emission, lights unchanged | Smoke test |
 | 8 (look) | The light reads as coming from the lamps | The user's eye check |
 | 9.1 to 9.4 | Draw-call and light budgets (the Compatibility renderer lights a mesh with about 8 lights at most) | Smoke test with the Light_Count helper |
 | 9.5 | Single-threaded export rule | Review; the web build is NOT VERIFIED |
-| 10.1, 10.2, 11.16 | Seam subdivision values, sizes unchanged, rooms unchanged (only if the Seam_Fix is kept) | Mesh property check in the smoke test |
-| 10.3 to 10.6 | Own task and commit, before-and-after screenshots, revert rule | Review of the commit list; the user's manual screenshot comparison (not part of the automated acceptance) |
+| 10.1, 10.2, 11.16 | Seam subdivision values, sizes unchanged, rooms unchanged (Seam_Fix kept) | Mesh property check in the smoke test |
+| 10.3 to 10.6 | Own task and commit, before-and-after screenshots, approved and kept | Review of the commit list; the user's manual screenshot comparison (not part of the automated acceptance) |
 | 11 | Test rules and the full suite | The gdUnit4 run (217 tests plus new ones) |
 | 12 | Disclosure, untouched files, autoloads, branch | Review of `docs/` and `git diff`; the pull request |
 | Web build | 60 fps, web look, browser shader compile | NOT VERIFIED by this spec |
@@ -333,15 +333,15 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 11. **Gap in the wall (Design):** no Rib or Sign where the wall mesh has a gap (x 67.2 to 68.8 on the z = -1.3 side of Corridor C). The Ribs at x 65.75 and 70.75 on that side stand behind the Hold_Liner and are not visible; they are kept (the user accepted skipping only the gap).
 12. **Budgets (Design):** at most 8 Draw_Calls per segment and 24 in total, and at most 6 lights per mesh. A hand count of the current scene gives at most 5 for a mesh as long as a whole segment (Corridor C: `Omni_Crew`, `Omni_CorridorC1`, `Omni_CorridorC2`, `Omni_Exit` and `DoorLamp`), so a segment-wide `MultiMeshInstance3D` still fits.
 13. **Brightness check (Design):** the area-weighted means are about 0.29 for walls (1.0 m of 0.22 and 2.0 m of 0.33), 0.30 for the deck and 0.26 for the ceiling, all slightly darker than the grey box (0.33). The check allows 0.1 below and 0.02 above.
-14. **Seam (User and Design):** optional and gated, never a blocker. The corridor walls already use about one subdivision per metre, so the seam is present in the grey version too. See decision 22.
+14. **Seam (User and Design):** optional and gated, approved and kept by the user (commit `aed17b8`). The corridor walls already use about one subdivision per metre, so the seam is present in the grey version too. See decision 22.
 15. **Existing tests (Design):** the stalker door tests read only the door's own meshes and the shared light-budget helper, so they stay valid when the corridor meshes change their material.
 16. **Ribs on both walls (User):** every 2.5 m at x = segment start + 1.25 + 2.5k, skipping the gap at x 68.25 on the z = -1.3 wall of Corridor C. Rib shape: a flat post 0.20 m wide, 3.0 m tall and 0.08 m deep (the user's rib depth decision), one `MultiMeshInstance3D` per segment (Requirement 5.2, 5.9 and 9.2). This resolves the open decisions "Rib shape and depth" and "MultiMesh or not".
 17. **Pipe runs and thresholds (User and Design):** one run of 0.12 m diameter on each ceiling edge (y 2.85, |z| 1.04, spanning |z| 0.98 to 1.10 so that the inner face is not in the plane of the Hold_Liner face), thresholds 0.40 m by 0.03 m by 2.0 m at the five doorways, and four ceiling Header_Strips of the same size at x 15, 27, 47 and 57 (Requirement 5.5, 5.6, 5.11 and 5.12). This resolves "Pipe and cable runs" and "Threshold shape".
 18. **Draw-call budget (User):** at most 8 per segment and 24 in total (Requirement 9.1). This resolves "Draw-call budget number".
-19. **One slanted sign (User, change request):** the first plan had seven signs (three more `EXIT`, two `CREW` and a `DECK C`). The user cut it to one: the stencilled `EXIT` sign with an east-pointing arrow at x 77 in Corridor C, a single quad of about 2.01 x 0.75 m (letters 0.44 m tall, `subdivide_width` 8) on the z = -1.2 wall, tilted 7 degrees in the wall plane with its east end lower, like a sign knocked loose when the ship listed (Requirement 7.5). The tilted AABB is 2.086 m wide, so it stays 0.107 m clear of the ribs at x 75.75 and 78.25. A texture arrow pointing right still has a positive world x component. Because the wall-mounted Sign is seen at a grazing angle from far away, the design records its readable range (Requirement 7.13).
+19. **One slanted sign (User, change request):** the first plan had seven signs (three more `EXIT`, two `CREW` and a `DECK C`). The user cut it to one: the stencilled `EXIT` sign with an east-pointing arrow at x 77 in Corridor C, a single quad of about 2.01 x 0.75 m (letters 0.44 m tall, `subdivide_width` 8) on the z = -1.2 wall, tilted 35 degrees in the wall plane with its east end lower, like a sign knocked loose when the ship listed (Requirement 7.5). The user first chose 7 degrees, then re-tilted to 35 degrees (a 30 degree tilt was rejected: only 0.090 m clearance, which breaks Requirement 7.11). The tilted AABB is 2.080 m wide (x 75.960 to 78.040, y 0.714 to 2.486), so it stays 0.110 m clear of the ribs at x 75.75 and 78.25. A texture arrow pointing right still has a positive world x component. Because the wall-mounted Sign is seen at a grazing angle from far away, the design records its readable range (Requirement 7.13).
 20. **Lamps (User and Design):** a caged bulkhead lamp is one `MultiMeshInstance3D` per segment of scaled boxes (housing, bottom plate and four cage posts), dark, no emission, hung on the ceiling at y 2.65 to 3.0 right above each of the five corridor omni lights (Requirement 8). This resolves "Lamp mesh design".
 21. **Sign generator and imports (User):** the generator script is not committed, only the PNG and its `.import` file (Requirement 1.9). This resolves "Sign generator". After the change request only `ship_sign_exit.png` remains.
-22. **Seam fix (User):** applied as an optional gated change, `subdivide_width` of 2 per metre on the five Long_Wall_Meshes `BoxMesh` resources only, in its own task and commit, kept only if the user's before-and-after screenshots show the same mood as the approved preview (Requirement 10). This resolves "Seam subdivision value K".
+22. **Seam fix (User):** applied as an optional gated change, `subdivide_width` of 2 per metre on the five Long_Wall_Meshes `BoxMesh` resources only, in its own task and commit, approved and kept by the user after the screenshot comparison (commit `aed17b8`, Requirement 10). This resolves "Seam subdivision value K".
 23. **Test helpers (User):** the new suite extends `res://tests/stalker_smoke_base.gd` and reuses its helpers (Requirement 11.13). The base class carries stalker-specific names such as `_spawn_manual`, but its `_walk`-style helpers are not in it: they are defined in `test_stalker_door_smoke.gd`, so the new suite defines its own small `_walk`, `_world_aabb` and `_distance_to_aabb`. This resolves "Test helpers".
 24. **Corridor mesh split (User):** `Seg_Corridor_C/Wall_z00Mesh` gets its own new `BoxMesh` resource, and the shared `BoxMesh_11` stays with `Room_Crew` (Requirement 2.6). This resolves "Corridor mesh split".
 25. **Brightness (User):** the texture means (about 0.29 walls, 0.30 deck and 0.26 ceiling against 0.33 for the grey box) are intended, and the tolerance of 0.1 below and 0.02 above stays (Requirement 4.5 and 4.6).

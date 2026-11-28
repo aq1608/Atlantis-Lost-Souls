@@ -30,17 +30,19 @@ The order follows the design so a beginner can confirm progress one small step a
 4. **A checkpoint** (task 5): the level loads cleanly and the 217 existing tests still pass.
 5. **The tests** (task 6): a new smoke suite, written in small sequential steps, then run alone and
    with the whole suite. Checkpoint (task 7).
-6. **The optional seam fix** (task 8), as its own gated parent so one `git revert` removes it. The
-   user's before-and-after screenshots decide whether it stays.
+6. **The seam fix** (task 8), as its own gated parent and its own commit (`aed17b8`). The user compared
+   the before-and-after screenshots, approved it and keeps it.
 7. **The change request** (task 12): one slanted EXIT sign instead of seven (level edit, deleted
    files, test updates, a full-suite run). It sits between the seam fix and the eye check, so the eye
    check sees the final sign.
-8. **The eye check** (task 9, a human task), then the **docs** (task 10) and a final checkpoint with a
-   commit plan (task 11). Tasks 10 and 11 run after task 12 in the dependency graph.
+8. **The change request to 35 degrees** (task 13): the same sign is re-tilted from 7 to 35 degrees (level
+   edit, test updates, a full-suite run). It runs after task 12 and before the docs.
+9. **The eye check** (task 9, a human task), then the **docs** (task 10) and a final checkpoint with a
+   commit plan (task 11). Tasks 10 and 11 run after tasks 12 and 13 in the dependency graph.
 
 **This spec has no optional (`*`) tasks.** The seam-fix task (8) is not optional in the `*` sense: it
-is *gated*, which means it is applied in its own commit and then kept or reverted by a human decision
-(the user's screenshot comparison). The eye check (9) is a human task and is not in the dependency graph.
+was *gated*, which means it was applied in its own commit and then decided by a human (the user's
+screenshot comparison). The user approved it and the fix is kept. The eye check (9) is a human task and is not in the dependency graph.
 
 **Why headless tests cannot see the look (for a beginner).** gdUnit4 runs with no renderer. The tests
 prove the data (counts, positions, materials, budgets, light values). They cannot prove that the
@@ -59,7 +61,8 @@ Design points every task must honor:
   and `Room_Crew/Wall_z00Mesh` keeps `BoxMesh_11`. The `Hold_Liner` (`SideRoom_Hold/Wall_z10Mesh` and
   `Wall_z11Mesh`) stays as it is.
 - **One sign after task 12.** Sign_Exit_77 (x 77, y 1.6, z -1.175) is the only sign, tilted by
-  Basis(Vector3(0, 0, 1), deg_to_rad(-7.0)) (east end lower). Its tilted AABB is 2.088 m wide.
+  Basis(Vector3(0, 0, 1), deg_to_rad(-35.0)) (east end lower; task 13 re-tilted it from 7 degrees). Its
+  tilted AABB is 2.080 m wide (x 75.960 to 78.040) and spans y 0.714 to 2.486.
 - **One letter-height constant.** `LETTER_HEIGHT_M = 0.44`. The sign quad is
   `0.44 * 32 / 7` by `0.44 * 12 / 7` m (about 2.0114 x 0.7543), and the sign `QuadMesh` sets
   `subdivide_width = 8` and `subdivide_depth = 1`.
@@ -392,7 +395,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       x 63.8 to 72.2; lamp AABB y 2.72 to 3.00, six boxes per lamp, and a distance of at most 0.6 m (expected
       0.22 m) to the paired light. Assert the 7 light-reach counts of the design table only as "at most 6".
     - Superseded by 12.3: draw calls are 4, 4 and 5 (13 in total), there is one sign, its basis is a
-      -7 degree rotation about z (not the identity), and the `CREW` and `DECK C` checks are gone.
+      -35 degree rotation about z (not the identity), and the `CREW` and `DECK C` checks are gone.
     - _Requirements: 5.2, 5.3, 5.5, 5.6, 5.11, 5.12, 7.1, 7.2, 7.3, 7.4, 7.5, 7.7, 7.11, 8.1, 8.2, 9.1, 9.2, 9.3, 9.4, 11.8, 11.9_
     - _Design: Draw-call budget, Light budget, Testing Strategy (groups 13 and 14)_
   - [x] 6.10 Add the sign mesh test
@@ -419,10 +422,10 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     Corridor C at x = 60 and Corridor B at x = 30, eye height 1.6 m, looking down +x (yaw 0). Task 8 must
     not start until the user confirms they exist. Ensure all tests pass, ask the user if questions arise.
 
-- [x] 8. GATED: the optional seam fix (Req 10), its own commit
-  - **Gate.** This parent is applied only after the user has the "before" screenshots (task 7). It goes
-    into **its own commit** so one `git revert` removes it (and its test file). The user's comparison at
-    Corridor C x 60 and Corridor B x 30 (task 9) decides keep or revert. It is not part of the automated
+- [x] 8. GATED: the seam fix (Req 10), its own commit, APPROVED and kept
+  - **Gate (settled).** This parent was applied only after the user had the "before" screenshots (task 7).
+    It went into **its own commit** (`aed17b8`). The user did the screenshot comparison at Corridor C
+    x 60 and Corridor B x 30 and **approved the fix: it is kept**. It is not part of the automated
     acceptance of any other requirement. Leaves are sequential.
   - [x] 8.1 Raise `subdivide_width` on the five long-wall `BoxMesh` resources
     - In `day1_level.tscn` set `subdivide_width` to 2 per metre, `ceil(size.x * 2)`: `BoxMesh_1`
@@ -432,7 +435,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 10.1, 10.2, 10.3_
     - _Design: Seam fix (own task, own commit)_
   - [x] 8.2 Add `test_ship_dressing_seam_smoke.gd`
-    - A new file (so reverting the seam commit removes the file with it) that extends
+    - A new file (the seam test stays separate from the other suites) that extends
       `res://tests/stalker_smoke_base.gd`. Assert the five `subdivide_width` values 31, 41, 27, 51 and 21,
       that sizes and `subdivide_height` and `subdivide_depth` are unchanged, and that every Room_Mesh
       keeps its recorded original `subdivide_width`. Lint, check CR bytes, reset `GameState` and
@@ -446,17 +449,18 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 10.3, 11.10_
     - _Design: Seam fix (own task, own commit)_
 
-- [ ] 12. Change request: one slanted EXIT sign (Req 1.2, 1.5, 1.8, 1.9, 7.1 to 7.5, 7.7, 7.11, 9.1)
+- [x] 12. Change request: one slanted EXIT sign (Req 1.2, 1.5, 1.8, 1.9, 7.1 to 7.5, 7.7, 7.11, 9.1)
   - **User-approved change.** Keep only `ShipDressing/Dressing_Corridor_C/Sign_Exit_77` (x 77, y 1.6,
     z -1.175, same texture, material, size and `subdivide_width` 8) and tilt it in the wall plane, east
     end lower, like a sign knocked loose when the ship listed: basis
-    `Basis(Vector3(0, 0, 1), deg_to_rad(-7.0))`. Numbers checked in the design: the tilted AABB is
-    `2.0114 * cos 7 + 0.7543 * sin 7` = 2.088 m wide (2.086 m with the rounded sizes, at most 2.1 m), so it
-    stays about 0.106 m clear of the ribs at x 75.75 and 78.25 (rib edges at x 75.85 and 78.15); its y
-    span is about 1.10 to 2.10; the arrow's world x component is `cos 7` = 0.9925, which is positive.
+    `Basis(Vector3(0, 0, 1), deg_to_rad(-35.0))` (built first at 7 degrees, re-tilted by task 13). Numbers
+    checked in the design: the tilted AABB is `2.0114 * cos 35 + 0.7543 * sin 35` = 2.080 m wide (x 75.960
+    to 78.040, at most 2.1 m), so it stays about 0.110 m clear of the ribs at x 75.75 and 78.25 (rib edges
+    at x 75.85 and 78.15); its y span is about 0.714 to 2.486; the arrow's world x component is `cos 35`
+    = 0.8192, which is positive.
   - **Placement.** Task 12 sits after task 8 and before the human eye check (9), so the eye check sees
     the final sign. In the dependency graph 12.1 to 12.4 are waves 29 to 32 and the docs task 10 moved to
-    wave 33, so docs (10) and the final checkpoint (11) still come last. Existing tasks 1 to 11 are not
+    wave 33 (task 13 later moved docs to wave 36), so docs (10) and the final checkpoint (11) still come last. Existing tasks 1 to 11 are not
     renumbered and their checkbox states are not changed. Each sub-task ends with its own commit on
     `feature/ship-dressing` (small, focused, never force-pushed; the branch is already on `origin`).
   - Known gotchas for every step: LF newlines only (check for CR bytes after each edit), UTF-8 without
@@ -475,12 +479,13 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       lines `13_ship_sign_crew` and `14_ship_sign_deck`. Search the file for `sign_crew`, `sign_deck`,
       `Sign_Crew`, `Sign_Deck`, `Sign_Exit_05`, `Sign_Exit_12` and `Sign_Exit_37` afterwards: there must
       be no match.
-    - Tilt `Sign_Exit_77`: replace its identity basis with the rotation about z of -7 degrees. For
-      `Basis(Vector3(0, 0, 1), deg_to_rad(-7.0))` the x axis is `(cos 7, -sin 7, 0)`, the y axis is
-      `(sin 7, cos 7, 0)` and the z axis is `(0, 0, 1)`, so the line becomes
-      `transform = Transform3D(0.9925462, 0.1218693, 0, -0.1218693, 0.9925462, 0, 0, 0, 1, 77, 1.6, -1.175)`
+    - Tilt `Sign_Exit_77`: replace its identity basis with the rotation about z of -35 degrees. For
+      `Basis(Vector3(0, 0, 1), deg_to_rad(-35.0))` the x axis is `(cos 35, -sin 35, 0)`, the y axis is
+      `(sin 35, cos 35, 0)` and the z axis is `(0, 0, 1)`, so the line becomes
+      `transform = Transform3D(0.819152, 0.5735764, 0, -0.5735764, 0.819152, 0, 0, 0, 1, 77, 1.6, -1.175)`
       (Godot writes the basis row by row, so the sign of the sin terms is swapped against the axis
-      list: the result is -7 degrees about z, east end down, arrow direction `(cos 7, -sin 7)`).
+      list: the result is -35 degrees about z, east end down, arrow direction `(cos 35, -sin 35)`; task 13
+      changed this line from the first 7 degree value).
       The origin stays `(77, 1.6, -1.175)`. Keep `mesh`, `material_override` and the node name unchanged.
     - Fix `load_steps` in the first line: set it to the count of `[ext_resource` lines plus the count of
       `[sub_resource` lines plus 1 (count with a read-only search after the deletions; it is 108 now and
@@ -532,7 +537,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       keeps its `"Sign"` kind check on the tilted AABB (`_instance_boxes` already multiplies
       `_chain_transform` by the mesh AABB, so the box is the tilted one): assert exactly one `"Sign"` box,
       its |z| at least `WALL_MIN_ABS_Z`, its width at most `SIGN_MAX_SIZE.x` (2.1) and its y span about
-      1.10 to 2.10. In `test_sign_meshes_size_subdivision_and_placement` the quad's own size check and
+      0.714 to 2.486. In `test_sign_meshes_size_subdivision_and_placement` the quad's own size check and
       `subdivide_width` check stay; the centre height and the 0.01 to 0.05 m offset check use the node
       origin, which the tilt does not change.
     - `game/tests/test_ship_dressing_budget_smoke.gd`: change `DRAW_CALLS` to
@@ -542,13 +547,13 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       sign is `Sign_Exit_77` in C with `position.x` inside `EXIT_SIGN_X_RANGE` (74 to 80), and no node is
       named `Sign_Crew*` or `Sign_Deck*`. Replace the line
       `assert_bool(sign_mesh.transform.basis.is_equal_approx(Basis.IDENTITY)).is_true()` with a check that
-      the rotation about z is -7 degrees within 0.5 degrees (use `atan2(basis.x.y, basis.x.x)` of
+      the rotation about z is -35 degrees within 0.5 degrees (use `atan2(basis.x.y, basis.x.x)` of
       `_chain_transform(sign_mesh, level).basis`, converted with `rad_to_deg`) and that the arrow's world
       x component, `basis.x.x` of the same transform, is greater than 0. Remove the now unused constants
       `SIGNS_PER_SEGMENT_MAX`, `CREW_SIGN_MAX_DISTANCE` and `CREW_DOORWAY_XS`. In
       `test_sign_clearance_from_ribs_and_hold_liner` the box comes from `_sign_box(level, sign_mesh)`, which
       is the tilted AABB; keep the assertion `gap >= SIGN_RIB_MIN_GAP` (0.10) and add that the gap is
-      about 0.106 (within 0.01), and keep the Hold_Liner range check (`HOLD_LINER_X`). The light-reach test
+      about 0.110 (within 0.01), and keep the Hold_Liner range check (`HOLD_LINER_X`). The light-reach test
       (`test_dressing_light_reach_at_most_six`) loops over `_sign_nodes`, so it now covers the tilted sign
       with no edit.
     - `game/tests/test_ship_dressing_collision_smoke.gd`, `test_ship_dressing_seam_smoke.gd`,
@@ -574,6 +579,68 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 11.10, 11.15, 12.5, 12.6_
     - _Design: Existing suite stays green_
 
+- [ ] 13. Change request: re-tilt the EXIT sign to 35 degrees (Req 7.2, 7.5, 7.11)
+  - **User decision.** Re-tilt `Sign_Exit_77` from 7 to 35 degrees. A 30 degree tilt was rejected: only
+    0.090 m of rib clearance, which breaks Req 7.11. New basis
+    `Basis(Vector3(0, 0, 1), deg_to_rad(-35.0))`, origin unchanged (77, 1.6, -1.175). Measured at runtime:
+    the tilted AABB is x 75.960 to 78.040 (2.080 m wide), 0.110 m clear of both ribs (rib edges at x 75.85
+    and 78.15), and y 0.714 to 2.486 (a vertical span of about 1.77 m), which is below the pipe runs (y
+    2.79) and above the floor. The texture is unchanged (the X and the arrow break up a little when
+    tilted; the user accepts that). The Req 7.7 quad limits stay the quad's own size and the Req 7.11
+    clearance stays 0.10 m.
+  - **Placement.** Task 13 comes after task 12 and before the docs (10.x) and the final checkpoint (11).
+    In the dependency graph 13.1 to 13.3 are waves 33 to 35 and the docs leaves 10.1 to 10.3 are wave 36.
+    Each sub-task ends with its own small commit on `feature/ship-dressing` (never force-pushed).
+  - Known gotchas: LF newlines only (check for CR bytes after each edit), UTF-8 without BOM, tabs in `.gd`
+    files, edit `.tscn` and `.gd` only with the text-replace tool, import twice, never run two Godot
+    processes at once, read logs with the file reader and delete logs and `game/reports/` with a separate
+    command.
+  - [ ] 13.1 Level edit: re-tilt `Sign_Exit_77`
+    - In `game/lost_souls/level/day1_level.tscn`, with the text-replace tool, change only the
+      `Sign_Exit_77` `transform` line to
+      `transform = Transform3D(0.819152, 0.5735764, 0, -0.5735764, 0.819152, 0, 0, 0, 1, 77, 1.6, -1.175)`
+      (Godot stores the basis row by row: the east end goes DOWN and the arrow's world direction is
+      `(0.819, -0.574)`, so its x component stays positive). Change no other line. Check for CR bytes
+      (none allowed) and that the file still ends with a newline.
+    - Headless load check from `game/`: run `--headless --import` twice, then run `test_day1_smoke.gd` and
+      `test_stalker_door_smoke.gd` (log read with the file reader). Expect no resource or shader error.
+      Check it the same way as the 7 degree fix: the arrow's world x is positive, the east end is lower,
+      and the tilted AABB is x 75.960 to 78.040 (within 0.01), y 0.714 to 2.486, 0.110 m clear of both
+      ribs. The old 7 degree tilt tests may fail until 13.2, so do not run them here. Delete the logs and
+      `game/reports/` with a separate command.
+    - Commit: `ship-dressing: re-tilt the EXIT sign to 35 degrees in the level (task 13.1)` with only
+      `day1_level.tscn`.
+    - _Requirements: 7.2, 7.5, 7.11_
+    - _Design: Signs (Tilt)_
+  - [ ] 13.2 Update the tilt, vertical-span and clearance tests
+    - Read each file first, keep the helper names, edit with the text-replace tool, use real tabs, type
+      every local, keep each function under 40 lines.
+    - `game/tests/test_ship_dressing_budget_smoke.gd`: in the sign basis check of `test_sign_set`, change
+      the expected rotation about z from -7 to -35 degrees (tolerance 0.5) and keep the check that the
+      arrow's world x component is greater than 0. In `test_sign_clearance_from_ribs_and_hold_liner`
+      change the expected gap from about 0.106 (+-0.01) to about 0.110 (+-0.01) and keep
+      `gap >= SIGN_RIB_MIN_GAP` (0.10). Also add checks that the tilted AABB x range is 75.96 to 78.04
+      (within 0.01), that its y span lies inside 0.7 to 2.5 and that it stays below the pipe runs (y 2.79).
+      Update the constants and comments that name 7 degrees or 0.106.
+    - `game/tests/test_ship_dressing_layout_smoke.gd`: `_assert_tilted_sign_box` currently expects the y
+      span about 1.10 to 2.10 (+-0.15). Change it to the 35 degree box: y from 0.714 to 2.486 (use the
+      0.7 to 2.5 bounds, below the pipe runs), keeping the width check at most 2.1 and the |z| check.
+      Update its constants.
+    - Lint each edited file from the repo root, check for CR bytes, keep every file under 1000 lines, run
+      each edited file alone headless (logs read with the file reader) and fix failures. Delete the logs
+      and `game/reports/` with a separate command.
+    - Commit: `ship-dressing: update tests for the 35 degree EXIT sign (task 13.2)` with the edited `.gd`
+      files only.
+    - _Requirements: 7.2, 7.5, 7.7, 7.11, 11.9_
+    - _Design: Testing Strategy (groups 13 and 14), Signs (Tilt)_
+  - [ ] 13.3 Run the whole suite and checkpoint
+    - Run the whole suite headless from `game/` (log read with the file reader). It must pass with 0
+      failures and 0 orphans. Report the real test count (277 expected: task 13 adds no test). Confirm
+      `git diff` is empty for `game/addons/ps1_resurrect/`, `player.gd`, `flashlight.gd`, `stalker.gd`,
+      `audio_manager.gd` and `exit_door.gd`. Delete the logs and `game/reports/` with a separate command.
+      Do not push. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 7.2, 7.5, 7.11, 11.10_
+    - _Design: Existing suite stays green_
 - [~] 9. Checkpoint: EYE-AND-EAR check (manual, user, human task)
   - **Look (editor or windowed run):** the corridors read as a ship interior and the mood (dimness, fog,
     colour) matches the approved preview; the lamps look like the light source and do not make the
@@ -581,30 +648,31 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     right and show no flicker at x 15, 27, 47 and 57 (floor and ceiling); the exit-door floor seam
     (x 81.8 to 82.2), the exit-doorway ceiling overlap (x 82) and the thin pipe sliver in front of the
     Hold_Liner are not distracting; the six quirk keys still change the corridors.
-  - **Sign:** the one slanted EXIT sign at x 77 reads as a sign knocked loose by the list (not as a
+  - **Sign:** the one slanted EXIT sign at x 77 (tilted 35 degrees; the X and the arrow break up a little, which the user accepts) reads as a sign knocked loose by the list (not as a
     mistake), is readable while walking, its arrow is noticeable and points east, the letters do not bend
     at grazing angles, it clears the ribs on both sides, and it fades into the fog by about 15 m.
   - **Stalker:** the stalker may clip through a rib at the edge of its chase clamp (accepted, Req 6.10).
-  - **Seam decision (Req 10.4 to 10.6):** compare the "before" and "after" screenshots at Corridor C
-    x = 60 and Corridor B x = 30. If the mood no longer matches the approved preview, **revert the seam
-    commit** (and with it `test_ship_dressing_seam_smoke.gd`); otherwise keep it.
+  - **Seam (Req 10.4 to 10.6):** settled. The user compared the "before" and "after" screenshots at
+    Corridor C x = 60 and Corridor B x = 30 and approved the fix; commit `aed17b8` is kept. Look once more
+    that the walls still match the approved preview mood, and that the 35 degree sign still reads.
   - **Web build: NOT VERIFIED** (frame rate, texture appearance and shader compilation in a browser).
   - Ensure all checks pass, ask the user if questions arise.
 
 - [ ] 10. Document this spec's additions
-  - Task 10 runs after task 12 (see the dependency graph). **The branch is pushed:**
-    `origin/feature/ship-dressing` exists. `docs/progress.md` and `docs/kiro-usage.md` must say so (the
+  - Task 10 runs after tasks 12 and 13 (see the dependency graph). **The branch is pushed:**
+    `origin/feature/ship-dressing` exists (pushed at `c1f622c`). `docs/progress.md` and `docs/kiro-usage.md` must say so (the
     work is on the remote branch and reaches `main` only through a pull request), and must describe the
-    sign set as **one slanted EXIT sign** (`Sign_Exit_77`, tilted 7 degrees, east end lower), not seven
+    sign set as **one slanted EXIT sign** (`Sign_Exit_77`, tilted 35 degrees after task 13, east end lower), not seven
     signs. Before writing, check `git log origin/feature/ship-dressing -1` and do not claim that commits
     which are not on `origin` are pushed.
   - [~] 10.1 Append the ship-dressing bullet to `docs/kiro-usage.md`
     - Append one bullet in the established style for the Kiro-written dressing (the level edits, ribs,
       pipes, thresholds and header strips, lamps, the one slanted EXIT sign and the new tests) and the
       **generated sign texture** (one original PNG made with a throwaway Python script, not committed). State
-      that the branch `feature/ship-dressing` is pushed to `origin`. Keep the existing
-      Claude line (commit `d38520c`, which says Claude supplied the six textures, `CREDITS.md` and
-      `ps1_ship_surface.gdshader`) exactly as it is, and state that this spec consumed the addon, the
+      that the branch `feature/ship-dressing` is pushed to `origin`. Disclose that
+      Claude wrote `ps1_ship_surface.gdshader`, the repacked EXIT texture and the review fixes, and that
+      Kiro built the rest. Keep the existing Claude line (commit `d38520c`, which says Claude supplied the
+      six textures, `CREDITS.md` and `ps1_ship_surface.gdshader`) exactly as it is, and state that this spec consumed the addon, the
       stalker, the door and the audio unchanged. Do not touch `docs/progress.md` in this task.
     - _Requirements: 12.1, 12.2_
     - _Design: Steering compliance notes_
@@ -616,15 +684,16 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 1.6, 1.8_
     - _Design: Steering compliance notes_
   - [~] 10.3 Log the session in `docs/progress.md`
-    - Add the session entry required by the working agreement: what was built, the test total, the seam
-      decision status (pending or decided), that the sign set is one slanted EXIT sign (the change
-      request of task 12), that the branch `feature/ship-dressing` is pushed (`origin/feature/ship-dressing`
-      exists), and that the web build is NOT VERIFIED.
+    - Add the session entry required by the working agreement. It says: ship-dressing session; the one
+      EXIT sign tilted 35 degrees (the change requests of tasks 12 and 13); 13 draw calls; the seam fix
+      kept (commit `aed17b8`, approved by the user); the branch `feature/ship-dressing` was pushed at
+      `c1f622c` (it was 11 commits ahead of `f97d4df` before that push); the spec change-request commit is
+      `de6ceb8`. Also give the test total, and say that the web build is NOT VERIFIED.
     - _Requirements: 12.3_
     - _Design: Steering compliance notes_
 
 - [~] 11. Final checkpoint: everything wired and committed
-  - Ensure the whole suite is green with the new total and 0 orphans. Ensure `ship_sign_exit.png` and its
+  - Ensure the whole suite is green with the new total, 0 orphans and no shader errors in the log. Ensure `ship_sign_exit.png` and its
     `.import` file, the new test files and their `.uid` files are tracked, `ship_sign_crew.png`,
     `ship_sign_deck.png` and their `.import` files are gone, and the Python generator is **not** in the repo. Ensure `git diff` of `game/addons/ps1_resurrect/`, `player.gd`,
     `flashlight.gd`, `stalker.gd`, `audio_manager.gd` and `exit_door.gd` is **empty**, the `[autoload]` list is
@@ -634,22 +703,28 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     files included, never force-pushed, merged through a pull request: (1) the ship material and the
     shared-mesh split in `day1_level.tscn`; (2) the dressing nodes (ribs, pipes, thresholds and header
     strips, lamps); (3) the sign textures and their `.import` files; (4) the sign resources and nodes;
-    (5) the smoke test files; (6) **the seam fix and its test file, alone, so it can be reverted**; (7) the
+    (5) the smoke test files; (6) **the seam fix and its test file, alone** (`aed17b8`, approved and kept); (7) the
     change request, three commits: 12.1 the level edit, 12.2 the deleted PNGs, `.import` files and
-    `CREDITS.md`, 12.3 the test updates; (8) the docs (`kiro-usage.md`, `progress.md`). The branch is already
-    pushed to `origin/feature/ship-dressing`, so push only new commits as plain fast-forwards. Ensure all tests pass, ask the user if questions arise.
+    `CREDITS.md`, 12.3 the test updates, then the 35 degree re-tilt (task 13: 13.1 the level edit, 13.2 the
+    test updates); (8) the docs (`kiro-usage.md`, `progress.md`). The branch is already
+    pushed to `origin/feature/ship-dressing`, so push only new commits as plain fast-forwards.
+  - **After the suite is green:** pull `origin/main` (it has pull requests #6 and #7), merge `main` into
+    `feature/ship-dressing` if needed (a normal merge, no rebase, no force push), re-run the whole suite
+    if the merge brought changes, push the branch, then open a pull request to `main`. Do NOT merge the
+    pull request. Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
 
-- This spec has **no optional (`*`) tasks**. Task 8 is gated on the user's screenshot comparison (a human
-  decision) and has its own commit. Task 9 is a human task and is not in the dependency graph.
+- This spec has **no optional (`*`) tasks**. Task 8 was gated on the user's screenshot comparison (a human
+  decision, approved) and has its own commit. Task 9 is a human task and is not in the dependency graph.
 - **The sign texture is one 32 x 12 PNG, not an atlas.** After task 12 there is one `QuadMesh`, one
   material and one texture, so an atlas would add nothing. The PNG was repacked in commit `7f824e9`.
 - **Task 12 placement and wiring.** Task 12 is physically placed between task 8 and task 9 so the reading
   order matches the execution order. In the dependency graph its leaves are waves 29 to 32: 12.1 (level
   edit) after 8.3, then 12.2, 12.3 and 12.4 each in their own wave (same files and Godot runs must not
-  overlap). The docs leaves 10.1 to 10.3 moved from wave 29 to wave 33, so task 10 (docs) and task 11
-  (final checkpoint) still come last. The human eye check (9) is not in the graph and happens after 12.4.
+  overlap). The docs leaves 10.1 to 10.3 moved from wave 29 to wave 33, and task 13 (the 35 degree re-tilt: 13.1 to 13.3 in waves 33 to 35) then
+  moved them to wave 36, so task 10 (docs) and task 11 (final checkpoint) still come last. The human eye
+  check (9) is not in the graph and happens after 13.3.
   The existing tasks 1 to 11 are not renumbered, and their checkbox states are untouched. Between 12.1 and
   12.3 the old sign tests fail by design (they still expect seven signs), so 12.1 and 12.2 run only
   `test_day1_smoke.gd` and `test_stalker_door_smoke.gd`.
@@ -665,9 +740,8 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
   0.4 m at each doorway, both at y = 3.0. A riveted ceiling against a grey one could flicker there, so a
   thin strip (y 2.97 to 3.00) hides each overlap. The strips use the same mesh as the floor thresholds, so
   they add no draw call (13 in total after task 12, 4 in A, 4 in B and 5 in C; 19 before it).
-- **Why the seam test is a separate file.** The design's conditional seam test would skip itself when the
-  fix is reverted. A separate file makes the revert clean instead: reverting the seam commit removes the
-  values and the test together.
+- **Why the seam test is a separate file.** The seam fix has its own commit (`aed17b8`) and its test sits in
+  its own file, so the seam change stays easy to review. The user approved the fix, so the test always runs.
 - Each task references specific requirements for traceability. Checkpoints and the manual task are not in
   the dependency graph below, which lists leaf tasks only.
 
@@ -709,7 +783,10 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     { "id": 30, "tasks": ["12.2"] },
     { "id": 31, "tasks": ["12.3"] },
     { "id": 32, "tasks": ["12.4"] },
-    { "id": 33, "tasks": ["10.1", "10.2", "10.3"] }
+    { "id": 33, "tasks": ["13.1"] },
+    { "id": 34, "tasks": ["13.2"] },
+    { "id": 35, "tasks": ["13.3"] },
+    { "id": 36, "tasks": ["10.1", "10.2", "10.3"] }
   ]
 }
 ```
