@@ -88,6 +88,7 @@ func _process(delta: float) -> void:
 		if Input.is_action_just_pressed("ui_accept"):
 			get_tree().reload_current_scene()
 		return
+	_hud_node.advance_hint(delta)  # before the panel gate: same timer whether or not it is open
 	if _quirk_panel != null and _quirk_panel.is_open():
 		return  # panel open: chase countdown and interact checks are frozen
 	if _door_clock >= 0.0:
@@ -101,6 +102,7 @@ func _ready() -> void:
 	GameState.reset()  # Day 1 always starts from defaults; also makes reload-restart clean
 	_apply_settings()
 	_resolve_nodes()
+	_hud_node.show_hint()
 	_bind_audio()
 	_capture_mouse()
 
@@ -162,9 +164,7 @@ func _on_quirk_panel_opened() -> void:
 	if _stalker != null and is_instance_valid(_stalker):
 		_stalker_mode_before_panel = _stalker.process_mode
 		_stalker.process_mode = Node.PROCESS_MODE_DISABLED
-	# hide_hint arrives with the HUD hint task; guarded so this stays valid until then.
-	if _hud_node != null and _hud_node.has_method(&"hide_hint"):
-		_hud_node.call(&"hide_hint")
+	_hud_node.hide_hint()
 
 
 ## Restore the saved process modes. The mouse stays released; the next click recaptures it.
