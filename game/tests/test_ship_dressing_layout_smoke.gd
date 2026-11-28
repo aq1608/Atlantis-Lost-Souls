@@ -47,9 +47,11 @@ const SIGN_MAX_OFFSET := 0.05
 const SIGN_MIN_CENTRE_Y := 1.4
 const SIGN_MAX_CENTRE_Y := 1.8
 const SIGN_COUNT := 1
-const SIGN_BOX_MIN_Y := 1.10
-const SIGN_BOX_MAX_Y := 2.10
-const SIGN_BOX_Y_TOLERANCE := 0.15
+## Tilted (-35 degrees) EXIT sign AABB: y 0.714 to 2.486, inside the 0.7 to 2.5 bounds.
+const SIGN_BOX_MIN_Y := 0.714
+const SIGN_BOX_MAX_Y := 2.486
+const SIGN_BOX_Y_TOLERANCE := 0.01
+const SIGN_BOX_Y_BOUNDS := Vector2(0.7, 2.5)
 
 
 func _load_level() -> Node3D:
@@ -425,7 +427,7 @@ func test_each_instance_is_mounted_on_wall_ceiling_or_floor() -> void:
 
 
 ## The one slanted sign: its tilted AABB is on the wall, at most 2.1 m wide,
-## with a y span of about 1.10 to 2.10.
+## with a y span of about 0.714 to 2.486 (inside 0.7 to 2.5, below the pipe runs).
 func _assert_tilted_sign_box(sign_boxes: Array[AABB]) -> void:
 	assert_int(sign_boxes.size()).is_equal(1)
 	for box: AABB in sign_boxes:
@@ -433,6 +435,9 @@ func _assert_tilted_sign_box(sign_boxes: Array[AABB]) -> void:
 		assert_float(box.size.x).is_less_equal(SIGN_MAX_SIZE.x)
 		assert_float(box.position.y).is_equal_approx(SIGN_BOX_MIN_Y, SIGN_BOX_Y_TOLERANCE)
 		assert_float(box.end.y).is_equal_approx(SIGN_BOX_MAX_Y, SIGN_BOX_Y_TOLERANCE)
+		assert_float(box.position.y).is_greater_equal(SIGN_BOX_Y_BOUNDS.x)
+		assert_float(box.end.y).is_less_equal(SIGN_BOX_Y_BOUNDS.y)
+		assert_float(box.end.y).is_less(PIPE_MIN_Y)
 
 
 func _assert_threshold_levels(strips: Array[AABB]) -> void:

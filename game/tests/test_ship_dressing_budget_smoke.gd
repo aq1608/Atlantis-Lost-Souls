@@ -30,11 +30,16 @@ const FLOOR_STRIP_Y: Array[float] = [0.0, 0.03]
 const HEADER_STRIP_Y: Array[float] = [2.97, 3.0]
 const STRIP_SIZE := Vector3(0.40, 0.03, 2.0)
 const EXIT_SIGN_X_RANGE := Vector2(74.0, 80.0)
-const SIGN_TILT_DEG := -7.0
+const SIGN_TILT_DEG := -35.0
 const SIGN_TILT_TOLERANCE_DEG := 0.5
 const SIGN_RIB_MIN_GAP := 0.10
-const SIGN_RIB_EXPECTED_GAP := 0.106
+const SIGN_RIB_EXPECTED_GAP := 0.110
 const SIGN_RIB_GAP_TOLERANCE := 0.01
+## Tilted sign AABB: x 75.96 to 78.04 (within 0.01), y inside 0.7 to 2.5, below the pipes (2.79).
+const SIGN_BOX_X := Vector2(75.96, 78.04)
+const SIGN_BOX_X_TOLERANCE := 0.01
+const SIGN_BOX_Y_BOUNDS := Vector2(0.7, 2.5)
+const PIPE_MIN_Y := 2.79
 const HOLD_LINER_X := Vector2(63.8, 72.2)
 const LAMP_XS: Array[float] = [7.5, 32.0, 42.0, 63.0, 77.0]
 const LAMP_BOXES := 6
@@ -361,6 +366,11 @@ func test_sign_clearance_from_ribs_and_hold_liner() -> void:
 		for sign_mesh: MeshInstance3D in _sign_nodes(level, segment):
 			var box: AABB = _sign_box(level, sign_mesh)
 			assert_float(box.size.x).is_less_equal(2.1)
+			assert_float(box.position.x).is_equal_approx(SIGN_BOX_X.x, SIGN_BOX_X_TOLERANCE)
+			assert_float(box.end.x).is_equal_approx(SIGN_BOX_X.y, SIGN_BOX_X_TOLERANCE)
+			assert_float(box.position.y).is_greater_equal(SIGN_BOX_Y_BOUNDS.x)
+			assert_float(box.end.y).is_less_equal(SIGN_BOX_Y_BOUNDS.y)
+			assert_float(box.end.y).is_less(PIPE_MIN_Y)
 			var min_gap: float = INF
 			for rib: AABB in ribs:
 				var gap: float = maxf(box.position.x - rib.end.x, rib.position.x - box.end.x)
