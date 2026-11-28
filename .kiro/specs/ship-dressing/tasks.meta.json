@@ -557,6 +557,16 @@
         "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795864752096
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892549116
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892590326
       }
     ],
     "10.2 Add one line to `game/lost_souls/textures/CREDITS.md`": [
@@ -571,6 +581,16 @@
         "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795864752222
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892549763
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892590687
       }
     ],
     "11. Final checkpoint: everything wired and committed": [
@@ -705,6 +725,83 @@
         "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795874697249
+      }
+    ],
+    "13.1 Level edit: re-tilt `Sign_Exit_77`": [
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892271797
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892275289
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892380284
+      }
+    ],
+    "13.2 Update the tilt, vertical-span and clearance tests": [
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892271897
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892385840
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892464130
+      }
+    ],
+    "13.3 Run the whole suite and checkpoint": [
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892271994
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892467662
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892543862
+      }
+    ],
+    "13. Change request: re-tilt the EXIT sign to 35 degrees (Req 7.2, 7.5, 7.11)": [
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892543948
+      }
+    ],
+    "10.2 Confirm the sign line in `game/lost_souls/textures/CREDITS.md`": [
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892549299
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892590489
+      }
+    ],
+    "10. Document this spec's additions": [
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892590769
       }
     ]
   }

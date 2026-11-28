@@ -579,7 +579,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 11.10, 11.15, 12.5, 12.6_
     - _Design: Existing suite stays green_
 
-- [ ] 13. Change request: re-tilt the EXIT sign to 35 degrees (Req 7.2, 7.5, 7.11)
+- [x] 13. Change request: re-tilt the EXIT sign to 35 degrees (Req 7.2, 7.5, 7.11)
   - **User decision.** Re-tilt `Sign_Exit_77` from 7 to 35 degrees. A 30 degree tilt was rejected: only
     0.090 m of rib clearance, which breaks Req 7.11. New basis
     `Basis(Vector3(0, 0, 1), deg_to_rad(-35.0))`, origin unchanged (77, 1.6, -1.175). Measured at runtime:
@@ -595,7 +595,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     files, edit `.tscn` and `.gd` only with the text-replace tool, import twice, never run two Godot
     processes at once, read logs with the file reader and delete logs and `game/reports/` with a separate
     command.
-  - [ ] 13.1 Level edit: re-tilt `Sign_Exit_77`
+  - [x] 13.1 Level edit: re-tilt `Sign_Exit_77`
     - In `game/lost_souls/level/day1_level.tscn`, with the text-replace tool, change only the
       `Sign_Exit_77` `transform` line to
       `transform = Transform3D(0.819152, 0.5735764, 0, -0.5735764, 0.819152, 0, 0, 0, 1, 77, 1.6, -1.175)`
@@ -612,7 +612,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `day1_level.tscn`.
     - _Requirements: 7.2, 7.5, 7.11_
     - _Design: Signs (Tilt)_
-  - [ ] 13.2 Update the tilt, vertical-span and clearance tests
+  - [x] 13.2 Update the tilt, vertical-span and clearance tests
     - Read each file first, keep the helper names, edit with the text-replace tool, use real tabs, type
       every local, keep each function under 40 lines.
     - `game/tests/test_ship_dressing_budget_smoke.gd`: in the sign basis check of `test_sign_set`, change
@@ -633,7 +633,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       files only.
     - _Requirements: 7.2, 7.5, 7.7, 7.11, 11.9_
     - _Design: Testing Strategy (groups 13 and 14), Signs (Tilt)_
-  - [ ] 13.3 Run the whole suite and checkpoint
+  - [x] 13.3 Run the whole suite and checkpoint
     - Run the whole suite headless from `game/` (log read with the file reader). It must pass with 0
       failures and 0 orphans. Report the real test count (277 expected: task 13 adds no test). Confirm
       `git diff` is empty for `game/addons/ps1_resurrect/`, `player.gd`, `flashlight.gd`, `stalker.gd`,
@@ -658,14 +658,14 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
   - **Web build: NOT VERIFIED** (frame rate, texture appearance and shader compilation in a browser).
   - Ensure all checks pass, ask the user if questions arise.
 
-- [ ] 10. Document this spec's additions
+- [x] 10. Document this spec's additions
   - Task 10 runs after tasks 12 and 13 (see the dependency graph). **The branch is pushed:**
     `origin/feature/ship-dressing` exists (pushed at `c1f622c`). `docs/progress.md` and `docs/kiro-usage.md` must say so (the
     work is on the remote branch and reaches `main` only through a pull request), and must describe the
     sign set as **one slanted EXIT sign** (`Sign_Exit_77`, tilted 35 degrees after task 13, east end lower), not seven
     signs. Before writing, check `git log origin/feature/ship-dressing -1` and do not claim that commits
     which are not on `origin` are pushed.
-  - [~] 10.1 Append the ship-dressing bullet to `docs/kiro-usage.md`
+  - [x] 10.1 Append the ship-dressing bullet to `docs/kiro-usage.md`
     - Append one bullet in the established style for the Kiro-written dressing (the level edits, ribs,
       pipes, thresholds and header strips, lamps, the one slanted EXIT sign and the new tests) and the
       **generated sign texture** (one original PNG made with a throwaway Python script, not committed). State
@@ -676,14 +676,14 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       stalker, the door and the audio unchanged. Do not touch `docs/progress.md` in this task.
     - _Requirements: 12.1, 12.2_
     - _Design: Steering compliance notes_
-  - [~] 10.2 Confirm the sign line in `game/lost_souls/textures/CREDITS.md`
+  - [x] 10.2 Confirm the sign line in `game/lost_souls/textures/CREDITS.md`
     - Task 12.2 already edits this file (path `game/lost_souls/textures/CREDITS.md`). Keep the six ship
       texture rows and confirm one line says the sign texture `ship_sign_exit.png` is original to the
       project, generated with Python from hand-drawn pixel glyphs, with no third-party font or image, and
       that `ship_sign_crew.png` and `ship_sign_deck.png` are not named. Edit only if that line is missing.
     - _Requirements: 1.6, 1.8_
     - _Design: Steering compliance notes_
-  - [~] 10.3 Log the session in `docs/progress.md`
+  - [x] 10.3 Log the session in `docs/progress.md`
     - Add the session entry required by the working agreement. It says: ship-dressing session; the one
       EXIT sign tilted 35 degrees (the change requests of tasks 12 and 13); 13 draw calls; the seam fix
       kept (commit `aed17b8`, approved by the user); the branch `feature/ship-dressing` was pushed at
