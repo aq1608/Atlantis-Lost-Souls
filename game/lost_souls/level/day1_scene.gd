@@ -135,6 +135,46 @@ func _bind_quirk_panel() -> void:
 	_quirk_panel.bind(settings)
 	_quirk_panel.refresh()
 	_quirk_panel.quirk_row_pressed.connect(set_quirk)
+	_quirk_panel.volume_changed.connect(_on_volume_changed)
+	_quirk_panel.panel_opened.connect(_on_quirk_panel_opened)
+	_quirk_panel.panel_closed.connect(_on_quirk_panel_closed)
+
+
+## Tab: open the panel (refreshes it) or close it. Callers guard the ended/caught/door states.
+func _toggle_quirk_panel() -> void:
+	if _quirk_panel == null:
+		return
+	if _quirk_panel.is_open():
+		_quirk_panel.close()
+	else:
+		# -1.0 means "never set": the bus is at its default, which is full linear volume.
+		_quirk_panel.open(1.0 if _saved_volume < 0.0 else _saved_volume)
+
+
+## Release the mouse, pause the Player and Stalker (saving their modes) and hide the hint.
+func _on_quirk_panel_opened() -> void:
+	_release_mouse()
+	if _player != null and is_instance_valid(_player):
+		_player_mode_before_panel = _player.process_mode
+		_player.process_mode = Node.PROCESS_MODE_DISABLED
+	if _stalker != null and is_instance_valid(_stalker):
+		_stalker_mode_before_panel = _stalker.process_mode
+		_stalker.process_mode = Node.PROCESS_MODE_DISABLED
+	# hide_hint arrives with the HUD hint task; guarded so this stays valid until then.
+	if _hud_node != null and _hud_node.has_method(&"hide_hint"):
+		_hud_node.call(&"hide_hint")
+
+
+## Restore the saved process modes. The mouse stays released; the next click recaptures it.
+func _on_quirk_panel_closed() -> void:
+	if _player != null and is_instance_valid(_player):
+		_player.process_mode = _player_mode_before_panel as Node.ProcessMode
+	if _stalker != null and is_instance_valid(_stalker):
+		_stalker.process_mode = _stalker_mode_before_panel as Node.ProcessMode
+
+
+func _on_volume_changed(value: float) -> void:
+	_saved_volume = value
 
 
 ## The only path that changes a quirk boolean (keys 1-6 and the panel's row click).
@@ -257,7 +297,14 @@ func _notification(what: int) -> void:
 ## first, so mouse-look, click-to-capture, Esc release and the 1-6 quirk toggles are handled here.
 ## Mirrors fp_scene.gd. The ending stops all forwarding and blocks click-to-capture.
 func _input(event: InputEvent) -> void:
-	if _ended or _caught:
+	if _ended or _caught or _door_closed:
+		return
+	if event.is_action_pressed("ps1_toggle_panel"):
+		_toggle_quirk_panel()
+		get_viewport().set_input_as_handled()
+		return
+	if _quirk_panel != null and _quirk_panel.is_open():
+		_flip_quirk(event)  # keys 1-6 stay live; mouse-look and click-to-capture are skipped
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_forward_look(event as InputEventMouseMotion)
