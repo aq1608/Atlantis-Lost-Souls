@@ -12,6 +12,27 @@ signal restart_requested
 const LEVEL_SCENE: PackedScene = preload("res://lost_souls/level/day1_level.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://lost_souls/level/day1_player.tscn")
 const STALKER_SCENE: PackedScene = preload("res://lost_souls/enemy/stalker.tscn")
+const QUIRK_PANEL_SCENE: PackedScene = preload("res://lost_souls/ui/day1_quirk_panel.tscn")
+
+## The six PS1Settings booleans the quirk path may flip (anything else is ignored).
+const QUIRK_KEYS: Array[StringName] = [
+	&"snap_enabled",
+	&"affine_enabled",
+	&"fog_enabled",
+	&"post_enabled",
+	&"quant_enabled",
+	&"dither_enabled",
+]
+
+## Input Map action -> quirk key, for keys 1-6.
+const QUIRK_ACTIONS: Dictionary = {
+	&"ps1_toggle_snap": &"snap_enabled",
+	&"ps1_toggle_affine": &"affine_enabled",
+	&"ps1_toggle_fog": &"fog_enabled",
+	&"ps1_toggle_post": &"post_enabled",
+	&"ps1_toggle_quant": &"quant_enabled",
+	&"ps1_toggle_dither": &"dither_enabled",
+}
 
 ## Door timeline, seconds after the press: the slab lands at DOOR_CLOSE_S, the bang follows
 ## DOOR_BANG_DELAY_S later (t = 1.6) and the ending starts at DOOR_ENDING_DELAY_S.
@@ -52,6 +73,10 @@ var _door_close_played: bool = false
 var _door_bang_played: bool = false
 var _close_emitter: Variant
 var _bang_emitter: Variant
+var _quirk_panel: Day1QuirkPanel
+var _saved_volume: float = -1.0  # -1.0 means "never set"
+var _player_mode_before_panel: int = Node.PROCESS_MODE_INHERIT
+var _stalker_mode_before_panel: int = Node.PROCESS_MODE_INHERIT
 
 @onready var _viewport: PS1Viewport = $PS1Viewport
 @onready var _hud_node: Day1Hud = $Day1Hud
@@ -100,6 +125,27 @@ func _resolve_nodes() -> void:
 	_bind_ending(exit_zone)
 	_bind_stalker(root, level, player)
 	_bind_door()
+	_bind_quirk_panel()
+
+
+## Instance the quirk panel and route its row clicks through set_quirk (the one quirk path).
+func _bind_quirk_panel() -> void:
+	_quirk_panel = QUIRK_PANEL_SCENE.instantiate() as Day1QuirkPanel
+	add_child(_quirk_panel)
+	_quirk_panel.bind(settings)
+	_quirk_panel.refresh()
+	_quirk_panel.quirk_row_pressed.connect(set_quirk)
+
+
+## The only path that changes a quirk boolean (keys 1-6 and the panel's row click).
+## Unknown keys are ignored.
+func set_quirk(key: StringName) -> void:
+	if not QUIRK_KEYS.has(key):
+		return
+	settings.set(key, not (settings.get(key) as bool))
+	settings.apply_to(_viewport)
+	if _quirk_panel != null:
+		_quirk_panel.refresh()
 
 
 ## Mount the stalker under content_root() and bind it. It exists before _bind_audio runs. Not
@@ -244,23 +290,12 @@ func _handle_capture(event: InputEvent) -> bool:
 	return false
 
 
-## Flip the matching PS1Settings boolean on keys 1-6 and re-apply so the look updates live.
+## Map keys 1-6 to a quirk key and flip it through set_quirk (which re-applies the look).
 func _flip_quirk(event: InputEvent) -> void:
-	if event.is_action_pressed("ps1_toggle_snap"):
-		settings.snap_enabled = not settings.snap_enabled
-	elif event.is_action_pressed("ps1_toggle_affine"):
-		settings.affine_enabled = not settings.affine_enabled
-	elif event.is_action_pressed("ps1_toggle_fog"):
-		settings.fog_enabled = not settings.fog_enabled
-	elif event.is_action_pressed("ps1_toggle_post"):
-		settings.post_enabled = not settings.post_enabled
-	elif event.is_action_pressed("ps1_toggle_quant"):
-		settings.quant_enabled = not settings.quant_enabled
-	elif event.is_action_pressed("ps1_toggle_dither"):
-		settings.dither_enabled = not settings.dither_enabled
-	else:
-		return
-	settings.apply_to(_viewport)
+	for action: StringName in QUIRK_ACTIONS:
+		if event.is_action_pressed(action):
+			set_quirk(QUIRK_ACTIONS[action] as StringName)
+			return
 
 
 ## Wire the interact refs once. The camera is cached here so _process never calls get_node.
