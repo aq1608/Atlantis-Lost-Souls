@@ -88,6 +88,8 @@ func _process(delta: float) -> void:
 		if Input.is_action_just_pressed("ui_accept"):
 			get_tree().reload_current_scene()
 		return
+	if _quirk_panel != null and _quirk_panel.is_open():
+		return  # panel open: chase countdown and interact checks are frozen
 	if _door_clock >= 0.0:
 		_advance_door_clock(delta)
 	if not _caught and not _door_closed:
@@ -256,10 +258,18 @@ func _enable_audio_listener(root: Node) -> void:
 ## Restart-safe audio start (after the level is mounted so the emitters exist) and Atrium trigger.
 func _bind_audio() -> void:
 	AudioManager.reset()
+	_reapply_saved_volume()
 	AudioManager.start()
 	_atrium_trigger = get_tree().get_first_node_in_group("atrium_trigger") as Area3D
 	if _atrium_trigger != null:
 		_atrium_trigger.body_entered.connect(_on_atrium_trigger_body_entered)
+
+
+## AudioManager.reset() reverts the Master bus; put the remembered volume back (no-op if never set).
+func _reapply_saved_volume() -> void:
+	if _saved_volume < 0.0:
+		return
+	AudioManager.set_master_volume(_saved_volume)
 
 
 ## Only the Player triggers the Atrium footstep moment (the manager latches it once per run).
