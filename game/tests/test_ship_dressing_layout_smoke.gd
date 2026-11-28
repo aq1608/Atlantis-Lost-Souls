@@ -46,7 +46,10 @@ const SIGN_MIN_OFFSET := 0.01
 const SIGN_MAX_OFFSET := 0.05
 const SIGN_MIN_CENTRE_Y := 1.4
 const SIGN_MAX_CENTRE_Y := 1.8
-const SIGN_COUNT := 7
+const SIGN_COUNT := 1
+const SIGN_BOX_MIN_Y := 1.10
+const SIGN_BOX_MAX_Y := 2.10
+const SIGN_BOX_Y_TOLERANCE := 0.15
 
 
 func _load_level() -> Node3D:
@@ -271,7 +274,7 @@ func _renderable_nodes(level: Node) -> Array[Node]:
 func test_dressing_tints_are_at_most_0_6() -> void:
 	var level: Node3D = _load_level()
 	var renderables: Array[Node] = _renderable_nodes(level)
-	assert_int(renderables.size()).is_equal(19)
+	assert_int(renderables.size()).is_equal(13)
 	for node: Node in renderables:
 		var materials: Array[Material] = _materials_of(node)
 		assert_int(materials.size()).is_greater(0)
@@ -404,7 +407,7 @@ func _boxes_of_kind(boxes: Array[Dictionary], kind: String) -> Array[AABB]:
 func test_each_instance_is_mounted_on_wall_ceiling_or_floor() -> void:
 	var level: Node3D = _load_level()
 	var boxes: Array[Dictionary] = _instance_boxes(level)
-	assert_int(boxes.size()).is_equal(47 + 6 + 9 + 30 + 7)
+	assert_int(boxes.size()).is_equal(47 + 6 + 9 + 30 + 1)
 	for entry: Dictionary in boxes:
 		var box: AABB = entry["box"] as AABB
 		var on_wall: bool = _min_abs_z(box) >= WALL_MIN_ABS_Z - CLEAR_EPSILON
@@ -413,13 +416,23 @@ func test_each_instance_is_mounted_on_wall_ceiling_or_floor() -> void:
 		assert_bool(on_wall or on_ceiling or on_floor).is_true()
 	for box: AABB in _boxes_of_kind(boxes, "Ribs"):
 		assert_float(_min_abs_z(box)).is_greater_equal(WALL_MIN_ABS_Z)
-	for box: AABB in _boxes_of_kind(boxes, "Sign"):
-		assert_float(_min_abs_z(box)).is_greater_equal(WALL_MIN_ABS_Z)
+	_assert_tilted_sign_box(_boxes_of_kind(boxes, "Sign"))
 	for box: AABB in _boxes_of_kind(boxes, "Pipes"):
 		assert_float(box.position.y).is_greater_equal(PIPE_MIN_Y - CLEAR_EPSILON)
 	for box: AABB in _boxes_of_kind(boxes, "Lamps"):
 		assert_float(box.position.y).is_greater_equal(LAMP_MIN_Y - CLEAR_EPSILON)
 	_assert_threshold_levels(_boxes_of_kind(boxes, "Thresholds"))
+
+
+## The one slanted sign: its tilted AABB is on the wall, at most 2.1 m wide,
+## with a y span of about 1.10 to 2.10.
+func _assert_tilted_sign_box(sign_boxes: Array[AABB]) -> void:
+	assert_int(sign_boxes.size()).is_equal(1)
+	for box: AABB in sign_boxes:
+		assert_float(_min_abs_z(box)).is_greater_equal(WALL_MIN_ABS_Z)
+		assert_float(box.size.x).is_less_equal(SIGN_MAX_SIZE.x)
+		assert_float(box.position.y).is_equal_approx(SIGN_BOX_MIN_Y, SIGN_BOX_Y_TOLERANCE)
+		assert_float(box.end.y).is_equal_approx(SIGN_BOX_MAX_Y, SIGN_BOX_Y_TOLERANCE)
 
 
 func _assert_threshold_levels(strips: Array[AABB]) -> void:
@@ -501,7 +514,6 @@ func test_door_side_gaps_and_exit_threshold() -> void:
 # ==================================================================================================
 # Group 15: sign meshes (Task 6.10)
 # ==================================================================================================
-
 
 
 ## Every Sign_* MeshInstance3D below the three segment nodes.

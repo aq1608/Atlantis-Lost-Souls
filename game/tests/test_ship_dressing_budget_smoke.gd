@@ -10,10 +10,10 @@ const SEGMENT_LENGTHS: Dictionary = {"A": 15.0, "B": 20.0, "C": 25.0}
 const FLOATS_PER_INSTANCE := 12
 const BUFFER_KEY := "buffer = PackedFloat32Array("
 const EPS := 0.001
-const DRAW_CALLS: Dictionary = {"A": 6, "B": 6, "C": 7}
+const DRAW_CALLS: Dictionary = {"A": 4, "B": 4, "C": 5}
 const DRAW_CALLS_PER_SEGMENT_MAX := 8
 const DRAW_CALLS_TOTAL_MAX := 24
-const DRAW_CALLS_TOTAL := 19
+const DRAW_CALLS_TOTAL := 13
 const RIB_FIRST := 1.25
 const RIB_PITCH := 2.5
 const RIB_CENTER_ABS_Z := 1.16
@@ -29,11 +29,12 @@ const HEADER_STRIP_XS: Array[float] = [15.0, 27.0, 47.0, 57.0]
 const FLOOR_STRIP_Y: Array[float] = [0.0, 0.03]
 const HEADER_STRIP_Y: Array[float] = [2.97, 3.0]
 const STRIP_SIZE := Vector3(0.40, 0.03, 2.0)
-const SIGNS_PER_SEGMENT_MAX := 3
 const EXIT_SIGN_X_RANGE := Vector2(74.0, 80.0)
-const CREW_SIGN_MAX_DISTANCE := 3.0
-const CREW_DOORWAY_XS: Array[float] = [47.0, 57.0]
+const SIGN_TILT_DEG := -7.0
+const SIGN_TILT_TOLERANCE_DEG := 0.5
 const SIGN_RIB_MIN_GAP := 0.10
+const SIGN_RIB_EXPECTED_GAP := 0.106
+const SIGN_RIB_GAP_TOLERANCE := 0.01
 const HOLD_LINER_X := Vector2(63.8, 72.2)
 const LAMP_XS: Array[float] = [7.5, 32.0, 42.0, 63.0, 77.0]
 const LAMP_BOXES := 6
@@ -180,7 +181,7 @@ func _assert_xs(actual: Array[float], expected: Array[float]) -> void:
 # ==================================================================================================
 
 
-# Feature: ship-dressing, Requirement 9.1 and 9.2: 6, 6 and 7 draw calls, 19 in all, one Ribs each
+# Feature: ship-dressing, Requirement 9.1 and 9.2: 4, 4 and 5 draw calls, 13 in all, one Ribs each
 func test_draw_call_budget() -> void:
 	var level: Node3D = _load_level()
 	var total: int = 0
@@ -216,7 +217,7 @@ func test_dressing_light_reach_at_most_six() -> void:
 			var sign_count: int = _light_count(_sign_box(level, sign_mesh), lights)
 			assert_int(sign_count).is_less_equal(DRESSING_LIGHT_MAX)
 			checked += 1
-	assert_int(checked).is_equal(12 + 7)
+	assert_int(checked).is_equal(12 + 1)
 
 
 # Feature: ship-dressing, Requirement 9.4: meshes within 10 m of x 82 stay at 6 lights or fewer
@@ -323,37 +324,32 @@ func test_threshold_and_header_strips() -> void:
 	_assert_xs(header_xs, HEADER_STRIP_XS)
 
 
-# Feature: ship-dressing, Requirement 7.1 to 7.5: sign counts, identity basis, exit, crew, deck
+# Feature: ship-dressing, Requirement 7.1 to 7.5: one slanted EXIT sign in C, no CREW or DECK signs
 func test_sign_set() -> void:
 	var level: Node3D = _load_level()
 	var total: int = 0
-	var crew_near: Array[bool] = [false, false]
-	var has_deck: bool = false
-	var nearest_exit_x: float = -INF
 	for segment: String in SEGMENTS:
 		var signs: Array[MeshInstance3D] = _sign_nodes(level, segment)
-		var exits: int = 0
-		assert_int(signs.size()).is_less_equal(SIGNS_PER_SEGMENT_MAX)
 		total += signs.size()
-		for sign_mesh: MeshInstance3D in signs:
-			assert_bool(sign_mesh.transform.basis.is_equal_approx(Basis.IDENTITY)).is_true()
-			var x: float = sign_mesh.position.x
-			var sign_name: String = String(sign_mesh.name)
-			if sign_name.begins_with("Sign_Exit"):
-				exits += 1
-				nearest_exit_x = maxf(nearest_exit_x, x)
-			has_deck = has_deck or sign_name.begins_with("Sign_Deck")
-			for k: int in range(CREW_DOORWAY_XS.size()):
-				if sign_name.begins_with("Sign_Crew"):
-					var near: bool = absf(x - CREW_DOORWAY_XS[k]) <= CREW_SIGN_MAX_DISTANCE
-					crew_near[k] = crew_near[k] or near
-		assert_int(exits).is_greater_equal(1)
-	assert_int(total).is_equal(7)
-	assert_float(nearest_exit_x).is_equal_approx(77.0, EPS)
-	assert_float(nearest_exit_x).is_greater_equal(EXIT_SIGN_X_RANGE.x)
-	assert_float(nearest_exit_x).is_less_equal(EXIT_SIGN_X_RANGE.y)
-	assert_array(crew_near).is_equal([true, true])
-	assert_bool(has_deck).is_true()
+		if segment != "C":
+			assert_int(signs.size()).is_equal(0)
+			continue
+		assert_int(signs.size()).is_equal(1)
+		var sign_mesh: MeshInstance3D = signs[0]
+		assert_str(String(sign_mesh.name)).is_equal("Sign_Exit_77")
+		assert_float(sign_mesh.position.x).is_greater_equal(EXIT_SIGN_X_RANGE.x)
+		assert_float(sign_mesh.position.x).is_less_equal(EXIT_SIGN_X_RANGE.y)
+		var basis: Basis = _chain_transform(sign_mesh, level).basis
+		var tilt_deg: float = rad_to_deg(atan2(basis.x.y, basis.x.x))
+		assert_float(tilt_deg).is_equal_approx(SIGN_TILT_DEG, SIGN_TILT_TOLERANCE_DEG)
+		assert_float(basis.x.x).is_greater(0.0)
+	assert_int(total).is_equal(1)
+	var nodes: Array[Node] = []
+	_walk(level, nodes)
+	for node: Node in nodes:
+		var node_name: String = String(node.name)
+		assert_bool(node_name.begins_with("Sign_Crew")).is_false()
+		assert_bool(node_name.begins_with("Sign_Deck")).is_false()
 
 
 # Feature: ship-dressing, Requirement 7.7 and 7.11: each sign is 0.10 m from every rib and
@@ -365,10 +361,12 @@ func test_sign_clearance_from_ribs_and_hold_liner() -> void:
 		for sign_mesh: MeshInstance3D in _sign_nodes(level, segment):
 			var box: AABB = _sign_box(level, sign_mesh)
 			assert_float(box.size.x).is_less_equal(2.1)
-			assert_float(box.size.y).is_less_equal(0.8)
+			var min_gap: float = INF
 			for rib: AABB in ribs:
 				var gap: float = maxf(box.position.x - rib.end.x, rib.position.x - box.end.x)
 				assert_float(gap).is_greater_equal(SIGN_RIB_MIN_GAP)
+				min_gap = minf(min_gap, gap)
+			assert_float(min_gap).is_equal_approx(SIGN_RIB_EXPECTED_GAP, SIGN_RIB_GAP_TOLERANCE)
 			var outside: bool = box.end.x <= HOLD_LINER_X.x or box.position.x >= HOLD_LINER_X.y
 			assert_bool(outside).is_true()
 

@@ -26,8 +26,12 @@ const SHIP_TEXTURES: Array[String] = [
 	"ship_pipe.png",
 	"ship_rust_trim.png",
 ]
-const SIGN_TEXTURES: Array[String] = [
-	"ship_sign_exit.png", "ship_sign_crew.png", "ship_sign_deck.png"
+const SIGN_TEXTURES: Array[String] = ["ship_sign_exit.png"]
+const REMOVED_SIGN_FILES: Array[String] = [
+	"ship_sign_crew.png",
+	"ship_sign_crew.png.import",
+	"ship_sign_deck.png",
+	"ship_sign_deck.png.import",
 ]
 const MAX_TEXTURE_SIZE := 256
 const SIGN_SIZE := Vector2i(32, 12)
@@ -360,15 +364,6 @@ func test_textures_load_within_size_limit() -> void:
 		assert_bool(texture.get_height() <= MAX_TEXTURE_SIZE).is_true()
 
 
-# Feature: ship-dressing, Requirement 1.2: the sign textures are exactly 32 x 12
-func test_sign_textures_are_32_by_12() -> void:
-	for file_name: String in SIGN_TEXTURES:
-		var texture: Texture2D = load(TEXTURE_DIR + file_name) as Texture2D
-		assert_object(texture).is_not_null()
-		assert_int(texture.get_width()).is_equal(SIGN_SIZE.x)
-		assert_int(texture.get_height()).is_equal(SIGN_SIZE.y)
-
-
 # Feature: ship-dressing, Requirement 1.3 and 1.4: no mipmaps, lossless compression
 func test_import_settings_have_no_mipmaps_and_lossless() -> void:
 	for file_name: String in _all_texture_files():
@@ -386,9 +381,14 @@ func test_import_settings_have_no_mipmaps_and_lossless() -> void:
 		)
 
 
-# Feature: ship-dressing, Requirement 1.5 and 11.2: each sign has at most 3 distinct RGB values
+# Feature: ship-dressing, Requirement 1.2, 1.5 and 11.2: the EXIT sign is exactly 32 x 12 and has
+# at most 3 distinct RGB values (the 32 x 12 check shares this test to stay at 20 public methods)
 func test_sign_textures_have_few_colours() -> void:
 	for file_name: String in SIGN_TEXTURES:
+		var texture: Texture2D = load(TEXTURE_DIR + file_name) as Texture2D
+		assert_object(texture).is_not_null()
+		assert_int(texture.get_width()).is_equal(SIGN_SIZE.x)
+		assert_int(texture.get_height()).is_equal(SIGN_SIZE.y)
 		var image: Image = _load_image(file_name)
 		var colours: Dictionary = {}
 		for y: int in image.get_height():
@@ -399,6 +399,16 @@ func test_sign_textures_have_few_colours() -> void:
 			assert_bool(colours.size() <= MAX_SIGN_COLOURS)
 			. override_failure_message("%s has %d colours" % [file_name, colours.size()])
 			. is_true()
+		)
+
+
+# Feature: ship-dressing, Requirement 1.9: the CREW and DECK C sign files are deleted
+func test_removed_sign_files_are_gone() -> void:
+	for file_name: String in REMOVED_SIGN_FILES:
+		(
+			assert_bool(FileAccess.file_exists(TEXTURE_DIR + file_name))
+			. override_failure_message("still exists: " + file_name)
+			. is_false()
 		)
 
 
