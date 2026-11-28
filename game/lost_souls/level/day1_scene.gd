@@ -19,6 +19,10 @@ const DOOR_CLOSE_S: float = ExitDoor.CLOSE_SECONDS
 const DOOR_BANG_DELAY_S: float = 1.2
 const DOOR_ENDING_DELAY_S: float = 2.0
 
+## Door interact range in metres. Wider than the clue's 2.0 m because the Player must stand east of
+## the door (x > door x + 0.5) after running through it, about 4 m from the slab.
+const DOOR_RANGE_M: float = 4.0
+
 ## Interaction range in metres (design value).
 @export var max_range: float = 2.0
 ## Angular tolerance in degrees (design value).
@@ -304,7 +308,7 @@ func _door_targetable() -> bool:
 	var cam_pos: Vector3 = _camera.global_position
 	var cam_forward: Vector3 = -_camera.global_transform.basis.z
 	var point: Vector3 = _door.interact_point()
-	return InteractMath.is_targetable(cam_pos, cam_forward, point, 2.0, 35.0)
+	return InteractMath.is_targetable(cam_pos, cam_forward, point, DOOR_RANGE_M, 35.0)
 
 
 ## The door rule (StalkerLogic.can_close_door) with the scene's current state.

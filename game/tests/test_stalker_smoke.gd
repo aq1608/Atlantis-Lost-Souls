@@ -295,9 +295,7 @@ func test_lit_relocates_and_hides() -> void:
 	assert_float(AudioManager.get_stalker_speed()).is_equal(StalkerLogic.CHASE_SPEED)
 	var player_x: float = _player_of(scene).global_position.x
 	assert_bool(stalker.global_position.x < player_x).is_true()
-	assert_bool(
-		player_x - stalker.global_position.x >= StalkerLogic.SPAWN_MIN_DISTANCE_M
-	).is_true()
+	assert_bool(player_x - stalker.global_position.x >= StalkerLogic.SPAWN_MIN_DISTANCE_M).is_true()
 	var on_marker: bool = false
 	for marker: Node3D in _markers(GROUP_SPAWN):
 		if absf(marker.global_position.x - stalker.global_position.x) < 0.001:

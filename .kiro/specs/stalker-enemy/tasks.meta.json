@@ -584,6 +584,11 @@
         "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795809166934
+      },
+      {
+        "executionId": "fbd865a4-4bd6-4c79-a5cc-99ad4634effa",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795839369273
       }
     ],
     "15.1 Append the stalker-enemy bullet to `docs/kiro-usage.md`": [
@@ -692,6 +697,49 @@
         "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795812324415
+      }
+    ],
+    "16.1 Generate the hazard-stripe PNG": [
+      {
+        "executionId": "4cd2d515-e39a-4d4d-9daf-e206fea21c99",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795840456652
+      },
+      {
+        "executionId": "4cd2d515-e39a-4d4d-9daf-e206fea21c99",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795840510270
+      }
+    ],
+    "16.2 `exit_door.gd` and `day1_level.tscn`": [
+      {
+        "executionId": "4cd2d515-e39a-4d4d-9daf-e206fea21c99",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795840516870
+      },
+      {
+        "executionId": "4cd2d515-e39a-4d4d-9daf-e206fea21c99",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795840680085
+      }
+    ],
+    "16.3 Update the door tests and add the door-visual tests": [
+      {
+        "executionId": "4cd2d515-e39a-4d4d-9daf-e206fea21c99",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795840686201
+      },
+      {
+        "executionId": "4cd2d515-e39a-4d4d-9daf-e206fea21c99",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795840893147
+      }
+    ],
+    "16. Door visuals (Req 17)": [
+      {
+        "executionId": "4cd2d515-e39a-4d4d-9daf-e206fea21c99",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795840893333
       }
     ]
   }

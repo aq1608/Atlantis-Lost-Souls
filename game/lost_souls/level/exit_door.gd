@@ -1,6 +1,6 @@
 class_name ExitDoor
 extends Node3D
-## Day 1 exit door. Starts open (the slab is raised out of sight above the ceiling). close() marks
+## Day 1 exit door. Starts open (the slab hangs 0.5 m below the ceiling). close() marks
 ## it closed at once, drops the slab over 0.4 s, and emits closed when the slab lands. A closed
 ## door stays closed. No collision on purpose: the stalker has none, the player is already on the
 ## chamber side, and the ending disables the player, so a collider could only block the run.
@@ -10,7 +10,7 @@ extends Node3D
 ## delta by hand would never see this signal.
 signal closed
 
-const OPEN_LIFT_M: float = 3.1
+const OPEN_LIFT_M: float = 2.5
 const CLOSED_Y: float = 1.5
 const CLOSE_SECONDS: float = 0.4
 

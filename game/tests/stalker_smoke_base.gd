@@ -29,10 +29,17 @@ const DOOR_PLAYER_X := 86.0
 const DOOR_ENDING_S := 2.0
 const DOOR_X := 82.0
 const DOOR_AIM_X := 83.5
-const DOOR_FAR_X := 85.0
+const DOOR_FAR_X := 88.0
 const DOOR_WEST_X := 80.5
 const EYE_OFFSET_M := 0.7
-const SLAB_OPEN_Y := 4.6
+const SLAB_OPEN_Y := 4.0
+const SLAB_BOTTOM_OPEN_Y := 2.5
+const SLAB_HALF_HEIGHT_M := 1.5
+const BAND_HEIGHT_M := 0.2
+const OPENING_WIDTH_M := 2.0
+const LIGHT_BUDGET_MAX := 6
+const LIGHT_BUDGET_RADIUS_M := 10.0
+const CAPSULE_TOP_Y := 1.8
 const SLAB_CLOSED_Y := 1.5
 const DOOR_STEP_S := 0.05
 const DOOR_CLOSE_STEPS := 8
@@ -244,6 +251,4 @@ func _press_door_in_chase(scene: Control) -> Stalker:
 
 
 func _door_counts() -> Vector2i:
-	return Vector2i(
-		AudioManager.play_count(&"door_close"), AudioManager.play_count(&"door_bang")
-	)
+	return Vector2i(AudioManager.play_count(&"door_close"), AudioManager.play_count(&"door_bang"))

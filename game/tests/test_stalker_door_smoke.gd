@@ -16,6 +16,9 @@ func test_door_starts_open() -> void:
 	assert_bool(scene.get("_door_closed") as bool).is_false()
 	var slab: MeshInstance3D = door.get_node("Slab") as MeshInstance3D
 	assert_float(slab.position.y).is_equal_approx(SLAB_OPEN_Y, 0.01)
+	assert_float(slab.global_position.y - SLAB_HALF_HEIGHT_M).is_equal_approx(
+		SLAB_BOTTOM_OPEN_Y, 0.01
+	)
 	assert_float(door.global_position.x).is_equal_approx(DOOR_X, 0.001)
 
 
@@ -133,6 +136,47 @@ func test_door_prompt_text() -> void:
 	scene.call("_update_interact")
 	assert_bool(prompt.visible).is_false()
 
+
+# Feature: stalker-enemy, Smoke case 15.11: the door is reachable from x 86, where the Player lands
+func test_door_reachable_from_x86() -> void:
+	var scene: Control = await _spawn_manual()
+	GameState.mark_clue_found()
+	var door: ExitDoor = _door_of(scene)
+	var prompt: Label = _hud_label(scene, "InteractPrompt")
+	_place_and_aim(scene, DOOR_PLAYER_X, Vector3(DOOR_X, 1.5, 0.0))
+	var cam: Camera3D = scene.get("_camera") as Camera3D
+	var dist: float = cam.global_position.distance_to(door.interact_point())
+	print("MEASURED door camera distance at x 86: ", dist)
+	assert_bool(scene.call("_door_targetable") as bool).is_true()
+	scene.call("_update_interact")
+	assert_bool(prompt.visible).is_true()
+	assert_str(prompt.text).is_equal("[E] Close door")
+	await _press_interact_for_a_frame(scene)
+	assert_bool(door.is_closed()).is_true()
+
+
+# Feature: stalker-enemy, Smoke case 15.11: x 85.9 (about 3.9 m) is inside the 4.0 m door range
+func test_door_reachable_from_x85_9() -> void:
+	var scene: Control = await _spawn_manual()
+	GameState.mark_clue_found()
+	var door: ExitDoor = _door_of(scene)
+	var prompt: Label = _hud_label(scene, "InteractPrompt")
+	_place_and_aim(scene, 85.9, Vector3(DOOR_X, 1.5, 0.0))
+	scene.call("_update_interact")
+	assert_bool(prompt.visible).is_true()
+	assert_str(prompt.text).is_equal("[E] Close door")
+	await _press_interact_for_a_frame(scene)
+	assert_bool(door.is_closed()).is_true()
+
+
+# Feature: stalker-enemy, Smoke case 15.11: x 84 is in range (old 2.0 m gone), x 88 is not
+func test_door_range_is_four_metres() -> void:
+	var scene: Control = await _spawn_manual()
+	var door: ExitDoor = _door_of(scene)
+	_place_and_aim(scene, 84.0, door.interact_point())
+	assert_bool(scene.call("_door_targetable") as bool).is_true()
+	_place_and_aim(scene, DOOR_FAR_X, door.interact_point())
+	assert_bool(scene.call("_door_targetable") as bool).is_false()
 
 # Feature: stalker-enemy, Smoke case 15.7: the clue prompt is unchanged near the clue
 func test_clue_prompt_unchanged() -> void:
@@ -333,3 +377,172 @@ func test_door_missing_files_still_ends_on_time() -> void:
 	assert_bool(scene.call("is_ended") as bool).is_true()
 	assert_object(_door_counts()).is_equal(Vector2i.ZERO)
 	assert_bool(AudioManager.is_ending()).is_true()
+
+
+# ==================================================================================================
+# Door visuals (Task 16.3, Requirement 17)
+# ==================================================================================================
+
+
+func _walk(node: Node, out: Array[Node]) -> void:
+	out.append(node)
+	for child: Node in node.get_children():
+		_walk(child, out)
+
+
+func _world_aabb(mesh: MeshInstance3D) -> AABB:
+	return mesh.global_transform * mesh.get_aabb()
+
+
+func _mesh_size(mesh: MeshInstance3D) -> Vector3:
+	return (mesh.mesh as BoxMesh).size
+
+
+func _albedo_of(mesh: MeshInstance3D) -> Color:
+	var mat: ShaderMaterial = mesh.mesh.surface_get_material(0) as ShaderMaterial
+	assert_object(mat).is_not_null()
+	return mat.get_shader_parameter("albedo_color") as Color
+
+
+## Distance from point to the closest point of the box.
+func _distance_to_aabb(point: Vector3, box: AABB) -> float:
+	var lo: Vector3 = box.position
+	var hi: Vector3 = box.end
+	var closest: Vector3 = Vector3(
+		clampf(point.x, lo.x, hi.x), clampf(point.y, lo.y, hi.y), clampf(point.z, lo.z, hi.z)
+	)
+	return point.distance_to(closest)
+
+
+# Feature: stalker-enemy, Smoke case 17.1: open pose, bottom edge 2.5, clearance over the capsule
+func test_door_open_pose_and_clearance() -> void:
+	var scene: Control = await _spawn_manual()
+	var door: ExitDoor = _door_of(scene)
+	var slab: MeshInstance3D = door.get_node("Slab") as MeshInstance3D
+	assert_float(slab.position.y).is_equal_approx(SLAB_OPEN_Y, 0.001)
+	var bottom: float = slab.global_position.y - SLAB_HALF_HEIGHT_M
+	assert_float(bottom).is_equal_approx(SLAB_BOTTOM_OPEN_Y, 0.001)
+	assert_float(bottom - CAPSULE_TOP_Y).is_greater_equal(0.7)
+	assert_float(ExitDoor.OPEN_LIFT_M).is_equal_approx(SLAB_BOTTOM_OPEN_Y, 0.001)
+	assert_float(ExitDoor.CLOSE_SECONDS).is_equal_approx(0.4, 0.001)
+
+
+# Feature: stalker-enemy, Smoke case 17.4: the hazard band is a Slab child that follows it down
+func test_hazard_band_follows_slab() -> void:
+	var scene: Control = await _spawn_manual()
+	var door: ExitDoor = _door_of(scene)
+	var slab: MeshInstance3D = door.get_node("Slab") as MeshInstance3D
+	var band: MeshInstance3D = slab.get_node_or_null("HazardBand") as MeshInstance3D
+	assert_object(band).is_not_null()
+	assert_object(band.get_parent()).is_same(slab)
+	assert_float(_mesh_size(band).y).is_equal_approx(BAND_HEIGHT_M, 0.001)
+	var mat: ShaderMaterial = band.mesh.surface_get_material(0) as ShaderMaterial
+	assert_object(mat).is_not_null()
+	var tex: Texture2D = mat.get_shader_parameter("albedo_texture") as Texture2D
+	assert_object(tex).is_not_null()
+	assert_bool(tex.resource_path.ends_with("hazard_stripe.png")).is_true()
+	assert_int(tex.get_width()).is_less_equal(256)
+	assert_int(tex.get_height()).is_less_equal(256)
+	var local_before: Vector3 = band.position
+	assert_float(band.global_position.y).is_equal_approx(SLAB_BOTTOM_OPEN_Y + 0.1, 0.01)
+	door.close()
+	await get_tree().create_timer(ExitDoor.CLOSE_SECONDS + 0.2).timeout
+	assert_float(slab.position.y).is_equal_approx(SLAB_CLOSED_Y, 0.01)
+	assert_float(band.global_position.y).is_equal_approx(0.1, 0.01)
+	assert_object(band.position).is_equal(local_before)
+
+
+# Feature: stalker-enemy, Smoke case 17.6: the frame is three visual meshes, 2.0 m apart, rust
+func test_door_frame_is_visual_only() -> void:
+	var scene: Control = await _spawn_manual()
+	var door: ExitDoor = _door_of(scene)
+	var nodes: Array[Node] = []
+	_walk(door, nodes)
+	for node: Node in nodes:
+		assert_bool(node is CollisionObject3D).is_false()
+		assert_bool(node is CollisionShape3D).is_false()
+	var jamb_l: MeshInstance3D = door.get_node_or_null("Frame/JambL") as MeshInstance3D
+	var jamb_r: MeshInstance3D = door.get_node_or_null("Frame/JambR") as MeshInstance3D
+	var lintel: MeshInstance3D = door.get_node_or_null("Frame/Lintel") as MeshInstance3D
+	assert_object(jamb_l).is_not_null()
+	assert_object(jamb_r).is_not_null()
+	assert_object(lintel).is_not_null()
+	var inner_l: float = absf(jamb_l.global_position.z) - _mesh_size(jamb_l).z / 2.0
+	var inner_r: float = absf(jamb_r.global_position.z) - _mesh_size(jamb_r).z / 2.0
+	assert_float(inner_l).is_equal_approx(OPENING_WIDTH_M / 2.0, 0.01)
+	assert_float(inner_r).is_equal_approx(OPENING_WIDTH_M / 2.0, 0.01)
+	assert_float(_mesh_size(jamb_l).z).is_greater(0.2)
+	var lintel_low: float = lintel.global_position.y - _mesh_size(lintel).y / 2.0
+	assert_float(lintel_low).is_greater_equal(SLAB_BOTTOM_OPEN_Y + BAND_HEIGHT_M - 0.001)
+	var slab: MeshInstance3D = door.get_node("Slab") as MeshInstance3D
+	var rust: Color = _albedo_of(jamb_l)
+	var wall: Color = _albedo_of(slab)
+	assert_float(maxf(rust.r, maxf(rust.g, rust.b))).is_less_equal(0.35)
+	assert_float(rust.r).is_greater(rust.b)
+	assert_float(rust.r).is_less(wall.r)
+	assert_object(_albedo_of(jamb_r)).is_equal(rust)
+	assert_object(_albedo_of(lintel)).is_equal(rust)
+
+
+# Feature: stalker-enemy, Smoke case 17.9: the door lamp is a red, shadowless, short-range omni
+func test_door_lamp_properties() -> void:
+	var scene: Control = await _spawn_manual()
+	var door: ExitDoor = _door_of(scene)
+	var lamp: OmniLight3D = door.get_node_or_null("DoorLamp") as OmniLight3D
+	assert_object(lamp).is_not_null()
+	assert_bool(door.is_ancestor_of(lamp)).is_true()
+	assert_bool(lamp.shadow_enabled).is_false()
+	assert_float(lamp.light_color.r).is_greater(lamp.light_color.g)
+	assert_float(lamp.light_color.r).is_greater(lamp.light_color.b)
+	assert_float(lamp.omni_range).is_less_equal(6.0)
+	assert_float(lamp.global_position.x).is_less(82.0)
+	assert_float(lamp.global_position.y).is_greater(CAPSULE_TOP_Y)
+
+
+# Feature: stalker-enemy, Smoke case 17.10: no mesh near the door is reached by over 6 omnis
+func test_light_budget_near_door() -> void:
+	var scene: Control = await _spawn_manual()
+	var door: ExitDoor = _door_of(scene)
+	var level: Node = door.get_parent()
+	var nodes: Array[Node] = []
+	_walk(level, nodes)
+	var lights: Array[OmniLight3D] = []
+	for node: Node in nodes:
+		if node is OmniLight3D:
+			lights.append(node as OmniLight3D)
+	var worst: int = 0
+	var worst_name: String = ""
+	for node: Node in nodes:
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		if mesh == null or mesh.mesh == null:
+			continue
+		var box: AABB = _world_aabb(mesh)
+		if absf(box.get_center().x - DOOR_X) > LIGHT_BUDGET_RADIUS_M:
+			continue
+		var count: int = 0
+		for light: OmniLight3D in lights:
+			if _distance_to_aabb(light.global_position, box) <= light.omni_range:
+				count += 1
+		if count > worst:
+			worst = count
+			worst_name = str(level.get_path_to(mesh))
+	print("light budget: max %d omni lights on %s" % [worst, worst_name])
+	assert_int(worst).override_failure_message(
+		"max light count %d on mesh %s exceeds %d" % [worst, worst_name, LIGHT_BUDGET_MAX]
+	).is_less_equal(LIGHT_BUDGET_MAX)
+	var lamp: OmniLight3D = door.get_node("DoorLamp") as OmniLight3D
+	var slab: MeshInstance3D = door.get_node("Slab") as MeshInstance3D
+	var reach: float = _distance_to_aabb(lamp.global_position, _world_aabb(slab))
+	assert_float(reach).is_less_equal(lamp.omni_range)
+
+
+# Feature: stalker-enemy, Smoke case 17.12: the open slab stays in the 0.3 m wide gap
+func test_open_slab_stays_in_gap() -> void:
+	var scene: Control = await _spawn_manual()
+	var door: ExitDoor = _door_of(scene)
+	var slab: MeshInstance3D = door.get_node("Slab") as MeshInstance3D
+	var box: AABB = _world_aabb(slab)
+	assert_float(box.position.x).is_greater_equal(81.8)
+	assert_float(box.end.x).is_less_equal(82.2)
+	assert_float(maxf(absf(box.position.z), absf(box.end.z))).is_less_equal(1.1 + 0.001)
+	assert_float(box.position.y).is_equal_approx(SLAB_BOTTOM_OPEN_Y, 0.001)
