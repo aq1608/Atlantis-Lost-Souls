@@ -134,6 +134,47 @@ func test_door_prompt_text() -> void:
 	assert_bool(prompt.visible).is_false()
 
 
+# Feature: stalker-enemy, Smoke case 15.11: the door is reachable from x 86, where the Player lands
+func test_door_reachable_from_x86() -> void:
+	var scene: Control = await _spawn_manual()
+	GameState.mark_clue_found()
+	var door: ExitDoor = _door_of(scene)
+	var prompt: Label = _hud_label(scene, "InteractPrompt")
+	_place_and_aim(scene, DOOR_PLAYER_X, Vector3(DOOR_X, 1.5, 0.0))
+	var cam: Camera3D = scene.get("_camera") as Camera3D
+	var dist: float = cam.global_position.distance_to(door.interact_point())
+	print("MEASURED door camera distance at x 86: ", dist)
+	assert_bool(scene.call("_door_targetable") as bool).is_true()
+	scene.call("_update_interact")
+	assert_bool(prompt.visible).is_true()
+	assert_str(prompt.text).is_equal("[E] Close door")
+	await _press_interact_for_a_frame(scene)
+	assert_bool(door.is_closed()).is_true()
+
+
+# Feature: stalker-enemy, Smoke case 15.11: x 85.9 (about 3.9 m) is inside the 4.0 m door range
+func test_door_reachable_from_x85_9() -> void:
+	var scene: Control = await _spawn_manual()
+	GameState.mark_clue_found()
+	var door: ExitDoor = _door_of(scene)
+	var prompt: Label = _hud_label(scene, "InteractPrompt")
+	_place_and_aim(scene, 85.9, Vector3(DOOR_X, 1.5, 0.0))
+	scene.call("_update_interact")
+	assert_bool(prompt.visible).is_true()
+	assert_str(prompt.text).is_equal("[E] Close door")
+	await _press_interact_for_a_frame(scene)
+	assert_bool(door.is_closed()).is_true()
+
+
+# Feature: stalker-enemy, Smoke case 15.11: x 84 is in range (old 2.0 m gone), x 88 is not
+func test_door_range_is_four_metres() -> void:
+	var scene: Control = await _spawn_manual()
+	var door: ExitDoor = _door_of(scene)
+	_place_and_aim(scene, 84.0, door.interact_point())
+	assert_bool(scene.call("_door_targetable") as bool).is_true()
+	_place_and_aim(scene, DOOR_FAR_X, door.interact_point())
+	assert_bool(scene.call("_door_targetable") as bool).is_false()
+
 # Feature: stalker-enemy, Smoke case 15.7: the clue prompt is unchanged near the clue
 func test_clue_prompt_unchanged() -> void:
 	var scene: Control = await _spawn_manual()
