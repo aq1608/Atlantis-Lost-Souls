@@ -48,7 +48,20 @@ warping, depth fog, post-process, colour banding, dithering) and the Master volu
 - **Panel_Toggle_Action**: The new Input Map action `ps1_toggle_panel` (default key Tab) that opens the
   Quirk_Panel when closed and closes it when open. Distinct from the existing `ui_cancel` (Esc).
 - **Quirk_Row**: One line of the Quirk_Panel for a single `PS1Settings` boolean, showing its name, its
-  live ON/OFF state, and the one-line hardware-cause text for that quirk. Its name is a `Button`.
+  live ON/OFF state, and the one-line hardware-cause text for that quirk. Its name is a `Button` (the
+  click target), its state is a `Label`, and its cause is a `Label`. The three controls of one row are
+  three cells of one line of the Quirk_Grid.
+- **Panel_Layout**: The container-only node tree of the Quirk_Panel: `Day1QuirkPanel` (`CanvasLayer`) >
+  `Panel` (about 680 x 340 px, centred in the window) > `Margin` (`MarginContainer`, 12 px on every
+  side) > `Content` (`VBoxContainer`) > [`Title` (`Label`, "PS1 SETTINGS  -  Tab to close"),
+  `Quirk_Grid` (`GridContainer`, `columns = 3`, six rows), `VolumeRow` (`HBoxContainer`: `Label`
+  "Master volume" and the Volume_Slider)]. No control carries a hand-placed offset inside the `Panel`.
+- **Quirk_Grid**: The `GridContainer` (3 columns) inside the Panel_Layout that holds the six Quirk_Row
+  entries: column 1 the name `Button`, column 2 the ON/OFF `Label` with a fixed minimum width of about
+  44 px, column 3 the cause `Label` in a dimmer colour (about 0.6 grey) at font size 14.
+- **Window_Layout_Size**: The 1152x648 window in which the HUD `CanvasLayer` lays out. The Quirk_Panel
+  is a child of that layer, so it is laid out in window pixels, outside `PS1Viewport` and independent of
+  its 320x240 internal resolution.
 - **Quirk_Row_Signal**: The Quirk_Panel signal `quirk_row_pressed(key: StringName)`, emitted when a
   Quirk_Row is clicked. `key` is the `PS1Settings` boolean property name.
 - **PS1Settings**: The existing addon resource (`game/addons/ps1_resurrect/ps1_settings.gd`) holding the
@@ -195,8 +208,15 @@ like it belongs on a PS1, so that opening it does not break the mood the rest of
 2. THE Quirk_Panel SHALL use the project's default font for every label, the same as Day1Hud.
 3. THE Quirk_Panel SHALL change no property with a `Tween` and SHALL use no smoothed or animated
    transition when it opens, closes, or updates a Quirk_Row.
-4. THE Quirk_Panel's layout SHALL keep every Quirk_Row label and the Volume_Slider fully inside the
-   letterboxed safe area that `PS1Viewport` presents at a 320x240 internal resolution.
+4. THE Quirk_Panel SHALL be built with the Panel_Layout, using only container nodes inside the `Panel`
+   and no hand-placed offsets, so that no two controls overlap.
+5. WHEN the Quirk_Panel is laid out at the Window_Layout_Size, THE Quirk_Panel SHALL place the global
+   rectangle of the Quirk_Grid and of the `VolumeRow` fully inside the global rectangle of the `Panel`,
+   and SHALL place the top of the `VolumeRow` below the bottom of the Quirk_Grid.
+6. THE Quirk_Grid SHALL show, for each Quirk_Row, the ON state in a light colour and the OFF state in a
+   dim red, and SHALL show the cause text in a dimmer colour (about 0.6 grey) at font size 14.
+7. THE Quirk_Panel SHALL show a title `Label` reading "PS1 SETTINGS  -  Tab to close" above the
+   Quirk_Grid.
 
 ### Requirement 7: Addon independence
 
@@ -259,3 +279,8 @@ None.
 5. **Hint_Line duration:** 5 seconds.
 6. **Quirk_Panel visuals:** reuses the `Day1Hud`-style dark panel background (`StyleBoxFlat`) and the
    project's default font.
+7. **Panel layout (spec fix):** the first layout (a 300x220 panel with hand-placed rows) was too small
+   at 1152x648: the rows' minimum width was 500 px, so text spilled past the background and the bottom
+   anchored `VolumeRow` overlapped the Dithering row. The panel is now about 680 x 340 and container-only
+   (Panel_Layout). The HUD `CanvasLayer` lays out in the 1152x648 window, outside `PS1Viewport`, so the
+   320x240 internal resolution is not a layout constraint for the panel.

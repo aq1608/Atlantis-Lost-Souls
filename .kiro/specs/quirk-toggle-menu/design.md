@@ -97,6 +97,12 @@ signal quirk_row_pressed(key: StringName)
 ## Emitted on every Volume_Slider change; Day1Scene stores the Saved_Volume.
 signal volume_changed(value: float)
 
+const COLOR_ON: Color = Color(0.85, 1.0, 0.85)
+const COLOR_OFF: Color = Color(0.6, 0.2, 0.2)
+const COLOR_CAUSE: Color = Color(0.6, 0.6, 0.6)
+const CAUSE_FONT_SIZE: int = 14
+const STATE_MIN_WIDTH: float = 44.0
+
 const QUIRK_ROWS: Array[Dictionary] = [
 	{"key": &"snap_enabled", "label": "Vertex jitter", "cause": "GTE fixed-point math, no subpixel precision"},
 	{"key": &"affine_enabled", "label": "Texture warping", "cause": "No perspective correction (affine mapping)"},
@@ -109,8 +115,8 @@ const QUIRK_ROWS: Array[Dictionary] = [
 var _settings: PS1Settings
 var _state_labels: Dictionary = {}  # StringName -> Label (ON/OFF text)
 var _buttons: Dictionary = {}  # StringName -> Button
-@onready var _row_container: VBoxContainer = $Panel/Rows
-@onready var _volume_slider: HSlider = $Panel/VolumeRow/VolumeSlider
+@onready var _grid: GridContainer = $Panel/Margin/Content/QuirkGrid
+@onready var _volume_slider: HSlider = $Panel/Margin/Content/VolumeRow/VolumeSlider
 
 
 func bind(settings: PS1Settings) -> void:
@@ -140,9 +146,12 @@ func refresh() -> void:
 	for row: Dictionary in QUIRK_ROWS:
 		var key: StringName = row["key"]
 		var on: bool = _settings.get(key) as bool
-		(_state_labels[key] as Label).text = "ON" if on else "OFF"
+		var state_label: Label = _state_labels[key] as Label
+		state_label.text = "ON" if on else "OFF"
+		state_label.add_theme_color_override("font_color", COLOR_ON if on else COLOR_OFF)
 
 
+## Adds three cells per row to the 3-column QuirkGrid: name Button, ON/OFF Label, cause Label.
 func _build_rows() -> void:
 	for row: Dictionary in QUIRK_ROWS:
 		var key: StringName = row["key"]
@@ -151,15 +160,16 @@ func _build_rows() -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(_on_row_pressed.bind(key))
 		var state_label: Label = Label.new()
+		state_label.custom_minimum_size.x = STATE_MIN_WIDTH
 		var cause_label: Label = Label.new()
 		cause_label.text = row["cause"]
+		cause_label.add_theme_color_override("font_color", COLOR_CAUSE)
+		cause_label.add_theme_font_size_override("font_size", CAUSE_FONT_SIZE)
 		_buttons[key] = button
 		_state_labels[key] = state_label
-		var line: HBoxContainer = HBoxContainer.new()
-		line.add_child(button)
-		line.add_child(state_label)
-		line.add_child(cause_label)
-		_row_container.add_child(line)
+		_grid.add_child(button)
+		_grid.add_child(state_label)
+		_grid.add_child(cause_label)
 
 
 func _on_row_pressed(key: StringName) -> void:
@@ -173,9 +183,40 @@ func _on_volume_slider_value_changed(value: float) -> void:
 
 - `set_value_no_signal` on open avoids a spurious `volume_changed` that would overwrite a never-set
   Saved_Volume (Requirement 4.5).
+- `refresh()` sets both the text and the `font_color` override of the ON/OFF label (light for ON, dim
+  red for OFF); the cause label's dim grey and size 14 are set once in `_build_rows()`. Colour handling
+  adds no `Tween`.
 - Every function is under 40 lines; private members start with `_`; node references use `@onready`.
 - The panel only reads the six keys listed in `QUIRK_ROWS` (Requirement 3.8) and never writes to
   `PS1Settings` (Requirement 3.3).
+
+### Panel scene tree and layout (spec 8 fix)
+
+The first layout (a 300x220 panel with a `Rows` VBox and a bottom-anchored `VolumeRow`) failed at
+1152x648: the rows' minimum width was 500 px, so names, ON/OFF and cause text spilled past the dark
+background, and the `VolumeRow` overlapped the Dithering row. The panel is a child of a `CanvasLayer`
+that lays out in the window (1152x648), outside `PS1Viewport`, so the 320x240 internal resolution does
+not constrain it. The new tree uses containers only, with no hand-placed offsets inside the `Panel`:
+
+```
+Day1QuirkPanel (CanvasLayer, script, visible = false)
+└── Panel (Panel, about 680 x 340, centred; dark StyleBoxFlat)
+    └── Margin (MarginContainer, 12 px on all four sides, full rect)
+        └── Content (VBoxContainer)
+            ├── Title (Label, "PS1 SETTINGS  -  Tab to close")
+            ├── QuirkGrid (GridContainer, columns = 3)   # six rows built by _build_rows()
+            │     name Button | ON/OFF Label (min width about 44 px) | cause Label (grey 0.6, size 14)
+            └── VolumeRow (HBoxContainer)
+                  ├── Label ("Master volume")
+                  └── VolumeSlider (HSlider, 0.0 to 1.0, step 0.01, FOCUS_NONE, size flag expand-fill)
+```
+
+The `Panel` is centred with anchors 0.5 and symmetric offsets (about -340/-170 to 340/170). That is the
+only absolute placement in the scene. The `Panel` keeps its fixed size, and the `VBoxContainer` stacks
+the title, the grid and the volume row in that order, so the volume row's top is always below the grid's
+bottom. The `@onready` paths are `$Panel/Margin/Content/QuirkGrid` and
+`$Panel/Margin/Content/VolumeRow/VolumeSlider`. The `value_changed` connection of the slider targets
+`_on_volume_slider_value_changed`, unchanged.
 
 ### `day1_scene.gd` edits
 
@@ -435,13 +476,21 @@ from the `stalker_smoke_base.gd` spawn helper, because the chase test needs its 
   checkpoint (Req 7.3).
 
 **Property tests:** Property 3 in `test_quirk_panel_smoke.gd` (panel only, no scene). Properties 1-2 in
-`test_quirk_scene_properties.gd`. Properties 4-6 in `test_quirk_pause_volume.gd`. Fuzz inputs: an index in
+`test_quirk_scene_properties.gd`. Properties 4-6 in `test_quirk_panel_properties.gd`. Fuzz inputs: an index in
 `[0, 5]` for the key, a `bool` per starting value, a list of indices for sequences, a float in
-`[0.0, 1.0]` for volume, and the three `process_mode` values used by the game for Property 4. The volume
+`[0.0, 1.0]` for volume, and the four `process_mode` values `PROCESS_MODE_INHERIT`, `PROCESS_MODE_PAUSABLE`, `PROCESS_MODE_ALWAYS` and
+`PROCESS_MODE_DISABLED` for Property 4. The volume
 boundaries 0.0 and 1.0 are explicit example cases.
 
-**Not automated:** the look of the panel (Requirement 6) is checked by eye, and the web behavior of Tab
-and pointer lock belongs to spec 9.
+- **Layout smoke test** (`test_quirk_panel_layout.gd`, Req 6.4, 6.5): instantiate the panel scene,
+  `bind` a fresh `PS1Settings`, add it under a `SubViewport` sized 1152x648 (or a `Window` of that size),
+  open it, wait one process frame so containers lay out, then assert that the global rects of `QuirkGrid`
+  and `VolumeRow` both lie inside the global rect of `Panel`, and that `VolumeRow`'s top is at or below
+  `QuirkGrid`'s bottom. Headless gdUnit has no renderer, but `Control` layout still runs when the
+  control is inside a viewport of that size.
+
+**Not automated:** the visual look of the panel (colours, spacing; Requirement 6) is checked by eye, and
+the web behavior of Tab and pointer lock belongs to spec 9.
 
 ## Steering and Requirements Compliance
 
@@ -460,5 +509,5 @@ and pointer lock belongs to spec 9.
 | 3 (quirk rows) | `QUIRK_ROWS`, `quirk_row_pressed`, `set_quirk`, `refresh`, Properties 1-3 |
 | 4 (volume) | `_saved_volume`, `_reapply_saved_volume`, Properties 5-6 |
 | 5 (hint line) | `Day1Hud.show_hint/hide_hint/advance_hint` |
-| 6 (presentation) | `CanvasLayer`, default font, no `Tween` |
+| 6 (presentation) | `CanvasLayer`, default font, no `Tween`, container-only panel tree, `refresh()` colours, layout smoke test |
 | 7 (addon independence) | No addon edits; panel under `game/lost_souls/ui/` |
