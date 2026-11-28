@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 const SCENE_PATH := "res://lost_souls/level/day1_scene.tscn"
 const INTERACT_ACTION := "interact"
+const EXIT_POS := Vector3(86.0, 0.9, 0.0)
 
 
 ## GameState is an autoload, so its state carries over between tests. Reset it on both sides.
@@ -23,10 +24,17 @@ func _spawn_scene() -> Control:
 	var packed := load(SCENE_PATH) as PackedScene
 	assert_object(packed).is_not_null()
 	var scene: Control = auto_free(packed.instantiate()) as Control
+	scene.set("auto_restart", false)
 	add_child(scene)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	return scene
+
+
+## DOOR_ENDING_DELAY_S read from the scene script, so the test follows the timeline.
+func _ending_delay(scene: Node) -> float:
+	var script := scene.get_script() as GDScript
+	return script.get_script_constant_map()["DOOR_ENDING_DELAY_S"] as float
 
 
 ## The Player the scene mounted under PS1Viewport.content_root().
@@ -61,12 +69,15 @@ func test_player_has_day1_battery() -> void:
 func test_exit_without_clue_does_not_end() -> void:
 	var scene: Control = await _spawn_scene()
 	var player: Player = _player_of(scene)
-	var zone := get_tree().get_first_node_in_group("exit_zone") as Area3D
-	assert_object(zone).is_not_null()
+	var door := get_tree().get_first_node_in_group("exit_door") as ExitDoor
+	assert_object(door).is_not_null()
 	assert_bool(GameState.clue_found).is_false()
-	zone.body_entered.emit(player)
+	player.global_position = EXIT_POS
+	await get_tree().process_frame
+	assert_bool(scene.call("close_exit_door")).is_false()
 	await get_tree().process_frame
 	assert_bool(scene.call("is_ended")).is_false()
+	assert_bool(door.is_closed()).is_false()
 	assert_int(player.process_mode).is_not_equal(Node.PROCESS_MODE_DISABLED)
 
 
@@ -74,15 +85,17 @@ func test_exit_without_clue_does_not_end() -> void:
 func test_exit_with_clue_ends_once() -> void:
 	var scene: Control = await _spawn_scene()
 	var player: Player = _player_of(scene)
-	var zone := get_tree().get_first_node_in_group("exit_zone") as Area3D
 	GameState.mark_clue_found()
-	zone.body_entered.emit(player)
+	player.global_position = EXIT_POS
+	scene.set_process(false)
 	await get_tree().process_frame
+	assert_bool(scene.call("close_exit_door")).is_true()
+	scene.call("advance_door_sequence", _ending_delay(scene) + 0.05)
 	assert_bool(scene.call("is_ended")).is_true()
 	assert_int(player.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
 	assert_int(Input.mouse_mode).is_equal(Input.MOUSE_MODE_VISIBLE)
 
-	zone.body_entered.emit(player)
+	assert_bool(scene.call("close_exit_door")).is_false()
 	await get_tree().process_frame
 	assert_bool(scene.call("is_ended")).is_true()
 	assert_int(player.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)

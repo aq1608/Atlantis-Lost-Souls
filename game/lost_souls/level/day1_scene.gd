@@ -6,8 +6,18 @@ extends Control
 ## Mounting, mouse capture and input forwarding (tasks 9.2 / 9.3) and the ending (8.3) are added
 ## later as separate methods; this file does not need rewriting for them.
 
+## Emitted when a restart is requested after a catch (task 9.3).
+signal restart_requested
+
 const LEVEL_SCENE: PackedScene = preload("res://lost_souls/level/day1_level.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://lost_souls/level/day1_player.tscn")
+const STALKER_SCENE: PackedScene = preload("res://lost_souls/enemy/stalker.tscn")
+
+## Door timeline, seconds after the press: the slab lands at DOOR_CLOSE_S, the bang follows
+## DOOR_BANG_DELAY_S later (t = 1.6) and the ending starts at DOOR_ENDING_DELAY_S.
+const DOOR_CLOSE_S: float = ExitDoor.CLOSE_SECONDS
+const DOOR_BANG_DELAY_S: float = 1.2
+const DOOR_ENDING_DELAY_S: float = 2.0
 
 ## Interaction range in metres (design value).
 @export var max_range: float = 2.0
@@ -17,6 +27,9 @@ const PLAYER_SCENE: PackedScene = preload("res://lost_souls/level/day1_player.ts
 ## PS1 look. Created with defaults in _ready when unassigned (same as fp_scene).
 @export var settings: PS1Settings
 
+## When true the scene restarts itself after a catch. Tests turn it off.
+var auto_restart: bool = true
+
 var _player: Player
 var _camera: Camera3D
 var _clue: Node3D
@@ -24,17 +37,32 @@ var _hud: Day1Hud
 var _exit_zone: Area3D
 var _atrium_trigger: Area3D
 var _ended: bool = false
+var _stalker: Stalker
+var _door: ExitDoor
+var _caught: bool = false
+var _chase_started: bool = false
+var _first_close_elapsed: float = -1.0
+var _door_closed: bool = false
+var _door_clock: float = -1.0
+var _door_close_played: bool = false
+var _door_bang_played: bool = false
+var _close_emitter: Variant
+var _bang_emitter: Variant
 
 @onready var _viewport: PS1Viewport = $PS1Viewport
 @onready var _hud_node: Day1Hud = $Day1Hud
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _ended:
 		# Optional restart (built-in Input Map action). _ready (9.2) calls GameState.reset().
 		if Input.is_action_just_pressed("ui_accept"):
 			get_tree().reload_current_scene()
 		return
+	if _door_clock >= 0.0:
+		_advance_door_clock(delta)
+	if not _caught and not _door_closed:
+		advance_chase_start(delta)
 	_update_interact()
 
 
@@ -66,6 +94,65 @@ func _resolve_nodes() -> void:
 	var exit_zone: Area3D = get_tree().get_first_node_in_group("exit_zone") as Area3D
 	_bind_interact(player, clue, _hud_node)
 	_bind_ending(exit_zone)
+	_bind_stalker(root, level, player)
+	_bind_door()
+
+
+## Mount the stalker under content_root() and bind it. It exists before _bind_audio runs. Not
+## connected to any trigger yet: the chase start and the catch are added by later tasks.
+func _bind_stalker(root: Node, level: Node, player: Player) -> void:
+	_stalker = STALKER_SCENE.instantiate() as Stalker
+	if _stalker == null:
+		return
+	root.add_child(_stalker)
+	var placeholder: Node3D = level.get_node_or_null("StalkerPlaceholder") as Node3D
+	var light: SpotLight3D = player.get_node_or_null("PitchPivot/Flashlight_Light") as SpotLight3D
+	_stalker.bind(player, _camera, light, placeholder)
+	_stalker.caught.connect(_on_stalker_caught)
+
+
+## Find the exit door and cache its two emitters once (kept untyped: they are freed with the scene).
+func _bind_door() -> void:
+	_door = get_tree().get_first_node_in_group("exit_door") as ExitDoor
+	if _door == null:
+		return
+	_close_emitter = _door.get_node_or_null("CloseEmitter")
+	_bang_emitter = _door.get_node_or_null("BangEmitter")
+
+
+## Read-only catch state (task 9.3 completes the catch sequence).
+func is_caught() -> bool:
+	return _caught
+
+
+## Catch sequence: latched, ignored during or after the ending and after the door closed.
+func _on_stalker_caught() -> void:
+	if _ended or _caught or _door_closed:
+		return
+	_caught = true
+	if _player != null and is_instance_valid(_player):
+		_player.process_mode = Node.PROCESS_MODE_DISABLED
+	_release_mouse()
+	if _hud != null and is_instance_valid(_hud):
+		_hud.show_prompt(false)
+		_hud.hide_clue()
+		_hud.show_catch(StalkerLogic.CATCH_FADE_S)
+	AudioManager.begin_ending_fade(StalkerLogic.CATCH_FADE_S)
+	_schedule_restart()
+
+
+## Tween owned by this node: freeing the scene kills it, so a freed scene never restarts.
+func _schedule_restart() -> void:
+	var tween: Tween = create_tween()
+	tween.tween_interval(StalkerLogic.CATCH_FADE_S)
+	tween.tween_callback(_request_restart)
+
+
+## Announce the restart; reload only when auto_restart is on and the node is in the tree.
+func _request_restart() -> void:
+	restart_requested.emit()
+	if auto_restart and is_inside_tree():
+		get_tree().reload_current_scene()
 
 
 ## A SubViewport has no 3D audio listener by default, which silences every AudioStreamPlayer3D.
@@ -120,7 +207,7 @@ func _notification(what: int) -> void:
 ## first, so mouse-look, click-to-capture, Esc release and the 1-6 quirk toggles are handled here.
 ## Mirrors fp_scene.gd. The ending stops all forwarding and blocks click-to-capture.
 func _input(event: InputEvent) -> void:
-	if _ended:
+	if _ended or _caught:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_forward_look(event as InputEventMouseMotion)
@@ -187,14 +274,123 @@ func _interact_ready() -> bool:
 
 ## Per-frame: recompute targetability, drive the prompt, and handle an interact press.
 func _update_interact() -> void:
-	if _ended or not _interact_ready():
+	if _ended or _caught or _door_closed or not _interact_ready():
 		return
 	var targetable: bool = _is_clue_targetable()
 	var open: bool = _hud.is_clue_open()
-	# The prompt advertises the first read only; hide it while the note is open or once found.
-	_hud.show_prompt(targetable and not open and not GameState.clue_found)
+	_update_prompt(targetable, open, _door_allowed(_door_targetable()))
 	if Input.is_action_just_pressed("interact"):
+		# The door press comes first and beats closing an open note; a same-frame catch ends it.
+		if _try_close_door() or _caught or _door_closed:
+			return
 		_handle_interact_press(targetable, open)
+
+
+## The door prompt wins while the door can close. Otherwise the clue prompt rule: it advertises the
+## first read only, so it is hidden while the note is open or once the clue is found.
+func _update_prompt(clue_targetable: bool, open: bool, door_ok: bool) -> void:
+	if door_ok:
+		_hud.show_prompt(true, Day1Hud.PROMPT_DOOR_TEXT)
+	else:
+		_hud.show_prompt(clue_targetable and not open and not GameState.clue_found)
+
+
+## Camera vs. the door's interact point (same range and angle as the clue). False without a door.
+func _door_targetable() -> bool:
+	if _door == null or not is_instance_valid(_door) or _camera == null:
+		return false
+	if not is_instance_valid(_camera):
+		return false
+	var cam_pos: Vector3 = _camera.global_position
+	var cam_forward: Vector3 = -_camera.global_transform.basis.z
+	var point: Vector3 = _door.interact_point()
+	return InteractMath.is_targetable(cam_pos, cam_forward, point, 2.0, 35.0)
+
+
+## The door rule (StalkerLogic.can_close_door) with the scene's current state.
+func _door_allowed(targetable: bool) -> bool:
+	if _door == null or not is_instance_valid(_door):
+		return false
+	if _player == null or not is_instance_valid(_player):
+		return false
+	var player_x: float = _player.global_position.x
+	return StalkerLogic.can_close_door(
+		GameState.clue_found,
+		player_x,
+		_door.global_position.x,
+		_stalker_caught(),
+		targetable,
+		_door_closed,
+		_ended
+	)
+
+
+## True after a catch, either latched by this scene or reported by the stalker's state.
+func _stalker_caught() -> bool:
+	if _caught:
+		return true
+	if _stalker == null or not is_instance_valid(_stalker):
+		return false
+	return _stalker.get_state() == StalkerLogic.State.CAUGHT
+
+
+## Interact press on the door. Stalker.check_catch() runs FIRST because this scene's _process runs
+## before the stalker's, so a catch in the same frame wins. Returns true when the door closed.
+func _try_close_door() -> bool:
+	return _press_door(_door_targetable())
+
+
+## Test seam: the same rule as the press, with the aim check skipped.
+func close_exit_door() -> bool:
+	return _press_door(true)
+
+
+func _press_door(targetable: bool) -> bool:
+	if _ended or _caught or _door_closed:
+		return false
+	if _stalker != null and is_instance_valid(_stalker):
+		_stalker.check_catch()
+	if _caught or not _door_allowed(targetable):
+		return false
+	_close_door()
+	return true
+
+
+## Latch the close, stop the stalker, freeze the Player, hide the prompt and drop the slab.
+func _close_door() -> void:
+	_door_closed = true
+	_door_clock = 0.0
+	_door_close_played = false
+	_door_bang_played = false
+	if _stalker != null and is_instance_valid(_stalker):
+		_stalker.end_chase()
+	if _player != null and is_instance_valid(_player):
+		_player.process_mode = Node.PROCESS_MODE_DISABLED
+	if _hud != null and is_instance_valid(_hud):
+		_hud.show_prompt(false)
+	_door.close()
+
+
+## Public test seam: advance the door timeline by `seconds`. Same clock and same result as many
+## small steps, because every event is a threshold check on the accumulated time.
+func advance_door_sequence(seconds: float) -> void:
+	_advance_door_clock(seconds)
+
+
+## Add delta to the door clock (delta only, no timer node) and fire each event once, in order.
+## Nothing runs before the press or after the ending. The ending is latched by _run_ending.
+func _advance_door_clock(delta: float) -> void:
+	if _door_clock < 0.0 or _ended:
+		return
+	_door_clock += maxf(delta, 0.0)
+	if not _door_close_played and _door_clock >= DOOR_CLOSE_S:
+		_door_close_played = true
+		AudioManager.play_door_close(_close_emitter)
+	if not _door_bang_played and _door_clock >= DOOR_CLOSE_S + DOOR_BANG_DELAY_S:
+		_door_bang_played = true
+		AudioManager.play_door_bang(_bang_emitter)
+	if _door_clock >= DOOR_ENDING_DELAY_S:
+		_run_ending()
 
 
 ## Camera world position + forward (-Z of the camera basis) vs. the clue world position.
@@ -209,9 +405,39 @@ func _is_clue_targetable() -> bool:
 func _handle_interact_press(targetable: bool, open: bool) -> void:
 	if open:
 		_hud.hide_clue()
+		notify_note_closed()
 	elif targetable:
 		_hud.show_clue()
 		GameState.mark_clue_found()  # idempotent: already-found stays found
+
+
+## Called when the open clue note is closed. Only the first close starts the 2 s countdown.
+func notify_note_closed() -> void:
+	if _chase_started or _first_close_elapsed >= 0.0:
+		return
+	_first_close_elapsed = 0.0
+
+
+## Count the delay with delta and start the chase once: 2 s after the first close, or as soon as
+## the Player (with the clue read) leaves the Crew Room. Never starts if the clue was never read.
+func advance_chase_start(delta: float) -> void:
+	if _chase_started or _ended or _caught or _door_closed:
+		return
+	if _first_close_elapsed >= 0.0:
+		_first_close_elapsed += maxf(delta, 0.0)
+	var player_x: float = _player.global_position.x if _player != null else 0.0
+	var left_room: bool = StalkerLogic.has_left_crew_room(GameState.clue_found, player_x)
+	if StalkerLogic.should_start_chase(_first_close_elapsed, left_room, _chase_started):
+		_start_chase()
+
+
+## Latch the chase and tell the stalker to start. Never runs twice.
+func _start_chase() -> void:
+	if _chase_started:
+		return
+	_chase_started = true
+	if _stalker != null and is_instance_valid(_stalker):
+		_stalker.start_chase()
 
 
 ## Wire the exit zone once (signal-driven; no overlap polling). Call after _bind_interact().
@@ -225,15 +451,20 @@ func is_ended() -> bool:
 	return _ended
 
 
-## Only the Player counts. With the clue the ending fires; without it the Exit_Nudge shows.
+## Only the Player counts. The zone only nudges; closing the exit door ends the game.
 func _on_exit_zone_body_entered(body: Node3D) -> void:
-	if _ended or body != _player:
+	if _ended or _caught or _door_closed:
 		return
-	var can_finish: bool = GameStateLogic.can_end(GameState.clue_found, true)
-	if can_finish:
-		_run_ending()
-	else:
-		_hud.show_exit_nudge()
+	if not is_instance_valid(_player) or body != _player:
+		return
+	_hud.show_exit_nudge(_exit_nudge_text(GameState.clue_found))
+
+
+## "Close the door." once the clue is found, the old hint before.
+func _exit_nudge_text(clue_found: bool) -> String:
+	if GameStateLogic.can_end(clue_found, true):
+		return Day1Hud.DOOR_NUDGE_TEXT
+	return Day1Hud.EXIT_NUDGE_TEXT
 
 
 ## Idempotent ending: latch, show the end screen, disable the Player, release the cursor.

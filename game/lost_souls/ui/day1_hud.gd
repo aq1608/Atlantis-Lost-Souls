@@ -12,6 +12,9 @@ const CLUE_TEXT: String = (
 )
 const EXIT_NUDGE_TEXT: String = "I should find out what happened first."
 const ENDING_TEXT: String = "6 days remain"
+const PROMPT_READ_TEXT: String = "[E] Read note"
+const PROMPT_DOOR_TEXT: String = "[E] Close door"
+const DOOR_NUDGE_TEXT: String = "Close the door."
 const NUDGE_HOLD_SECONDS: float = 3.0
 const NUDGE_FADE_SECONDS: float = 1.0
 const ENDING_FADE_SECONDS: float = 3.0
@@ -19,6 +22,8 @@ const ENDING_FADE_SECONDS: float = 3.0
 var _ending_started: bool = false
 var _nudge_tween: Tween
 var _ending_tween: Tween
+var _catch_started: bool = false
+var _catch_tween: Tween
 
 @onready var _interact_prompt: Label = $InteractPrompt
 @onready var _clue_display: Panel = $ClueDisplay
@@ -26,6 +31,7 @@ var _ending_tween: Tween
 @onready var _exit_nudge: Label = $ExitNudge
 @onready var _ending_screen: ColorRect = $EndingScreen
 @onready var _ending_label: Label = $EndingScreen/EndingLabel
+@onready var _catch_screen: ColorRect = $CatchScreen
 
 
 func _ready() -> void:
@@ -37,10 +43,15 @@ func _ready() -> void:
 	_ending_label.text = ENDING_TEXT
 	_ending_screen.modulate.a = 0.0
 	_ending_screen.visible = false
+	_catch_screen.modulate.a = 0.0
+	_catch_screen.visible = false
 
 
-## Show or hide the "look at the clue" interact prompt.
-func show_prompt(on: bool) -> void:
+## Show or hide the interact prompt. An empty text keeps the "[E] Read note" label text.
+## The text is set whenever the prompt is shown.
+func show_prompt(on: bool, text: String = "") -> void:
+	if on:
+		_interact_prompt.text = PROMPT_READ_TEXT if text.is_empty() else text
 	_interact_prompt.visible = on
 
 
@@ -59,7 +70,8 @@ func is_clue_open() -> bool:
 
 
 ## Show the exit nudge, hold briefly, then fade it out. Safe to call repeatedly.
-func show_exit_nudge() -> void:
+func show_exit_nudge(text: String = "") -> void:
+	_exit_nudge.text = EXIT_NUDGE_TEXT if text.is_empty() else text
 	if _nudge_tween != null and _nudge_tween.is_valid():
 		_nudge_tween.kill()
 	_exit_nudge.modulate.a = 1.0
@@ -72,7 +84,7 @@ func show_exit_nudge() -> void:
 
 ## Fade in the "6 days remain" screen. Idempotent; the final state persists.
 func show_ending() -> void:
-	if _ending_started:
+	if _ending_started or _catch_started:
 		return
 	_ending_started = true
 	_interact_prompt.visible = false
@@ -82,6 +94,24 @@ func show_ending() -> void:
 	_ending_screen.visible = true
 	_ending_tween = create_tween()
 	_ending_tween.tween_property(_ending_screen, "modulate:a", 1.0, ENDING_FADE_SECONDS)
+
+
+## Fade to black over duration seconds. Idempotent. Ignored once the ending screen has started.
+func show_catch(duration: float = 1.0) -> void:
+	if _catch_started or _ending_started:
+		return
+	_catch_started = true
+	_interact_prompt.visible = false
+	_clue_display.visible = false
+	_exit_nudge.visible = false
+	_catch_screen.modulate.a = 0.0
+	_catch_screen.visible = true
+	_catch_tween = create_tween()
+	_catch_tween.tween_property(_catch_screen, "modulate:a", 1.0, maxf(duration, 0.0))
+
+
+func is_catch_started() -> bool:
+	return _catch_started
 
 
 func _hide_nudge() -> void:

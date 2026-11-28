@@ -48,6 +48,16 @@ const CUES: Dictionary = {
 		"path": "res://lost_souls/audio/stalker_step_01.ogg",
 		"bus": BUS_SFX,
 	},
+	&"door_close":
+	{
+		"path": "res://lost_souls/audio/door_close_01.ogg",
+		"bus": BUS_SFX,
+	},
+	&"door_bang":
+	{
+		"path": "res://lost_souls/audio/door_bang_01.ogg",
+		"bus": BUS_SFX,
+	},
 }
 
 var _running: bool = false
@@ -460,6 +470,17 @@ func play_stalker_demo() -> bool:
 	_demo_steps_left = DEMO_STEP_COUNT
 	_schedule_step()
 	return true
+
+
+## Plays the door shutting on a positional emitter. The parameter is untyped on purpose: a
+## freed instance cannot be passed to a Node or Object parameter, so _play_3d guards it.
+func play_door_close(emitter: Variant) -> void:
+	_play_3d(&"door_close", emitter)
+
+
+## Plays the stalker hitting the door from the other side. Same rules as play_door_close.
+func play_door_bang(emitter: Variant) -> void:
+	_play_3d(&"door_bang", emitter)
 
 
 ## Creates Ambience and SFX (sending to Master) only when missing. Adds no effect.

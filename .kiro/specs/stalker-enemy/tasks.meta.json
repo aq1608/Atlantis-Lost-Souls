@@ -1,0 +1,698 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Declarations, constants, `is_lit`, `advance_lit_timer`, `should_relocate`, `step_toward`, `is_caught`": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809164572
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809172714
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809239919
+      }
+    ],
+    "1.2 Add `choose_relocation`, `_is_eligible`, `_farthest_west`, `choose_first_spawn`, `_flat_distance`, `chase_target`": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809164656
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809247072
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809294978
+      }
+    ],
+    "1.3 Add `has_left_crew_room`, `should_start_chase`, `can_close_door`, `next_state`": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809164727
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809300253
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809355984
+      }
+    ],
+    "2.1 Lit, timer, step and catch: properties 1 to 11 and their edge-case tables": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809164819
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809361738
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809474280
+      }
+    ],
+    "2.2 Relocation and first spawn: properties 12 to 14, 16, 17 and the examples": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809164886
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809480379
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809622184
+      }
+    ],
+    "2.3 Chase start, door rule and state table: properties 15, 18, 19 and the truth tables": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809164950
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809627632
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809726631
+      }
+    ],
+    "3. Checkpoint: StalkerLogic suite green": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165016
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809736993
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809827963
+      }
+    ],
+    "4.1 Create `exit_door.gd`": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165081
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809838374
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809914784
+      }
+    ],
+    "4.2 Add the five spawn markers to `day1_level.tscn`": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165146
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809838495
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809915328
+      }
+    ],
+    "4.3 Add the `ExitDoor` node with `Slab`, `CloseEmitter`, `BangEmitter` to `day1_level.tscn`": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165214
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809924346
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810019480
+      }
+    ],
+    "5.1 `stalker.gd`: declarations, signals, public interface, state machine, audio hook": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165282
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809839049
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809915993
+      }
+    ],
+    "5.2 `stalker.gd`: chasing, relocating, lit test, relocation pick": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165361
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809924561
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810019722
+      }
+    ],
+    "5.3 Create `stalker.tscn`": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165432
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809925429
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810020179
+      }
+    ],
+    "6.1 Add the `door_close` and `door_bang` cue slots and the two methods": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165502
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809926420
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810021349
+      }
+    ],
+    "6.2 Add the AudioManager addition tests to `test_audio_smoke.gd`": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165569
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810031029
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810112380
+      }
+    ],
+    "7.1 Add the `CatchScreen` node to `day1_hud.tscn`": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165625
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809926992
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810022076
+      }
+    ],
+    "7.2 Edit `day1_hud.gd`: catch methods and text parameters": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165692
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810031589
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810112604
+      }
+    ],
+    "8.1 Import twice and confirm the new scripts compile": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165759
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810112889
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810176993
+      }
+    ],
+    "9.1 Instantiate and bind the stalker and the door": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165826
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810177288
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810265868
+      }
+    ],
+    "9.2 The chase-start trigger": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165897
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810266397
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810340361
+      }
+    ],
+    "9.3 The catch handler and restart seam": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809165959
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810340606
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810406191
+      }
+    ],
+    "9.4 The door interaction": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166026
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810406863
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810490597
+      }
+    ],
+    "9.5 The delta-driven door timeline": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166093
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810490843
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810595472
+      }
+    ],
+    "10.1 Update `test_day1_smoke.gd`": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166160
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810601355
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810693701
+      }
+    ],
+    "10.2 Update the `_trigger_ending` helper in `test_audio_smoke.gd`": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166224
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810602236
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810693986
+      }
+    ],
+    "11.1 `_on_exit_zone_body_entered` only nudges; `can_end` doc comment": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166295
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810694439
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810768749
+      }
+    ],
+    "12.1 Scaffolding, dormant state, layout and fog checks": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166388
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810769001
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810910088
+      }
+    ],
+    "12.2 Chase start tests": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166456
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810910845
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795811017295
+      }
+    ],
+    "12.3 Lit relocation, speed and footsteps tests": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166523
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795811017432
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795811153832
+      }
+    ],
+    "12.4 Catch tests": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166590
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795811154503
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795811258072
+      }
+    ],
+    "12.5 Door rule tests": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166655
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795811259009
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795811467592
+      }
+    ],
+    "12.6 Door timeline tests": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166717
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795811467803
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795811667627
+      }
+    ],
+    "12.7 ExitZone, restart and regression tests": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166783
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795811703244
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795812146167
+      }
+    ],
+    "13. Checkpoint: full suite green": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166848
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795812146420
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795812269833
+      }
+    ],
+    "14. Checkpoint: EYE-AND-EAR check (manual, user, human task) (Req 14.15)": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809166934
+      }
+    ],
+    "15.1 Append the stalker-enemy bullet to `docs/kiro-usage.md`": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809167014
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795812270076
+      },
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795812324334
+      }
+    ],
+    "16. Final checkpoint: everything wired and committed": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809167083
+      }
+    ],
+    "1. Create the pure StalkerLogic module (Req 1 to 4, 6 to 9, 15.8), three sequential edits to ONE file": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809356059
+      }
+    ],
+    "2. Write the StalkerLogic gdUnit4 suite (Req 14.1 to 14.8, 14.18, 14.21 to 14.23), three sequential edits to ONE file": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795809726719
+      }
+    ],
+    "4. ExitDoor script and the level nodes (Req 4.7, 4.11, 4.12, 15.1 to 15.5, 15.18, 13.10)": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810019575
+      }
+    ],
+    "5. The Stalker node and scene (Req 5, 6.10, 6.13, 7, 8, 10, 11, 12)": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810020250
+      }
+    ],
+    "6. The ONE `audio_manager.gd` addition (Req 11.1, 11.11, 13.8, 15.17)": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810112455
+      }
+    ],
+    "7. HUD: catch overlay and text parameters (Req 9.5, 13.10, 15.7, 15.15)": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810112674
+      }
+    ],
+    "8. Register the new classes": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810177075
+      }
+    ],
+    "9. Day1Scene hooks (Req 6, 9, 10, 13, 15), five sequential edits to ONE file": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810595573
+      }
+    ],
+    "10. Update the existing tests that triggered the ending through `ExitZone` (Req 16)": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810694084
+      }
+    ],
+    "11. Remove the ExitZone ending trigger (Req 15.14, 15.15, 15.16)": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795810768867
+      }
+    ],
+    "12. Stalker smoke tests (Req 14.9 to 14.30), seven sequential appends to ONE file": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795812146260
+      }
+    ],
+    "15. Document this spec's additions": [
+      {
+        "executionId": "973948d9-d51e-4495-9a24-3f4a90530f80",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795812324415
+      }
+    ]
+  }
+}
