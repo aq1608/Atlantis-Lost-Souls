@@ -17,7 +17,9 @@ The final element list, in numbers:
 | --- | --- | --- | --- | --- |
 | Ribs (instances, both walls) | 12 | 16 | 19 | 47 |
 | Pipe runs (one per wall) | 2 | 2 | 2 | 6 |
-| Thresholds | 1 (x 15.0) | 2 (x 27.0, 47.0) | 2 (x 57.0, 80.9) | 5 |
+| Threshold floor strips | 1 (x 15.0) | 2 (x 27.0, 47.0) | 2 (x 57.0, 80.9) | 5 |
+| Ceiling header strips (same mesh as the thresholds) | 1 (x 15.0) | 2 (x 27.0, 47.0) | 1 (x 57.0) | 4 |
+| Thresholds MultiMesh instances (floor strips + header strips) | 2 | 4 | 3 | 9 |
 | Bulkhead lamps (6 box instances each) | 1 (x 7.5) | 2 (x 32, 42) | 2 (x 63, 77) | 5 |
 | Signs (one quad each) | 2 | 2 | 3 | 7 |
 | Draw calls | 6 | 6 | 7 | 19 (budget 8 and 24) |
@@ -27,7 +29,7 @@ The final element list, in numbers:
 
 1. **Visual data only.** The dressing is `MultiMeshInstance3D` and `MeshInstance3D` nodes with sub-resources. No script, no collision, no light, no group that code reads. This keeps requirement 5.8, 6.7 and 8.3 true by construction.
 2. **Ribs, pipes, thresholds and lamps are MultiMeshes, one of each per segment.** A MultiMesh is one draw call however many instances it has. That gives 4 draw calls per segment before the signs, and the signs add 2 or 3. The alternative (one `MeshInstance3D` per rib) would need 47 draw calls for the ribs alone.
-3. **Lamps are boxes scaled per instance.** One unit `BoxMesh` (size 1 x 1 x 1) is scaled into a housing, a bottom plate and four cage posts. A MultiMesh can only hold one mesh, and a unit box with six scales is the way to get a caged lamp in one draw call. The texture stretches on the scaled faces, which is acceptable because the lamp is dark and small.
+3. **Lamps are boxes scaled per instance.** One unit `BoxMesh` (size 1 x 1 x 1) is scaled into a mount box, a bottom plate and four cage posts. A MultiMesh can only hold one mesh, and a unit box with six scales is the way to get a caged lamp in one draw call. The texture stretches on the scaled faces, which is acceptable because the lamp is dark and small.
 4. **Signs are single quads, one texture each.** Three textures (`exit`, `crew`, `deck`) and three materials. An atlas would need custom UV rectangles, and `QuadMesh` has none. A custom `ArrayMesh` or a new shader would be new code or new assets for no draw-call gain, because each sign is its own mesh either way. The draw-call count is the same with or without an atlas.
 5. **All signs hang on the z = -1.2 wall.** A `QuadMesh` faces +Z with texture u along +X. On the z = -1.2 wall the quad needs no rotation, so a texture arrow that points right points to +X and the text reads left to right for a player walking east. On the z = +1.2 wall a quad would have to turn 180 degrees and the arrow would point west, so the +Z wall carries no sign. Requirement 7.2 is then a one-line check: the sign basis is the identity.
 6. **Ribs and lamps use the keep-out and clearance numbers directly.** Every number comes from a rule in the requirements (0.95, 2.65, 0.03, 0.40 from the door, 0.10 between sign and rib), and the tests recompute them from the scene.
@@ -38,9 +40,9 @@ The final element list, in numbers:
 
 These shaped the design. None needs a change outside the dressing.
 
-- **Hold_Liner.** `SideRoom_Hold/Wall_z10Mesh` (x 63.8 to 67.2) and `Wall_z11Mesh` (x 68.8 to 72.2) stand at z -1.2 to -1.0, inside Corridor C and in front of the corridor wall. In those two x ranges the visible face on that side is the grey Hold wall at z = -1.0. So no sign goes there. The two ribs at x 65.75 and 70.75 on that wall, and the parts of the -z pipe in those ranges, sit inside the liner and are not visible. They are kept (the user accepted skipping only the gap), and the cost is two hidden instances.
-- **Coplanar floors and ceilings at doorways.** The corridor floor and the neighbouring room floor overlap by 0.4 m at each doorway (for example, A's floor reaches x 15.2 and the Atrium floor starts at x 14.8). The tops are both at y = 0, and the ceiling undersides are both at y = 3.0. Before this spec both were the same grey, so nothing showed. With a tread deck against a grey floor, those strips can flicker. The five thresholds are 0.40 m long, centred on x 15, 27, 47 and 57 for the four doorways that have a floor overlap strip at the doorway centre, so they cover those four floor strips. The ceiling strips at all five doorways and the floor strip at the exit door (x 81.8 to 82.2, inside the Door_Keep_Out) stay uncovered. This is recorded as a known limit and as an eye-check item (see [What the user verifies by eye](#what-the-user-verifies-by-eye)).
-- **Signs on a wall parallel to the walking direction are foreshortened.** The camera uses the Godot default 75 degree vertical field of view on a 240 pixel high viewport, so the focal length is 120 / tan(37.5 degrees), about 156.4 pixels. A letter 0.4375 m tall is 8.6 pixels tall at 8 m and 11.4 pixels at 6 m measured straight on. But the sign lies in the wall plane, 1.2 m to the side of the centreline, so a player walking down the middle sees it at a grazing angle and the letter width (not the height) is what shrinks with distance along the corridor. The table in [Signs](#signs) gives the numbers at several distances. Text is legible as individual letters only within about 3 to 4 m of the sign along x; beyond that the yellow block and the arrow shape still read, which is enough for a wayfinding hint. This is recorded in the design, not hidden.
+- **Hold_Liner.** `SideRoom_Hold/Wall_z10Mesh` (x 63.8 to 67.2) and `Wall_z11Mesh` (x 68.8 to 72.2) stand at z -1.2 to -1.0, inside Corridor C and in front of the corridor wall. In those two x ranges the visible face on that side is the grey Hold wall at z = -1.0. So no sign goes there. The two ribs at x 65.75 and 70.75 on that wall sit inside the liner and are not visible. They are kept (the user accepted skipping only the gap), and the cost is two hidden rib instances. The -z pipe in those ranges is mostly inside the liner too: its inner face (|z| 0.98) stands 0.02 m proud of the liner face (|z| 1.00), so a thin sliver of pipe shows there. The two planes differ, so it does not flicker.
+- **Coplanar floors and ceilings at doorways.** The corridor floor and the neighbouring room floor overlap by 0.4 m at each doorway (for example, A's floor reaches x 15.2 and the Atrium floor starts at x 14.8). The tops are both at y = 0, and the ceiling undersides are both at y = 3.0. Before this spec both were the same grey, so nothing showed. With a tread deck against a grey floor and a riveted ceiling against a grey ceiling, those strips can flicker (z-fighting). The Thresholds MultiMesh therefore holds two kinds of instance that share one mesh (0.40 x 0.03 x 2.0 m): five floor strips (y 0 to 0.03) and four ceiling header strips (y 2.97 to 3.00). The floor strips at x 15, 27, 47 and 57 cover the four floor overlaps at the doorway centres (the fifth floor strip, x 80.9, is the exit-doorway threshold and covers no seam). The header strips at x 15, 27, 47 and 57 cover the ceiling overlaps at the same four doorways: they hang 0.03 m below the two coplanar ceilings, so neither ceiling can flicker through them. Only |z| < 1.0 needs covering, because the doorway pillars (|z| 1.0 to 1.2) hide the rest. Still uncovered: the ceiling overlap at the exit doorway (x 82) and the floor seam at the exit door (x 81.8 to 82.2, inside the Door_Keep_Out, where there is no extra threshold). Both are recorded as known limits and as eye-check items (see [What the user verifies by eye](#what-the-user-verifies-by-eye)).
+- **Signs on a wall parallel to the walking direction are foreshortened.** The camera uses the Godot default 75 degree vertical field of view on a 240 pixel high viewport, so the focal length is 120 / tan(37.5 degrees), about 156.4 pixels. The letter height is one constant, `LETTER_HEIGHT_M = 0.44`. A letter of that height is 0.44 * 156.4 / 8 = 8.60 pixels tall at 8 m and 11.47 pixels at 6 m measured straight on (the earlier 0.40 m draft gave only 7.82 pixels at 8 m and failed Requirement 7.8). But the sign lies in the wall plane, 1.2 m to the side of the centreline, so a player walking down the middle sees it at a grazing angle and the letter width (not the height) is what shrinks with distance along the corridor. The table in [Signs](#signs) gives the numbers at several distances. Text is legible as individual letters only within about 3 to 4 m of the sign along x; beyond that the yellow block and the arrow shape still read, which is enough for a wayfinding hint. This is recorded in the design, not hidden.
 - **`BoxMesh_3` is reused by all four end-pillar pairs in all three corridors** (and by the exit chamber's side walls indirectly through `BoxMesh_20`). It is corridor-only (no room uses it), so it needs no split.
 
 ## Architecture
@@ -114,7 +116,7 @@ Every corridor `MeshInstance3D` keeps its node name, parent, and transform (Requ
 
 A rib is a flat post: 0.20 m wide (x), 3.0 m tall (y), 0.08 m deep (z, the protrusion from the wall face). Material: `ShaderMaterial_rib` (new), addon shader, `albedo_texture = ship_rust_trim.png`, `albedo_color = Color(0.3, 0.3, 0.32, 1)` (every channel ≤ 0.6), `uv_scale = Vector2(1, 3)`.
 
-Mesh: a unit `BoxMesh` (`BoxMesh_rib_unit`, size `Vector3(1, 1, 1)`) used by a `MultiMeshInstance3D` named `Ribs`, child of each segment's dressing node. Each instance transform is `Basis.scaled(Vector3(0.20, 3.0, 0.08))` with origin `(x, 1.5, z_wall ∓ 0.08/2 ∓ 1.2)` — i.e., centred on the wall face, pushed out by half the rib depth so the AABB's inner face sits flush with the wall and the outer face is 0.08 m out.
+Mesh: a unit `BoxMesh` (`BoxMesh_rib_unit`, size `Vector3(1, 1, 1)`) used by a `MultiMeshInstance3D` named `Ribs`, child of each segment's dressing node. Each instance transform is `Basis.scaled(Vector3(0.20, 3.0, 0.08))` with origin `(x, 1.5, -1.16)` on the z = -1.2 wall and `(x, 1.5, +1.16)` on the z = +1.2 wall. The rib centre is at |z| = 1.16 (the wall plane 1.2 minus half the rib depth 0.04), so the rib spans |z| 1.12 to 1.20: its outer face lies in the wall plane (hidden, facing the wall) and its inner face is 0.08 m out at |z| = 1.12.
 
 Positions, generated by `segment_start + 1.25 + 2.5 * k`, kept while `k * 2.5 + 1.25 < segment_length` and skipping the Hold gap (67.2 to 68.8) on the z = -1.3 side only:
 
@@ -124,67 +126,77 @@ Positions, generated by `segment_start + 1.25 + 2.5 * k`, kept while `k * 2.5 + 
 | B (27–47) | 28.25, 30.75, 33.25, 35.75, 38.25, 40.75, 43.25, 45.75 | same 8 | 16 |
 | C (57–82) | 58.25, 60.75, 63.25, 65.75, **70.75** (68.25 skipped), 73.25, 75.75, 78.25, 80.75 (9) | 58.25 … 80.75, all 10 (no gap on this side) | 19 |
 
-Total 47 instances, 3 `MultiMeshInstance3D` nodes (one per segment), 3 draw calls. The last rib in Corridor C is at x = 80.75; its half-width reaches x = 80.85, which is 0.45 m west of the Door_Keep_Out's west edge (x = 81.3 for the jamb, 81.25 for the keep-out volume), clear by 0.55 m as stated in the decisions, and well past the 0.40 m minimum of Requirement 5.9.
+Total 47 instances, 3 `MultiMeshInstance3D` nodes (one per segment), 3 draw calls. The last rib in Corridor C is at x = 80.75; its half-width reaches x = 80.85, which is 0.40 m west of the Door_Keep_Out's west edge (x = 81.25) and 0.45 m west of the jamb (x = 81.3), exactly the 0.40 m minimum of Requirement 5.9.
 
 ### Pipe runs
 
 One `MultiMeshInstance3D` named `Pipes` per segment, unit `BoxMesh` scaled to a 0.12 m square cross-section cylinder stand-in (a thin box reads as a pipe at this resolution and matches the "thin box mesh" budget guidance), material `ShaderMaterial_pipe` (`ship_pipe.png`, `albedo_color = Color(0.32, 0.32, 0.34, 1)`, `uv_scale = Vector2(6, 1)`). Two instances per segment (one per wall), each a long box along x:
 
-- y = 2.85 (so the bottom of the 0.12 m run sits at y = 2.79, clear of the 2.65 m ceiling-dressing floor by 0.14 m and within the ≤ 0.35 m protrusion rule), z = ∓1.06 (0.14 m in from the ∓1.2 wall face, clear of the rib depth).
-- Length: segment length minus 0.8 m (0.40 m clear of each end doorway pillar), centred on the segment. For A and B this comfortably clears every rule. For Corridor C the plain centred run would end at x = 81.6, only 0.35 m from the Door_Keep_Out's west edge (81.25) — short of the 0.40 m minimum of Requirement 5.10 — so the east end is pulled back further to x = 80.85 (0.40 m clear). The run is then 23.7 m long against a 12.5 m half-segment, still well over half the segment length (Requirement 5.5).
+- y = 2.85 (the run spans y 2.79 to 2.91, 0.14 m above the 2.65 ceiling-dressing floor and 0.09 m below the ceiling), z = ∓1.04 (the run spans |z| 0.98 to 1.10). The first draft centred the run at |z| 1.06, which put its inner face at |z| 1.00, the same plane as the `Hold_Liner` face (z = -1.0, x 63.8 to 72.2, full height). That would z-fight on the -z side of Corridor C, so every pipe in every segment now sits at |z| 1.04. Checks: the span still respects the clearance envelope (|z| < 0.95 stays empty, and 0.98 is outside it by 0.03 m); it leaves 0.02 m between its outer face (1.10) and the rib inner face (1.12); and it creates no new coplanar face (see [Coplanar faces checked](#coplanar-faces-checked)).
+- Length: segment length minus 0.8 m (0.40 m clear of each end doorway pillar), centred on the segment. That gives x 0.4 to 14.6 (14.2 m) in A and x 27.4 to 46.6 (19.2 m) in B. For Corridor C the plain centred run would end at x = 81.6, only 0.35 m from the Door_Keep_Out's west edge (81.25), short of the 0.40 m minimum of Requirement 5.10, so the east end is pulled back to x = 80.85 (0.40 m clear). The run is then x 57.4 to 80.85, 23.45 m long (centre x 69.125), against a 12.5 m half-segment, still well over half the segment length (Requirement 5.5).
 
 Total: 3 `MultiMeshInstance3D`, 3 draw calls, 6 instances.
 
 ### Thresholds
 
-One `MultiMeshInstance3D` named `Thresholds`, but since thresholds sit in different segments it is one node per segment holding only the thresholds at that segment's doorways (a segment's west or east end), avoiding a node that would need to parent across segments. In practice: Corridor A's dressing holds the x = 15 threshold; Corridor B's holds x = 27 and 47; Corridor C's holds x = 57 and 80.9 (the x = 82 doorway threshold sits just west of the slab, see below). Each instance: a box 0.40 m (x) by 0.03 m (y) by 2.0 m (z, spanning the opening), material `ShaderMaterial_trim` (`ship_rust_trim.png`, `albedo_color = Color(0.32, 0.26, 0.2, 1)`), centred at y = 0.015 (top at 0.03 m, within the ≤ 0.03 m floor limit).
+One `MultiMeshInstance3D` named `Thresholds` per segment, holding only the strips at that segment's doorways (a segment's west or east end), so no node has to parent across segments. It holds two kinds of instance that share one unit mesh and one material, so there is no extra draw call: the floor strips and the ceiling header strips. Floor strips: Corridor A holds x = 15; Corridor B holds x = 27 and 47; Corridor C holds x = 57 and 80.9 (the exit-doorway threshold sits just west of the slab, see below). Each is a box 0.40 m (x) by 0.03 m (y) by 2.0 m (z, spanning the opening), material `ShaderMaterial_trim` (`ship_rust_trim.png`, `albedo_color = Color(0.32, 0.26, 0.2, 1)`), centred at y = 0.015 (top at 0.03 m, within the ≤ 0.03 m floor limit). The header strips are the same size and material, centred at y = 2.985 (y 2.97 to 3.00): A holds x = 15, B holds x = 27 and 47, C holds x = 57. Their purpose is to cover the coplanar ceiling overlaps at those four doorways (see Findings). There is no header strip at x = 82.
 
 The exit-door threshold is centred at x = 80.9 (not 82.0), because Requirement 5.7 requires it west of the Door_Keep_Out (x ≥ 81.25) and within 1.0 m of it: 80.9 + 0.2 (half-length) = 81.1, which is 0.15 m clear of the keep-out and 0.9 m from its edge, inside the 1.0 m bound.
 
-Total: 3 `MultiMeshInstance3D` (one per segment's dressing node), 3 draw calls, 5 instances (1, 2, 2).
+Total: 3 `MultiMeshInstance3D` (one per segment's dressing node), 3 draw calls, 9 instances: 5 floor strips (1, 2, 2) and 4 header strips (1, 2, 1), so 2, 4 and 3 instances per segment. The header strips lie at y 2.97 to 3.00, above the 2.65 route-envelope ceiling (Requirement 6.2), and inside the doorway openings only above the 2.65 clearance height, so the openings stay clear (Requirement 6.5). Because the Thresholds node now spans y 0 to 3.0, the clearance tests evaluate each instance separately (a floor strip and a header strip are classified by their own y range), while the light count uses the AABB of all instances.
 
 ### Bulkhead lamps
 
-One `MultiMeshInstance3D` named `Lamps` per segment that has a corridor light (A, B, C all do), unit `BoxMesh` with six per-instance transforms packed as six MultiMesh instances (housing + plate + 4 posts) **per lamp position** — so a segment with two lamp positions (B, C) has 12 MultiMesh instances, still one draw call. Material `ShaderMaterial_lamp` (addon shader, no texture — `albedo_texture` left at the engine default white 1x1, `albedo_color = Color(0.22, 0.22, 0.24, 1)`, dark, no emission).
+One `MultiMeshInstance3D` named `Lamps` per segment that has a corridor light (A, B, C all do), unit `BoxMesh` with six per-instance transforms (mount box + bottom plate + 4 posts) **per lamp position**, so a segment with two lamp positions (B, C) has 12 MultiMesh instances, still one draw call. Material `ShaderMaterial_lamp` (addon shader, no texture, `albedo_texture` left at the engine default white 1x1, `albedo_color = Color(0.22, 0.22, 0.24, 1)`, dark, no emission).
 
-Shape per lamp position (the five corridor lights sit at y = 2.5, z = 0): a 0.26 m cube housing centred at `(lx, 2.80, 0)` (AABB y 2.67–2.93), a 0.30 x 0.02 x 0.30 bottom plate at y = 2.66 directly under the housing (the visible "cage bottom"), and four cage posts (0.02 x 0.14 x 0.02) running from the plate up to the housing at the plate's four corners. The whole lamp AABB is y 2.66–2.93, x `lx ± 0.15`, z −0.15 to 0.15.
+Shape per lamp position (the five corridor lights sit at y = 2.5, z = 0), with `lx` the lamp x:
 
-This clears the ceiling-mount floor of y = 2.65 by 0.01 m (Requirement 6.2, 8.4). The distance from the paired light (y = 2.5, z = 0) to the lamp AABB's closest point (y clamped to 2.66, same x and z) is 0.16 m, well inside the 0.6 m rule of Requirement 8.2.
+| Part | Size (x, y, z) | y range | Position | Instances |
+| --- | --- | --- | --- | --- |
+| Mount box | 0.26 x 0.10 x 0.26 | 2.90 to 3.00 | centre `(lx, 2.95, 0)` | 1 |
+| Cage posts | 0.02 x 0.16 x 0.02 | 2.74 to 2.90 | centres `(lx ± 0.14, 2.82, ±0.14)` | 4 |
+| Bottom plate | 0.30 x 0.02 x 0.30 | 2.72 to 2.74 | centre `(lx, 2.73, 0)` | 1 |
+
+The mount box top is flush with the ceiling underside (y 3.00), the posts stand between the plate and the mount box with no gap and no overlap (0.16 m = 2.90 - 2.74), and the plate sits on the posts (2.74). The whole lamp AABB is y 2.72 to 3.00, x `lx ± 0.15`, z -0.15 to 0.15. Each lamp is 6 boxes, so 5 lamps are 30 instances. Known limit for the eye check: the posts (x offset ±0.14, width 0.02, so 0.13 to 0.15) are flush with the plate edge but touch the mount box (half-width 0.13) only along its bottom edge, so the cage reads as hanging from the box corners.
+
+Clearance check: the lamp AABB starts at y = 2.72, which satisfies the ceiling-dressing rule y ≥ 2.65 (Requirement 6.2, 8.4) with 0.07 m to spare. The light is at y = 2.5, so the distance from the paired light to the plate underside (the closest point of the lamp AABB, same x and z) is 2.72 - 2.5 = 0.22 m, well inside the 0.6 m rule of Requirement 8.2.
 
 Lamp x positions: 7.5 (A), 32 and 42 (B), 63 and 77 (C) — exactly the five corridor `Existing_Lights`. 6 instances per position × 5 positions = 30 instances, 3 `MultiMeshInstance3D` (one per segment), 3 draw calls.
 
 ### Signs
 
-Three `Texture2D` resources (`ship_sign_exit.png`, `ship_sign_crew.png`, `ship_sign_deck.png`), 32 x 12 px, nearest filtering, no mipmaps, generated by a throwaway Python script (not committed) and loaded by a `QuadMesh` (size 1.4 m x 0.525 m, matching the 32:12 aspect so texels stay square) scaled per sign to the final size. Each sign is one `MeshInstance3D`, material `ShaderMaterial_sign_<name>` (addon shader, `use_vertex_color=false`, `albedo_color=Color(0.6,0.6,0.6,1)`, satisfying the ≤ 0.6 tint rule even though the texture already carries the brightness).
+Three `Texture2D` resources (`ship_sign_exit.png`, `ship_sign_crew.png`, `ship_sign_deck.png`), 32 x 12 px, nearest filtering, no mipmaps, generated by a throwaway Python script (not committed) and shown by a `QuadMesh` whose size is set from `LETTER_HEIGHT_M = 0.44` (see Mount below), so the 32:12 aspect keeps texels square. Each sign is one `MeshInstance3D`, material `ShaderMaterial_sign_<name>` (addon shader, `use_vertex_color=false`, `albedo_color=Color(0.6,0.6,0.6,1)`, satisfying the ≤ 0.6 tint rule even though the texture already carries the brightness).
 
-Mount: all signs on a z = -1.2 long wall, quad centred at y = 1.6, z = -1.175 (0.025 m in front of the wall's -1.2 face, inside the 0.01–0.05 m rule), rotation identity (`QuadMesh` default faces +Z, matching the wall's outward normal at z = -1.2). Letters are 7 px tall in a 12 px texture that maps to 0.525 m, giving a letter height of about 7/12 * 0.525 ≈ 0.31 m before scale; the quad is scaled on y so the rendered letter height is 0.40 m (Requirement 7.8): scale y = 0.40 / 0.306 ≈ 1.31, final quad height 0.525 * 1.31 ≈ 0.69 m (≤ 0.8 m), width scaled equally (uniform scale) to 1.4 * 1.31 ≈ 1.83 m (≤ 2.1 m).
+Mount: all signs on a z = -1.2 long wall, quad centred at y = 1.6, z = -1.175 (0.025 m in front of the wall's -1.2 face, inside the 0.01–0.05 m rule), rotation identity (`QuadMesh` default faces +Z, matching the wall's outward normal at z = -1.2). Letters are 7 px tall in a 12 px texture, so the quad height is `LETTER_HEIGHT_M * 12 / 7` = 0.7543 m and its width (32:12 aspect) is `LETTER_HEIGHT_M * 32 / 7` = 2.0114 m: about 2.01 x 0.75 m, inside the 2.1 x 0.8 m budget of Requirement 7.7. The `QuadMesh` `size` is set to `Vector2(2.0114, 0.7543)` and the node has no scale. One texel is `0.44 / 7` = 0.0629 m, and a letter is 0.44 m tall, so Letter_Height_Pixels is 0.44 * 156.4 / 8 = 8.60 at 8 m (Requirement 7.8).
+
+**Subdivision.** Each sign `QuadMesh` sets `subdivide_width = 8` and `subdivide_depth = 1` (a `QuadMesh` uses the `PlaneMesh` subdivision properties, and its second axis is called depth). That gives 9 x 2 cells, each about 0.22 m wide, 30 vertices per sign and 210 for the seven signs. The affine UV interpolation (a PS1 quirk that stays on) then runs over short spans, so the letters do not bend at grazing angles. It is still one surface per sign, so the draw calls do not change.
 
 Final sign set (7 signs):
 
 | Segment | x | Texture | Text / arrow | Notes |
 | --- | --- | --- | --- | --- |
 | A | 5.0 | `ship_sign_exit.png` | `EXIT >` | Exit_Arrow, mid-segment |
-| A | 12.5 | `ship_sign_exit.png` | `EXIT >` | Exit_Arrow, 1.25 m west of the A/Atrium doorway (x 13.75 rib) |
+| A | 12.5 | `ship_sign_exit.png` | `EXIT >` | Exit_Arrow, 2.5 m west of the A/Atrium doorway (x 15), between the ribs at 11.25 and 13.75 |
 | B | 37.0 | `ship_sign_exit.png` | `EXIT >` | Exit_Arrow, mid-segment |
 | B | 44.5 | `ship_sign_crew.png` | `CREW` | West doorway to the Crew Room (x 47), 2.5 m clear |
 | C | 59.5 | `ship_sign_crew.png` | `CREW` | East doorway of the Crew Room (x 57), 2.5 m clear |
 | C | 62.0 | `ship_sign_deck.png` | `DECK C` | Deck label, satisfies Requirement 7.5 |
 | C | 77.0 | `ship_sign_exit.png` | `EXIT >` | Exit_Arrow nearest the door, x between 74 and 80 (Requirement 7.3) |
 
-Every x sits at least 0.10 m clear of the nearest rib centre offset by the rib half-width (0.10 m) plus the sign half-width (about 0.9 m) — checked case by case in the smoke test rather than assumed, because the sign is much wider than a rib. None falls in the Corridor C gap (67.2–68.8) or the Hold_Liner range (63.8–72.2); the two Corridor C signs (62.0, 77.0) are both outside 63.8–72.2.
+Every sign is centred between two ribs on the z = -1.2 wall (x = segment start + 2.5 + 2.5k: 5.0, 12.5, 37.0, 44.5, 59.5, 62.0 and 77.0). The clear gap between two neighbouring rib edges is 2.5 - 0.20 = 2.30 m and the sign is 2.0114 m wide, so each sign edge is (2.30 - 2.0114) / 2 = 0.144 m from the nearest rib edge, at least the 0.10 m of Requirement 7.11. The smoke test computes this per sign instead of assuming it. None falls in the Corridor C gap (67.2–68.8) or the Hold_Liner range (63.8–72.2); the two Corridor C signs at 62.0 and 77.0 end at x 63.006 and start at x 75.994, outside 63.8–72.2.
 
 Texture generation (Python, Pillow + numpy, run with `python.exe -I`): each letter is a hand-drawn 5x7 (or narrower) pixel-row glyph (a dict of strings, `#` = paint, `.` = background) blitted onto a 32x12 plate-coloured canvas; measured with the generator: `ship_sign_exit.png` 2 colours, mean linear albedo 0.108; `ship_sign_crew.png` 2 colours, mean linear albedo 0.131; `ship_sign_deck.png` 2 colours, mean linear albedo 0.144 — all at most 3 colours and at most 0.2 mean linear albedo (Requirement 7.9). Paint colours: yellow `(224,184,64)` for the EXIT signs, off-white `(216,214,200)` for CREW and DECK C, both on a dark plate `(36,44,58)`.
 
-**Readable range** (Requirement 7.13), computed from the 75-degree-FOV, 240 px viewport:
+**Readable range** (Requirement 7.13), computed from the 75-degree-FOV, 240 px viewport and the one constant `LETTER_HEIGHT_M = 0.44`. Letter height in pixels is `0.44 * 156.4 / d` (68.8 / d). Letter width at a grazing angle is `156.4 * 1.2 * w / (d * (d + w))` with the letter width `w` = 5 texels = 0.314 m, the 1.2 m lateral offset and `d` the distance along x to the letter:
 
 | Distance along x from the sign | Letter height (px, straight-on) | Letter width (px, grazing, 1.2 m lateral) | Reading |
 | --- | --- | --- | --- |
-| 2 m | 29.3 | 10.8 | Fully legible |
-| 3 m | 21.2 | 5.6 | Legible |
-| 4 m | 16.4 | 3.4 | Legible with effort |
-| 6 m | 11.2 | 1.6 | Letters blur; shape and colour still read |
-| 8 m | 8.5 | 0.9 | Letters unreadable; yellow block and arrow shape read; about 46% fogged |
-| 12 m | — | — | About 77% fogged, faint |
+| 2 m | 34.4 | 12.7 | Fully legible |
+| 3 m | 22.9 | 5.9 | Legible |
+| 4 m | 17.2 | 3.4 | Legible with effort |
+| 6 m | 11.5 | 1.6 | Letters blur; shape and colour still read |
+| 8 m | 8.6 | 0.9 | Letters unreadable; yellow block and arrow shape read; about 46% fogged |
+| 12 m | 5.7 | 0.4 | About 77% fogged, faint |
 | ≥ 15 m | — | — | Fully fogged, invisible |
 
 ### Node tree additions
@@ -195,15 +207,15 @@ ShipInterior (existing)
     ├── Dressing_Corridor_A (Node3D)
     │   ├── Ribs (MultiMeshInstance3D, 12 instances)
     │   ├── Pipes (MultiMeshInstance3D, 2 instances)
-    │   ├── Thresholds (MultiMeshInstance3D, 1 instance)
+    │   ├── Thresholds (MultiMeshInstance3D, 2 instances: 1 floor strip, 1 header strip)
     │   ├── Lamps (MultiMeshInstance3D, 6 instances)
     │   ├── Sign_Exit_05 (MeshInstance3D)
     │   └── Sign_Exit_12 (MeshInstance3D)
     ├── Dressing_Corridor_B (Node3D)
-    │   ├── Ribs (16 instances) / Pipes (2) / Thresholds (2) / Lamps (12)
+    │   ├── Ribs (16 instances) / Pipes (2) / Thresholds (4) / Lamps (12)
     │   ├── Sign_Exit_37 / Sign_Crew_44
     └── Dressing_Corridor_C (Node3D)
-        ├── Ribs (19 instances) / Pipes (2) / Thresholds (2) / Lamps (12)
+        ├── Ribs (19 instances) / Pipes (2) / Thresholds (3) / Lamps (12)
         └── Sign_Crew_59 / Sign_Deck_62 / Sign_Exit_77
 ```
 
@@ -218,25 +230,35 @@ No script, no group, on any node under `ShipDressing`. `ShipDressing` itself is 
 | C | 1 | 1 | 1 | 1 | 3 | 7 |
 | **Total** | 3 | 3 | 3 | 3 | 7 | **19** |
 
-19 ≤ 24 (Requirement 9.1 total) and each segment ≤ 8 (6, 6, 7). Each of ribs/pipes/thresholds/lamps is one `MultiMeshInstance3D` per segment (Requirement 9.2 for ribs, and the same pattern for the rest keeps the budget).
+19 ≤ 24 (Requirement 9.1 total) and each segment ≤ 8 (6, 6, 7). Each of ribs/pipes/thresholds (floor strips and header strips together)/lamps is one `MultiMeshInstance3D` per segment (Requirement 9.2 for ribs, and the same pattern for the rest keeps the budget).
 
 ### Light budget
 
-Using the stalker design's method (count `OmniLight3D` nodes whose `omni_range` reaches the mesh/MultiMesh AABB), applied to the whole-segment AABB for each MultiMesh (ribs, pipes, thresholds, lamps span the full segment) and to each sign's own small AABB:
+Using the stalker design's method (count `OmniLight3D` nodes whose `omni_range` is at least the distance to the closest point of the world AABB), applied to the AABB of all instances of each MultiMesh and to each sign's own AABB. The lights are: `Omni_CorridorA` x 7.5, `Omni_AtriumW` x 18 (range 8), `Omni_AtriumE` x 24 (range 8), `Omni_CorridorB1` x 32, `Omni_CorridorB2` x 42, `Omni_Crew` x 52, `Omni_CorridorC1` x 63, `Omni_CorridorC2` x 77, `Omni_Exit` x 86 (range 8) and `DoorLamp` at (81.4, 2.6, 0) (range 5); the others have range 9 and `Omni_ClueLamp` (range 3, x 52, z -3.3) reaches nothing in the corridors.
 
-| Dressing node | Lights that reach it | Count |
-| --- | --- | --- |
-| Corridor A (Ribs/Pipes/Thresholds/Lamps, segment AABB x 0–15) | `Omni_CorridorA`, `Omni_AtriumW` | 2 |
-| Corridor B (segment AABB x 27–47) | `Omni_AtriumE`, `Omni_CorridorB1`, `Omni_CorridorB2`, `Omni_Crew` | 4 |
-| Corridor C (segment AABB x 57–82) | `Omni_Crew`, `Omni_CorridorC1`, `Omni_CorridorC2`, `Omni_Exit`, `DoorLamp` | 5 |
-| Sign_Exit_05 / Sign_Exit_12 (A) | `Omni_CorridorA`, `Omni_AtriumW` | 2 |
-| Sign_Exit_37 (B, x 37) | `Omni_CorridorB1`, `Omni_CorridorB2` | 2 |
-| Sign_Crew_44 (B, x 44.5) | `Omni_CorridorB2`, `Omni_Crew` | 2 |
-| Sign_Crew_59 (C, x 59.5) | `Omni_Crew`, `Omni_CorridorC1` | 2 |
-| Sign_Deck_62 (C, x 62) | `Omni_CorridorC1` | 1 |
-| Sign_Exit_77 (C, x 77) | `Omni_CorridorC2`, `Omni_Exit`, `DoorLamp` | 3 |
+| Dressing node | AABB x range | Lights that reach it | Count |
+| --- | --- | --- | --- |
+| A Ribs | 1.15 to 13.85 | `Omni_CorridorA`, `Omni_AtriumW` | 2 |
+| A Pipes | 0.4 to 14.6 | `Omni_CorridorA`, `Omni_AtriumW` | 2 |
+| A Thresholds (floor + header) | 14.8 to 15.2, y 0 to 3.0 | `Omni_CorridorA`, `Omni_AtriumW` (`Omni_AtriumE` is 8.8 m away, range 8) | 2 |
+| A Lamps | 7.35 to 7.65 | `Omni_CorridorA` | 1 |
+| B Ribs | 28.15 to 45.85 | `Omni_AtriumE`, `Omni_CorridorB1`, `Omni_CorridorB2`, `Omni_Crew` | 4 |
+| B Pipes | 27.4 to 46.6 | `Omni_AtriumE`, `Omni_CorridorB1`, `Omni_CorridorB2`, `Omni_Crew` | 4 |
+| B Thresholds (floor + header) | 26.8 to 47.2, y 0 to 3.0 | `Omni_AtriumE`, `Omni_CorridorB1`, `Omni_CorridorB2`, `Omni_Crew` | 4 |
+| B Lamps | 31.85 to 42.15 | `Omni_AtriumE` (7.85 m), `Omni_CorridorB1`, `Omni_CorridorB2` | 3 |
+| C Ribs | 58.15 to 80.85 | `Omni_Crew`, `Omni_CorridorC1`, `Omni_CorridorC2`, `Omni_Exit`, `DoorLamp` | 5 |
+| C Pipes | 57.4 to 80.85 | `Omni_Crew`, `Omni_CorridorC1`, `Omni_CorridorC2`, `Omni_Exit`, `DoorLamp` | 5 |
+| C Thresholds (floor + header) | 56.8 to 81.1, y 0 to 3.0 | `Omni_Crew`, `Omni_CorridorC1`, `Omni_CorridorC2`, `Omni_Exit`, `DoorLamp` | 5 |
+| C Lamps | 62.85 to 77.15 | `Omni_CorridorC1`, `Omni_CorridorC2`, `DoorLamp` | 3 |
+| Sign_Exit_05 (A, x 3.99 to 6.01) | | `Omni_CorridorA` | 1 |
+| Sign_Exit_12 (A, x 11.49 to 13.51) | | `Omni_CorridorA`, `Omni_AtriumW` | 2 |
+| Sign_Exit_37 (B, x 35.99 to 38.01) | | `Omni_CorridorB1`, `Omni_CorridorB2` | 2 |
+| Sign_Crew_44 (B, x 43.49 to 45.51) | | `Omni_CorridorB2`, `Omni_Crew` | 2 |
+| Sign_Crew_59 (C, x 58.49 to 60.51) | | `Omni_Crew`, `Omni_CorridorC1` | 2 |
+| Sign_Deck_62 (C, x 60.99 to 63.01) | | `Omni_CorridorC1` (`Omni_Crew` is 9.09 m away, range 9) | 1 |
+| Sign_Exit_77 (C, x 75.99 to 78.01) | | `Omni_CorridorC2`, `DoorLamp` (`Omni_Exit` is 8.09 m away, range 8) | 2 |
 
-The worst case is 5 (the whole Corridor C MultiMeshes), under the test limit of 6 and the renderer's ~8. Using the whole-segment AABB for the MultiMeshes is deliberately conservative (an individual rib or lamp sees fewer lights); this keeps the test simple and still passes.
+The worst case is 5 (the Corridor C ribs, pipes and thresholds), under the test limit of 6 and the renderer's ~8. The per-segment maxima are 2 (A), 4 (B) and 5 (C). The table uses the real instance AABBs (a rib or a lamp group sees fewer lights than a whole segment); the two near misses (the `Omni_Crew` to Sign_Deck_62 distance of 9.09 m and the `Omni_Exit` to Sign_Exit_77 distance of 8.09 m) are close to their ranges, so the test computes the count instead of hard-coding it, and the limit of 6 absorbs a miss either way.
 
 Requirement 9.4 (existing meshes within 10 m of x = 82 stay at ≤ 6) is unaffected: the dressing adds no light, so `test_light_budget_near_door` in `test_stalker_door_smoke.gd` keeps passing unchanged.
 
@@ -254,12 +276,31 @@ Door_Keep_Out spans x 81.25–82.25 plus the frame/slab/lamp AABBs each expanded
 All dressing respects `|z| < 0.95`, `0.03 ≤ y ≤ 2.65` staying empty:
 
 - Ribs: mounted on the wall's inner face (the side facing the corridor interior, `|z| = 1.2`), protruding inward by 0.08 m to `|z| = 1.12`. That is still clear of the Route_Envelope's `|z| = 0.95` limit by 0.17 m.
-- Pipes: y 2.79–2.91 (centre 2.85, half-height 0.06), clear of the 2.65 ceiling limit by 0.14 m.
-- Thresholds: y 0–0.03, at the boundary (Requirement 6.3: at most 0.03 m), satisfies the rule exactly.
-- Lamps: y 2.66–2.93, clear of 2.65 by 0.01 m.
+- Pipes: y 2.79–2.91 (centre 2.85, half-height 0.06), clear of the 2.65 ceiling limit by 0.14 m, at |z| 0.98 to 1.10, clear of the |z| 0.95 envelope by 0.03 m.
+- Threshold floor strips: y 0–0.03, at the boundary (Requirement 6.3: at most 0.03 m), satisfies the rule exactly. Ceiling header strips: y 2.97–3.00, above the 2.65 ceiling limit by 0.32 m (Requirement 6.2), so they stay out of the Route_Envelope and out of the doorway clearance (y 0.03 to 2.65).
+- Lamps: y 2.72–3.00, clear of 2.65 by 0.07 m; the paired light (y 2.5) is 0.22 m below the plate underside.
 - Signs: `|z|` between 1.175 and 1.2 minus the half-thickness of the quad (quads have zero thickness, treated as `|z| ≥ 1.175` for AABB purposes since Godot gives a `QuadMesh` a flat AABB), clear of 0.95 by 0.225 m.
 
-No dressing node's AABB enters `|z| < 0.95` or the y-band 0.03–2.65, so Requirement 6.1–6.4 hold for every element, and the five doorway openings (`|z| < 1.0`, y 0.03–2.65) stay empty because no dressing node's x range reaches a doorway's `|z| < 1.0` footprint (ribs stop 0.4 m short of a doorway on the near side by construction of `1.25 + 2.5k`, pipes stop 0.4 m short of each end, thresholds are centred on the doorway but occupy the full ceiling-to-floor opening only at `y ≤ 0.03`, below the 1.8 m clearance test).
+No dressing instance's AABB enters `|z| < 0.95` or the y-band 0.03–2.65, so Requirement 6.1–6.4 hold for every element (the clearance tests classify each MultiMesh instance by its own box). The five doorway openings (`|z| < 1.0`, y 0.03–2.65) stay empty: ribs stop 0.4 m short of a doorway on the near side by construction of `1.25 + 2.5k`, pipes stop 0.4 m short of each end, the floor strips occupy only y ≤ 0.03 and the header strips only y ≥ 2.97, both outside the 0.03–2.65 clearance test.
+
+### Coplanar faces checked
+
+A face is a problem only if two visible faces share a plane and overlap in area, because they then z-fight. After the fixes, these coplanar pairs were checked:
+
+| Plane | Faces | Result |
+| --- | --- | --- |
+| z = -1.0 (Hold_Liner face, x 63.8 to 72.2) | Pipe inner face (now at abs z 0.98) | Not coplanar, 0.02 m apart (was coplanar at 1.00 before the fix) |
+| abs z = 1.0 (pillar inner faces, door jambs) | Pipe inner face 0.98 | Not coplanar, 0.02 m apart, and the pipe ends 0.2 m or more from each pillar in x |
+| abs z = 1.2 (wall plane) | Rib outer face | Coplanar but facing the wall (back-facing from the corridor), so culled |
+| abs z = 1.12 (rib inner face) | Pipe outer face 1.10 | Not coplanar, 0.02 m apart |
+| y = 3.0 (ceiling underside) | Lamp mount box top, header strip top | Both face up (back-facing from below), so culled |
+| y = 2.97 | Header strip underside | The only visible face in that plane; it covers the coplanar ceiling overlaps |
+| y = 0 and y = 0.03 | Rib and floor strip bottoms (face down), floor strip tops | Bottoms are culled; the strip top stands 0.03 m above both overlapping floors |
+| z = ±1.0 (pillar inner faces) | Floor and header strip ends (z ±1.0) | Strip end faces point toward the pillar, pillar faces point toward the corridor, so one is always back-facing |
+| y = 2.91 and 2.79 (pipe top and bottom) | Nothing else in those planes | No other face there |
+| y = 2.90, 2.74 (lamp parts) | Post top and mount box bottom, post bottom and plate top | Each pair is in contact, hidden inside the lamp |
+
+Remaining eye-check items: the exit-doorway ceiling overlap (x 82), the exit-door floor seam (x 81.8 to 82.2) and the 0.02 m pipe sliver in front of the Hold_Liner.
 
 ## Data Models
 
@@ -270,6 +311,9 @@ No new persisted data model; the dressing is pure scene-tree data (`.tscn` sub-r
 ## expected instance transforms from the segment bounds; no game code depends on this.
 const RIB_PITCH_M := 2.5
 const RIB_OFFSET_M := 1.25
+
+## The one letter-height constant. Quad size, pixel table and Property 2 all derive from it.
+const LETTER_HEIGHT_M := 0.44
 ```
 
 ## Correctness Properties
@@ -286,7 +330,7 @@ PBT applies narrowly here: most of this spec is static level data (fixed node co
 
 ### Property 2: Letter height in pixels scales inversely with distance
 
-*For any* letter height in metres `h > 0` and viewing distance `d > 0`, `Letter_Height_Pixels(h, d) = h * (120 / tan(37.5°)) / d` is strictly decreasing in `d`, strictly increasing in `h`, and equals exactly 8.0 when `h = 0.4` and `d` is the value solved from the formula (about 7.82 m) — so a letter height of 0.40 m clears the "at least 8 px at 8 m" rule with margin, and the function never returns a value outside `(0, +inf)` for positive inputs.
+*For any* letter height in metres `h > 0` and viewing distance `d > 0`, `Letter_Height_Pixels(h, d) = h * (120 / tan(37.5°)) / d` is strictly decreasing in `d`, strictly increasing in `h`, and positive. In particular, *for any* distance `d` in `(0, 8]`, `Letter_Height_Pixels(LETTER_HEIGHT_M, d) ≥ 8.0`, with the value 8.60 at `d = 8` (a 0.44 m letter clears the "at least 8 px at 8 m" rule by 0.60 px; the earlier 0.40 m letter gave 7.82 px and did not). The quad size derived from the constant (`LETTER_HEIGHT_M * 32 / 7` by `LETTER_HEIGHT_M * 12 / 7`) stays within 2.1 x 0.8 m.
 
 **Validates: Requirements 7.8**
 
@@ -320,14 +364,15 @@ Test groups (each an example-based `test_` function, run against the real loaded
 6. **Shader text identity** — load both `.gdshader`/`.gdshaderinc` files as `FileAccess` text, extract the snap/affine/fog expressions and the seven global uniform declarations with a fixed set of substrings (the exact lines quoted in Requirement 3.3/3.4), assert both files contain them verbatim; this is the "normalise and compare" step: both expressions are compared as the exact substring listed in Requirement 3.3, with no reformatting, so "identical as text" means "contains this exact substring".
 7. **Mood record** — assert each of the 11 `OmniLight3D` positions/colours/energies/ranges/attenuations, the `Environment_route` fields, and the Grey_Materials parameters all equal the recorded Mood_Record values.
 8. **Brightness** — pure-GDScript `Image.get_pixel` loop (no Pillow at runtime) computing mean linear luminance for each Ship_Texture and the area-weighted wall/floor/ceiling means; assert against the Documented_Mean within the stated tolerances.
-9. **Dressing structure** — assert `ShipDressing` exists with exactly 3 `Dressing_Corridor_*` children, each holding exactly one `Ribs`, `Pipes`, `Thresholds`, `Lamps` `MultiMeshInstance3D` and the expected sign `MeshInstance3D` count; assert the MultiMesh instance counts (47/6/5/30 total) by parsing each MultiMesh's `instance_count` property (available even under the dummy renderer, since it is data, not a render query).
+9. **Dressing structure** — assert `ShipDressing` exists with exactly 3 `Dressing_Corridor_*` children, each holding exactly one `Ribs`, `Pipes`, `Thresholds`, `Lamps` `MultiMeshInstance3D` and the expected sign `MeshInstance3D` count; assert the MultiMesh instance counts (47/6/9/30 total: ribs/pipes/thresholds including header strips/lamps) by parsing each MultiMesh's `instance_count` property (available even under the dummy renderer, since it is data, not a render query).
 10. **No emission, tint ≤ 0.6, no collision, no script** — walk every node under `ShipDressing`; assert no `CollisionObject3D`/`CollisionShape3D`, no attached script, and for every `ShaderMaterial` found, `albedo_color` channels ≤ 0.6 (ribs/pipes/thresholds/lamps/signs).
 11. **Clearance and keep-out** — compute each dressing `MeshInstance3D`/`MultiMeshInstance3D`'s world AABB (via the per-instance transforms for MultiMeshes, read from the `.tscn` buffer when the dummy renderer returns identity) and assert the bounds against `|z| ≥ 0.95` / `y` rules and the Door_Keep_Out exclusion.
 12. **Collision regression** — assert the 70 `CollisionShape3D` nodes (by path, transform, and shape size) match a recorded expectation table.
 13. **Draw-call and light budgets** — count `MeshInstance3D` + `MultiMeshInstance3D` under each `Dressing_Corridor_*`, assert ≤ 8 and total ≤ 24; reuse the Light_Count helper from test group 11 against each dressing node's AABB, assert ≤ 6.
-14. **Rib/sign/arrow/lamp specifics** — rib x positions and counts per wall (including the Hold gap skip), sign count and text/arrow-direction per segment (quad basis is identity on all signs), lamp distance (≤ 0.6 m) to its paired light.
-15. **Seam (conditional)** — only runs its assertions when the five Long_Wall_Meshes resources are found with a `subdivide_width` above their original value (i.e., gracefully skips/no-ops if the Seam_Fix commit was reverted, so the suite stays green either way); when present, asserts the five values (31/41/27/51/21) and that every Room_Mesh's `subdivide_width` is unchanged from its recorded original.
-16. **Property tests** — the two properties above, `FUZZER_SEED := 42`, `FUZZER_ITERATIONS := 500`, tagged `# Feature: ship-dressing, Property 1: ...` / `Property 2: ...`.
+14. **Rib/pipe/threshold/sign/arrow/lamp specifics** — rib x positions and counts per wall (including the Hold gap skip) and rib centre |z| 1.16; pipe centre |z| 1.04 and x spans (0.4 to 14.6, 27.4 to 46.6, 57.4 to 80.85) with no overlap of the rib inner face (|z| 1.12); five floor strips (y 0 to 0.03) at x 15, 27, 47, 57, 80.9 and four header strips (y 2.97 to 3.00) at x 15, 27, 47, 57, each 0.40 x 0.03 x 2.0; sign count and text/arrow-direction per segment (quad basis is identity on all signs) and 0.10 m minimum gap to every rib; lamp AABB y 2.72 to 3.00 and distance (≤ 0.6 m, expected 0.22 m) to its paired light.
+15. **Sign meshes** — each Sign mesh is a `QuadMesh` with `size` equal to `Vector2(LETTER_HEIGHT_M * 32 / 7, LETTER_HEIGHT_M * 12 / 7)` within 0.01 m (at most 2.1 x 0.8 m), `subdivide_width` at least 8 (set to 8), and the Letter_Height_Pixels of `LETTER_HEIGHT_M` at 8 m is at least 8.
+16. **Seam (conditional)** — only runs its assertions when the five Long_Wall_Meshes resources are found with a `subdivide_width` above their original value (i.e., gracefully skips/no-ops if the Seam_Fix commit was reverted, so the suite stays green either way); when present, asserts the five values (31/41/27/51/21) and that every Room_Mesh's `subdivide_width` is unchanged from its recorded original.
+17. **Property tests** — the two properties above, `FUZZER_SEED := 42`, `FUZZER_ITERATIONS := 500`, tagged `# Feature: ship-dressing, Property 1: ...` / `Property 2: ...`.
 
 ### `.import` handling
 
@@ -363,7 +408,8 @@ This is a user eye check, not a gdUnit4 test (headless gdUnit4 uses the dummy re
 - The signs are readable while walking at a normal pace, and the exit arrows are noticeable without drawing attention away from the path.
 - The lamps look like the light source and do not make the corridors feel brighter.
 - The optional seam-fix screenshots (Corridor B x = 30, Corridor C x = 60) look the same mood before and after; kept only if they do.
-- The uncovered ceiling seams at the five doorways and the uncovered floor seam at the exit door (noted in [Findings](#findings-from-reading-the-level)) are not distracting.
+- The uncovered ceiling overlap at the exit doorway (x 82), the uncovered floor seam at the exit door (x 81.8 to 82.2) and the 0.02 m pipe sliver in front of the Hold_Liner (noted in [Findings](#findings-from-reading-the-level)) are not distracting, and the header strips and floor strips show no flicker at x 15, 27, 47 and 57.
+- The lamp cages look attached to their mount boxes (the posts touch the box along its bottom edge only).
 - The web build (NOT VERIFIED by this spec): frame rate, texture appearance and shader compilation in a browser.
 
 ## Steering compliance notes
@@ -372,7 +418,7 @@ This is a user eye check, not a gdUnit4 test (headless gdUnit4 uses the dummy re
 - **Code rules.** No `.gd` script is added by this spec; the only "code" is the test suite, which uses static typing throughout and keeps every function under 40 lines (each test group above is its own `test_` function). No autoload is added; `GameState` and `AudioManager` remain the only two.
 - **Structure/naming.** New files: `game/lost_souls/textures/ship_sign_exit.png` (+ `.import`), `ship_sign_crew.png` (+ `.import`), `ship_sign_deck.png` (+ `.import`); `game/tests/test_ship_dressing_smoke.gd` (+ `.uid`). All snake_case. `ShipDressing`, `Dressing_Corridor_A/B/C` are PascalCase node names per the node-naming convention.
 - **Security.** No network call, no analytics, no `user://` load. The Python generator runs locally in isolated mode and is not committed, matching the hazard-stripe precedent.
-- **Working agreement.** Work stays on `feature/ship-dressing`; no `tasks.md` is created in this delegation; this document and the requirements update are the only artifacts produced.
+- **Working agreement.** Work stays on `feature/ship-dressing`; the implementation plan is in `tasks.md` in this folder.
 
 ## Requirements Coverage
 
@@ -382,11 +428,11 @@ This is a user eye check, not a gdUnit4 test (headless gdUnit4 uses the dummy re
 | 2 (one ship material) | [The Ship_Material](#the-ship_material), [Corridor meshes](#corridor-meshes-which-boxmesh-each-uses); test groups 1–2, 5 |
 | 3 (PS1 behaviour) | Shader unchanged from the committed `ps1_ship_surface.gdshader`; test group 6 |
 | 4 (mood unchanged) | Tints copied verbatim, no new light, brightness table; test groups 7–8, 10 |
-| 5 (ribs, pipes, thresholds) | [Ribs](#ribs), [Pipe runs](#pipe-runs), [Thresholds](#thresholds); test groups 9, 14 |
+| 5 (ribs, pipes, thresholds, header strips) | [Ribs](#ribs), [Pipe runs](#pipe-runs), [Thresholds](#thresholds); test groups 9, 14 |
 | 6 (route clear, no collision) | [Route clearance envelope](#route-clearance-envelope), [Door keep-out verification](#door-keep-out-verification); test groups 10–12 |
-| 7 (signs) | [Signs](#signs); test groups 4, 14 |
+| 7 (signs) | [Signs](#signs); test groups 4, 14, 15 |
 | 8 (lamps) | [Bulkhead lamps](#bulkhead-lamps); test group 14 |
 | 9 (budgets) | [Draw-call budget](#draw-call-budget), [Light budget](#light-budget); test group 13 |
-| 10 (seam fix) | [Seam fix](#seam-fix-own-task-own-commit); test group 15 |
+| 10 (seam fix) | [Seam fix](#seam-fix-own-task-own-commit); test group 16 |
 | 11 (tests) | [Testing Strategy](#testing-strategy) in full |
 | 12 (disclosure) | [Steering compliance notes](#steering-compliance-notes); `docs/kiro-usage.md` and `docs/progress.md` updates (done at task time, not in this document) |

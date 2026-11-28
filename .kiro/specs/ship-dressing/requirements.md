@@ -48,17 +48,19 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 - **Long_Wall_Meshes**: The seven long wall `MeshInstance3D` nodes of the Corridor_Segments (`Wall_z00Mesh` and `Wall_z10Mesh` in A and B; `Wall_z00Mesh`, `Wall_z01Mesh` and `Wall_z10Mesh` in C). They use five `BoxMesh` resources after the split of Requirement 2.6.
 - **Seam_Fix**: The change of Requirement 10: a higher `subdivide_width` on the five Long_Wall_Meshes `BoxMesh` resources.
 - **Letter_Height_Pixels**: The number of internal pixels (240 px tall viewport, 75 degree vertical field of view) that a letter of a given height in metres covers at a given distance: `height_m * (120 / tan(37.5 degrees)) / distance_m`, where 120 / tan(37.5 degrees) is about 156.4.
+- **LETTER_HEIGHT_M**: The single constant 0.44 (metres) from which the Sign quad size (0.44 * 32 / 7 by 0.44 * 12 / 7, about 2.01 x 0.75 m) and the readable-range table are derived. At 8 m it gives Letter_Height_Pixels of 0.44 * 156.4 / 8 = 8.60.
 - **Mean_Linear_Albedo**: For a texture, the mean over all pixels of the average of the linear red, green and blue values (sRGB converted to linear).
 - **Documented_Mean**: The linear mean written in `game/lost_souls/textures/CREDITS.md`: 0.33 for the Grey_Box_Texture and `ship_wall_upper.png`, 0.22 for `ship_wall_lower_navy.png`, 0.30 for `ship_deck_tread.png` and 0.26 for `ship_ceiling.png`. The CREDITS file gives no mean for `ship_pipe.png` and `ship_rust_trim.png`.
 - **Interior**: The inside of a corridor: |z| at most 1.2, y from 0 to 3.0.
 - **Route_Envelope**: The volume |z| < 0.95, 0.03 <= y <= 2.65, over the full x range of the three Corridor_Segments. It holds the player capsule (radius 0.4, so the centre stays within |z| 0.8), the stalker (about 2.4 m tall, chase target within |z| 0.9) and the doorway openings (|z| < 1.0).
 - **Dressing_Root**: A single new `Node3D` named `ShipDressing`, a direct child of the Level root, that holds every new visual.
-- **Dressing_Nodes**: Every node under the Dressing_Root.
+- **Dressing_Nodes**: Every node under the Dressing_Root. For a `MultiMeshInstance3D`, the placement rules of Requirement 6 apply to the world AABB of each instance (the Thresholds node holds floor strips and Header_Strips), and the Light_Count of Requirement 9.3 uses the world AABB of all instances together.
 - **Rib**: A hull rib, a rust-textured visual strip on a corridor wall at a Rib_Position.
 - **Rib_Pitch**: The distance between neighbouring Rib_Positions, 2.5 m.
 - **Rib_Position**: The x value `segment_start + 1.25 + 2.5 * k` (k = 0, 1, ...) that lies inside a Corridor_Segment. That gives 6 positions in A (1.25 to 13.75), 8 in B (28.25 to 45.75) and 10 in C (58.25 to 80.75).
 - **Pipe_Run**: A pipe or cable run along the ceiling edge, textured with `ship_pipe.png`.
 - **Threshold**: A flat strip across a doorway floor, textured with `ship_rust_trim.png`.
+- **Header_Strip**: A flat strip across a doorway ceiling, drawn with the same mesh and material as the Threshold (0.40 x 0.03 x 2.0 m), at y 2.97 to 3.00, that covers the coplanar ceiling overlap at the doorway.
 - **Sign**: A flat stencilled-paint quad on a corridor wall that uses a Sign_Texture.
 - **Exit_Arrow**: A Sign whose texture shows an arrow, placed so that the arrow points toward +X, the direction of the exit door.
 - **Bulkhead_Lamp**: A caged lamp fitting, a visual mesh on the ceiling that has no light of its own.
@@ -151,6 +153,7 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 9. THE Rib_Positions on a wall SHALL keep the whole Rib width (x plus or minus 0.10 m) inside the x range of one long wall mesh of that wall, and SHALL keep it at least 0.40 m west of the Door_Keep_Out.
 10. THE Pipe_Runs SHALL end at least 0.40 m west of the Door_Keep_Out and at least 0.20 m from each doorway pillar.
 11. THE Threshold at each doorway SHALL span the doorway opening (2.0 m along z) and be 0.40 m long along x.
+12. THE Level SHALL contain four Header_Strips at x = 15, 27, 47 and 57, each 0.40 m long along x, 2.0 m along z and 0.03 m tall, with y from 2.97 to 3.00, drawn by the same `MultiMeshInstance3D` and mesh as the Thresholds of that segment, so that the Thresholds node holds 9 instances in total (5 floor strips and 4 Header_Strips).
 
 ### Requirement 6: The route stays clear and the dressing has no collision
 
@@ -182,12 +185,13 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 5. THE Level SHALL contain a Sign that reads `DECK C` in at least one Corridor_Segment.
 6. THE Signs SHALL carry no ship name.
 7. THE Signs SHALL be flat quads, each one mesh, mounted on the z = -1.2 long wall, with the sign plane between 0.01 m and 0.05 m in front of the wall face, centred at a height between 1.4 m and 1.8 m, at most 2.1 m wide and at most 0.8 m tall.
-8. THE letters of each Sign SHALL be at least 0.40 m tall, so that Letter_Height_Pixels is at least 8 at a distance of 8 m.
+8. THE letters of each Sign SHALL be LETTER_HEIGHT_M = 0.44 m tall, so that Letter_Height_Pixels is 8.60, and so at least 8, at a distance of 8 m.
 9. THE Signs SHALL use only the Sign_Textures, rendered with nearest filtering and an albedo tint of at most 0.6 per channel, and the Mean_Linear_Albedo of each Sign_Texture SHALL be at most 0.2.
 10. THE Sign_Textures SHALL read as stencilled paint, in yellow or off-white on a plate colour, with flat colours only.
 11. THE Signs SHALL stand only where a corridor wall mesh covers them, at least 0.10 m clear of every Rib, and SHALL stand outside the side-room gap (x 67.2 to 68.8) and outside the Hold_Liner (x 63.8 to 72.2) on the z = -1.2 wall of Corridor C.
 12. WHEN a Sign is at a distance of Fog_Far (15 m) or more from the viewer, THE fog SHALL hide the Sign completely, and this spec SHALL record that a Sign is about 46 % fogged at 8 m and about 77 % fogged at 12 m.
 13. THE design SHALL record the readable range of the Signs, including the foreshortening of a Sign that is mounted on a wall parallel to the walking direction.
+14. THE `QuadMesh` of each Sign SHALL have a size of 0.44 * 32 / 7 by 0.44 * 12 / 7 metres (about 2.01 x 0.75 m) and a `subdivide_width` of at least 8, so that the affine texture warp does not bend the letters at grazing angles.
 ### Requirement 8: Caged bulkhead lamps that do not brighten the mood
 
 **User Story:** As a player, I want the existing corridor light to look like it comes from lamp fittings, so that the light has a visible source without making the corridors brighter.
@@ -239,7 +243,7 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 6. THE new smoke tests SHALL assert Requirements 3.3, 3.4 and 3.6 by reading the shader text files from `res://`.
 7. THE new smoke tests SHALL assert the no-collision, clearance and keep-out rules of Requirement 6.
 8. THE new smoke tests SHALL assert the draw-call and Light_Count budgets of Requirement 9.
-9. THE new smoke tests SHALL assert the Rib_Positions, the Threshold count, the Sign counts, the Exit_Arrow direction and the lamp distance rules of Requirements 5, 7 and 8.
+9. THE new smoke tests SHALL assert the Rib_Positions, the Threshold and Header_Strip counts and positions, the Sign counts, the Sign mesh size and `subdivide_width`, the Exit_Arrow direction and the lamp distance rules of Requirements 5, 7 and 8.
 10. WHEN the whole test suite runs, THE existing stalker, door and scene tests SHALL pass, and the total SHALL be at least the 217 tests at the start of this spec.
 11. THE new tests SHALL never call `reload_current_scene()`, SHALL reset `GameState` and `AudioManager` in `before_test` and `after_test`, SHALL not pass a freed node to a typed parameter, and SHALL use explicit local types.
 12. THE new GDScript SHALL use static typing and functions under 40 lines.
@@ -292,11 +296,11 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 | 4.5, 4.6 | Texture brightness near the documented means and near the grey box | Pure computation over the PNG pixels in a smoke test |
 | 4.7, 4.8 | No emission, tints at most 0.6 | Smoke test over Dressing_Node materials |
 | 4 (look) | The mood feels the same | The user's eye check |
-| 5.1 to 5.11 | Dressing root, rib positions, size and gaps, pipe coverage and ends, thresholds, no scripts | Smoke test; the pure rib-position rule is also a property test (500 iterations, seed 42) |
+| 5.1 to 5.12 | Dressing root, rib positions, size and gaps, pipe coverage and ends, thresholds and header strips, no scripts | Smoke test; the pure rib-position rule is also a property test (500 iterations, seed 42) |
 | 6.1 to 6.7 | Protrusion limits, route envelope, keep-out, no collision | Smoke test with world AABBs |
 | 6.8, 6.9 | Collision set and earlier-spec nodes unchanged | Smoke test against a recorded expectation, plus the existing stalker and door tests |
 | 6.10 | Stalker clipping through ribs at the clamp edge | Accepted limit; the user's eye check |
-| 7.1 to 7.9, 7.11 | Sign set, `CREW` and `DECK C`, arrow direction, placement, mount offset, size, letter height, tint, mean brightness | Smoke test; the letter height rule is also a property test (500 iterations, seed 42) |
+| 7.1 to 7.9, 7.11, 7.14 | Sign set, `CREW` and `DECK C`, arrow direction, placement, mount offset, size, letter height, mesh size and subdivision, tint, mean brightness | Smoke test; the letter height rule is also a property test (500 iterations, seed 42) |
 | 7.10, 7.12, 7.13 | Stencilled look, readability in the fog, readable range | Computed fog fraction (`PS1Math.fog_factor`) plus the user's eye check |
 | 8.1 to 8.5 | Lamp count, distance to lights, no light node, no emission, lights unchanged | Smoke test |
 | 8 (look) | The light reads as coming from the lamps | The user's eye check |
@@ -328,9 +332,9 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 14. **Seam (User and Design):** optional and gated, never a blocker. The corridor walls already use about one subdivision per metre, so the seam is present in the grey version too. See decision 22.
 15. **Existing tests (Design):** the stalker door tests read only the door's own meshes and the shared light-budget helper, so they stay valid when the corridor meshes change their material.
 16. **Ribs on both walls (User):** every 2.5 m at x = segment start + 1.25 + 2.5k, skipping the gap at x 68.25 on the z = -1.3 wall of Corridor C. Rib shape: a flat post 0.20 m wide, 3.0 m tall and 0.08 m deep (the user's rib depth decision), one `MultiMeshInstance3D` per segment (Requirement 5.2, 5.9 and 9.2). This resolves the open decisions "Rib shape and depth" and "MultiMesh or not".
-17. **Pipe runs and thresholds (User and Design):** one run of 0.12 m diameter on each ceiling edge (y 2.85, |z| 1.06), thresholds 0.40 m by 0.03 m by 2.0 m at the five doorways (Requirement 5.5, 5.6 and 5.11). This resolves "Pipe and cable runs" and "Threshold shape".
+17. **Pipe runs and thresholds (User and Design):** one run of 0.12 m diameter on each ceiling edge (y 2.85, |z| 1.04, spanning |z| 0.98 to 1.10 so that the inner face is not in the plane of the Hold_Liner face), thresholds 0.40 m by 0.03 m by 2.0 m at the five doorways, and four ceiling Header_Strips of the same size at x 15, 27, 47 and 57 (Requirement 5.5, 5.6, 5.11 and 5.12). This resolves "Pipe and cable runs" and "Threshold shape".
 18. **Draw-call budget (User):** at most 8 per segment and 24 in total (Requirement 9.1). This resolves "Draw-call budget number".
-19. **Signs (User):** stencilled `EXIT` with east-pointing arrows along the route, `CREW` at the two Crew Room doorways and a short `DECK C` label, no ship name yet, each Sign a single quad, all on the z = -1.2 wall so that a texture arrow pointing right points to +X (Requirement 7). The exact set and numbers are pinned in the design. This resolves "Signs". Because the wall-mounted Signs are seen at a grazing angle from far away, the design records their readable range (Requirement 7.13).
+19. **Signs (User):** stencilled `EXIT` with east-pointing arrows along the route, `CREW` at the two Crew Room doorways and a short `DECK C` label, no ship name yet, each Sign a single quad of about 2.01 x 0.75 m (letters 0.44 m tall, `subdivide_width` 8), all on the z = -1.2 wall so that a texture arrow pointing right points to +X (Requirement 7). The exact set and numbers are pinned in the design. This resolves "Signs". Because the wall-mounted Signs are seen at a grazing angle from far away, the design records their readable range (Requirement 7.13).
 20. **Lamps (User and Design):** a caged bulkhead lamp is one `MultiMeshInstance3D` per segment of scaled boxes (housing, bottom plate and four cage posts), dark, no emission, hung on the ceiling at y 2.65 to 3.0 right above each of the five corridor omni lights (Requirement 8). This resolves "Lamp mesh design".
 21. **Sign generator and imports (User):** the generator script is not committed, only the PNGs and their `.import` files (Requirement 1.9). This resolves "Sign generator".
 22. **Seam fix (User):** applied as an optional gated change, `subdivide_width` of 2 per metre on the five Long_Wall_Meshes `BoxMesh` resources only, in its own task and commit, kept only if the user's before-and-after screenshots show the same mood as the approved preview (Requirement 10). This resolves "Seam subdivision value K".
@@ -339,3 +343,4 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 25. **Brightness (User):** the texture means (about 0.29 walls, 0.30 deck and 0.26 ceiling against 0.33 for the grey box) are intended, and the tolerance of 0.1 below and 0.02 above stays (Requirement 4.5 and 4.6).
 26. **Python (User):** `C:\Users\lophiiformes\AppData\Local\Programs\Python\Python312\python.exe -I` (isolated mode, Pillow and numpy installed) generates the Sign_Textures.
 27. **Hold_Liner (Design, found while reading the level):** the Hold_Liner stays as it is (rooms stay grey, collision stays unchanged), so Signs avoid x 63.8 to 72.2 on the z = -1.2 wall of Corridor C (Requirement 7.11).
+28. **Review fixes (User and Design):** lamp geometry re-derived (mount box 0.26 x 0.10 x 0.26 at y 2.90 to 3.00, four posts 0.02 x 0.16 x 0.02 at y 2.74 to 2.90, plate 0.30 x 0.02 x 0.30 at y 2.72 to 2.74; lamp AABB y 2.72 to 3.00); pipes moved to |z| 1.04 in every segment (the Corridor C pipe is 23.45 m long); one constant `LETTER_HEIGHT_M = 0.44` for the Sign letters; sign `QuadMesh` `subdivide_width` 8; four ceiling Header_Strips in the Thresholds `MultiMesh`.
