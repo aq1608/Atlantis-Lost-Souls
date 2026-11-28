@@ -218,3 +218,35 @@ func _check_process_mode_property(fuzzer: Fuzzer) -> void:
 		assert_bool(_panel().is_open()).is_false()
 		assert_int(player.process_mode).is_equal(player_mode)
 		assert_int(stalker.process_mode).is_equal(stalker_mode)
+
+
+# Feature: quirk-toggle-menu, Property 5: The Saved_Volume mirrors the slider's last value
+# Validates: Requirements 4.3
+# Explicit 0.0 and 1.0 run first, then FUZZER_ITERATIONS fuzzed values in [0, 1].
+func test_saved_volume_mirrors_the_slider() -> void:
+	_scene = await _spawn_manual()
+	seed(FUZZER_SEED)
+	var fuzzer: Fuzzer = FloatFuzzer.new(0.0, 1.0)
+	_check_volume_property(0.0)
+	_check_volume_property(1.0)
+	for iteration: int in range(FUZZER_ITERATIONS):
+		_check_volume_property(fuzzer.next_value() as float)
+	AudioManager.reset()
+	assert_float(_master_db()).is_equal_approx(AudioManager.DEFAULT_BUS_DB, 0.001)
+
+
+func _master_db() -> float:
+	return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(AudioManager.BUS_MASTER))
+
+
+## Drive the slider to value and check Saved_Volume and the Master bus follow it.
+func _check_volume_property(value: float) -> void:
+	var slider: HSlider = _panel().get("_volume_slider") as HSlider
+	# The slider snaps to its step; an unchanged value emits nothing, so move away first.
+	if is_equal_approx(slider.value, snappedf(value, slider.step)):
+		slider.set_value_no_signal(0.0 if value > 0.5 else 1.0)
+	slider.value = value
+	var shown: float = slider.value
+	assert_float(_live_scene().get("_saved_volume") as float).is_equal(shown)
+	var expected_db: float = maxf(linear_to_db(shown), AudioManager.SILENT_DB)
+	assert_float(_master_db()).is_equal_approx(expected_db, 0.001)
