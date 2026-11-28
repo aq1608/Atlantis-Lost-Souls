@@ -92,7 +92,7 @@
 - Drips: the Atrium is deliberately the quietest area (nearest drip about 10 m from its centre). Noted in design.md so it is not filed as a bug.
 
 ### Later
-- reset() sets Master back to the default, so the future volume slider in the quirk-toggle menu must re-apply the player's saved level after every restart (or Requirement 2.6 must change).
+- reset() sets Master back to the default, so the future volume slider in the quirk-toggle menu must re-apply the player's saved level after every restart (or Requirement 2.6 must change). FIXED in spec 8 (quirk-toggle-menu): Day1Scene re-applies the saved volume after every audio restart.
 
 ### Next
 - Do the listening check, then run the final checkpoint (Task 12).
@@ -152,7 +152,7 @@
 - Door slab is 0.3 m thick (x 81.85 to 82.15) but DOOR_CLEARANCE_M = 0.5 assumes a thinner slab: a player at x 82.51 has the capsule edge at 82.11, about 0.04 m inside the slab. Visual only (no collision). DOOR_CLEARANCE_M = 0.6 would fix it, but it changes the door rule and its truth-table positions; the user decides.
 - The lamp has no bulb mesh, so it shows as red light on the door end, not a point of light.
 - Web build still not verified (no export preset or web export templates): the red lamp, 3D panning and audio start after the first click.
-- reset() sets Master back to the default, so the future volume slider in the quirk-toggle menu must re-apply the player's saved level after every restart.
+- reset() sets Master back to the default, so the future volume slider in the quirk-toggle menu must re-apply the player's saved level after every restart. FIXED in spec 8 (quirk-toggle-menu): Day1Scene re-applies the saved volume after every audio restart.
 - One full-suite run during task 9.5 reported 141 tests instead of about 155; later runs gave 150 and 208 with no suite missing. Cause not found.
 
 ### Next
