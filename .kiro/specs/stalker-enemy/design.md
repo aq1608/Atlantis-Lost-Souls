@@ -115,7 +115,10 @@ Day1Scene (Control, day1_scene.gd)                     <- hooks added
 │     │  │  └─ StalkerStepEmitter (AudioStreamPlayer3D) existing, exactly one
 │     │  ├─ Spawn_B1 (groups stalker_spawn, stalker_first_spawn), Spawn_B2, Spawn_C1, Spawn_C2, Spawn_C3 (groups stalker_spawn) (Marker3D, NEW)
 │     │  ├─ ExitDoor (Node3D, exit_door.gd, group exit_door, NEW) at (82, 0, 0)
-│     │  │  ├─ Slab (MeshInstance3D, 0.1 x 3.0 x 2.2 m, no collision)
+│     │  │  ├─ Slab (MeshInstance3D, 0.3 x 3.0 x 2.2 m, no collision)
+│     │  │  │  └─ HazardBand (MeshInstance3D, 0.32 x 0.2 x 2.22 m, local (0, -1.4, 0), Requirement 17)
+│     │  │  ├─ Frame (Node3D, Requirement 17) with JambL, JambR, Lintel (MeshInstance3D, visual only)
+│     │  │  ├─ DoorLamp (OmniLight3D, local (-0.6, 2.6, 0), Requirement 17)
 │  │  ├─ CloseEmitter (AudioStreamPlayer3D, local (0, 1.5, 0), volume_db 0, no script, no stream)
 │  │  └─ BangEmitter (AudioStreamPlayer3D, local (-0.5, 1.5, 0), volume_db +6, no script, no stream)
 │     │  └─ ExitZone (Area3D, group exit_zone)          existing, now only shows the nudge
@@ -1250,7 +1253,7 @@ extends Node3D
 ## delta by hand would never see this signal.
 signal closed
 
-const OPEN_LIFT_M: float = 3.1
+const OPEN_LIFT_M: float = 2.5  # was 3.1 before Requirement 17: the bottom edge now hangs in view
 const CLOSED_Y: float = 1.5
 const CLOSE_SECONDS: float = 0.4
 
@@ -1286,13 +1289,90 @@ func interact_point() -> Vector3:
 ```
 
 - **Placement.** The corridor ends at x = 82 with 0.2 m pillars at z of ±1.1 (x 82.1) and a doorway opening of |z| below 1.0. The chamber's west wall (x 81.9) continues to z of ±3. The node sits at (82.0, 0, 0). The slab is 0.1 x 3.0 x 2.2 m, centred 1.5 m above the origin when closed, so it fills the opening (z ±1.0) and ends inside the pillars (z ±1.1), and it reaches the ceiling (y 3.0). The requested width of ±1.4 would reach the outer wall faces, so the slab stops at ±1.1.
-- **Open pose.** The slab sits 3.1 m higher (y 4.6 at its centre, bottom edge at y 3.1), above the ceiling boxes (top at 3.2 m) and out of sight from inside. The opening is free, and the open door has no collider, so nothing blocks the run.
+- **Open pose.** The slab sits 2.5 m higher (Requirement 17.1; it was 3.1 m, which hid it in the ceiling). Its centre is at y 4.0 and its bottom edge at y 2.5, so 0.5 m of it (y 2.5 to 3.0) hangs below the ceiling underside. See [Door visuals](#door-visuals-requirement-17). The opening is free, and the open door has no collider, so nothing blocks the run.
 - **Closing animation.** A tween over 0.4 s with a quadratic ease-in, so the slab accelerates and lands hard. `is_closed()` is true from the first call, so every guard sees the lock at once. A tween belongs to the node, so a freed door leaves nothing behind.
 - **Material.** The `Slab` uses the level's existing `ShaderMaterial_wall` sub-resource (the `ps1_surface` shader), so the door reads as part of the ship. No new texture or addon.
 - **Reach.** `interact_point()` is the slab centre at 1.5 m height. With `DOOR_RANGE_M` of 4.0 m (the clue keeps 2.0 m), the player can press `interact` from about 4 m away (x at most about 86), which covers where the player lands after running through the door, so no step back is needed. Together with the clearance, the usable window is x just above 82.5 to about 86. The prompt appears only in that range. This reach is a tuning item for the user's playtest.
 - **Emitters.** `CloseEmitter` is at local (0, 1.5, 0), world (82, 1.5, 0), at the slab on the chamber side, `volume_db` 0. `BangEmitter` is at local (-0.5, 1.5, 0), world (81.5, 1.5, 0), on the corridor side where the stalker is, `volume_db` +6. Both are `AudioStreamPlayer3D` with `unit_size` 6.0, `max_distance` 40.0, bus `SFX`, no script, no stream assigned, and no group, like the footstep emitter. `AudioManager` assigns the stream when it plays.
 - **Clearance.** The slab spans x 81.95 to 82.05. The Player must be at x greater than 82.5 to close it (`DOOR_CLEARANCE_M`), so the capsule (radius 0.4) edge is at x 82.1 or more and the slab never drops through the Player. At x just above 82.5 the Player is within the 4.0 m `DOOR_RANGE_M` prompt range.
 - **Wiring.** `Day1Scene` finds the node through the group `exit_door`, calls `close()` only through `_try_close_door`, and caches the two emitters. It does not connect to `closed`.
+
+### Door visuals (Requirement 17)
+
+**Why.** The playtest said "the exit door doesn't read as a door". With the old 3.1 m lift the open slab sat inside the ceiling, so the doorway looked like a bare gap between two 0.2 m pillars. This section changes only what the door looks like. It adds no rule, no signal, and no collision, and it leaves the 4.0 m range, the x > 82.5 clearance, the 0.4 s close, the Door_Timeline, and the sounds as they are. The only script change is the constant `OPEN_LIFT_M` (3.1 to 2.5) in `exit_door.gd`.
+
+**Numbers that follow from the 2.5 m lift.** All values are in metres and come from the shipped scene.
+
+| Quantity | Value | Source |
+| --- | --- | --- |
+| Slab mesh | 0.3 x 3.0 x 2.2 (`BoxMesh_exit_door`) | existing, unchanged (the older 0.1 m figures in Requirement 15.1 and in the clearance bullet above are out of date; this spec does not change the mesh) |
+| Slab local y, closed | 1.5 (spans y 0.0 to 3.0) | `CLOSED_Y`, unchanged |
+| Slab local y, open | 4.0 (spans y 2.5 to 5.5) | `CLOSED_Y + OPEN_LIFT_M` = 1.5 + 2.5 |
+| Corridor ceiling | boxes centred y 3.1, 0.2 thick, so the underside is y 3.0 and the top is y 3.2 | existing `CeilingMesh` nodes |
+| Hanging part of the open slab | y 2.5 to 3.0, 0.5 m | 3.0 - 2.5 |
+| Slab above the ceiling | y 3.2 to 5.5, hidden from inside (nobody looks from above) | geometry |
+| Clearance above the Player | 2.5 - 1.8 = 0.7 above the capsule top, 2.5 - 1.6 = 0.9 above the eye | Requirement 17.2 |
+| Slab footprint | x 81.85 to 82.15, z -1.1 to 1.1 | node at x 82.0, mesh 0.3 x 2.2 |
+
+**No clipping.** The open slab's body (y above 3.0) is inside the ceiling boxes (Corridor_C ceiling ends at x 82.2, the chamber ceiling starts at x 81.8, so the slab's 0.3 m thickness is covered across the seam). Where the slab hangs below the ceiling (y 2.5 to 3.0) it fills the 2.0 m opening, its ends (|z| 1.0 to 1.1) sit inside the chamber's west wall panels (x 81.8 to 82.0, |z| 1.0 to 3.0) and the corridor pillars (x 82.0 to 82.2, |z| 1.0 to 1.2), and neither of its faces comes out of a wall. The test of Requirement 17.13 checks the slab's world AABB against x 81.8 to 82.2 and |z| at most 1.1 plus a 0.001 tolerance.
+
+**Node tree additions** (all under `ExitDoor`, local coordinates, no `CollisionObject3D`, no `CollisionShape3D`):
+
+```
+ExitDoor (82, 0, 0)
+├─ Slab (0, 4.0 open / 1.5 closed, 0)                    BoxMesh_exit_door 0.3 x 3.0 x 2.2, ShaderMaterial_wall
+│  └─ HazardBand (0, -1.4, 0)                            BoxMesh_hazard 0.32 x 0.2 x 2.22, ShaderMaterial_hazard
+├─ Frame (0, 0, 0)  Node3D
+│  ├─ JambL  (-0.45, 1.375, -1.15)                       BoxMesh_jamb 0.5 x 2.75 x 0.3, ShaderMaterial_rust
+│  ├─ JambR  (-0.45, 1.375,  1.15)                       BoxMesh_jamb
+│  └─ Lintel (-0.45, 2.875, 0.0)                         BoxMesh_lintel 0.5 x 0.25 x 2.6, ShaderMaterial_rust
+├─ DoorLamp (-0.6, 2.6, 0)                               OmniLight3D
+├─ CloseEmitter, BangEmitter                             unchanged
+```
+
+**Hazard band.** `HazardBand` is a child of `Slab`, so it moves with the slab during the 0.4 s tween without any script. The box is 0.2 m tall and centred at local y -1.4, which is 0.1 m above the slab's bottom edge (-1.5), so the band covers the lowest 0.2 m. It is 0.32 m deep (0.01 m proud of the 0.3 m slab on each side) and 2.22 m wide (0.01 m beyond each end, which stays inside the pillars). Being a box that wraps the edge, it shows the stripes on both faces and on the underside, so the single-sided (`cull_back`) shader needs no second mesh. World y of the band: 2.5 to 2.7 when open, 0.0 to 0.2 when closed.
+
+*Texture.* One generated PNG `game/lost_souls/textures/hazard_stripe.png`, 64 x 16 pixels, two flat colours with no gradient and no anti-aliasing: yellow (230, 191, 26) (about (0.9, 0.75, 0.1)) where `(x + y) % 16 < 8` and near black (13, 13, 13) (about (0.05, 0.05, 0.05)) elsewhere. Because 64 and 16 are multiples of the 16-pixel stripe period, the tile repeats without a seam in both directions. The `ps1_surface` shader already samples with `filter_nearest` and `repeat_enable`, so the PS1 look needs no import setting. A generator script writes the PNG with the Python standard library (`zlib`, `struct`) and is not committed, only the PNG and its `.import`. The file stays far below the 256 x 256 limit of the tech steering.
+
+*Why one PNG on a thin mesh, not small boxes.* One mesh and one material, no extra nodes (alternating boxes would need about 11 nodes per band), the stripes repeat through `uv_scale`, and the look is a texture like the rest of the level. The cost is one new texture file, which Requirement 17.4 allows.
+
+*Material.* `ShaderMaterial_hazard` uses the `ps1_surface` shader with `albedo_color` (1, 1, 1, 1), `albedo_texture` the new PNG, `uv_scale` (2.75, 1.0), `uv_offset` (0, 0), `use_vertex_color` false, `alpha_cutout` false. The band's face is 2.22 m wide and 0.2 m tall, and one tile is 64 x 16 pixels (square pixels), so one tile is 0.8 m wide when the tile height is 0.2 m: 2.22 / 0.8 is about 2.75 repeats across, giving stripes at 45 degrees.
+
+**Frame.** The frame sits on the Corridor_C side of the door so a player coming down the corridor sees it, and it is separated from the slab and the chamber wall panels so that no two faces share a plane.
+
+- **Jambs.** `BoxMesh_jamb` is 0.5 (x) by 2.75 (y) by 0.3 (z). Centres at local (-0.45, 1.375, ±1.15), i.e. world x 81.3 to 81.8 and z ±1.0 to ±1.3. The inner faces are at z = -1.0 and z = +1.0, so the opening is exactly 2.0 m. They stop at y 2.75 where the lintel starts. The corridor walls (z ±1.2 to ±1.4) cover the outer 0.1 m, so the visible front face is 0.2 m wide (the width of the existing pillars), and the frame reads as thicker through its 0.5 m depth (against 0.2 m) and its colour. The jambs end at x 81.8, where the wall panels begin, so they share no plane with the panels (the panels' inner face at z ±1.0 starts at x 81.8, the jambs end there).
+- **Lintel.** `BoxMesh_lintel` is 0.5 (x) by 0.25 (y) by 2.6 (z), centred at local (-0.45, 2.875, 0): world x 81.3 to 81.8, y 2.75 to 3.0, z -1.3 to 1.3. Its top meets the ceiling underside (y 3.0) and its ends are inside the corridor walls.
+- **Opening.** The clear opening under the lintel is 2.0 m wide and 2.75 m high, well above the 1.8 m Player capsule.
+- **Lintel versus the open slab (decision).** Options were: (a) a lintel that drops below the slab's bottom edge, which would hide the band; (b) a slot behind a thin lintel; (c) a lintel in front of the slab (corridor side), whose lower edge is above the top of the band. The design takes (c). The band's top is y 2.7 in the Open_Pose and the lintel's lower edge is y 2.75, so every sight line from an eye at y 1.6 or lower to the band (it rises toward the band) passes under the lintel: at the lintel's rear face (x 81.8) such a line is still below y 2.7. The lintel does cover the slab's upper hanging strip (y 2.75 to 3.0) when seen from the corridor, which is acceptable: the visible part is the 0.25 m of slab under the lintel plus the band, and the band is the part that reads as a door. A test asserts `Lintel` lower edge y at least `HazardBand` top y when open.
+- **Visibility from the chamber.** The chamber side shows the slab, the band and the tall dark slot in the opening. The jambs and the lintel are behind the wall panels and show only through the 2.0 m opening, so the frame reads mainly from the corridor, the side the player first sees. If the user wants a frame on the chamber side too, it is a small follow-up.
+- **No collision.** The three meshes are plain `MeshInstance3D` nodes under a plain `Node3D`. A test walks the `ExitDoor` subtree and asserts no `CollisionObject3D` and no `CollisionShape3D`. The Player is never blocked, and the footprint of the jambs (z ±1.0 to ±1.3) lies inside the corridor wall's collision anyway.
+
+*Material.* `ShaderMaterial_rust` uses the `ps1_surface` shader with `albedo_color` (0.28, 0.14, 0.09, 1), the existing `gray_box_albedo.png` texture as `albedo_texture` (so the surface keeps the same pixel grain as the walls), `uv_scale` (1, 1), `use_vertex_color` false. The walls use albedo (0.6, 0.6, 0.6), so the frame is about half as bright and warm brown where the walls are neutral grey.
+
+**Door lamp.** `DoorLamp` is an `OmniLight3D` with `light_color` (1.0, 0.1, 0.05), `light_energy` 1.0, `omni_range` 5.0, `omni_attenuation` 1.5 (like the other lights), `shadow_enabled` false, at local (-0.6, 2.6, 0), world (81.4, 2.6, 0): 0.6 m on the Corridor_C side of the door plane and 0.15 m under the lintel, above head height (2.6 against 1.8).
+
+- **Parent.** The lamp is a child of `ExitDoor`, not of `Lights`. All door visuals then live under one node, the test finds the lamp through the door (`door.get_node("DoorLamp")`), and no existing test counts the children of `Lights` (checked: no test refers to `OmniLight3D` today). The downside is that a lamp under the door is not next to the other lights in the scene tree. It is a stylistic choice only.
+- **Visibility and its limit.** The surface shader has `vertex_lighting` and fogs each fragment toward the fog colour from `fog_near` 2 m to `fog_far` 15 m. A surface 10 m away is about 62 % fogged, so the red tint on the slab, the band, the jambs and the lintel is dim but readable. At 15 m or more it is fully fogged. The lamp is therefore visible from within about 15 m (the straight line of Corridor_C from x 67 to the door), and 10 m is the distance the requirement promises. It is not visible from the whole 25 m corridor, and the design does not claim that. The light itself has no visible bulb, so what the player sees is red light on the door end. If the eye check says it is too faint, the tuning knobs are `light_energy` (up to 1.2 within Requirement 17.9) and a small unshaded bulb mesh (a follow-up that needs a new requirement).
+- **Web build.** NOT VERIFIED. The lamp is a plain `OmniLight3D` without shadows, which the Compatibility renderer supports, but the project has no export preset or web templates yet, so nothing was run in a browser. The check is a task for the user's later web export (task 14 lists it).
+
+**Light budget.** The Compatibility renderer lights each mesh with a limited number of lights (about 8 per object), and the shipped scene already lights the Corridor_C meshes with about 4 omni lights each. The `DoorLamp` has range 5, so it reaches only meshes within 5 m of (81.4, 2.6, 0). Expected counts of `OmniLight3D` per mesh, counted from the positions and ranges in `day1_level.tscn` (the test of Requirement 17.13 is the authority, this table is the design's estimate):
+
+| Mesh group (within 10 m of x 82) | Omni lights that reach it | Count before | Count after |
+| --- | --- | --- | --- |
+| Corridor_C floor, ceiling, long wall `Wall_z10` (x 56.8 to 82.2) | `Omni_Crew` (52, range 9), `Omni_CorridorC1` (63, 9), `Omni_CorridorC2` (77, 9), `Omni_Exit` (86, 8), `DoorLamp` | 4 | 5 |
+| Corridor_C wall `Wall_z01` (x about 69 to 82) | `Omni_CorridorC1`, `Omni_CorridorC2`, `Omni_Exit`, `DoorLamp` | 3 | 4 |
+| Corridor_C end pillars `Wall_x10`, `Wall_x11` (x 82.1) | `Omni_CorridorC2`, `Omni_Exit`, `DoorLamp` | 2 | 3 |
+| Slab, `HazardBand`, `JambL`, `JambR`, `Lintel` | `Omni_CorridorC2`, `Omni_Exit`, `DoorLamp` | 2 | 3 |
+| Exit_Chamber floor, ceiling, near walls (x 81.8 to 90.2) | `Omni_CorridorC2`, `Omni_Exit`, `DoorLamp` | 2 | 3 |
+| Exit_Chamber far wall `Wall_x10` (x 90.1) | `Omni_Exit` | 1 | 1 |
+
+The largest count after the change is 5 (the long Corridor_C meshes), which is under the test limit of 6 and under the renderer's 8. The flashlight `SpotLight3D` on the Player is a separate light type with its own limit and is not counted. The design adds one light and no shadow, so it adds no extra shadow pass.
+
+**`exit_door.gd` change.** `OPEN_LIFT_M` changes from 3.1 to 2.5. Nothing else: `_ready()` already places the slab at `CLOSED_Y + OPEN_LIFT_M` (4.0), `close()` already tweens `position:y` to 1.5 over 0.4 s, and the band and nothing else follows because it is a child of the slab. `Frame` and `DoorLamp` are static and need no code.
+
+**`day1_level.tscn` changes** (one writer, text edits): one `ext_resource` for the texture (`res://lost_souls/textures/hazard_stripe.png`), five `sub_resource` entries (`ShaderMaterial_hazard`, `ShaderMaterial_rust`, `BoxMesh_hazard`, `BoxMesh_jamb`, `BoxMesh_lintel`), `load_steps` raised by 6, the `Slab` node at local y 4.0 (it was 4.6, and `_ready()` sets it anyway), and the new nodes `HazardBand` (parent `ExitDoor/Slab`), `Frame`, `JambL`, `JambR`, `Lintel` (parent `ExitDoor/Frame`), and `DoorLamp` (parent `ExitDoor`).
+
+**Test changes.** `stalker_smoke_base.gd`: `SLAB_OPEN_Y` changes from 4.6 to 4.0 and the new constants `SLAB_BOTTOM_OPEN_Y` (2.5), `BAND_HEIGHT_M` (0.2), `OPENING_WIDTH_M` (2.0), `LIGHT_BUDGET_MAX` (6), and `LIGHT_BUDGET_RADIUS_M` (10.0) are added. `test_door_starts_open` in `test_stalker_door_smoke.gd` is the only existing assertion that uses `SLAB_OPEN_Y`, and it follows the new value. The new tests go into `test_stalker_door_smoke.gd` (376 lines today, far below the 1000 line lint limit), not a new file. They are listed in the [smoke test table](#test_stalker_smokegd-scene-level-example-tests).
 
 ### Day 1 HUD changes: `day1_hud.gd` and `day1_hud.tscn`
 
@@ -1674,6 +1754,12 @@ Prework classified every acceptance criterion as a property, an example, an edge
 | `test_door_missing_files_still_ends_on_time` | 15.21, 14.28 | free `CloseEmitter` and `BangEmitter` before the press (the freed-or-null path), close the door, step to 2.05 s: no error, `play_count` of both slots 0, `is_ended()` true. Separately `AudioManager._resolve_path(&"door_close", "res://lost_souls/audio/missing.ogg")` returns null and `has_warned(&"door_close")` is true after exactly one warning |
 | `test_exit_zone_only_nudges` | 15.14, 15.15 | emit `body_entered` on the ExitZone with the Player: without the clue the nudge text is "I should find out what happened first."; with the clue it is "Close the door."; `is_ended()` stays false in both |
 | `test_simulated_restart_is_clean` | 10.2, 10.5, 14.12, 14.14 | free the first scene instance (never `reload_current_scene()` under gdUnit4) and instantiate a second; assert the new stalker is `DORMANT`, `chase_started` false, lit timer 0, speed 0, the door open, the chase-start counter unset, the door clock unset (`_door_closed` false), and that freeing the first instance caused no error |
+| `test_door_open_pose_and_clearance` | 17.1, 17.2, 17.3 | the door is open: `Slab` local y is 4.0 (`SLAB_OPEN_Y`), the bottom edge (slab global y minus 1.5) is 2.5 and at least 0.7 above the 1.8 m capsule top; after `close()` and a 0.5 s wait (a real tween, so the test waits frames) the slab is at 1.5; `ExitDoor.OPEN_LIFT_M` is 2.5 and `CLOSE_SECONDS` is 0.4 |
+| `test_hazard_band_follows_slab` | 17.4, 17.5 | `Slab/HazardBand` exists, is a `MeshInstance3D` and a child of the `Slab`; its mesh is 0.2 m tall, its material is a `ShaderMaterial` whose texture is not null and at most 256 x 256; its global y range is 2.5 to 2.7 open; after `close()` and the tween it is 0.0 to 0.2; the band's local position never changes |
+| `test_door_frame_is_visual_only` | 17.6, 17.7, 17.8 | `Frame/JambL`, `Frame/JambR`, `Frame/Lintel` exist as `MeshInstance3D`; no `CollisionObject3D` and no `CollisionShape3D` anywhere under the `ExitDoor` (recursive walk); the inner jamb faces (jamb centre z minus or plus half the mesh z size) are at z -1.0 and +1.0 in world space, 2.0 m apart; the jamb mesh depth is above 0.2; the `Lintel` lower edge is at least the `HazardBand` top when open (2.7); the frame material's `albedo_color` has every channel at most 0.35 and red above blue |
+| `test_door_lamp_properties` | 17.9 | `ExitDoor/DoorLamp` is an `OmniLight3D`, `shadow_enabled` false, red above twice green and twice blue, `omni_range` at most 6.0, `light_energy` between 0.8 and 1.2, `omni_attenuation` 1.5, global x below 82.0, global y above 2.0 |
+| `test_light_budget_near_door` | 17.10 | collect every `MeshInstance3D` of the level whose world AABB overlaps x 72 to 92; for each, count the `OmniLight3D` nodes whose distance from the light to the closest point of the AABB (`aabb.position` and `aabb.end` clamp) is at most `omni_range`; assert each count is at most 6; assert the `DoorLamp` is counted for at least the slab (the lamp really reaches the door) and that `Omni_CorridorC2`, `Omni_Exit`, `Omni_CorridorC1` keep their shipped position and range |
+| `test_open_slab_stays_in_gap` | 17.12 | the open slab's world AABB lies within x 81.8 to 82.2 and its absolute z at most 1.1 plus 0.001, and the door range constant `DOOR_RANGE_M` is still 4.0 |
 | `test_door_cues_in_audio_manager` | 15.17, 14.30 | `CUES` has `door_close` and `door_bang` with the bus `SFX` and the two `res://lost_souls/audio/` paths; `play_door_close` and `play_door_bang` on a live `AudioStreamPlayer3D` raise `play_count` of their slot to 1; with all 4 drip emitters and the footstep emitter playing (5 counted, below the cap of 6) the door sounds still play: `play_count(&"door_close")` and `play_count(&"door_bang")` each rise by 1 after the call; a freed instance passed to either method raises no error (this is why the parameter is `Variant`); the `.ogg.import` files have `loop=false` |
 | `test_spawn_markers_layout` | 4.7, 4.11, 4.12, 14.19 | group `stalker_spawn` has 5 markers, all at `y = 0, z = 0`; 2 are in Corridor B (27-47) and 3 in Corridor C (57-82); group `stalker_first_spawn` has exactly 1 marker, `Spawn_B1` at x 29 |
 | `test_relocation_sweep_on_route` | 4.19, 4.20, 14.19 | sweep the player's x from 44 to 90 in whole metres on the centreline: at least one marker is eligible (no fallback); for whole x below 44 `choose_relocation` returns the `Spawn_B1` index |
@@ -1706,7 +1792,9 @@ New tests added for this change: `test_exit_zone_only_nudges` (the exit zone no 
 | Headless smoke test | 5, 6, 8.8-8.11, 9.3-9.13, 10, 11.2-11.4, 11.7, 11.9-11.10, 13, 15 (including the Door_Timeline 15.17-15.21 and the clearance 15.8), 16, 4.7-4.20, 5.7 | `test_stalker_smoke.gd`, `test_day1_smoke.gd`, `test_audio_smoke.gd` |
 | User's eye-and-ear check | 5.4, 5.5, 12 (silhouette, PS1 warp), 11.1, 11.5, 11.6, 11.11 (footstep audibility; the 0.40 s cadence at 4.0 m/s is already approved by the user), whether the stalker is seen at the door, the final door close (0 dB start) and bang (+6 dB start) levels, and whether the bang's echo fades with the screen (15.17 to 15.19, Requirement 14.15) | manual, noted in [Audio integration](#audio-integration) |
 | Playtest and tuning | 7.1, 7.6, 7.11, 9.5 (chase speed, escape chance, catch radius, fade length), 15.6 (door reach), the [Tuning notes](#tuning-notes-arithmetic-not-playtest-evidence) | manual |
-| Unverified by this spec | web export behaviour | out of scope, noted in requirements |
+| Headless smoke test (door visuals) | 17.1 to 17.3, 17.5 to 17.10, 17.12 | `test_stalker_door_smoke.gd` |
+| User's eye check (door visuals) | 17.4, 17.11, 17.14: does it read as a door, is the band visible, is the red light visible from about 10 m and gone beyond the fog | manual, task 14 |
+| Unverified by this spec | web export behaviour, including the door lamp and stripe texture (17.14) | out of scope, noted in requirements; checked by the user at the later web export |
 
 ## Steering compliance notes
 
@@ -1740,3 +1828,4 @@ New tests added for this change: `test_exit_zone_only_nudges` (the exit zone no 
 | 14 (verification) | Testing Strategy section in full, including the verification map by kind |
 | 15 (exit door) | `can_close_door` with `DOOR_CLEARANCE_M`, `ExitDoor` with `CloseEmitter` and `BangEmitter`, `_try_close_door`, `close_exit_door`, `advance_door_sequence` (door clock constants `DOOR_CLOSE_S`, `DOOR_BANG_DELAY_S`, `DOOR_ENDING_DELAY_S`), [AudioManager door addition](#audiomanager-door-addition), HUD text parameters; Property 19; the 96-case door truth table; `test_door_close_rules`, `test_door_clearance_in_scene`, `test_door_timeline_order_and_timing`, `test_no_catch_during_door_wait`, `test_free_scene_during_door_wait`, `test_door_missing_files_still_ends_on_time`, `test_door_cues_in_audio_manager`, `test_door_and_catch_same_frame_resolves_to_catch`, `test_door_interact_press_closes_it`, `test_exit_zone_only_nudges` |
 | 16 (existing tests follow the new trigger) | the table of changed tests in [Existing tests that change](#existing-tests-that-change-requirement-16) |
+| 17 (the exit door reads as a door) | [Door visuals](#door-visuals-requirement-17): `OPEN_LIFT_M` 2.5, `HazardBand` with `hazard_stripe.png`, `Frame` with `JambL`, `JambR`, `Lintel` in `ShaderMaterial_rust`, `DoorLamp`, the light budget table; `test_door_open_pose_and_clearance`, `test_hazard_band_follows_slab`, `test_door_frame_is_visual_only`, `test_door_lamp_properties`, `test_light_budget_near_door`, `test_open_slab_stays_in_gap`; the look, the 10 m visibility and the web build are the user's checks |

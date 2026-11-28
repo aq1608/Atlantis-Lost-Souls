@@ -386,7 +386,7 @@ ext_state(state, event) -> int`: the 25-pair table from the design. `CAUGHT` and
       `stalker.gd`, `exit_door.gd` and the new test file get `.uid` files and `Stalker`, `StalkerLogic` and
       `ExitDoor` are in the global class cache. Confirm no parse error and no "hides an autoload
       singleton" error.
-    - Confirm the `.uid` files exist and are untracked-but-new (to be committed in task 16), the
+    - Confirm the `.uid` files exist and are untracked-but-new (to be committed in task 17), the
       `[autoload]` list in `project.godot` still has exactly `GameState` and `AudioManager`, and
       `git status` shows no change to `player.gd`, `flashlight.gd` or `game/addons/ps1_resurrect/`.
     - Lint every new `.gd` file.
@@ -630,7 +630,19 @@ otify_note_closed()`. Opening the note starts nothing, and the chase is not
     3 s, never ahead.
   - **The catch fade:** 1.0 s to black with the sound, then a clean restart with the stalker dormant and
     the door open.
+  - **The door reads as a door (Req 17, after task 16):** with the door open, the slab hangs about 0.5 m
+    below the ceiling at the end of Corridor_C, with the dark rust frame (jambs and lintel) around the
+    2.0 m opening, and it does not look like a bare gap.
+  - **The hazard band (Req 17.4, 17.5):** the yellow and black stripes are visible along the bottom edge
+    of the open slab from the corridor, are not covered by the lintel, and stay visible when the slab
+    lands (at the floor).
+  - **The red light (Req 17.11):** the dim red `DoorLamp` tints the door end of the corridor and is
+    visible from about 10 m away; beyond about 15 m the fog hides it (this is the expected limit, not a
+    bug). If it is too faint, tune `light_energy` (0.8 to 1.2) or tell the agent.
   - **Web build:** still unverified by this spec.
+  - **Web export (later, user task, Req 17.14):** when the web export exists, open the web build and
+    confirm the red `DoorLamp` renders (a plain `OmniLight3D` without shadows) and that the hazard stripes
+    keep their sharp nearest-neighbour look. Mark it NOT VERIFIED until then.
   - Ensure all checks pass, ask the user if questions arise.
 
 - [x] 15. Document this spec's additions
@@ -650,7 +662,64 @@ ext_state` and `can_close_door`; the **one `audio_manager.gd`
     - _Requirements: 13.8, 13.12_
     - _Design: Steering compliance notes_
 
-- [~] 16. Final checkpoint: everything wired and committed
+- [ ] 16. Door visuals (Req 17)
+  - **Context.** Playtest feedback: "the exit door doesn't read as a door". This task changes only the
+    look: the open slab hangs 0.5 m below the ceiling, with a hazard band, a rust frame and a dim red lamp.
+    The door logic (rules, timeline, 4.0 m range, x > 82.5 clearance, 0.4 s close, sounds, no collision)
+    stays unchanged. Numbers: open slab local y 4.0 (bottom edge 2.5), band 0.32 x 0.2 x 2.22 at slab
+    local (0, -1.4, 0), jambs 0.5 x 2.75 x 0.3 at local (-0.45, 1.375, +/-1.15), lintel 0.5 x 0.25 x 2.6 at
+    local (-0.45, 2.875, 0), lamp at local (-0.6, 2.6, 0). Gotchas that apply to every leaf: real tabs,
+    UTF-8 without BOM, LF (check for CR bytes after each edit), the editor's text-replace tool for the
+    `.tscn` (a PowerShell edit was blocked once), raise `load_steps` by the number of resources added,
+    `--headless --import` twice, commit the `.uid` and `.import` files, lint every edited `.gd`, and delete
+    the logs and `game/reports/` with a separate `Remove-Item -Recurse -Force` command.
+  - [ ] 16.1 Generate the hazard-stripe PNG
+    - Write a throw-away Python script (standard library only: `zlib` and `struct`, no PIL; the script is
+      **not committed**, delete it afterwards) that writes `game/lost_souls/textures/hazard_stripe.png`:
+      64 x 16 pixels, 8-bit RGB, no anti-aliasing, no gradient. Pixel (x, y) is yellow (230, 191, 26) when
+      `(x + y) % 16 < 8` and near black (13, 13, 13) otherwise.
+    - Run `--headless --import` twice so Godot writes `hazard_stripe.png.import`. Do not hand-write the
+      `.import` file. Commit only the PNG and its `.import`.
+    - _Requirements: 17.4_
+    - _Design: Door visuals (Texture)_
+  - [ ] 16.2 `exit_door.gd` and `day1_level.tscn`
+    - `exit_door.gd`: change `OPEN_LIFT_M` from 3.1 to 2.5 and nothing else. Lint.
+    - `day1_level.tscn` (**one writer**, editor text-replace): add one `ext_resource` for
+      `res://lost_souls/textures/hazard_stripe.png` and five sub-resources: `ShaderMaterial_hazard`
+      (`ps1_surface` shader, `albedo_color` white, the new texture, `uv_scale` (2.75, 1)),
+      `ShaderMaterial_rust` (`ps1_surface` shader, `albedo_color` (0.28, 0.14, 0.09), the existing
+      `gray_box_albedo.png`), `BoxMesh_hazard` (0.32, 0.2, 2.22), `BoxMesh_jamb` (0.5, 2.75, 0.3),
+      `BoxMesh_lintel` (0.5, 0.25, 2.6). Raise `load_steps` by 6.
+    - Set the `Slab` local y to 4.0. Add `HazardBand` (child of `ExitDoor/Slab`, local (0, -1.4, 0)),
+      `Frame` (`Node3D`, child of `ExitDoor`) with `JambL` (-0.45, 1.375, -1.15), `JambR` (-0.45, 1.375,
+      1.15), `Lintel` (-0.45, 2.875, 0), and `DoorLamp` (`OmniLight3D`, child of `ExitDoor`, local (-0.6,
+      2.6, 0), `light_color` (1.0, 0.1, 0.05), `light_energy` 1.0, `omni_range` 5.0, `omni_attenuation` 1.5,
+      `shadow_enabled` false).
+    - **No** `CollisionObject3D` and **no** `CollisionShape3D` anywhere under `ExitDoor`. The other lights,
+      the `ExitZone`, and the two emitters stay as they are. Run `--headless --import` twice.
+    - _Requirements: 17.1, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8, 17.9, 17.10, 17.12_
+    - _Design: Door visuals, Level changes_
+  - [ ] 16.3 Update the door tests and add the door-visual tests
+    - `game/tests/stalker_smoke_base.gd`: change `SLAB_OPEN_Y` from 4.6 to 4.0 and add the constants
+      `SLAB_BOTTOM_OPEN_Y` (2.5), `BAND_HEIGHT_M` (0.2), `OPENING_WIDTH_M` (2.0), `LIGHT_BUDGET_MAX` (6) and
+      `LIGHT_BUDGET_RADIUS_M` (10.0). `test_door_starts_open` in `test_stalker_door_smoke.gd` is the only
+      existing use of `SLAB_OPEN_Y` and follows the new value (add the bottom-edge assertion 2.5).
+    - Append to `test_stalker_door_smoke.gd` (376 lines now, stay under the 1000 line lint limit; if it
+      would exceed it, put the new tests in a new `test_stalker_door_visual_smoke.gd` that extends the
+      same base): `test_door_open_pose_and_clearance`, `test_hazard_band_follows_slab`,
+      `test_door_frame_is_visual_only`, `test_door_lamp_properties`, `test_light_budget_near_door` (for
+      every `MeshInstance3D` whose world AABB overlaps x 72 to 92, count the `OmniLight3D` whose
+      `omni_range` reaches the closest point of the AABB, at most 6), `test_open_slab_stays_in_gap`. Where a
+      test waits for the slab tween, wait frames, never a float equality on time.
+    - Keep every existing test name and assertion unchanged except the one `SLAB_OPEN_Y` value. Lint both
+      files and check for CR bytes.
+    - Run the two door suites (`test_stalker_door_smoke.gd`, and the visual file if created) and then the
+      whole suite headless (log read with the file reader). Report the new total, 0 failures, 0 orphans.
+      Delete the logs and `game/reports/` with a separate command.
+    - _Requirements: 17.1 to 17.3, 17.5 to 17.10, 17.12, 17.13_
+    - _Design: Door visuals (Test changes), test_stalker_smoke.gd table_
+
+- [~] 17. Final checkpoint: everything wired and committed
   - Ensure the full suite is green with the new total and 0 orphans. Ensure every new `.gd` has its `.uid`
     file and they are tracked (`stalker_logic.gd.uid`, `stalker.gd.uid`, `exit_door.gd.uid`,
     `test_stalker_logic.gd.uid`, `test_stalker_smoke.gd.uid`). Ensure `git diff` of
@@ -663,7 +732,7 @@ ext_state` and `can_close_door`; the **one `audio_manager.gd`
     never force-pushed, merged through a pull request: (1) `StalkerLogic` and its tests; (2) `ExitDoor`
     script and level nodes; (3) `Stalker` node and scene; (4) the `audio_manager.gd` door addition and its
     tests; (5) HUD catch overlay and text parameters; (6) `day1_scene.gd` hooks, the updated existing
-    tests and the ExitZone change; (7) `test_stalker_smoke.gd`; (8) the `kiro-usage.md` bullet. Ensure all
+    tests and the ExitZone change; (7) `test_stalker_smoke.gd`; (8) the `kiro-usage.md` bullet; (9) the door visuals (`hazard_stripe.png` and its `.import`, the `exit_door.gd` constant, the `day1_level.tscn` nodes, and the door test changes). Ensure all
     tests pass, ask the user if questions arise.
 
 ## Notes
@@ -689,6 +758,12 @@ ext_state` and `can_close_door`; the **one `audio_manager.gd`
   `test_scene_ending_then_simulated_restart`, `test_scene_restart_mid_fade_is_not_silent`). All are
   updated, none deleted. `test_interact_action_marks_clue`, `test_can_end_truth_table`, the `REAL_SLOTS`
   tests and the Atrium and emitter-count tests are unchanged.
+- **Door visuals (task 16, Req 17)** were added after the playtest. They create
+  `game/lost_souls/textures/hazard_stripe.png` (plus its `.import`), change `OPEN_LIFT_M` in `exit_door.gd`
+  from 3.1 to 2.5 (task 4.1 wrote 3.1, and task 16.2 supersedes it), add nodes to `day1_level.tscn`, and
+  update `stalker_smoke_base.gd` and `test_stalker_door_smoke.gd`. `day1_level.tscn` has one writer in
+  task 16 (16.2), and 16.1, 16.2 and 16.3 are sequential. The web build check of the lamp is NOT VERIFIED
+  and stays a manual task for the user's later web export (task 14).
 - Each task references specific requirements for traceability. Checkpoints and the manual task are not in
   the dependency graph below, which lists leaf tasks only.
 
@@ -721,7 +796,10 @@ ext_state` and `can_close_door`; the **one `audio_manager.gd`
     { "id": 21, "tasks": ["12.5"] },
     { "id": 22, "tasks": ["12.6"] },
     { "id": 23, "tasks": ["12.7"] },
-    { "id": 24, "tasks": ["15.1"] }
+    { "id": 24, "tasks": ["15.1"] },
+    { "id": 25, "tasks": ["16.1"] },
+    { "id": 26, "tasks": ["16.2"] },
+    { "id": 27, "tasks": ["16.3"] }
   ]
 }
 ```

@@ -76,6 +76,12 @@ The `stalker-enemy` feature adds the one creature of Day 1 in the Kiroween 2026 
 - **Close_Emitter**: The passive `CloseEmitter` `AudioStreamPlayer3D` child of the Exit_Door, at world (82, 1.5, 0), on the chamber side.
 - **Bang_Emitter**: The passive `BangEmitter` `AudioStreamPlayer3D` child of the Exit_Door, at world (81.5, 1.5, 0), on the corridor side, where the Stalker is.
 - **Door_Cues**: The two new AudioManager cue slots `door_close` (`door_close_01.ogg`, 1.3 s) and `door_bang` (`door_bang_01.ogg`, 3.2 s), both on the SFX bus.
+- **Open_Pose**: The pose of the Exit_Door's Slab before the Door_Close: Slab local y 4.0 (`CLOSED_Y` 1.5 plus `OPEN_LIFT_M` 2.5), so the Slab spans world y 2.5 to 5.5 and its bottom edge hangs 0.5 m below the ceiling underside (y 3.0). Requirement 17 replaces the earlier lift of 3.1 m.
+- **Hazard_Band**: The `HazardBand` `MeshInstance3D`, a child of the Slab, 0.2 m tall, along the Slab's bottom edge, with diagonal yellow and near-black stripes from a small generated PNG on the `ps1_surface` shader.
+- **Door_Frame**: The visual-only `Frame` `Node3D` under the Exit_Door with the three `MeshInstance3D` nodes `JambL`, `JambR`, and `Lintel`, in the dark rust Rust_Material.
+- **Rust_Material**: The new `ShaderMaterial` on the `ps1_surface` shader with a dark rust `albedo_color` of (0.28, 0.14, 0.09), used only by the Door_Frame.
+- **Door_Lamp**: The `DoorLamp` `OmniLight3D`, a dim red light above the Exit_Door on the Corridor_C side, with no shadow.
+- **Light_Budget**: The largest number of `OmniLight3D` nodes whose range reaches one `MeshInstance3D`. The Compatibility renderer lights each mesh with a limited number of lights (about 8), so the Door_Lamp must keep every nearby mesh at 6 or fewer.
 - **ExitZone**: The existing `Area3D` in the group `exit_zone` in the Exit_Chamber. It no longer starts the Ending and only shows the exit nudge.
 - **Catch_Radius**: The horizontal distance at or below which the Stalker catches the Player: 1.2 m.
 - **Catch_Fade**: The fade of the screen to opaque black over 1.0 s after a catch, together with the audio fade, followed by an automatic restart.
@@ -380,7 +386,7 @@ The `stalker-enemy` feature adds the one creature of Day 1 in the Kiroween 2026 
 
 1. THE level SHALL contain a node `ExitDoor` (`Node3D`, `class_name ExitDoor`, script `exit_door.gd`, group `exit_door`) at (82, 0, 0), a child `Slab` (`MeshInstance3D`, `BoxMesh` of 0.1 x 3.0 x 2.2 m centred 1.5 m above the node origin) that uses a `ShaderMaterial` on the existing `ps1_surface` shader, the two emitter children of Requirement 15.18, and no new addon.
 2. THE ExitDoor SHALL contain no `CollisionObject3D`, because the Stalker has no collision, the Player is on the chamber side when the door closes, and the Ending disables the Player at the same moment, and THE open door SHALL never block the Player's run.
-3. WHEN the Day 1 scene starts, THE ExitDoor SHALL be open, with the Slab raised 3.1 m above its closed position, out of sight above the ceiling.
+3. WHEN the Day 1 scene starts, THE ExitDoor SHALL be open, with the Slab raised above its closed position. Requirement 17.1 replaces the original lift of 3.1 m (out of sight above the ceiling) with 2.5 m, so the bottom edge of the open Slab hangs in view.
 4. WHEN `ExitDoor.close()` is called while the door is open, THE ExitDoor SHALL mark itself closed immediately, tween the Slab down to its closed position over `DOOR_CLOSE_S` (0.4 s), and emit a `closed` signal when the Slab lands, for the visual and for observers only (the close sound is driven by the Door_Clock, Requirement 15.19).
 5. WHEN `ExitDoor.close()` is called on a closed door, THE ExitDoor SHALL do nothing, so that a closed door stays locked and cannot be reopened.
 6. THE Day1_Scene SHALL use the same cone test as the clue for the door, with a longer range: `InteractMath.is_targetable(cam_pos, cam_forward, door_pos, DOOR_RANGE_M, 35.0)` with `DOOR_RANGE_M` 4.0 (a Player who has run through the door stands about 4 m east of the Slab), a 35.0 degree cone, and `door_pos` the Slab centre (1.5 m above the ExitDoor origin).
@@ -412,12 +418,35 @@ The `stalker-enemy` feature adds the one creature of Day 1 in the Kiroween 2026 
 4. THE test suite SHALL add a smoke test in which the real `interact` action, pressed while the Player on the chamber side (x greater than 82.5) aims at the door, closes it and starts the Door_Timeline, and that the Ending starts after `DOOR_ENDING_DELAY_S` of `delta`.
 5. THE full gdUnit4 suite SHALL pass after the change.
 
+### Requirement 17: The exit door reads as a door
+
+**User Story:** As a player running down Corridor_C, I want the exit door to look like a heavy door with a frame, a warning stripe and a dim red lamp, so that I recognise it as the way out before I reach it.
+
+Context: the playtest said "the exit door doesn't read as a door". The open Slab of Requirement 15.3 was hidden in the ceiling, so the doorway looked like a bare gap. This requirement changes only what the door looks like. The door logic of Requirement 15 stays unchanged: the rules, the Door_Timeline, the 4.0 m `DOOR_RANGE_M` (already fixed after the user's earlier review), the Door_Clearance (x greater than 82.5), the 0.4 s close, the two sounds, and the absence of collision. The shipped Slab mesh is 0.3 m thick (x 81.85 to 82.15), and this requirement keeps that size.
+
+#### Acceptance Criteria
+
+1. WHEN the Day 1 scene starts, THE ExitDoor SHALL place the Slab in the Open_Pose: `OPEN_LIFT_M` is 2.5, the Slab local y is 4.0, and the Slab spans world y 2.5 to 5.5.
+2. WHILE the ExitDoor is open, THE Slab SHALL leave at least 0.7 m between its bottom edge (y 2.5) and the top of the 1.8 m Player capsule, and 0.9 m above the 1.6 m eye height, and THE part of the Slab below the ceiling underside (y 2.5 to 3.0) SHALL be visible from Corridor_C and from the Exit_Chamber.
+3. WHEN `ExitDoor.close()` is called while the door is open, THE ExitDoor SHALL still tween the Slab to local y 1.5 over `CLOSE_SECONDS` (0.4 s), and THE closed Slab position, the `interact_point()` height, and every rule, sound, and timing of Requirement 15 SHALL stay as they were.
+4. THE Slab SHALL have a child `HazardBand` (`MeshInstance3D`, 0.2 m tall) at its bottom edge that wraps both faces, uses a `ShaderMaterial` on the `ps1_surface` shader with one generated PNG of diagonal stripes in exactly two flat colours (yellow about (0.9, 0.75, 0.1) and near black about (0.05, 0.05, 0.05)), a size of at most 256 x 256 pixels, and nearest-neighbour sampling.
+5. WHEN the Slab moves, THE Hazard_Band SHALL move with it, because it is a child, so that the Hazard_Band spans world y 2.5 to 2.7 in the Open_Pose and y 0.0 to 0.2 when closed, visible in both states.
+6. THE Exit_Door SHALL have a `Frame` child with the three `MeshInstance3D` nodes `JambL`, `JambR`, and `Lintel`, and THE ExitDoor and all its descendants SHALL contain no `CollisionObject3D` and no `CollisionShape3D`.
+7. THE `JambL` and `JambR` SHALL each be 0.5 m deep (x) and 0.3 m wide (z), thicker than the 0.2 m pillars, with their inner faces at z = -1.0 and z = +1.0, so that the opening stays exactly 2.0 m wide, and THE `Lintel` SHALL have its lower edge at y 2.75 or higher, above the top of the Hazard_Band in the Open_Pose (y 2.7), so that the Lintel never hides the Hazard_Band when the door is open.
+8. THE Door_Frame SHALL use the Rust_Material, whose `albedo_color` has every channel at 0.35 or below with red greater than blue, so that the frame is darker than the corridor walls (albedo about 0.6 grey).
+9. THE Door_Lamp SHALL be an `OmniLight3D` with `shadow_enabled` false, a light colour that is red-dominant (red greater than twice green and blue), `omni_range` of at most 6.0 m, `light_energy` between 0.8 and 1.2, `omni_attenuation` 1.5, a position on the Corridor_C side of the door (x less than 82) and above head height (y greater than 2.0), and a child of the ExitDoor.
+10. THE Day 1 scene SHALL keep the Light_Budget at 6 or fewer for every `MeshInstance3D` that lies within 10 m of x = 82, and THE other lights of the level and the 4.0 m door range SHALL stay unchanged.
+11. WHILE the Player stands in Corridor_C 10 m or more west of the door, THE Door_Lamp SHALL tint the door end of the corridor red, and WHEN the distance to a surface reaches `Fog_Far` (15.0 m) THE PS1 fog SHALL hide that surface completely, so that the lamp is visible from at least 10 m and fades into the fog beyond 15 m, and is not visible from the whole 25 m corridor.
+12. THE Day 1 scene SHALL keep the open Slab inside the doorway gap: the Slab spans x 81.85 to 82.15 and z -1.1 to 1.1, so its part above y 3.0 is hidden by the ceiling boxes and its sides are hidden by the wall panels and pillars, and no visible face of the Slab or the Door_Frame SHALL poke through a chamber wall.
+13. THE smoke tests SHALL assert the Open_Pose (Slab local y 4.0 open and 1.5 closed, bottom edge world y 2.5 open), the Hazard_Band as a child of the Slab whose global y follows the Slab, the Door_Frame nodes with no collision object under the ExitDoor and the inner jamb faces 2.0 m apart, the lintel clear of the band, the Rust_Material colour, the Door_Lamp properties of 17.9, and the Light_Budget of 17.10: for every `MeshInstance3D` of the level within 10 m of x = 82, the test counts the `OmniLight3D` nodes whose `omni_range` reaches the closest point of the mesh's world AABB to the light, and asserts at most 6.
+14. THE user's eye check SHALL decide whether the door reads as a door, whether the Hazard_Band is visible, and whether the red light is visible from about 10 m, and THE behaviour of the Door_Lamp in the web build SHALL be NOT VERIFIED by this spec (the lamp is a plain `OmniLight3D` without shadows, which the Compatibility renderer supports), with the check left to the user's later web export.
+
 ## Out of Scope
 
 - Combat, health, damage, and any weapon (globally out of scope).
 - More than one enemy, and more than one Chase per run.
 - Saving, inventory, and checkpoints: a catch always restarts Day 1 from the beginning.
-- A Blender model, a `.glb` file, a new texture, and any audio file other than the two door sounds of Requirement 13.12.
+- A Blender model, a `.glb` file, a new texture other than the one hazard-stripe PNG of Requirement 17.4, and any audio file other than the two door sounds of Requirement 13.12.
 - Enemy voice, enemy music, any edit to an existing `.ogg` file, and any `audio_manager.gd` edit other than the door addition of Requirement 15.17.
 - An enemy that opens doors, climbs stairs, path-finds around walls, or senses the Player through walls.
 - Light occlusion by walls (the Lit test ignores walls on purpose).
@@ -445,6 +474,9 @@ The `stalker-enemy` feature adds the one creature of Day 1 in the Kiroween 2026 
 | 5.4, 5.5, 12 (look), 11.1, 11.5, 11.6 (sound) | Silhouette in fog, PS1 warp, footstep audibility | User's eye-and-ear check |
 | 11.11 | Step cadence at 4.0 m/s (0.40 s, `STEP_MIN_S` clamp) | Approved by the user after listening; no check left |
 | 7.1, 7.6, 7.11, 9.5, 15.6 (feel) | Chase speed, whether the Stalker is seen at the door, escape chance, catch radius, fade length, reach of the door prompt | Playtest and tuning by the user |
+| 17.1 to 17.3, 17.5 to 17.10, 17.12, 17.13 | Open_Pose numbers, Hazard_Band child that follows the Slab, Door_Frame nodes without collision and the 2.0 m opening, lintel clear of the band, Rust_Material colour, Door_Lamp properties, Light_Budget at most 6, Slab inside the gap | Headless smoke tests (Requirement 17.13) |
+| 17.4, 17.11, 17.14 (look) | Stripe look, whether the door reads as a door, whether the red light shows from about 10 m and fades in the fog beyond 15 m | User's eye check (task 14) |
+| 17.14 (web) | Lamp and stripe texture in the web build | NOT VERIFIED by this spec, left for the user's later web export |
 | Web build | Single-threaded web behaviour | Unverified by this spec |
 
 ## Resolved decisions
@@ -475,3 +507,8 @@ The former open decisions are closed. "User" marks a decision the user made, "De
 22. **`Variant` emitter parameter (Design):** the user wrote `emitter: Node`. The methods take an untyped `Variant` because Godot rejects a freed instance passed to a `Node` or `Object` parameter before the function body runs (the lesson of the audio spec), and they guard with `is_instance_valid`.
 23. **Door timeline (User, reason recorded):** t 0.0 press, 0.4 s close sound, 1.6 s bang, 2.0 s Ending. `begin_ending_fade` fades the SFX bus and stops the players when its 3 s fade finishes, so starting the fade at the press would cut the bang off. Starting it just after the bang lets the echo tail fade with the screen. The close sound is driven by the Door_Clock and not by the `closed` signal, so tests that drive `delta` by hand see it. See Requirement 15.19.
 24. **Door clearance (User):** `DOOR_CLEARANCE_M` = 0.5, so the door closes only when the Player x is strictly greater than 82.5, which keeps the Player capsule (radius 0.4) out of the 0.1 m slab. See Requirement 15.8.
+25. **Open lift 2.5 m (User, playtest):** the open Slab hangs 0.5 m below the ceiling instead of hiding in it, so the doorway reads as a door. The 0.4 s close is unchanged. See Requirement 17.1 to 17.3.
+26. **Lintel above the band (Design):** the lintel's lower edge is at y 2.75, above the top of the Hazard_Band (y 2.7) in the Open_Pose, and the jambs stop at y 2.75, so the frame never covers the band. See Requirements 17.7.
+27. **Stripes from one small PNG (Design):** one generated 64 x 16 PNG on a thin band mesh with the `ps1_surface` shader, instead of many small boxes, because it is one mesh, repeats through `uv_scale`, and needs no extra nodes. The generator script is not committed. See Requirement 17.4.
+28. **Lamp is a child of the ExitDoor (Design):** the Door_Lamp moves with the door node, so every door visual lives under one node and the test finds the lamp through the door. See Requirement 17.9.
+29. **Lamp visibility is honest (Design):** the 15.0 m `Fog_Far` hides any surface that far away, so the lamp is claimed visible from 10 m and fading beyond, not from the whole corridor. See Requirement 17.11.
