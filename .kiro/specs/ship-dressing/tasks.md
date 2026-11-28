@@ -105,10 +105,10 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
 
 ## Tasks
 
-- [ ] 1. Ship material and the shared-mesh split (Req 2, 3, 4.4), five sequential edits
+- [x] 1. Ship material and the shared-mesh split (Req 2, 3, 4.4), five sequential edits
   - Leaves 1.1 to 1.4 all edit `day1_level.tscn`, so they are sequential. Do not edit any light,
     environment resource, Grey_Materials parameter or room mesh.
-  - [ ] 1.1 Add the `ext_resource` lines for the ship shader and the six textures
+  - [x] 1.1 Add the `ext_resource` lines for the ship shader and the six textures
     - In `game/lost_souls/level/day1_level.tscn` add `ext_resource` entries (ids of your choice, for
       example `5_ship_shader` to `11_ship_rust_trim`) for `res://lost_souls/level/ps1_ship_surface.gdshader`
       (type `Shader`) and the six textures `ship_wall_upper.png`, `ship_wall_lower_navy.png`,
@@ -118,7 +118,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - Check for CR bytes after the edit.
     - _Requirements: 1.1, 1.3, 2.2, 2.9_
     - _Design: The Ship_Material_
-  - [ ] 1.2 Add the `ShaderMaterial_ship` sub-resource with the exact values
+  - [x] 1.2 Add the `ShaderMaterial_ship` sub-resource with the exact values
     - Add one `[sub_resource type="ShaderMaterial" id="ShaderMaterial_ship"]` with the ship shader and
       exactly: `upper_tex` = `ship_wall_upper.png`, `lower_tex` = `ship_wall_lower_navy.png`,
       `deck_tex` = `ship_deck_tread.png`, `ceil_tex` = `ship_ceiling.png`,
@@ -128,7 +128,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - Do not change `ShaderMaterial_wall` or `ShaderMaterial_floor`.
     - _Requirements: 2.1, 2.2, 2.3, 4.4_
     - _Design: The Ship_Material_
-  - [ ] 1.3 Split `Seg_Corridor_C/Wall_z00Mesh` onto its own `BoxMesh`
+  - [x] 1.3 Split `Seg_Corridor_C/Wall_z00Mesh` onto its own `BoxMesh`
     - Add `BoxMesh_corridor_c_wall_west` with `size = Vector3(10.4, 3, 0.2)`, `subdivide_width = 10`,
       `subdivide_height = 6`, `subdivide_depth = 1` (copy these from `BoxMesh_11`; read `BoxMesh_11` in
       the file first and keep its exact values) and `material = SubResource("ShaderMaterial_ship")`.
@@ -136,7 +136,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       untouched. Raise `load_steps` by 1.
     - _Requirements: 2.6, 2.7, 2.8_
     - _Design: Corridor meshes: which BoxMesh each uses_
-  - [ ] 1.4 Apply the ship material to the nine corridor-only `BoxMesh` resources
+  - [x] 1.4 Apply the ship material to the nine corridor-only `BoxMesh` resources
     - Set `material = SubResource("ShaderMaterial_ship")` on `BoxMesh_0`, `BoxMesh_1`, `BoxMesh_2`,
       `BoxMesh_3`, `BoxMesh_8`, `BoxMesh_9`, `BoxMesh_14`, `BoxMesh_15` and `BoxMesh_16` (replacing
       their current `ShaderMaterial_wall` or `ShaderMaterial_floor`). Together with the new
@@ -147,7 +147,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       stay unchanged.
     - _Requirements: 2.4, 2.5, 2.7, 2.8_
     - _Design: Corridor meshes: which BoxMesh each uses_
-  - [ ] 1.5 Import twice and confirm the level still loads
+  - [x] 1.5 Import twice and confirm the level still loads
     - From `game/` run `--headless --import` twice, then run `test_day1_smoke.gd` and
       `test_stalker_door_smoke.gd` headless (log read with the file reader). Expect no shader or
       resource error in the log. Delete the logs and `game/reports/` with a separate command. Check that
@@ -155,11 +155,11 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 1.7, 2.9, 11.10_
     - _Design: Existing suite stays green_
 
-- [ ] 2. Dressing nodes in the level (Req 5, 6, 8, 9), six sequential edits
+- [x] 2. Dressing nodes in the level (Req 5, 6, 8, 9), six sequential edits
   - Leaves 2.1 to 2.5 all edit `day1_level.tscn`, so they are sequential. Generate every `MultiMesh`
     `buffer` with a throwaway script outside the repo from the numbers below, and paste the result with
     the editor's text-replace tool. Every dressing node has no script and no group.
-  - [ ] 2.1 Add the `ShipDressing` root, the three segment nodes and the shared dressing resources
+  - [x] 2.1 Add the `ShipDressing` root, the three segment nodes and the shared dressing resources
     - Add `ShipDressing` (plain `Node3D`, direct child of the root `ShipInterior`) with children
       `Dressing_Corridor_A`, `Dressing_Corridor_B` and `Dressing_Corridor_C` (plain `Node3D`).
     - Add the sub-resources, all using the addon shader `1_shader` (`ps1_surface.gdshader`):
@@ -175,7 +175,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       number added.
     - _Requirements: 4.7, 4.8, 5.1, 5.8, 6.7, 8.3_
     - _Design: Architecture, Ribs, Node tree additions_
-  - [ ] 2.2 Add the three `Ribs` MultiMeshes
+  - [x] 2.2 Add the three `Ribs` MultiMeshes
     - One `MultiMeshInstance3D` named `Ribs` under each `Dressing_Corridor_*`, `mesh = BoxMesh_rib_unit`,
       material `ShaderMaterial_rib`, `transform_format = 1`. Instance transform: scale
       `(0.20, 3.0, 0.08)`, origin `(x, 1.5, -1.16)` on the z = -1.2 wall and `(x, 1.5, +1.16)` on the
@@ -185,7 +185,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       the -z side**, the Hold gap), so 19 instances. Total 47.
     - _Requirements: 5.2, 5.3, 5.4, 5.9, 9.2_
     - _Design: Ribs_
-  - [ ] 2.3 Add the three `Pipes` MultiMeshes
+  - [x] 2.3 Add the three `Pipes` MultiMeshes
     - One `MultiMeshInstance3D` named `Pipes` per segment, `mesh = BoxMesh_pipe_unit`, material
       `ShaderMaterial_pipe`. Two instances per segment (one per wall), scale `(length, 0.12, 0.12)`,
       origin `(centre_x, 2.85, -1.04)` and `(centre_x, 2.85, +1.04)` (**|z| 1.04**, span |z| 0.98 to
@@ -193,7 +193,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       (x 27.4 to 46.6). C: length 23.45, centre x 69.125 (x 57.4 to 80.85). Total 6 instances.
     - _Requirements: 5.5, 5.10, 6.1, 6.2_
     - _Design: Pipe runs, Coplanar faces checked_
-  - [ ] 2.4 Add the three `Thresholds` MultiMeshes with the four ceiling header strips
+  - [x] 2.4 Add the three `Thresholds` MultiMeshes with the four ceiling header strips
     - One `MultiMeshInstance3D` named `Thresholds` per segment, `mesh = BoxMesh_threshold`, material
       `ShaderMaterial_trim`, identity basis. **Floor strips** at y 0.015 and z 0: A x 15; B x 27 and 47;
       C x 57 and 80.9. **Ceiling header strips** at y 2.985 and z 0 (y 2.97 to 3.00), the same mesh:
@@ -202,7 +202,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       in the door area.
     - _Requirements: 5.6, 5.7, 5.11, 5.12, 6.2, 6.3, 6.5, 9.1_
     - _Design: Thresholds, Findings from reading the level (coplanar floors and ceilings)_
-  - [ ] 2.5 Add the three `Lamps` MultiMeshes
+  - [x] 2.5 Add the three `Lamps` MultiMeshes
     - One `MultiMeshInstance3D` named `Lamps` per segment, `mesh = BoxMesh_lamp_unit`, material
       `ShaderMaterial_lamp`. Six instances per lamp at lamp x `lx` = 7.5 (A), 32 and 42 (B), 63 and 77
       (C), so 6, 12 and 12 instances, 30 in total. Per lamp: mount box scale `(0.26, 0.10, 0.26)` at
@@ -211,15 +211,15 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `Light3D` child, and do not move any `Omni_*` light.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 6.2_
     - _Design: Bulkhead lamps_
-  - [ ] 2.6 Import twice and confirm the level still loads
+  - [x] 2.6 Import twice and confirm the level still loads
     - From `game/` run `--headless --import` twice, then run `test_day1_smoke.gd` and
       `test_stalker_door_smoke.gd` headless (log read with the file reader). Expect no error. Delete the
       logs and `game/reports/` with a separate command.
     - _Requirements: 2.9, 9.5, 11.10_
     - _Design: Existing suite stays green_
 
-- [ ] 3. Sign textures, generated (Req 1.2, 1.5 to 1.9, 7.9, 7.10)
-  - [ ] 3.1 Generate the three sign PNGs with a throwaway Python script
+- [x] 3. Sign textures, generated (Req 1.2, 1.5 to 1.9, 7.9, 7.10)
+  - [x] 3.1 Generate the three sign PNGs with a throwaway Python script
     - Write a script **outside the repo** (for example in the system temp folder) and run it with
       `C:\Users\lophiiformes\AppData\Local\Programs\Python\Python312\python.exe -I`. It draws hand-made
       pixel-row glyphs (`#` is paint, `.` is background; a 5 x 7 glyph set for `E X I T C R W D A L`,
@@ -233,7 +233,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       and 0.144, each at most 0.2 (Req 7.9). Do **not** commit the script.
     - _Requirements: 1.2, 1.5, 1.6, 1.9, 7.2, 7.9, 7.10_
     - _Design: Signs (texture generation)_
-  - [ ] 3.2 Import twice and check the `.import` settings
+  - [x] 3.2 Import twice and check the `.import` settings
     - Run `--headless --import` twice from `game/`. Confirm each of the three new `.png.import` files has
       `mipmaps/generate=false` and `compress/mode=0` (the six ship textures already do). If a value
       differs, correct the `.import` text and import again. Confirm the three PNGs and their `.import`
@@ -242,9 +242,9 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 1.3, 1.4, 1.7, 1.9_
     - _Design: .import handling_
 
-- [ ] 4. Signs in the level (Req 7, 9.1), three sequential edits
+- [x] 4. Signs in the level (Req 7, 9.1), three sequential edits
   - Leaves 4.1 and 4.2 edit `day1_level.tscn`, so they are sequential with the earlier level edits.
-  - [ ] 4.1 Add the sign resources
+  - [x] 4.1 Add the sign resources
     - Add three `Texture2D` `ext_resource` entries for `ship_sign_exit.png`, `ship_sign_crew.png` and
       `ship_sign_deck.png` (copy each `uid` from its `.png.import`). Add one `QuadMesh_sign` sub-resource
       with `size = Vector2(2.0114, 0.7543)` (that is `0.44 * 32 / 7` by `0.44 * 12 / 7`),
@@ -254,7 +254,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `use_vertex_color = false`). Raise `load_steps` by the number added.
     - _Requirements: 1.2, 4.7, 4.8, 7.7, 7.8, 7.9, 7.14_
     - _Design: Signs_
-  - [ ] 4.2 Add the seven sign nodes
+  - [x] 4.2 Add the seven sign nodes
     - Seven `MeshInstance3D` nodes, each `mesh = QuadMesh_sign`, identity rotation, no scale, translation
       `(x, 1.6, -1.175)` (on the z = -1.2 wall, 0.025 m in front of it), no script and no group:
       under `Dressing_Corridor_A`: `Sign_Exit_05` (x 5.0, exit material) and `Sign_Exit_12` (x 12.5, exit);
@@ -263,21 +263,21 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `Sign_Exit_77` (x 77.0, exit). No sign on the z = +1.2 wall.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.11, 9.1_
     - _Design: Signs, Draw-call budget_
-  - [ ] 4.3 Import twice and confirm the level still loads
+  - [x] 4.3 Import twice and confirm the level still loads
     - From `game/` run `--headless --import` twice, then run `test_day1_smoke.gd` and
       `test_stalker_door_smoke.gd` headless (log read with the file reader). Expect no error. Delete the
       logs and `game/reports/` with a separate command.
     - _Requirements: 2.9, 11.10_
     - _Design: Existing suite stays green_
 
-- [ ] 5. Checkpoint: the level is dressed and still loads
+- [~] 5. Checkpoint: the level is dressed and still loads
   - Run the whole suite headless (log read with the file reader). Ensure the **217 existing tests still
     pass** with 0 failures and 0 orphans, and that the level logs no shader or resource error. Confirm
     with `git diff` that `player.gd`, `flashlight.gd`, `stalker.gd`, `audio_manager.gd`, `exit_door.gd`
     and `game/addons/ps1_resurrect/` have no change. Delete the logs and `game/reports/` with a separate
     command. Report the total. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Smoke tests (Req 11), in sequential steps on three files
+- [x] 6. Smoke tests (Req 11), in sequential steps on three files
   - Files: `game/tests/test_ship_dressing_smoke.gd` (material, texture, shader, mood; steps 6.1 to 6.5),
     `game/tests/test_ship_dressing_layout_smoke.gd` (layout, budgets, signs; steps 6.6, 6.7, 6.9, 6.10)
     and `game/tests/test_ship_dressing_collision_smoke.gd` (step 6.8). Each file `extends
@@ -288,7 +288,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     Never call `reload_current_scene()`. Each step lints the file, checks for CR bytes and runs only its
     own file headless. If a file would pass 800 lines, move the next group to a new file that extends
     the same base.
-  - [ ] 6.1 Create `test_ship_dressing_smoke.gd`: material assignment and no shared mesh
+  - [x] 6.1 Create `test_ship_dressing_smoke.gd`: material assignment and no shared mesh
     - Design test groups 1 and 2. Load `day1_level.tscn`, walk `Seg_Corridor_A/B/C` and assert exactly
       24 meshes whose effective material (`material_override` if set, else surface 0) is the Ship_Material
       (shader path ends with `ps1_ship_surface.gdshader`); walk the six Room_Bodies and assert all 46
@@ -298,14 +298,14 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       that node names, parents, transforms and `BoxMesh` sizes are unchanged against a recorded table.
     - _Requirements: 2.4, 2.5, 2.6, 2.7, 2.8, 11.1, 11.11, 11.13, 11.15_
     - _Design: Testing Strategy (groups 1 and 2)_
-  - [ ] 6.2 Add texture loading, import settings and the sign colour count
+  - [x] 6.2 Add texture loading, import settings and the sign colour count
     - Design groups 3 and 4. Append to the same file: `load()` each of the six Ship_Textures and three
       Sign_Textures and assert width and height at most 256 (the signs exactly 32 x 12); read each
       `.import` text and assert `mipmaps/generate=false` and `compress/mode=0`; read the three sign
       images and assert at most 3 distinct RGB values each.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 11.2_
     - _Design: Testing Strategy (groups 3 and 4)_
-  - [ ] 6.3 Add the shader parameter and shader text tests
+  - [x] 6.3 Add the shader parameter and shader text tests
     - Design groups 5 and 6. Assert the ship material's shader path, `band_top == 1.0`, `uv_scale == 1.0`,
       the four textures, and that `wall_tint` and `floor_tint` equal the Grey_Materials tints. Read
       `ps1_ship_surface.gdshader` and `ps1_surface.gdshaderinc` as text and assert both contain the exact
@@ -314,7 +314,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       (3.6), and `fog_disabled` (3.7). Compare substrings only, with no reformatting.
     - _Requirements: 2.2, 2.3, 3.3, 3.4, 3.6, 3.7, 11.3, 11.6_
     - _Design: Testing Strategy (groups 5 and 6)_
-  - [ ] 6.4 Add the mood record and brightness tests
+  - [x] 6.4 Add the mood record and brightness tests
     - Design groups 7 and 8. Read the recorded values from the level at commit `17d42ba`
       (`git show 17d42ba:game/lost_souls/level/day1_level.tscn`) and copy them into constants: for each of
       the 11 Existing_Lights the position, colour, energy, range, attenuation and shadow setting; the
@@ -326,7 +326,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       mean and at most 0.02 above it).
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.9, 11.4, 11.5_
     - _Design: Testing Strategy (groups 7 and 8)_
-  - [ ] 6.5 Add the two property tests
+  - [x] 6.5 Add the two property tests
     - Design group 17. Append at the end: Property 1 (rib positions stay inside the corridor and on the
       2.5 m pitch, for segment starts 0, 27, 57 with lengths 15, 20, 25) and Property 2 (Letter_Height_Pixels
       is decreasing in distance, increasing in height, and for any distance in (0, 8] the pixel height of
@@ -336,7 +336,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       tests in `test_ship_dressing_math.gd` instead.
     - _Requirements: 5.2, 5.4, 5.9, 7.8, 11.14_
     - _Design: Correctness Properties (Property 1 and Property 2)_
-  - [ ] 6.6 Create `test_ship_dressing_layout_smoke.gd`: structure and visual-only rules
+  - [x] 6.6 Create `test_ship_dressing_layout_smoke.gd`: structure and visual-only rules
     - Design groups 9 and 10. Add the helper that parses each `MultiMesh` `buffer` from the `.tscn`
       text. Assert `ShipDressing` exists with exactly 3 `Dressing_Corridor_*` children, each with one
       `Ribs`, `Pipes`, `Thresholds` and `Lamps` `MultiMeshInstance3D`; instance counts 47 ribs, 6 pipes,
@@ -346,7 +346,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       most 0.6.
     - _Requirements: 4.7, 4.8, 5.1, 5.8, 6.7, 8.3, 11.9_
     - _Design: Testing Strategy (groups 9 and 10)_
-  - [ ] 6.7 Add the clearance and keep-out tests
+  - [x] 6.7 Add the clearance and keep-out tests
     - Design group 11. Compute the world AABB of **each instance** (a floor strip and a header strip are
       classified by their own y). Assert: wall-mounted instances at |z| of at least 0.95; ceiling-mounted
       at y of at least 2.65 (pipes 2.79, lamps 2.72, header strips 2.97); floor-mounted at y of at most
@@ -357,7 +357,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       within 1.0 m.
     - _Requirements: 5.7, 5.9, 5.10, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 8.4, 11.7_
     - _Design: Route clearance envelope, Door keep-out verification (group 11)_
-  - [ ] 6.8 Create `test_ship_dressing_collision_smoke.gd`: collision regression
+  - [x] 6.8 Create `test_ship_dressing_collision_smoke.gd`: collision regression
     - Design group 12. Read the 70 `CollisionShape3D` nodes under the nine `StaticBody3D` nodes from
       the level at commit `17d42ba` (`git show`) and record them as a compact constant (path, transform,
       shape type and size, for example 70 string rows). Assert the current level matches exactly, and that
@@ -365,7 +365,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `AtriumTrigger`, `ClueObject` and the audio emitters keep their transforms and properties.
     - _Requirements: 6.8, 6.9, 11.7, 11.15_
     - _Design: Testing Strategy (group 12)_
-  - [ ] 6.9 Add the budget and layout-specifics tests
+  - [x] 6.9 Add the budget and layout-specifics tests
     - Design groups 13 and 14. Draw calls: count `MeshInstance3D` and `MultiMeshInstance3D` under each
       `Dressing_Corridor_*` (6, 6, 7; at most 8 each and 24 in total; total 19) and assert one `Ribs`
       MultiMesh per segment. Light_Count of every dressing mesh (the AABB of all instances for a
@@ -380,14 +380,14 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       0.22 m) to the paired light. Assert the 7 light-reach counts of the design table only as "at most 6".
     - _Requirements: 5.2, 5.3, 5.5, 5.6, 5.11, 5.12, 7.1, 7.2, 7.3, 7.4, 7.5, 7.7, 7.11, 8.1, 8.2, 9.1, 9.2, 9.3, 9.4, 11.8, 11.9_
     - _Design: Draw-call budget, Light budget, Testing Strategy (groups 13 and 14)_
-  - [ ] 6.10 Add the sign mesh test
+  - [x] 6.10 Add the sign mesh test
     - Design group 15. Append to the layout file (or to a new file if it passes 800 lines): every sign
       mesh is a `QuadMesh` with `size` within 0.01 m of `Vector2(0.44 * 32 / 7, 0.44 * 12 / 7)`, at most
       2.1 x 0.8 m, `subdivide_width` at least 8 (set to 8), and the sign plane 0.01 to 0.05 m in front of
       the wall at a centre height between 1.4 and 1.8 m.
     - _Requirements: 7.7, 7.8, 7.14, 11.9_
     - _Design: Signs (subdivision), Testing Strategy (group 15)_
-  - [ ] 6.11 Run the new suites alone, then the whole suite
+  - [x] 6.11 Run the new suites alone, then the whole suite
     - Run each new test file alone, then the whole suite headless (logs read with the file reader).
       Report the new total (217 plus the new tests), 0 failures and 0 orphans. Confirm the existing
       light-budget test `test_light_budget_near_door` and the door tests still pass, and that no new test
@@ -395,7 +395,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - _Requirements: 11.10, 11.11, 11.12, 11.13, 11.14_
     - _Design: Testing Strategy_
 
-- [ ] 7. Checkpoint: the whole suite is green
+- [~] 7. Checkpoint: the whole suite is green
   - Ensure the whole suite passes (217 plus the new tests) with 0 failures and 0 orphans, the existing
     light-budget and door tests pass, every new `.gd` has its `.uid` file, and each new test file is
     under 1000 lines. Delete the logs and `game/reports/` with a separate command. Report the total.
@@ -408,14 +408,14 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     into **its own commit** so one `git revert` removes it (and its test file). The user's comparison at
     Corridor C x 60 and Corridor B x 30 (task 9) decides keep or revert. It is not part of the automated
     acceptance of any other requirement. Leaves are sequential.
-  - [ ] 8.1 Raise `subdivide_width` on the five long-wall `BoxMesh` resources
+  - [~] 8.1 Raise `subdivide_width` on the five long-wall `BoxMesh` resources
     - In `day1_level.tscn` set `subdivide_width` to 2 per metre, `ceil(size.x * 2)`: `BoxMesh_1`
       (15.4 m) 31, `BoxMesh_9` (20.4 m) 41, `BoxMesh_15` (13.4 m) 27, `BoxMesh_16` (25.4 m) 51 and
       `BoxMesh_corridor_c_wall_west` (10.4 m) 21. Change nothing else: sizes, `subdivide_height`,
       `subdivide_depth`, room meshes and collision stay unchanged. Check for CR bytes.
     - _Requirements: 10.1, 10.2, 10.3_
     - _Design: Seam fix (own task, own commit)_
-  - [ ] 8.2 Add `test_ship_dressing_seam_smoke.gd`
+  - [~] 8.2 Add `test_ship_dressing_seam_smoke.gd`
     - A new file (so reverting the seam commit removes the file with it) that extends
       `res://tests/stalker_smoke_base.gd`. Assert the five `subdivide_width` values 31, 41, 27, 51 and 21,
       that sizes and `subdivide_height` and `subdivide_depth` are unchanged, and that every Room_Mesh
@@ -423,14 +423,14 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `AudioManager` in `before_test` and `after_test`.
     - _Requirements: 10.1, 10.2, 11.16_
     - _Design: Testing Strategy (group 16)_
-  - [ ] 8.3 Import and run the suite
+  - [~] 8.3 Import and run the suite
     - Run `--headless --import` twice, run the new seam file alone and then the whole suite (logs read
       with the file reader). Report the new total and 0 failures. Delete the logs and `game/reports/`
       with a separate command. Leave the change uncommitted for the user to commit separately.
     - _Requirements: 10.3, 11.10_
     - _Design: Seam fix (own task, own commit)_
 
-- [ ] 9. Checkpoint: EYE-AND-EAR check (manual, user, human task)
+- [~] 9. Checkpoint: EYE-AND-EAR check (manual, user, human task)
   - **Look (editor or windowed run):** the corridors read as a ship interior and the mood (dimness, fog,
     colour) matches the approved preview; the lamps look like the light source and do not make the
     corridors brighter; the lamp cages look attached to their mount boxes; doors and thresholds look
@@ -447,7 +447,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
   - Ensure all checks pass, ask the user if questions arise.
 
 - [ ] 10. Document this spec's additions
-  - [ ] 10.1 Append the ship-dressing bullet to `docs/kiro-usage.md`
+  - [~] 10.1 Append the ship-dressing bullet to `docs/kiro-usage.md`
     - Append one bullet in the established style for the Kiro-written dressing (the level edits, ribs,
       pipes, thresholds and header strips, lamps, signs and the new tests) and the **generated sign
       textures** (three original PNGs made with a throwaway Python script, not committed). Keep the existing
@@ -456,19 +456,19 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       stalker, the door and the audio unchanged. Do not touch `docs/progress.md` in this task.
     - _Requirements: 12.1, 12.2_
     - _Design: Steering compliance notes_
-  - [ ] 10.2 Add one line to `game/lost_souls/textures/CREDITS.md`
+  - [~] 10.2 Add one line to `game/lost_souls/textures/CREDITS.md`
     - Keep the six ship texture rows. Add one line saying the three sign textures
       (`ship_sign_exit.png`, `ship_sign_crew.png`, `ship_sign_deck.png`) are original to the project,
       generated with Python from hand-drawn pixel glyphs, with no third-party font or image.
     - _Requirements: 1.6, 1.8_
     - _Design: Steering compliance notes_
-  - [ ] 10.3 Log the session in `docs/progress.md`
+  - [~] 10.3 Log the session in `docs/progress.md`
     - Add the session entry required by the working agreement: what was built, the test total, the seam
       decision status (pending or decided), and that the web build is NOT VERIFIED.
     - _Requirements: 12.3_
     - _Design: Steering compliance notes_
 
-- [ ] 11. Final checkpoint: everything wired and committed
+- [~] 11. Final checkpoint: everything wired and committed
   - Ensure the whole suite is green with the new total and 0 orphans. Ensure the three sign PNGs and
     their `.import` files, the new test files and their `.uid` files are tracked, and the Python
     generator is **not** in the repo. Ensure `git diff` of `game/addons/ps1_resurrect/`, `player.gd`,
