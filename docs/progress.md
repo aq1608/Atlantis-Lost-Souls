@@ -124,7 +124,7 @@
 - Stalker steps are fine at StalkerStepEmitter volume_db 12.0 (unit_size 6, max_distance 40). The groan was accepted on the second listen and stays at -10 dB. The audio is signed off by the user.
 - Recorded check (Godot Movie Maker, commit bb49ec3): the six steps are each about -30.8 dB(A) against -41.6 for the ambience, with a peak of -9.4 dBFS. All 116 tests pass.
 - Still not verified: the web build (no export preset or templates yet): 3D panning in the browser and audio starting after the first click.
-- Later: reset() sets Master back to the default, so the quirk-toggle menu's volume slider must re-apply the player's saved level after every restart.
+- Handled in spec 8 (quirk-toggle-menu): Day1Scene re-applies the saved volume after every reset(). Only a reload_current_scene() restart starts at the default volume.
 
 ## Session 2026-11-27
 
@@ -177,3 +177,22 @@
 ### Next
 - User does the eye check (task 9); then the final checkpoint (task 11).
 - Housekeeping (unchanged): open a PR; fill in the LICENSE copyright holder before the repo goes public.
+## Session 2026-11-29
+### Spec 8: quirk-toggle-menu (BUILT, eye-and-ear check still open)
+- Branch: feature/quirk-toggle-menu. It is local only and not pushed yet.
+- Tab opens a panel (Day1QuirkPanel) with six quirk rows (ON/OFF state and a one-line hardware cause each) and a master volume slider. Tab again closes it. A 5 s hint ("Tab: PS1 settings") shows at scene start.
+- Pause uses process_mode on the Player and the Stalker, not get_tree().paused.
+- Rows and keys 1-6 both go through Day1Scene.set_quirk.
+- The saved volume is re-applied after every AudioManager.reset(), which closes the audio-atmosphere known issue (reset() sets Master back to the default). Only a reload_current_scene() restart starts at the default volume.
+- No addon change (git diff main -- game/addons is empty). Tests added; suite is 310 tests, 0 failures, 0 errors, 0 orphans.
+### Guard fixes
+- Keys 1-6 stay live while the panel is open.
+- The panel cannot open during the ending, after a catch, or while the door is closing.
+- The chase countdown is frozen while the panel is open.
+- Tab calls set_input_as_handled, and the row buttons and the slider use FOCUS_NONE.
+### Not verified (do not treat as passed)
+- Eye check: the HUD layout at the 1152x648 canvas has not been looked at.
+- Web check of Tab and pointer lock goes to spec 9 (web-export-and-addon-release). Web build still unverified.
+### Next
+- User does the eye check; then the final checkpoint.
+- Housekeeping (unchanged): push the branch and open a PR; fill in the LICENSE copyright holder before the repo goes public.
