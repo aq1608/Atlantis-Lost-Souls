@@ -14,6 +14,8 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 - Corridor meshes: `Seg_Corridor_A` has 7, `Seg_Corridor_B` has 8 and `Seg_Corridor_C` has 9, which makes 24 `MeshInstance3D` nodes (floor, ceiling, long walls, and the closed end wall and doorway pillars). The rooms (`Room_Atrium`, `Room_Crew`, `ExitChamber`, `SideRoom_Cabin`, `SideRoom_Galley`, `SideRoom_Hold`) have 46 meshes. The level has 70 `CollisionShape3D` nodes under 9 `StaticBody3D` nodes.
 - One mesh resource is shared between a corridor and a room: `BoxMesh_11` (10.4 m wall) is used by `Seg_Corridor_C/Wall_z00Mesh` and by `Room_Crew/Wall_z00Mesh`. Setting a material on that resource would change the Crew Room, which must stay grey. Requirement 2.6 covers this.
 - The side-room opening of `SideRoom_Hold` leaves a gap in the z = -1.3 wall of Corridor C between x = 67.2 and x = 68.8, so a rib at x = 68.25 on that side would hang in the air.
+- Found while reading the level for the design: `SideRoom_Hold/Wall_z10Mesh` (x 63.8 to 67.2) and `Wall_z11Mesh` (x 68.8 to 72.2) are 0.2 m thick and stand at z -1.2 to -1.0, directly in front of the Corridor C wall. In those two x ranges the visible face of the z = -1.2 side is a grey room mesh at z = -1.0, not the corridor wall. This spec leaves them as they are (the rooms stay grey and collision stays unchanged). They are called the Hold_Liner in this document.
+- The camera: `Camera3D` in `player.tscn` has no `fov` override, so it uses the Godot default of 75 degrees (vertical). The internal render size is 320 x 240 (`PS1Viewport`). One metre at 8 m distance is therefore about 19.5 internal pixels.
 - Lights: 11 `OmniLight3D` nodes (10 under `Lights` and `DoorLamp`). Corridor lights are at x = 7.5, 32, 42, 63 and 77, y = 2.5, z = 0, range 9, energy 0.9, attenuation 1.5. The ambient light is (0.32, 0.37, 0.45) at energy 0.2.
 - Fog: `fog_near` 2.0 m and `fog_far` 15.0 m. A surface 8 m away is about 46 % fogged and a surface 15 m or more away is fully fogged, so a sign 15 m away cannot be seen.
 - The player capsule has radius 0.4 and height 1.8, and the eye is at 1.6. A wall stops the capsule centre at |z| = 0.8. The stalker has no collision, and its chase target is clamped to |z| of at most 0.9 in corridors. The stalker is about 2.4 m tall (legs 1.1 + torso 0.9 + head 0.4, from `stalker.tscn`).
@@ -27,7 +29,7 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 
 **Builds on (consumed unchanged):** `ps1-renderer-core`, `ps1-post-process`, `sunken-ship-day-1`, `stalker-enemy` and `audio-atmosphere`. This spec is game-side only. It edits `day1_level.tscn`, adds a few textures and tests, and updates `docs/kiro-usage.md`. It does not edit `player.gd`, `flashlight.gd`, `stalker.gd`, `audio_manager.gd` or anything under `game/addons/ps1_resurrect/`, and it adds no autoload.
 
-**Done when:** all 24 corridor meshes share one ship material and all 46 room meshes keep their grey materials. The corridors show ribs, pipes, thresholds, signs with exit arrows pointing east, and lamp fittings. The light, ambient and tint values equal the recorded ones. No dressing node has collision or crosses the route envelope. The draw-call and light budgets hold. The whole test suite (217 tests at the start of this spec) still passes together with the new smoke tests. The user's eye check confirms the look and the mood. The web build stays NOT VERIFIED.
+**Done when:** all 24 corridor meshes share one ship material and all 46 room meshes keep their grey materials. The corridors show ribs, pipes, thresholds, signs with exit arrows pointing east, and lamp fittings. The light, ambient and tint values equal the recorded ones. No dressing node has collision or crosses the route envelope. The draw-call and light budgets hold. The whole test suite (217 tests at the start of this spec) still passes together with the new smoke tests. The user's eye check confirms the look and the mood. The optional Seam_Fix is kept only if the user's before-and-after screenshots approve it. The web build stays NOT VERIFIED.
 
 ## Glossary
 
@@ -41,7 +43,11 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 - **Ship_Shader**: `game/lost_souls/level/ps1_ship_surface.gdshader`, the game-side shader with world-space UVs, a two-tone wall, a deck and a ceiling.
 - **Ship_Material**: The single `ShaderMaterial` sub-resource `ShaderMaterial_ship` in the Level that uses the Ship_Shader.
 - **Ship_Textures**: The six 64 x 64 PNGs in `game/lost_souls/textures/`: `ship_wall_upper.png`, `ship_wall_lower_navy.png`, `ship_deck_tread.png`, `ship_ceiling.png`, `ship_pipe.png` and `ship_rust_trim.png`.
-- **Sign_Textures**: The new original PNGs for the stencilled signs, generated with Python in the same way as `hazard_stripe.png`.
+- **Sign_Textures**: The three new original PNGs for the stencilled signs, each 32 x 12 pixels: `ship_sign_exit.png`, `ship_sign_crew.png` and `ship_sign_deck.png`. They are generated with Python (Pillow and numpy) from glyphs drawn as pixel rows, in the same way as `hazard_stripe.png`.
+- **Hold_Liner**: The two `SideRoom_Hold` wall meshes `Wall_z10Mesh` (x 63.8 to 67.2) and `Wall_z11Mesh` (x 68.8 to 72.2), whose faces stand at z = -1.0 inside Corridor C.
+- **Long_Wall_Meshes**: The seven long wall `MeshInstance3D` nodes of the Corridor_Segments (`Wall_z00Mesh` and `Wall_z10Mesh` in A and B; `Wall_z00Mesh`, `Wall_z01Mesh` and `Wall_z10Mesh` in C). They use five `BoxMesh` resources after the split of Requirement 2.6.
+- **Seam_Fix**: The change of Requirement 10: a higher `subdivide_width` on the five Long_Wall_Meshes `BoxMesh` resources.
+- **Letter_Height_Pixels**: The number of internal pixels (240 px tall viewport, 75 degree vertical field of view) that a letter of a given height in metres covers at a given distance: `height_m * (120 / tan(37.5 degrees)) / distance_m`, where 120 / tan(37.5 degrees) is about 156.4.
 - **Mean_Linear_Albedo**: For a texture, the mean over all pixels of the average of the linear red, green and blue values (sRGB converted to linear).
 - **Documented_Mean**: The linear mean written in `game/lost_souls/textures/CREDITS.md`: 0.33 for the Grey_Box_Texture and `ship_wall_upper.png`, 0.22 for `ship_wall_lower_navy.png`, 0.30 for `ship_deck_tread.png` and 0.26 for `ship_ceiling.png`. The CREDITS file gives no mean for `ship_pipe.png` and `ship_rust_trim.png`.
 - **Interior**: The inside of a corridor: |z| at most 1.2, y from 0 to 3.0.
@@ -73,13 +79,14 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 #### Acceptance Criteria
 
 1. THE Ship_Textures SHALL be six PNG files of 64 x 64 pixels in `game/lost_souls/textures/`, as committed on this branch.
-2. THE Sign_Textures SHALL be new PNG files in `game/lost_souls/textures/`, each at most 64 x 64 pixels.
+2. THE Sign_Textures SHALL be three new PNG files in `game/lost_souls/textures/`, each 32 x 12 pixels and in any case at most 256 x 256 pixels.
 3. WHEN `load()` is called with the path of any Ship_Texture or Sign_Texture, THE Level SHALL receive a `Texture2D` whose width and height are each at most 256.
 4. THE `.import` file of every Ship_Texture and Sign_Texture SHALL set `mipmaps/generate=false` and `compress/mode=0`, so that each texture stays blocky and lossless.
 5. THE Sign_Textures SHALL contain at most 3 distinct colours each, with no gradients and no anti-aliased edges.
-6. THE Sign_Textures SHALL be original project art generated with Python, in the same way as `hazard_stripe.png`, and not copied from a third party.
+6. THE Sign_Textures SHALL be original project art generated with Python from hand-drawn pixel-row glyphs, in the same way as `hazard_stripe.png`, with no third-party font file and no third-party image.
 7. WHEN a PNG is added, THE project SHALL commit the `.import` file that `godot --headless --import` creates, with the import run twice so that the files and `.uid` data settle.
 8. THE file `game/lost_souls/textures/CREDITS.md` SHALL keep the six Ship_Texture rows and SHALL state that the Sign_Textures are original to the project and generated with Python.
+9. THE project SHALL commit the three Sign_Textures and their `.import` files and SHALL NOT commit the Python generator script.
 
 ### Requirement 2: One ship material on the 24 corridor meshes
 
@@ -92,9 +99,10 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 3. THE Ship_Material SHALL set `band_top` to 1.0 and `uv_scale` to 1.0 (one texture repeat per metre), and SHALL set `wall_tint` to (0.6, 0.6, 0.6, 1.0) and `floor_tint` to (0.5, 0.5, 0.55, 1.0), equal to the Grey_Materials tints.
 4. THE effective material of each of the 24 Corridor_Meshes SHALL be the Ship_Material, where the effective material is the `material_override` if set and otherwise the material of surface 0.
 5. THE effective material of each of the 46 Room_Meshes SHALL remain `ShaderMaterial_wall` or `ShaderMaterial_floor`, with unchanged parameters and the addon shader `ps1_surface.gdshader`.
-6. IF a `BoxMesh` resource is used by both a Corridor_Mesh and a Room_Mesh, THEN THE Level SHALL give the Corridor_Mesh its own resource, so that `Room_Crew/Wall_z00Mesh` keeps its mesh, its size and its grey material.
-7. THE Corridor_Meshes and Room_Meshes SHALL keep their node names, parent nodes, transforms and `BoxMesh` sizes, except for the subdivision change allowed by Requirement 10.
-8. THE Ship_Shader SHALL load as a spatial shader from `res://lost_souls/level/ps1_ship_surface.gdshader`, and the Level SHALL load with zero shader or resource errors in the test output.
+6. IF a `BoxMesh` resource is used by both a Corridor_Mesh and a Room_Mesh, THEN THE Level SHALL give the Corridor_Mesh its own new `BoxMesh` resource (with the same size and subdivisions, and not a `material_override`), so that `Room_Crew/Wall_z00Mesh` keeps `BoxMesh_11`, its size and its grey material.
+7. THE Level SHALL contain no `BoxMesh` resource that is used by both a Corridor_Mesh and a Room_Mesh.
+8. THE Corridor_Meshes and Room_Meshes SHALL keep their node names, parent nodes, transforms and `BoxMesh` sizes, except for the subdivision change allowed by Requirement 10.
+9. THE Ship_Shader SHALL load as a spatial shader from `res://lost_souls/level/ps1_ship_surface.gdshader`, and the Level SHALL load with zero shader or resource errors in the test output.
 
 ### Requirement 3: PS1 behaviour of the ship shader
 
@@ -121,7 +129,7 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 3. THE `Environment_route` resource SHALL keep its background colour, ambient colour, ambient energy and ambient light source equal to the Mood_Record.
 4. THE Ship_Material tints SHALL equal the Grey_Materials tints (0.6 and (0.5, 0.5, 0.55)), and the Grey_Materials parameters SHALL equal the Mood_Record.
 5. THE Mean_Linear_Albedo of each Ship_Texture that has a Documented_Mean SHALL be within 0.1 of that Documented_Mean.
-6. THE area-weighted Mean_Linear_Albedo of the Ship_Material surfaces SHALL be within 0.1 of the Grey_Box_Texture's measured Mean_Linear_Albedo, and SHALL be at most 0.02 above it, where the wall surface is the lower band (1.0 m of the 3.0 m height) plus the upper plate (2.0 m), the floor is `ship_deck_tread.png` and the ceiling is `ship_ceiling.png`.
+6. THE area-weighted Mean_Linear_Albedo of the Ship_Material surfaces SHALL be within 0.1 of the Grey_Box_Texture's measured Mean_Linear_Albedo, and SHALL be at most 0.02 above it, where, per metre of corridor length, the floor (2.4 m of `ship_deck_tread.png`), the ceiling (2.4 m of `ship_ceiling.png`) and the two walls (6.0 m in total, one third `ship_wall_lower_navy.png` for the lower band of 1.0 m and two thirds `ship_wall_upper.png` for the upper plate of 2.0 m) are weighted by those lengths.
 7. THE Dressing_Nodes SHALL have no emission, so that the materials of ribs, pipes, thresholds, signs and lamps contribute no light and no glow.
 8. THE albedo tint of every Dressing_Node material SHALL have each colour channel at most 0.6.
 9. THE PS1 fog distances and global fog colour in `project.godot` SHALL keep their present values (Fog_Near 2.0 m and Fog_Far 15.0 m).
@@ -133,13 +141,16 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 #### Acceptance Criteria
 
 1. THE Level SHALL contain the Dressing_Root, and every new visual SHALL be a descendant of the Dressing_Root.
-2. THE Ribs SHALL stand at the Rib_Positions on both long walls of each Corridor_Segment, textured with `ship_rust_trim.png`.
+2. THE Ribs SHALL stand at the Rib_Positions on both long walls of each Corridor_Segment, textured with `ship_rust_trim.png`, each 0.20 m wide along x and protruding 0.08 m from the wall face.
 3. WHERE the long wall mesh at a Rib_Position does not cover that x value, THE Level SHALL place no Rib there (the z = -1.3 wall of Corridor C has such a gap from x = 67.2 to x = 68.8, which removes the Rib at x = 68.25 on that side).
 4. THE x distance between two neighbouring Ribs on the same wall SHALL be a multiple of the Rib_Pitch (2.5 m).
-5. THE Pipe_Runs SHALL be textured with `ship_pipe.png` and SHALL cover at least half of the length of each Corridor_Segment along a ceiling edge.
+5. THE Pipe_Runs SHALL be textured with `ship_pipe.png`, SHALL run along the ceiling edge of both long walls of each Corridor_Segment with a diameter of 0.12 m, and SHALL cover at least half of the length of each Corridor_Segment on each wall.
 6. THE Level SHALL contain one Threshold at each of the five doorways (x = 15, 27, 47, 57 and 82), each at most 0.03 m high.
 7. THE Threshold at x = 82 SHALL lie west of the Door_Keep_Out and within 1.0 m of it.
 8. WHEN a Threshold, Rib or Pipe_Run is added, THE Level SHALL create it without any `.gd` script on the node.
+9. THE Rib_Positions on a wall SHALL keep the whole Rib width (x plus or minus 0.10 m) inside the x range of one long wall mesh of that wall, and SHALL keep it at least 0.40 m west of the Door_Keep_Out.
+10. THE Pipe_Runs SHALL end at least 0.40 m west of the Door_Keep_Out and at least 0.20 m from each doorway pillar.
+11. THE Threshold at each doorway SHALL span the doorway opening (2.0 m along z) and be 0.40 m long along x.
 
 ### Requirement 6: The route stays clear and the dressing has no collision
 
@@ -167,12 +178,16 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 1. THE Level SHALL contain at least one Exit_Arrow in each Corridor_Segment, with at most 3 Signs per Corridor_Segment.
 2. THE arrow of each Exit_Arrow SHALL point toward +X in world space, which means the world direction of the arrow in the texture has a positive x component.
 3. THE Exit_Arrow nearest to the exit door SHALL have its centre at x between 74 and 80, west of the Door_Keep_Out.
-4. THE Signs SHALL be flat quads or thin boxes mounted on a long wall with the sign plane between 0.01 m and 0.05 m inside the wall face, centred at a height between 1.4 m and 1.8 m, with each side at most 1.0 m.
-5. THE Signs SHALL use only the Sign_Textures, rendered with nearest filtering and an albedo tint that satisfies Requirement 4.8.
-6. THE Sign_Textures SHALL read as stencilled paint, in yellow or off-white on a plate colour, with flat colours only.
-7. THE Signs SHALL be placed only where the wall mesh covers them, and not in the side-room gap of Corridor C.
-8. WHEN a Sign is at a distance of Fog_Far (15 m) or more from the viewer, THE fog SHALL hide the Sign completely, and this spec SHALL record that a Sign is readable up to about 8 m (46 % fogged) and faint from 10 m to 12 m.
-
+4. THE Level SHALL contain a Sign that reads `CREW` on the long wall of Corridor B within 3.0 m of the doorway at x = 47 and a Sign that reads `CREW` on the long wall of Corridor C within 3.0 m of the doorway at x = 57.
+5. THE Level SHALL contain a Sign that reads `DECK C` in at least one Corridor_Segment.
+6. THE Signs SHALL carry no ship name.
+7. THE Signs SHALL be flat quads, each one mesh, mounted on the z = -1.2 long wall, with the sign plane between 0.01 m and 0.05 m in front of the wall face, centred at a height between 1.4 m and 1.8 m, at most 2.1 m wide and at most 0.8 m tall.
+8. THE letters of each Sign SHALL be at least 0.40 m tall, so that Letter_Height_Pixels is at least 8 at a distance of 8 m.
+9. THE Signs SHALL use only the Sign_Textures, rendered with nearest filtering and an albedo tint of at most 0.6 per channel, and the Mean_Linear_Albedo of each Sign_Texture SHALL be at most 0.2.
+10. THE Sign_Textures SHALL read as stencilled paint, in yellow or off-white on a plate colour, with flat colours only.
+11. THE Signs SHALL stand only where a corridor wall mesh covers them, at least 0.10 m clear of every Rib, and SHALL stand outside the side-room gap (x 67.2 to 68.8) and outside the Hold_Liner (x 63.8 to 72.2) on the z = -1.2 wall of Corridor C.
+12. WHEN a Sign is at a distance of Fog_Far (15 m) or more from the viewer, THE fog SHALL hide the Sign completely, and this spec SHALL record that a Sign is about 46 % fogged at 8 m and about 77 % fogged at 12 m.
+13. THE design SHALL record the readable range of the Signs, including the foreshortening of a Sign that is mounted on a wall parallel to the walking direction.
 ### Requirement 8: Caged bulkhead lamps that do not brighten the mood
 
 **User Story:** As a player, I want the existing corridor light to look like it comes from lamp fittings, so that the light has a visible source without making the corridors brighter.
@@ -197,15 +212,18 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 4. THE Light_Count of every existing `MeshInstance3D` within 10 m of x = 82 SHALL stay at most 6, as in the stalker door test.
 5. THE Level SHALL use no thread and no feature that needs a special server header.
 
-### Requirement 10: Wall seam reduction (optional)
+### Requirement 10: Wall seam reduction (optional, gated by the user)
 
-**User Story:** As the designer, I want to reduce the diagonal lighting seam on long walls if it bothers me, so that the walls look cleaner without changing the PS1 vertex-lighting look.
+**User Story:** As the designer, I want to reduce the diagonal lighting seam on long walls only if the look still matches the approved preview, so that the walls look cleaner without changing the PS1 vertex-lighting mood.
 
 #### Acceptance Criteria
 
-1. WHERE the user asks to reduce the Seam, THE Level SHALL set `subdivide_width` of each long corridor wall `BoxMesh` to at least `ceil(size.x * K)`, where K is chosen in design (proposal: 2 per metre, so 31 for the 15.4 m wall of A).
-2. WHERE the Seam is reduced, THE `BoxMesh` sizes and the collision shapes SHALL stay unchanged.
-3. THE Seam reduction SHALL not block any other requirement, and its effect SHALL be judged by the user's eye check.
+1. WHERE the Seam_Fix is kept, THE Level SHALL set `subdivide_width` of each of the five Long_Wall_Meshes `BoxMesh` resources to `ceil(size.x * 2)`, which is 31 for the 15.4 m wall of A, 41 for the 20.4 m wall of B, 27 for the 13.4 m wall of C, 51 for the 25.4 m wall of C and 21 for the new 10.4 m wall of C.
+2. WHERE the Seam_Fix is kept, THE `BoxMesh` sizes, the `subdivide_height` and `subdivide_depth` values, the room meshes and the collision shapes SHALL stay unchanged.
+3. THE Seam_Fix SHALL be applied in its own task and its own commit, so that reverting that commit removes only the five `subdivide_width` values.
+4. WHEN the Seam_Fix is applied, THE user SHALL compare screenshots from before and after the change, taken at the same eye height (1.6 m) and look direction, in Corridor C at x = 60 and in Corridor B at x = 30.
+5. IF the user judges that the mood no longer matches the approved preview, THEN the Seam_Fix commit SHALL be reverted.
+6. THE Seam_Fix SHALL NOT be part of the automated acceptance of any other requirement, and its screenshot comparison SHALL be a manual check.
 
 ### Requirement 11: Smoke tests and regression
 
@@ -225,6 +243,10 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 10. WHEN the whole test suite runs, THE existing stalker, door and scene tests SHALL pass, and the total SHALL be at least the 217 tests at the start of this spec.
 11. THE new tests SHALL never call `reload_current_scene()`, SHALL reset `GameState` and `AudioManager` in `before_test` and `after_test`, SHALL not pass a freed node to a typed parameter, and SHALL use explicit local types.
 12. THE new GDScript SHALL use static typing and functions under 40 lines.
+13. THE new smoke suite SHALL extend `res://tests/stalker_smoke_base.gd` to reuse its helpers, even where a helper name refers to the stalker.
+14. THE new tests SHALL run each property test with at least 500 iterations and the fixed fuzzer seed 42.
+15. THE new smoke tests SHALL assert the 70 `CollisionShape3D` nodes of Requirement 6.8 by path, transform and shape size, and the sign set of Requirement 7, and SHALL assert that no `BoxMesh` resource is shared between a Corridor_Mesh and a Room_Mesh (Requirement 2.7).
+16. WHERE the Seam_Fix is kept, THE new smoke tests SHALL assert that the five Long_Wall_Meshes `BoxMesh` resources have the `subdivide_width` values of Requirement 10.1 and that every Room_Mesh keeps its original `subdivide_width`.
 
 ### Requirement 12: Disclosure and boundaries
 
@@ -249,17 +271,20 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 - New audio, any enemy change, and any edit to the exit door, the spawn markers or the emitters.
 - Any change to the addon or to `ps1_math.gd`, and any new PS1 quirk.
 - The web export itself, and the web frame rate and appearance (NOT VERIFIED).
-- Blender models and `.glb` files, readable long text on signs, animation, and decals on the floor.
+- Blender models and `.glb` files, readable long text on signs, a ship name on any sign, animation, and decals on the floor.
+- Signs that hang across the corridor or face along the walking direction (a later option if the wall-mounted Signs prove too hard to read from far away).
+- Any edit to the Hold_Liner (the grey `SideRoom_Hold` wall meshes that stand inside Corridor C), and any dressing on the rooms or side rooms.
+- Committing the Python generator script of the Sign_Textures, and any automated test of the seam screenshots (the Seam_Fix comparison is a manual user check, because headless gdUnit4 has no renderer).
 - Combat, inventory, save slots, Days 2 to 7, the outside seabed map and more creatures (roadmap only).
 
 ## Requirements-to-Verification Map
 
 | Requirements | What is checked | How it is verified |
 | --- | --- | --- |
-| 1.1, 1.3, 1.4, 1.5, 1.7 | Texture sizes, loading, import settings, colour count, `.import` files present | Headless smoke test (load, read pixels, read `.import` text) |
-| 1.2, 1.6, 1.8 | Sign texture origin and credits | Review of `CREDITS.md` and the generator note |
-| 2.1 to 2.7 | One Ship_Material, parameters, 24 corridor meshes, 46 room meshes grey, shared mesh split, names and sizes | Headless smoke test over the scene tree |
-| 2.8 | Shader loads and compiles | Smoke test (clean load) and a run with no shader errors; the browser is NOT VERIFIED |
+| 1.1 to 1.5, 1.7 | Texture sizes, loading, import settings, colour count, `.import` files present | Headless smoke test (load, read pixels, read `.import` text) |
+| 1.6, 1.8, 1.9 | Sign texture origin, credits, generator not committed | Review of `CREDITS.md` and `git status`; the colour count is also checked by the smoke test |
+| 2.1 to 2.8 | One Ship_Material, parameters, 24 corridor meshes, 46 room meshes grey, shared mesh split, no shared BoxMesh, names and sizes | Headless smoke test over the scene tree |
+| 2.9 | Shader loads and compiles | Smoke test (clean load) and a run with no shader errors; the browser is NOT VERIFIED |
 | 3.1, 3.2 | Addon and `ps1_math.gd` unchanged, no new formula | Review of `git diff` for those paths |
 | 3.3, 3.4, 3.6, 3.7 | Same expressions, same globals, nearest filtering, vertex lighting, `fog_disabled` | Smoke test that reads both shader files from `res://` and compares strings |
 | 3.5 | Six quirk keys still work in the corridors | The user's eye check with the quirk keys; shared globals checked by 3.4 |
@@ -267,17 +292,18 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 | 4.5, 4.6 | Texture brightness near the documented means and near the grey box | Pure computation over the PNG pixels in a smoke test |
 | 4.7, 4.8 | No emission, tints at most 0.6 | Smoke test over Dressing_Node materials |
 | 4 (look) | The mood feels the same | The user's eye check |
-| 5.1 to 5.8 | Dressing root, rib positions and gaps, pipe coverage, thresholds, no scripts | Smoke test; the pure rib-position rule can be a computed check |
+| 5.1 to 5.11 | Dressing root, rib positions, size and gaps, pipe coverage and ends, thresholds, no scripts | Smoke test; the pure rib-position rule is also a property test (500 iterations, seed 42) |
 | 6.1 to 6.7 | Protrusion limits, route envelope, keep-out, no collision | Smoke test with world AABBs |
 | 6.8, 6.9 | Collision set and earlier-spec nodes unchanged | Smoke test against a recorded expectation, plus the existing stalker and door tests |
 | 6.10 | Stalker clipping through ribs at the clamp edge | Accepted limit; the user's eye check |
-| 7.1 to 7.5, 7.7 | Sign counts, arrow direction, placement, mount offset, size, tint | Smoke test |
-| 7.6, 7.8 | Stencilled look, readability in the fog | Computed fog fraction (`PS1Math.fog_factor`) plus the user's eye check |
+| 7.1 to 7.9, 7.11 | Sign set, `CREW` and `DECK C`, arrow direction, placement, mount offset, size, letter height, tint, mean brightness | Smoke test; the letter height rule is also a property test (500 iterations, seed 42) |
+| 7.10, 7.12, 7.13 | Stencilled look, readability in the fog, readable range | Computed fog fraction (`PS1Math.fog_factor`) plus the user's eye check |
 | 8.1 to 8.5 | Lamp count, distance to lights, no light node, no emission, lights unchanged | Smoke test |
 | 8 (look) | The light reads as coming from the lamps | The user's eye check |
 | 9.1 to 9.4 | Draw-call and light budgets (the Compatibility renderer lights a mesh with about 8 lights at most) | Smoke test with the Light_Count helper |
 | 9.5 | Single-threaded export rule | Review; the web build is NOT VERIFIED |
-| 10 | Seam subdivision (optional) | Mesh property check if taken; the seam effect by the user's eye |
+| 10.1, 10.2, 11.16 | Seam subdivision values, sizes unchanged, rooms unchanged (only if the Seam_Fix is kept) | Mesh property check in the smoke test |
+| 10.3 to 10.6 | Own task and commit, before-and-after screenshots, revert rule | Review of the commit list; the user's manual screenshot comparison (not part of the automated acceptance) |
 | 11 | Test rules and the full suite | The gdUnit4 run (217 tests plus new ones) |
 | 12 | Disclosure, untouched files, autoloads, branch | Review of `docs/` and `git diff`; the pull request |
 | Web build | 60 fps, web look, browser shader compile | NOT VERIFIED by this spec |
@@ -291,27 +317,25 @@ The `ship-dressing` feature gives the three long corridors of Day 1 in *Atlantis
 3. **Later dark-ship spec (User):** out of scope here.
 4. **Shader is game-side (User):** the addon and `ps1_math.gd` stay unchanged, because the Ship_Shader reuses the addon expressions. See Requirement 3.
 5. **Textures are brightness-matched (User):** the tints equal the grey-box tints and the textures carry the match, so no tint is raised.
-6. **Sign textures are original art (User):** generated with Python, at most 64 x 64, two or three flat colours, nearest filtering, at most 256 x 256 as the hard limit.
+6. **Sign textures are original art (User):** generated with Python (Pillow and numpy, run in isolated mode), from hand-drawn pixel-row glyphs and no font file, two or three flat colours, nearest filtering, at most 256 x 256 as the hard limit. The design uses 32 x 12. The generator is not committed (Requirement 1.9).
 7. **Exit arrows point east (User):** toward the door at x = 82.
 8. **Lamps are visual only (User):** no new light, no emission.
 9. **Clearance numbers (Design):** the Route_Envelope is |z| < 0.95 and y 0.03 to 2.65. That gives wall dressing at most 0.25 m deep (capsule stops at |z| 0.8 and the stalker target at |z| 0.9), ceiling dressing at most 0.35 m deep (stalker about 2.4 m, capsule 1.8 m) and floor dressing at most 0.03 m high.
 10. **Rib grid (Design):** the first Rib is 1.25 m from the segment start, so Ribs keep at least 1.25 m from the doorway pillars and at least 0.4 m from the door frame (last Rib at x = 80.75).
-11. **Gap in the wall (Design):** no Rib or Sign where the wall mesh has a gap (x 67.2 to 68.8 on the z = -1.3 side of Corridor C).
+11. **Gap in the wall (Design):** no Rib or Sign where the wall mesh has a gap (x 67.2 to 68.8 on the z = -1.3 side of Corridor C). The Ribs at x 65.75 and 70.75 on that side stand behind the Hold_Liner and are not visible; they are kept (the user accepted skipping only the gap).
 12. **Budgets (Design):** at most 8 Draw_Calls per segment and 24 in total, and at most 6 lights per mesh. A hand count of the current scene gives at most 5 for a mesh as long as a whole segment (Corridor C: `Omni_Crew`, `Omni_CorridorC1`, `Omni_CorridorC2`, `Omni_Exit` and `DoorLamp`), so a segment-wide `MultiMeshInstance3D` still fits.
 13. **Brightness check (Design):** the area-weighted means are about 0.29 for walls (1.0 m of 0.22 and 2.0 m of 0.33), 0.30 for the deck and 0.26 for the ceiling, all slightly darker than the grey box (0.33). The check allows 0.1 below and 0.02 above.
-14. **Seam (Design):** optional, never a blocker. The corridor walls already use about one subdivision per metre, so the seam is present in the grey version too.
+14. **Seam (User and Design):** optional and gated, never a blocker. The corridor walls already use about one subdivision per metre, so the seam is present in the grey version too. See decision 22.
 15. **Existing tests (Design):** the stalker door tests read only the door's own meshes and the shared light-budget helper, so they stay valid when the corridor meshes change their material.
-
-## Open decisions for design
-
-1. **Rib shape and depth:** a flat post with a depth of 0.1 to 0.25 m, or a post plus a ceiling arch (at most 0.25 m deep, y of at least 2.75); the rib width (at most 0.3 m); rib count on both sides or alternating.
-2. **MultiMesh or not:** the proposal is one `MultiMeshInstance3D` per segment for the ribs; the alternative is plain meshes if the draw-call count stays at most 8 per segment.
-3. **Pipe and cable runs:** the number of runs per segment, which ceiling edge, pipe radius, and whether the cable is a second thinner run or one shared mesh (each extra material adds a Draw_Call).
-4. **Signs:** the number and the positions (at most 3 per segment, at least one Exit_Arrow in each), the text (for example `EXIT`, a deck number, `CREW`), the texture sizes (at most 64 x 64), the two or three colours, and which wall carries each arrow so that the arrow points to +X (on the z = -1.2 wall viewed from inside, a right-pointing texture arrow points to +X for a player walking east).
-5. **Lamp mesh design:** shape (box or cylinder plus cage bars), size, how far it hangs below the ceiling (at most 0.35 m), and whether the cage is one mesh with one material.
-6. **Seam subdivision value K:** 2 per metre is the proposal.
-7. **Draw-call budget number:** 8 per segment and 24 in total are proposed; design can lower them.
-8. **Sign generator:** the Python script is not committed (like the hazard stripe), or is committed under a path that `structure.md` allows; Pillow is not installed in the default `python` of this workspace, so the script may use the standard library to write the PNG.
-9. **Threshold shape:** one strip across the doorway, or two half-strips beside the pillars, and the exact x range of the strip at the exit door.
-10. **Test helpers:** whether the new smoke suite extends `stalker_smoke_base.gd` to reuse `_walk`, `_world_aabb` and `_distance_to_aabb`, or copies them.
-11. **Corridor mesh split:** a new `BoxMesh` resource for `Seg_Corridor_C/Wall_z00Mesh` (proposed) or a `material_override` on the corridor mesh nodes.
+16. **Ribs on both walls (User):** every 2.5 m at x = segment start + 1.25 + 2.5k, skipping the gap at x 68.25 on the z = -1.3 wall of Corridor C. Rib shape: a flat post 0.20 m wide, 3.0 m tall and 0.08 m deep (the user's rib depth decision), one `MultiMeshInstance3D` per segment (Requirement 5.2, 5.9 and 9.2). This resolves the open decisions "Rib shape and depth" and "MultiMesh or not".
+17. **Pipe runs and thresholds (User and Design):** one run of 0.12 m diameter on each ceiling edge (y 2.85, |z| 1.06), thresholds 0.40 m by 0.03 m by 2.0 m at the five doorways (Requirement 5.5, 5.6 and 5.11). This resolves "Pipe and cable runs" and "Threshold shape".
+18. **Draw-call budget (User):** at most 8 per segment and 24 in total (Requirement 9.1). This resolves "Draw-call budget number".
+19. **Signs (User):** stencilled `EXIT` with east-pointing arrows along the route, `CREW` at the two Crew Room doorways and a short `DECK C` label, no ship name yet, each Sign a single quad, all on the z = -1.2 wall so that a texture arrow pointing right points to +X (Requirement 7). The exact set and numbers are pinned in the design. This resolves "Signs". Because the wall-mounted Signs are seen at a grazing angle from far away, the design records their readable range (Requirement 7.13).
+20. **Lamps (User and Design):** a caged bulkhead lamp is one `MultiMeshInstance3D` per segment of scaled boxes (housing, bottom plate and four cage posts), dark, no emission, hung on the ceiling at y 2.65 to 3.0 right above each of the five corridor omni lights (Requirement 8). This resolves "Lamp mesh design".
+21. **Sign generator and imports (User):** the generator script is not committed, only the PNGs and their `.import` files (Requirement 1.9). This resolves "Sign generator".
+22. **Seam fix (User):** applied as an optional gated change, `subdivide_width` of 2 per metre on the five Long_Wall_Meshes `BoxMesh` resources only, in its own task and commit, kept only if the user's before-and-after screenshots show the same mood as the approved preview (Requirement 10). This resolves "Seam subdivision value K".
+23. **Test helpers (User):** the new suite extends `res://tests/stalker_smoke_base.gd` and reuses its helpers (Requirement 11.13). The base class carries stalker-specific names such as `_spawn_manual`, but its `_walk`-style helpers are not in it: they are defined in `test_stalker_door_smoke.gd`, so the new suite defines its own small `_walk`, `_world_aabb` and `_distance_to_aabb`. This resolves "Test helpers".
+24. **Corridor mesh split (User):** `Seg_Corridor_C/Wall_z00Mesh` gets its own new `BoxMesh` resource, and the shared `BoxMesh_11` stays with `Room_Crew` (Requirement 2.6). This resolves "Corridor mesh split".
+25. **Brightness (User):** the texture means (about 0.29 walls, 0.30 deck and 0.26 ceiling against 0.33 for the grey box) are intended, and the tolerance of 0.1 below and 0.02 above stays (Requirement 4.5 and 4.6).
+26. **Python (User):** `C:\Users\lophiiformes\AppData\Local\Programs\Python\Python312\python.exe -I` (isolated mode, Pillow and numpy installed) generates the Sign_Textures.
+27. **Hold_Liner (Design, found while reading the level):** the Hold_Liner stays as it is (rooms stay grey, collision stays unchanged), so Signs avoid x 63.8 to 72.2 on the z = -1.2 wall of Corridor C (Requirement 7.11).
