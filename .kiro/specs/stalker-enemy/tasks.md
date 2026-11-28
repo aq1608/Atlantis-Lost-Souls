@@ -662,7 +662,7 @@ ext_state` and `can_close_door`; the **one `audio_manager.gd`
     - _Requirements: 13.8, 13.12_
     - _Design: Steering compliance notes_
 
-- [ ] 16. Door visuals (Req 17)
+- [x] 16. Door visuals (Req 17)
   - **Context.** Playtest feedback: "the exit door doesn't read as a door". This task changes only the
     look: the open slab hangs 0.5 m below the ceiling, with a hazard band, a rust frame and a dim red lamp.
     The door logic (rules, timeline, 4.0 m range, x > 82.5 clearance, 0.4 s close, sounds, no collision)
@@ -673,7 +673,7 @@ ext_state` and `can_close_door`; the **one `audio_manager.gd`
     `.tscn` (a PowerShell edit was blocked once), raise `load_steps` by the number of resources added,
     `--headless --import` twice, commit the `.uid` and `.import` files, lint every edited `.gd`, and delete
     the logs and `game/reports/` with a separate `Remove-Item -Recurse -Force` command.
-  - [ ] 16.1 Generate the hazard-stripe PNG
+  - [x] 16.1 Generate the hazard-stripe PNG
     - Write a throw-away Python script (standard library only: `zlib` and `struct`, no PIL; the script is
       **not committed**, delete it afterwards) that writes `game/lost_souls/textures/hazard_stripe.png`:
       64 x 16 pixels, 8-bit RGB, no anti-aliasing, no gradient. Pixel (x, y) is yellow (230, 191, 26) when
@@ -682,7 +682,7 @@ ext_state` and `can_close_door`; the **one `audio_manager.gd`
       `.import` file. Commit only the PNG and its `.import`.
     - _Requirements: 17.4_
     - _Design: Door visuals (Texture)_
-  - [ ] 16.2 `exit_door.gd` and `day1_level.tscn`
+  - [x] 16.2 `exit_door.gd` and `day1_level.tscn`
     - `exit_door.gd`: change `OPEN_LIFT_M` from 3.1 to 2.5 and nothing else. Lint.
     - `day1_level.tscn` (**one writer**, editor text-replace): add one `ext_resource` for
       `res://lost_souls/textures/hazard_stripe.png` and five sub-resources: `ShaderMaterial_hazard`
@@ -699,7 +699,7 @@ ext_state` and `can_close_door`; the **one `audio_manager.gd`
       the `ExitZone`, and the two emitters stay as they are. Run `--headless --import` twice.
     - _Requirements: 17.1, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8, 17.9, 17.10, 17.12_
     - _Design: Door visuals, Level changes_
-  - [ ] 16.3 Update the door tests and add the door-visual tests
+  - [x] 16.3 Update the door tests and add the door-visual tests
     - `game/tests/stalker_smoke_base.gd`: change `SLAB_OPEN_Y` from 4.6 to 4.0 and add the constants
       `SLAB_BOTTOM_OPEN_Y` (2.5), `BAND_HEIGHT_M` (0.2), `OPENING_WIDTH_M` (2.0), `LIGHT_BUDGET_MAX` (6) and
       `LIGHT_BUDGET_RADIUS_M` (10.0). `test_door_starts_open` in `test_stalker_door_smoke.gd` is the only
