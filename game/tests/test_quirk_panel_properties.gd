@@ -286,3 +286,17 @@ func test_restart_audio_without_saved_volume_keeps_default() -> void:
 	_live_scene().call("_restart_audio")
 	assert_float(_master_db()).is_equal_approx(AudioManager.DEFAULT_BUS_DB, 0.001)
 	AudioManager.reset()
+
+
+# Req 4.5: merely opening (and closing) the panel does not set Saved_Volume, so a following
+# restart still leaves the Master bus at its default.
+func test_opening_panel_does_not_set_saved_volume() -> void:
+	_scene = await _spawn_manual()
+	_live_scene().call("_toggle_quirk_panel")
+	assert_bool(_panel().is_open()).is_true()
+	assert_float(_live_scene().get("_saved_volume") as float).is_equal(-1.0)
+	_live_scene().call("_toggle_quirk_panel")
+	assert_float(_live_scene().get("_saved_volume") as float).is_equal(-1.0)
+	_live_scene().call("_restart_audio")
+	assert_float(_master_db()).is_equal_approx(AudioManager.DEFAULT_BUS_DB, 0.001)
+	AudioManager.reset()
