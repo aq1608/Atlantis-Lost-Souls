@@ -1160,7 +1160,7 @@ multimesh = SubResource("MultiMesh_thresholds_c")
 multimesh = SubResource("MultiMesh_lamps_c")
 
 [node name="Sign_Exit_77" type="MeshInstance3D" parent="ShipDressing/Dressing_Corridor_C"]
-transform = Transform3D(0.9925462, 0.1218693, 0, -0.1218693, 0.9925462, 0, 0, 0, 1, 77, 1.6, -1.175)
+transform = Transform3D(0.819152, 0.5735764, 0, -0.5735764, 0.819152, 0, 0, 0, 1, 77, 1.6, -1.175)
 material_override = SubResource("ShaderMaterial_sign_exit")
 mesh = SubResource("QuadMesh_sign")
 
