@@ -1,4 +1,4 @@
-[gd_scene load_steps=108 format=3 uid="uid://bday1level00blk"]
+[gd_scene load_steps=104 format=3 uid="uid://bday1level00blk"]
 
 [ext_resource type="Shader" path="res://addons/ps1_resurrect/shaders/ps1_surface.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" uid="uid://8xhn0xx0kvrv" path="res://lost_souls/level/gray_box_albedo.png" id="2_albedo"]
@@ -12,8 +12,6 @@
 [ext_resource type="Texture2D" uid="uid://dw60j60bsjyu2" path="res://lost_souls/textures/ship_pipe.png" id="10_ship_pipe"]
 [ext_resource type="Texture2D" uid="uid://by70l8qx2paej" path="res://lost_souls/textures/ship_rust_trim.png" id="11_ship_rust_trim"]
 [ext_resource type="Texture2D" uid="uid://de5mo0tc18o0t" path="res://lost_souls/textures/ship_sign_exit.png" id="12_ship_sign_exit"]
-[ext_resource type="Texture2D" uid="uid://pi7u6cuwviwy" path="res://lost_souls/textures/ship_sign_crew.png" id="13_ship_sign_crew"]
-[ext_resource type="Texture2D" uid="uid://cnvw0ep2o2y3v" path="res://lost_souls/textures/ship_sign_deck.png" id="14_ship_sign_deck"]
 
 [sub_resource type="Environment" id="Environment_route"]
 background_mode = 3
@@ -441,26 +439,6 @@ shader_parameter/uv_offset = Vector2(0, 0)
 shader_parameter/use_vertex_color = false
 shader_parameter/alpha_cutout = false
 shader_parameter/albedo_texture = ExtResource("12_ship_sign_exit")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sign_crew"]
-render_priority = 0
-shader = ExtResource("1_shader")
-shader_parameter/albedo_color = Color(0.6, 0.6, 0.6, 1)
-shader_parameter/uv_scale = Vector2(1, 1)
-shader_parameter/uv_offset = Vector2(0, 0)
-shader_parameter/use_vertex_color = false
-shader_parameter/alpha_cutout = false
-shader_parameter/albedo_texture = ExtResource("13_ship_sign_crew")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sign_deck"]
-render_priority = 0
-shader = ExtResource("1_shader")
-shader_parameter/albedo_color = Color(0.6, 0.6, 0.6, 1)
-shader_parameter/uv_scale = Vector2(1, 1)
-shader_parameter/uv_offset = Vector2(0, 0)
-shader_parameter/use_vertex_color = false
-shader_parameter/alpha_cutout = false
-shader_parameter/albedo_texture = ExtResource("14_ship_sign_deck")
 
 [sub_resource type="QuadMesh" id="QuadMesh_sign"]
 size = Vector2(2.0114, 0.7543)
@@ -1153,16 +1131,6 @@ multimesh = SubResource("MultiMesh_thresholds_a")
 [node name="Lamps" type="MultiMeshInstance3D" parent="ShipDressing/Dressing_Corridor_A"]
 multimesh = SubResource("MultiMesh_lamps_a")
 
-[node name="Sign_Exit_05" type="MeshInstance3D" parent="ShipDressing/Dressing_Corridor_A"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.6, -1.175)
-material_override = SubResource("ShaderMaterial_sign_exit")
-mesh = SubResource("QuadMesh_sign")
-
-[node name="Sign_Exit_12" type="MeshInstance3D" parent="ShipDressing/Dressing_Corridor_A"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.6, -1.175)
-material_override = SubResource("ShaderMaterial_sign_exit")
-mesh = SubResource("QuadMesh_sign")
-
 [node name="Dressing_Corridor_B" type="Node3D" parent="ShipDressing"]
 
 [node name="Ribs" type="MultiMeshInstance3D" parent="ShipDressing/Dressing_Corridor_B"]
@@ -1176,16 +1144,6 @@ multimesh = SubResource("MultiMesh_thresholds_b")
 
 [node name="Lamps" type="MultiMeshInstance3D" parent="ShipDressing/Dressing_Corridor_B"]
 multimesh = SubResource("MultiMesh_lamps_b")
-
-[node name="Sign_Exit_37" type="MeshInstance3D" parent="ShipDressing/Dressing_Corridor_B"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 1.6, -1.175)
-material_override = SubResource("ShaderMaterial_sign_exit")
-mesh = SubResource("QuadMesh_sign")
-
-[node name="Sign_Crew_44" type="MeshInstance3D" parent="ShipDressing/Dressing_Corridor_B"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 1.6, -1.175)
-material_override = SubResource("ShaderMaterial_sign_crew")
-mesh = SubResource("QuadMesh_sign")
 
 [node name="Dressing_Corridor_C" type="Node3D" parent="ShipDressing"]
 
@@ -1201,18 +1159,8 @@ multimesh = SubResource("MultiMesh_thresholds_c")
 [node name="Lamps" type="MultiMeshInstance3D" parent="ShipDressing/Dressing_Corridor_C"]
 multimesh = SubResource("MultiMesh_lamps_c")
 
-[node name="Sign_Crew_59" type="MeshInstance3D" parent="ShipDressing/Dressing_Corridor_C"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.5, 1.6, -1.175)
-material_override = SubResource("ShaderMaterial_sign_crew")
-mesh = SubResource("QuadMesh_sign")
-
-[node name="Sign_Deck_62" type="MeshInstance3D" parent="ShipDressing/Dressing_Corridor_C"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 1.6, -1.175)
-material_override = SubResource("ShaderMaterial_sign_deck")
-mesh = SubResource("QuadMesh_sign")
-
 [node name="Sign_Exit_77" type="MeshInstance3D" parent="ShipDressing/Dressing_Corridor_C"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 1.6, -1.175)
+transform = Transform3D(0.9925462, -0.1218693, 0, 0.1218693, 0.9925462, 0, 0, 0, 1, 77, 1.6, -1.175)
 material_override = SubResource("ShaderMaterial_sign_exit")
 mesh = SubResource("QuadMesh_sign")
 
