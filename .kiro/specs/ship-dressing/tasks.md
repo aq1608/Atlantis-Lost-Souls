@@ -206,7 +206,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - One `MultiMeshInstance3D` named `Lamps` per segment, `mesh = BoxMesh_lamp_unit`, material
       `ShaderMaterial_lamp`. Six instances per lamp at lamp x `lx` = 7.5 (A), 32 and 42 (B), 63 and 77
       (C), so 6, 12 and 12 instances, 30 in total. Per lamp: mount box scale `(0.26, 0.10, 0.26)` at
-      `(lx, 2.95, 0)`; four posts scale `(0.02, 0.16, 0.02)` at `(lx ± 0.14, 2.82, ±0.14)`; bottom plate
+      `(lx, 2.95, 0)`; four posts scale `(0.02, 0.16, 0.02)` at `(lx ± 0.12, 2.82, ±0.12)`; bottom plate
       scale `(0.30, 0.02, 0.30)` at `(lx, 2.73, 0)`. The lamp AABB is y 2.72 to 3.00. Do not add any
       `Light3D` child, and do not move any `Omni_*` light.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 6.2_

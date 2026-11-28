@@ -154,10 +154,10 @@ Shape per lamp position (the five corridor lights sit at y = 2.5, z = 0), with `
 | Part | Size (x, y, z) | y range | Position | Instances |
 | --- | --- | --- | --- | --- |
 | Mount box | 0.26 x 0.10 x 0.26 | 2.90 to 3.00 | centre `(lx, 2.95, 0)` | 1 |
-| Cage posts | 0.02 x 0.16 x 0.02 | 2.74 to 2.90 | centres `(lx ± 0.14, 2.82, ±0.14)` | 4 |
+| Cage posts | 0.02 x 0.16 x 0.02 | 2.74 to 2.90 | centres `(lx ± 0.12, 2.82, ±0.12)` | 4 |
 | Bottom plate | 0.30 x 0.02 x 0.30 | 2.72 to 2.74 | centre `(lx, 2.73, 0)` | 1 |
 
-The mount box top is flush with the ceiling underside (y 3.00), the posts stand between the plate and the mount box with no gap and no overlap (0.16 m = 2.90 - 2.74), and the plate sits on the posts (2.74). The whole lamp AABB is y 2.72 to 3.00, x `lx ± 0.15`, z -0.15 to 0.15. Each lamp is 6 boxes, so 5 lamps are 30 instances. Known limit for the eye check: the posts (x offset ±0.14, width 0.02, so 0.13 to 0.15) are flush with the plate edge but touch the mount box (half-width 0.13) only along its bottom edge, so the cage reads as hanging from the box corners.
+The mount box top is flush with the ceiling underside (y 3.00), the posts stand between the plate and the mount box with no gap and no overlap (0.16 m = 2.90 - 2.74), and the plate sits on the posts (2.74). The whole lamp AABB is y 2.72 to 3.00, x `lx ± 0.15`, z -0.15 to 0.15. Each lamp is 6 boxes, so 5 lamps are 30 instances. The posts sit at ±0.12 with width 0.02 (span 0.11 to 0.13), fully under the 0.26 mount box (half-width 0.13) and on the 0.30 plate (half-width 0.15).
 
 Clearance check: the lamp AABB starts at y = 2.72, which satisfies the ceiling-dressing rule y ≥ 2.65 (Requirement 6.2, 8.4) with 0.07 m to spare. The light is at y = 2.5, so the distance from the paired light to the plate underside (the closest point of the lamp AABB, same x and z) is 2.72 - 2.5 = 0.22 m, well inside the 0.6 m rule of Requirement 8.2.
 
