@@ -1061,14 +1061,14 @@ func _update_prompt(clue_targetable: bool, open: bool, door_ok: bool) -> void:
 		_hud.show_prompt(show_read, Day1Hud.PROMPT_READ_TEXT)
 
 
-## Same cone as the clue: 2.0 m and 35 degrees, against the slab centre.
+## Same 35 degree cone as the clue but with DOOR_RANGE_M (4.0 m, the clue keeps 2.0 m), against the slab centre.
 func _is_door_targetable() -> bool:
 	if not is_instance_valid(_door):
 		return false
 	var cam_pos: Vector3 = _camera.global_position
 	var cam_forward: Vector3 = -_camera.global_transform.basis.z
 	return InteractMath.is_targetable(
-		cam_pos, cam_forward, _door.interact_point(), max_range, max_angle_deg
+		cam_pos, cam_forward, _door.interact_point(), DOOR_RANGE_M, 35.0
 	)
 
 
@@ -1289,9 +1289,9 @@ func interact_point() -> Vector3:
 - **Open pose.** The slab sits 3.1 m higher (y 4.6 at its centre, bottom edge at y 3.1), above the ceiling boxes (top at 3.2 m) and out of sight from inside. The opening is free, and the open door has no collider, so nothing blocks the run.
 - **Closing animation.** A tween over 0.4 s with a quadratic ease-in, so the slab accelerates and lands hard. `is_closed()` is true from the first call, so every guard sees the lock at once. A tween belongs to the node, so a freed door leaves nothing behind.
 - **Material.** The `Slab` uses the level's existing `ShaderMaterial_wall` sub-resource (the `ps1_surface` shader), so the door reads as part of the ship. No new texture or addon.
-- **Reach.** `interact_point()` is the slab centre at 1.5 m height. With the range of 2.0 m, the player must be within about 2 m of the door (x at most about 84) when pressing `interact`, so a player who runs to the far end of the chamber has to step back toward the door. Together with the clearance, the usable window is x just above 82.5 to about 84. The prompt appears only in that range. This reach is a tuning item for the user's playtest.
+- **Reach.** `interact_point()` is the slab centre at 1.5 m height. With `DOOR_RANGE_M` of 4.0 m (the clue keeps 2.0 m), the player can press `interact` from about 4 m away (x at most about 86), which covers where the player lands after running through the door, so no step back is needed. Together with the clearance, the usable window is x just above 82.5 to about 86. The prompt appears only in that range. This reach is a tuning item for the user's playtest.
 - **Emitters.** `CloseEmitter` is at local (0, 1.5, 0), world (82, 1.5, 0), at the slab on the chamber side, `volume_db` 0. `BangEmitter` is at local (-0.5, 1.5, 0), world (81.5, 1.5, 0), on the corridor side where the stalker is, `volume_db` +6. Both are `AudioStreamPlayer3D` with `unit_size` 6.0, `max_distance` 40.0, bus `SFX`, no script, no stream assigned, and no group, like the footstep emitter. `AudioManager` assigns the stream when it plays.
-- **Clearance.** The slab spans x 81.95 to 82.05. The Player must be at x greater than 82.5 to close it (`DOOR_CLEARANCE_M`), so the capsule (radius 0.4) edge is at x 82.1 or more and the slab never drops through the Player. At x just above 82.5 the Player is within the 2.0 m prompt range.
+- **Clearance.** The slab spans x 81.95 to 82.05. The Player must be at x greater than 82.5 to close it (`DOOR_CLEARANCE_M`), so the capsule (radius 0.4) edge is at x 82.1 or more and the slab never drops through the Player. At x just above 82.5 the Player is within the 4.0 m `DOOR_RANGE_M` prompt range.
 - **Wiring.** `Day1Scene` finds the node through the group `exit_door`, calls `close()` only through `_try_close_door`, and caches the two emitters. It does not connect to `closed`.
 
 ### Day 1 HUD changes: `day1_hud.gd` and `day1_hud.tscn`

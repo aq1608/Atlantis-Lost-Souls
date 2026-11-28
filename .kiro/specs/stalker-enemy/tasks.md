@@ -439,7 +439,7 @@ otify_note_closed()`. Opening the note starts nothing, and the chase is not
     - _Design: Catch sequence, Stalker binding, catch, restart, and ending hooks, guard edits_
   - [x] 9.4 The door interaction
     - Edit the same file (after 9.3). Add `_is_door_targetable()` (`InteractMath.is_targetable` against
-      `_door.interact_point()` with the existing `max_range` and `max_angle_deg`), `_door_allows_close(
+      `_door.interact_point()` with `DOOR_RANGE_M` 4.0 and 35.0 degrees; the clue keeps its 2.0 m `max_range`), `_door_allows_close(
       targetable)` (calls `StalkerLogic.can_close_door` with `GameState.clue_found`, the Player x, the door
       x, `_stalker_caught()`, `targetable`, `_door.is_closed()`, `_ended`), `_stalker_caught()`,
       `_update_prompt(...)` (the door prompt "[E] Close door" wins while the door can close, otherwise the
@@ -612,15 +612,15 @@ otify_note_closed()`. Opening the note starts nothing, and the chase is not
     total. Delete the logs and `game/reports/` with a separate `Remove-Item -Recurse -Force`. Ensure all
     tests pass, ask the user if questions arise.
 
-- [~] 14. Checkpoint: EYE-AND-EAR check (manual, user, human task) (Req 14.15)
+- [-] 14. Checkpoint: EYE-AND-EAR check (manual, user, human task) (Req 14.15)
   - **Not executed by an agent.** The user plays `day1_scene.tscn` in the editor and confirms there are
     no errors in the output panel. Check by eye and ear:
   - **The look:** the stalker's silhouette in the fog (dim at 12 to 15 m, PS1 vertex snap and affine warp
     visible, it reads as a tall wrong shape and not a toy).
   - **The chase pacing at 4.0 m/s:** walking loses ground, sprinting holds the gap; it is seen coming out
     of the fog as the player reaches the door; the 0.40 s footstep cadence is already approved.
-  - **The door reach:** the player must step back toward the door to x 84 or less to see the prompt
-    (reach 2.0 m), and x 82.5 or less refuses. Decide whether the window (just above 82.5 to about 84) is
+  - **The door reach:** the prompt shows from x 86 or less (DOOR_RANGE_M 4.0 m; the clue keeps
+    2.0 m), and x 82.5 or less refuses. Decide whether the window (just above 82.5 to about 86) is
     fair.
   - **Door levels:** the close sound at 0 dB and the bang at +6 dB against the footsteps at +12 dB, and
     whether the bang's echo tail fades out with the screen.
