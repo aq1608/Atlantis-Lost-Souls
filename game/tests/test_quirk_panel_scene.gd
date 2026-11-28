@@ -68,7 +68,8 @@ func test_panel_starts_hidden_and_opens_with_six_rows() -> void:
 	assert_bool(panel.is_open()).is_true()
 	assert_int((panel.get("_buttons") as Dictionary).size()).is_equal(ROW_COUNT)
 	assert_int((panel.get("_state_labels") as Dictionary).size()).is_equal(ROW_COUNT)
-	assert_int(panel.get_node("Panel/Rows").get_child_count()).is_equal(ROW_COUNT)
+	var grid: Node = panel.get_node("Panel/Margin/Content/QuirkGrid")
+	assert_int(grid.get_child_count()).is_equal(ROW_COUNT * 3)
 	assert_str(_row_state(panel, &"snap_enabled")).is_equal("ON")
 
 

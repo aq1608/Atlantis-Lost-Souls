@@ -90,14 +90,12 @@ func test_close_hides_panel_and_emits_signals() -> void:
 func test_six_rows_with_designed_labels_and_cause_text() -> void:
 	_panel.open(0.5)
 	assert_int(Day1QuirkPanel.QUIRK_ROWS.size()).is_equal(6)
-	assert_int(_panel._row_container.get_child_count()).is_equal(6)
+	assert_int(_panel._grid.get_child_count()).is_equal(18)
 	for i: int in range(6):
 		var row: Dictionary = Day1QuirkPanel.QUIRK_ROWS[i]
 		assert_str(str(row["key"])).is_equal(str(KEYS[i]))
-		var line: HBoxContainer = _panel._row_container.get_child(i) as HBoxContainer
-		assert_int(line.get_child_count()).is_equal(3)
-		assert_str((line.get_child(0) as Button).text).is_equal(row["label"])
-		assert_str((line.get_child(2) as Label).text).is_equal(row["cause"])
+		assert_str((_panel._grid.get_child(i * 3) as Button).text).is_equal(row["label"])
+		assert_str((_panel._grid.get_child(i * 3 + 2) as Label).text).is_equal(row["cause"])
 		assert_str(row["cause"]).is_not_empty()
 
 

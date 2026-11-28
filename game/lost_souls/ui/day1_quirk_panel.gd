@@ -43,12 +43,18 @@ const QUIRK_ROWS: Array[Dictionary] = [
 	},
 ]
 
+const STATE_MIN_WIDTH: float = 44.0
+const CAUSE_FONT_SIZE: int = 14
+const COLOR_ON: Color = Color(0.85, 1.0, 0.85)
+const COLOR_OFF: Color = Color(0.7, 0.25, 0.25)
+const COLOR_CAUSE: Color = Color(0.6, 0.6, 0.6)
+
 var _settings: PS1Settings
 var _state_labels: Dictionary = {}  # StringName -> Label (ON/OFF text)
 var _buttons: Dictionary = {}  # StringName -> Button
 
-@onready var _row_container: VBoxContainer = $Panel/Rows
-@onready var _volume_slider: HSlider = $Panel/VolumeRow/VolumeSlider
+@onready var _grid: GridContainer = $Panel/Margin/Content/QuirkGrid
+@onready var _volume_slider: HSlider = $Panel/Margin/Content/VolumeRow/VolumeSlider
 
 
 func bind(settings: PS1Settings) -> void:
@@ -79,7 +85,9 @@ func refresh() -> void:
 	for row: Dictionary in QUIRK_ROWS:
 		var key: StringName = row["key"]
 		var is_on: bool = _settings.get(key) as bool
-		(_state_labels[key] as Label).text = "ON" if is_on else "OFF"
+		var state_label: Label = _state_labels[key] as Label
+		state_label.text = "ON" if is_on else "OFF"
+		state_label.add_theme_color_override("font_color", COLOR_ON if is_on else COLOR_OFF)
 
 
 func _build_rows() -> void:
@@ -90,15 +98,16 @@ func _build_rows() -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(_on_row_pressed.bind(key))
 		var state_label: Label = Label.new()
+		state_label.custom_minimum_size.x = STATE_MIN_WIDTH
 		var cause_label: Label = Label.new()
 		cause_label.text = row["cause"]
+		cause_label.add_theme_color_override("font_color", COLOR_CAUSE)
+		cause_label.add_theme_font_size_override("font_size", CAUSE_FONT_SIZE)
 		_buttons[key] = button
 		_state_labels[key] = state_label
-		var line: HBoxContainer = HBoxContainer.new()
-		line.add_child(button)
-		line.add_child(state_label)
-		line.add_child(cause_label)
-		_row_container.add_child(line)
+		_grid.add_child(button)
+		_grid.add_child(state_label)
+		_grid.add_child(cause_label)
 
 
 func _on_row_pressed(key: StringName) -> void:
