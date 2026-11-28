@@ -463,7 +463,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     BOM, tabs in `.gd` files, edit `.tscn` and `.gd` only with the text-replace tool (no PowerShell
     edit, no here-string for a `.gd`), import twice, never run two Godot processes at once, read logs
     with the file reader and delete logs and `game/reports/` with a separate command.
-  - [ ] 12.1 Level edit: delete six signs and their resources, tilt `Sign_Exit_77`
+  - [x] 12.1 Level edit: delete six signs and their resources, tilt `Sign_Exit_77`
     - In `game/lost_souls/level/day1_level.tscn`, with the text-replace tool, delete these six nodes
       (each node block is the `[node ...]` line, its `transform`, `material_override` and `mesh` lines and
       the blank line after it): `Sign_Exit_05` and `Sign_Exit_12` (under `Dressing_Corridor_A`),
@@ -478,7 +478,9 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - Tilt `Sign_Exit_77`: replace its identity basis with the rotation about z of -7 degrees. For
       `Basis(Vector3(0, 0, 1), deg_to_rad(-7.0))` the x axis is `(cos 7, -sin 7, 0)`, the y axis is
       `(sin 7, cos 7, 0)` and the z axis is `(0, 0, 1)`, so the line becomes
-      `transform = Transform3D(0.9925462, -0.1218693, 0, 0.1218693, 0.9925462, 0, 0, 0, 1, 77, 1.6, -1.175)`.
+      `transform = Transform3D(0.9925462, 0.1218693, 0, -0.1218693, 0.9925462, 0, 0, 0, 1, 77, 1.6, -1.175)`
+      (Godot writes the basis row by row, so the sign of the sin terms is swapped against the axis
+      list: the result is -7 degrees about z, east end down, arrow direction `(cos 7, -sin 7)`).
       The origin stays `(77, 1.6, -1.175)`. Keep `mesh`, `material_override` and the node name unchanged.
     - Fix `load_steps` in the first line: set it to the count of `[ext_resource` lines plus the count of
       `[sub_resource` lines plus 1 (count with a read-only search after the deletions; it is 108 now and
@@ -492,7 +494,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `day1_level.tscn`.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.7, 7.11, 9.1_
     - _Design: Signs (Tilt), Node tree additions, Draw-call budget_
-  - [ ] 12.2 Delete the crew and deck PNGs, update `CREDITS.md`, import twice
+  - [x] 12.2 Delete the crew and deck PNGs, update `CREDITS.md`, import twice
     - Run `git rm` on `game/lost_souls/textures/ship_sign_crew.png`,
       `game/lost_souls/textures/ship_sign_crew.png.import`, `game/lost_souls/textures/ship_sign_deck.png`
       and `game/lost_souls/textures/ship_sign_deck.png.import`. Keep `ship_sign_exit.png` and its
@@ -513,7 +515,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
     - Commit: `ship-dressing: delete crew and deck sign PNGs, credits (task 12.2)`.
     - _Requirements: 1.2, 1.5, 1.8, 1.9_
     - _Design: Signs, Steering compliance notes (new files)_
-  - [ ] 12.3 Update the tests for one slanted sign
+  - [x] 12.3 Update the tests for one slanted sign
     - Read each file first and keep the existing helper names. Edit with the text-replace tool, use real
       tabs, type every local, keep each function under 40 lines, lint each edited file from the repo root,
       check for CR bytes and keep every file under 1000 lines.
@@ -560,7 +562,7 @@ Known project gotchas (each one caused a real failure earlier; apply them to eve
       `.gd` files only.
     - _Requirements: 1.2, 1.5, 1.9, 7.1, 7.2, 7.4, 7.5, 7.7, 7.11, 9.1, 11.9, 11.15_
     - _Design: Testing Strategy (groups 4, 9, 13, 14 and 15), Draw-call budget_
-  - [ ] 12.4 Run the whole suite and checkpoint
+  - [~] 12.4 Run the whole suite and checkpoint
     - Run the whole suite headless from `game/` (log read with the file reader). The baseline is the 276
       tests that pass now (217 original plus the ship-dressing and seam tests). No test is deleted by
       task 12 and 12.3 adds one (`test_removed_sign_files_are_gone`), so the expected total is **277**

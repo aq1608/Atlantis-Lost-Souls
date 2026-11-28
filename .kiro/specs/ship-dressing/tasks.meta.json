@@ -538,6 +538,11 @@
         "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795872312276
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874118916
       }
     ],
     "9. Checkpoint: EYE-AND-EAR check (manual, user, human task)": [
@@ -608,6 +613,81 @@
         "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795871505929
+      }
+    ],
+    "8. GATED: the optional seam fix (Req 10), its own commit": [
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874119072
+      }
+    ],
+    "12.1 Level edit: delete six signs and their resources, tilt `Sign_Exit_77`": [
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874123722
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874131080
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874221939
+      }
+    ],
+    "12.2 Delete the crew and deck PNGs, update `CREDITS.md`, import twice": [
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874123908
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874225345
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874289549
+      }
+    ],
+    "12.3 Update the tests for one slanted sign": [
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874124042
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874293995
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874480268
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874483549
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874591392
+      }
+    ],
+    "12.4 Run the whole suite and checkpoint": [
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874124151
       }
     ]
   }
