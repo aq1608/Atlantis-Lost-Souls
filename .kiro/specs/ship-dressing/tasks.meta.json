@@ -1,0 +1,828 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add the `ext_resource` lines for the ship shader and the six textures": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864749766
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864761306
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864855584
+      }
+    ],
+    "1.2 Add the `ShaderMaterial_ship` sub-resource with the exact values": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864749853
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864856035
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864900316
+      }
+    ],
+    "1.3 Split `Seg_Corridor_C/Wall_z00Mesh` onto its own `BoxMesh`": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864749932
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864900988
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864967471
+      }
+    ],
+    "1.4 Apply the ship material to the nine corridor-only `BoxMesh` resources": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750032
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864967745
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865022453
+      }
+    ],
+    "1.5 Import twice and confirm the level still loads": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750106
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865022814
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865133943
+      }
+    ],
+    "2.1 Add the `ShipDressing` root, the three segment nodes and the shared dressing resources": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750177
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865140237
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865203945
+      }
+    ],
+    "2.2 Add the three `Ribs` MultiMeshes": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750250
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865206757
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865303883
+      }
+    ],
+    "2.3 Add the three `Pipes` MultiMeshes": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750320
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865306489
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865364287
+      }
+    ],
+    "2.4 Add the three `Thresholds` MultiMeshes with the four ceiling header strips": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750387
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865367202
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865542554
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865813489
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865889341
+      }
+    ],
+    "2.5 Add the three `Lamps` MultiMeshes": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750453
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865545225
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865616759
+      }
+    ],
+    "2.6 Import twice and confirm the level still loads": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750521
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865619490
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865664845
+      }
+    ],
+    "3.1 Generate the three sign PNGs with a throwaway Python script": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750592
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864761553
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864855854
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872082930
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872145919
+      }
+    ],
+    "3.2 Import twice and check the `.import` settings": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750662
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865668983
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865689551
+      }
+    ],
+    "4.1 Add the sign resources": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750727
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865692545
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865755766
+      }
+    ],
+    "4.2 Add the seven sign nodes": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750795
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865758597
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865889817
+      }
+    ],
+    "4.3 Import twice and confirm the level still loads": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750863
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865892874
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865943415
+      }
+    ],
+    "5. Checkpoint: the level is dressed and still loads": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750933
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892597688
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892634287
+      }
+    ],
+    "6.1 Create `test_ship_dressing_smoke.gd`: material assignment and no shared mesh": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864750998
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865947474
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866137392
+      }
+    ],
+    "6.2 Add texture loading, import settings and the sign colour count": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751066
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866141543
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866237595
+      }
+    ],
+    "6.3 Add the shader parameter and shader text tests": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751132
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866241288
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866317293
+      }
+    ],
+    "6.4 Add the mood record and brightness tests": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751200
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866322612
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866532181
+      }
+    ],
+    "6.5 Add the two property tests": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751264
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866534997
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866618368
+      }
+    ],
+    "6.6 Create `test_ship_dressing_layout_smoke.gd`: structure and visual-only rules": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751327
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866621242
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866723154
+      }
+    ],
+    "6.7 Add the clearance and keep-out tests": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751392
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866726813
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866855514
+      }
+    ],
+    "6.8 Create `test_ship_dressing_collision_smoke.gd`: collision regression": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751466
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795866860531
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795871190513
+      }
+    ],
+    "6.9 Add the budget and layout-specifics tests": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751572
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795871193605
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795871331668
+      }
+    ],
+    "6.10 Add the sign mesh test": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751634
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795871344521
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795871409441
+      }
+    ],
+    "6.11 Run the new suites alone, then the whole suite": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751701
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795871412431
+      },
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795871505889
+      }
+    ],
+    "7. Checkpoint: the whole suite is green": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751772
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892597840
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892634503
+      }
+    ],
+    "8.1 Raise `subdivide_width` on the five long-wall `BoxMesh` resources": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751836
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872149861
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872215620
+      }
+    ],
+    "8.2 Add `test_ship_dressing_seam_smoke.gd`": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751903
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872219252
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872308585
+      }
+    ],
+    "8.3 Import and run the suite": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864751966
+      },
+      {
+        "executionId": "650f3b9d-918d-4970-a790-7ab185595751",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795872312276
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874118916
+      }
+    ],
+    "9. Checkpoint: EYE-AND-EAR check (manual, user, human task)": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864752029
+      }
+    ],
+    "10.1 Append the ship-dressing bullet to `docs/kiro-usage.md`": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864752096
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892549116
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892590326
+      }
+    ],
+    "10.2 Add one line to `game/lost_souls/textures/CREDITS.md`": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864752160
+      }
+    ],
+    "10.3 Log the session in `docs/progress.md`": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864752222
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892549763
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892590687
+      }
+    ],
+    "11. Final checkpoint: everything wired and committed": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795864752286
+      }
+    ],
+    "1. Ship material and the shared-mesh split (Req 2, 3, 4.4), five sequential edits": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865134022
+      }
+    ],
+    "2. Dressing nodes in the level (Req 5, 6, 8, 9), six sequential edits": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865664915
+      }
+    ],
+    "3. Sign textures, generated (Req 1.2, 1.5 to 1.9, 7.9, 7.10)": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865689623
+      }
+    ],
+    "4. Signs in the level (Req 7, 9.1), three sequential edits": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795865943494
+      }
+    ],
+    "6. Smoke tests (Req 11), in sequential steps on three files": [
+      {
+        "executionId": "954b0894-bd17-4f14-88c4-543a3d0a9d13",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795871505929
+      }
+    ],
+    "8. GATED: the optional seam fix (Req 10), its own commit": [
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874119072
+      }
+    ],
+    "12.1 Level edit: delete six signs and their resources, tilt `Sign_Exit_77`": [
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874123722
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874131080
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874221939
+      }
+    ],
+    "12.2 Delete the crew and deck PNGs, update `CREDITS.md`, import twice": [
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874123908
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874225345
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874289549
+      }
+    ],
+    "12.3 Update the tests for one slanted sign": [
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874124042
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874293995
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874480268
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874483549
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874591392
+      }
+    ],
+    "12.4 Run the whole suite and checkpoint": [
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874124151
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874596140
+      },
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874697036
+      }
+    ],
+    "12. Change request: one slanted EXIT sign (Req 1.2, 1.5, 1.8, 1.9, 7.1 to 7.5, 7.7, 7.11, 9.1)": [
+      {
+        "executionId": "c743643a-731b-4c4e-8188-967e8974fcc1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795874697249
+      }
+    ],
+    "13.1 Level edit: re-tilt `Sign_Exit_77`": [
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892271797
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892275289
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892380284
+      }
+    ],
+    "13.2 Update the tilt, vertical-span and clearance tests": [
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892271897
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892385840
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892464130
+      }
+    ],
+    "13.3 Run the whole suite and checkpoint": [
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892271994
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892467662
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892543862
+      }
+    ],
+    "13. Change request: re-tilt the EXIT sign to 35 degrees (Req 7.2, 7.5, 7.11)": [
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892543948
+      }
+    ],
+    "10.2 Confirm the sign line in `game/lost_souls/textures/CREDITS.md`": [
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892549299
+      },
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892590489
+      }
+    ],
+    "10. Document this spec's additions": [
+      {
+        "executionId": "c3e73a73-5cf9-45fc-b424-983e87195275",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795892590769
+      }
+    ]
+  }
+}

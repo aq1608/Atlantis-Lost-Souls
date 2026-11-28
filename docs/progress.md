@@ -159,3 +159,21 @@
 - User does the eye-and-ear pass (task 14); then the final checkpoint (task 17).
 - Spec 8: quirk-toggle-menu (28 to 29 Nov): an in-game menu that turns each quirk on and off live. Then web-export-and-addon-release.
 - Housekeeping (unchanged): open a PR; fill in the LICENSE copyright holder before the repo goes public.
+
+## Session 2026-12-01
+
+### Spec: ship-dressing (BUILT, eye check still open)
+- Branch: feature/ship-dressing. It is pushed to origin/feature/ship-dressing at c1f622c, which was 11 commits ahead of f97d4df before that push. Later commits are local until pushed. The spec change-request commit is de6ceb8.
+- Corridors are dressed with a riveted ship material, 47 ribs, pipes, thresholds with header strips and 5 lamps.
+- One EXIT sign only (Sign_Exit_77, at x 77). It is tilted 35 degrees with the east end down (the change requests of tasks 12 and 13).
+- 13 draw calls (A 4, B 4, C 5).
+- Seam fix (commit aed17b8) was kept by the user.
+- Suite is 276 tests, 0 failures.
+
+### Not verified (do not treat as passed)
+- Eye check (task 9): still open for the user.
+- Web build: still unverified (no export preset or web export templates yet).
+
+### Next
+- User does the eye check (task 9); then the final checkpoint (task 11).
+- Housekeeping (unchanged): open a PR; fill in the LICENSE copyright holder before the repo goes public.
