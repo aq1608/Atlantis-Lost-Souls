@@ -160,7 +160,7 @@
 - Spec 8: quirk-toggle-menu (28 to 29 Nov): an in-game menu that turns each quirk on and off live. Then web-export-and-addon-release.
 - Housekeeping (unchanged): open a PR; fill in the LICENSE copyright holder before the repo goes public.
 
-## Session 2026-12-01
+## Session 2026-11-29
 
 ### Spec: ship-dressing (BUILT, eye check still open)
 - Branch: feature/ship-dressing. It is pushed to origin/feature/ship-dressing at c1f622c, which was 11 commits ahead of f97d4df before that push. Later commits are local until pushed. The spec change-request commit is de6ceb8.
