@@ -479,7 +479,7 @@ from the `stalker_smoke_base.gd` spawn helper, because the chase test needs its 
 `test_quirk_scene_properties.gd`. Properties 4-6 in `test_quirk_panel_properties.gd`. Fuzz inputs: an index in
 `[0, 5]` for the key, a `bool` per starting value, a list of indices for sequences, a float in
 `[0.0, 1.0]` for volume, and the four `process_mode` values `PROCESS_MODE_INHERIT`, `PROCESS_MODE_PAUSABLE`, `PROCESS_MODE_ALWAYS` and
-`PROCESS_MODE_DISABLED` for Property 4. The volume
+`PROCESS_MODE_WHEN_PAUSED` for Property 4. The volume
 boundaries 0.0 and 1.0 are explicit example cases.
 
 - **Layout smoke test** (`test_quirk_panel_layout.gd`, Req 6.4, 6.5): instantiate the panel scene,

@@ -437,6 +437,81 @@
         "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795901401711
+      },
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901407394
+      },
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901491857
+      }
+    ],
+    "8.2 Write the layout smoke test": [
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901401792
+      },
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901492535
+      },
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901573070
+      }
+    ],
+    "8.3 Run the whole suite and commit": [
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901401834
+      },
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901580082
+      },
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901688187
+      }
+    ],
+    "9.1 Mark the older `volume reset` known issues as fixed in `docs/progress.md`": [
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901401889
+      },
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901573898
+      },
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901688776
+      }
+    ],
+    "8. Fix the panel layout (Req 6)": [
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901688236
+      }
+    ],
+    "9. Docs fixes": [
+      {
+        "executionId": "693c1078-0011-4967-8a15-5c20947135d1",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795901688804
       }
     ]
   }
