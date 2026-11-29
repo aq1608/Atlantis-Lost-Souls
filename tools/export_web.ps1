@@ -67,7 +67,13 @@ function Resolve-Godot {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
         Stop-Script 1 ("Godot executable not found: {0}" -f $Path)
     }
-    $found = (& $Path --version 2>&1 | Out-String).Trim()
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $found = (& $Path --version 2>&1 | Out-String).Trim()
+    } finally {
+        $ErrorActionPreference = $previous
+    }
     if (-not $found.StartsWith($ExpectedVersion)) {
         Stop-Script 1 ("Godot version must start with {0}. Found: {1}" -f $ExpectedVersion, $found)
     }
