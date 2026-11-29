@@ -205,7 +205,7 @@ Design points every task must honor:
       Pages are theirs.
     - _Requirements: 22.4, 22.5, 22.6, 22.7, 22.8, 22.9, 22.10_
 
-- [~] 4. Checkpoint - Ensure all tests pass
+- [x] 4. Checkpoint - Ensure all tests pass
   - Run the full headless gdUnit4 suite (`addons/gdUnit4/runtest.cmd --ignoreHeadlessMode -a res://tests`
     from `game/`) after waves 0 to 4 of the graph (through task 3.3). Expect the Baseline_Suite plus the new tests,
     0 failures, 0 orphans. Delete `game/reports/` and any log afterwards.
@@ -348,7 +348,7 @@ Design points every task must honor:
       closing lines); if one is missing, report it as a finding and add the line to the `CREDITS.md`.
     - _Requirements: 18.4_
 
-- [ ] 7. Documentation
+- [x] 7. Documentation
   - [x] 7.1 Write `docs/web-build.md`
     - Sections: Status (all browser results NOT VERIFIED); Export templates (installed; the exit-2 safety, file
       name `Godot_v4.7.2-stable_export_templates.tpz`, expected `web_nothreads_release.zip`, the
@@ -371,7 +371,7 @@ Design points every task must honor:
     - Do not write any checksum value. Do not mark any browser cell as passed. No email address.
     - _Requirements: 2.2, 2.3, 4.5, 4.6, 5.6, 6.4, 6.5, 6.6, 7.5, 7.6, 8.1, 8.2, 8.3, 8.4, 8.6, 9.1, 9.2, 9.3, 9.4, 9.5, 10.1, 10.2, 10.3, 10.4, 20.1, 20.2, 20.4, 23.1, 23.2, 23.3, 23.4_
 
-  - [~] 7.2 Update `docs/progress.md`
+  - [x] 7.2 Update `docs/progress.md`
     - Append a session entry (system date) for this spec: what was built, the measured sizes from task 2.3
       (compared with the User's test export), the gh-pages branch state (local only, not pushed), the suite
       count, the smoke results, and the open User items (push `gh-pages`, enable Pages, repository visibility,
@@ -383,7 +383,7 @@ Design points every task must honor:
     - Keep CRLF endings; the diff shows only added or changed lines.
     - _Requirements: 5.5, 19.1, 19.2, 19.4, 19.5_
 
-  - [-] 7.3 Update `docs/kiro-usage.md`
+  - [x] 7.3 Update `docs/kiro-usage.md`
     - Append one bullet: Kiro (web-export-and-addon-release spec, via spec-task-execution) built the Web
       preset, the `tools/` scripts (export, publish to gh-pages, addon zip, smoke), `PS1Globals`, the boundary
       and release tests, the README files and the documents; note the shader-global registration as the key
