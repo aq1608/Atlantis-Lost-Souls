@@ -185,7 +185,7 @@
 - Rows and keys 1-6 both go through Day1Scene.set_quirk.
 - The saved volume is re-applied after every AudioManager.reset(), which closes the audio-atmosphere known issue (reset() sets Master back to the default). Only a reload_current_scene() restart starts at the default volume.
 - No addon change (git diff main -- game/addons is empty). Tests added; suite is 314 tests (276 baseline + 38), 0 failures, 0 errors, 0 orphans.
-- Panel layout fix: a user-found bug at 1152x648. The Panel was 300x220 with a 500 px Rows minimum, so text spilled out and the volume row overlapped Dithering. The panel is now a 680x340 container layout. New test_quirk_panel_layout.gd checks it.
+- Panel layout fix: a user-found bug at 1152x648. The Panel was 300x220 with a 500 px Rows minimum, so text spilled out and the volume row overlapped Dithering. The panel is now a 680x284 container layout. New test_quirk_panel_layout.gd checks it.
 ### Guard fixes
 - Keys 1-6 stay live while the panel is open.
 - The panel cannot open during the ending, after a catch, or while the door is closing.
