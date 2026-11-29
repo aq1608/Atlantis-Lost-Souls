@@ -1,0 +1,65 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://lost_souls/ui/day1_quirk_panel.gd" id="1_panel"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0, 0, 0, 0.75)
+
+[node name="Day1QuirkPanel" type="CanvasLayer"]
+layer = 20
+visible = false
+script = ExtResource("1_panel")
+
+[node name="Panel" type="Panel" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -340.0
+offset_top = -142.0
+offset_right = 340.0
+offset_bottom = 142.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Content" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Margin/Content"]
+layout_mode = 2
+text = "PS1 SETTINGS  -  Tab to close"
+
+[node name="QuirkGrid" type="GridContainer" parent="Panel/Margin/Content"]
+layout_mode = 2
+columns = 3
+
+[node name="VolumeRow" type="HBoxContainer" parent="Panel/Margin/Content"]
+layout_mode = 2
+
+[node name="VolumeLabel" type="Label" parent="Panel/Margin/Content/VolumeRow"]
+layout_mode = 2
+text = "Master volume"
+
+[node name="VolumeSlider" type="HSlider" parent="Panel/Margin/Content/VolumeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 1.0
+step = 0.01
+
+[connection signal="value_changed" from="Panel/Margin/Content/VolumeRow/VolumeSlider" to="." method="_on_volume_slider_value_changed"]

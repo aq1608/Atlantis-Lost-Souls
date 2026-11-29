@@ -18,7 +18,11 @@ const DOOR_NUDGE_TEXT: String = "Close the door."
 const NUDGE_HOLD_SECONDS: float = 3.0
 const NUDGE_FADE_SECONDS: float = 1.0
 const ENDING_FADE_SECONDS: float = 3.0
+const HINT_TEXT: String = "Tab: PS1 settings"
+const HINT_DURATION_S: float = 5.0
 
+var _hint_elapsed: float = 0.0
+var _hint_active: bool = false
 var _ending_started: bool = false
 var _nudge_tween: Tween
 var _ending_tween: Tween
@@ -32,6 +36,7 @@ var _catch_tween: Tween
 @onready var _ending_screen: ColorRect = $EndingScreen
 @onready var _ending_label: Label = $EndingScreen/EndingLabel
 @onready var _catch_screen: ColorRect = $CatchScreen
+@onready var _hint_line: Label = $HintLine
 
 
 func _ready() -> void:
@@ -112,6 +117,29 @@ func show_catch(duration: float = 1.0) -> void:
 
 func is_catch_started() -> bool:
 	return _catch_started
+
+
+## Show the "Tab: PS1 settings" hint and restart its delta-counted timer (no tween, no fade).
+func show_hint() -> void:
+	_hint_line.text = HINT_TEXT
+	_hint_line.visible = true
+	_hint_active = true
+	_hint_elapsed = 0.0
+
+
+## Hide the hint immediately and stop its timer.
+func hide_hint() -> void:
+	_hint_line.visible = false
+	_hint_active = false
+
+
+## Advance the hint timer by delta seconds; hides the hint once HINT_DURATION_S has elapsed.
+func advance_hint(delta: float) -> void:
+	if not _hint_active:
+		return
+	_hint_elapsed += delta
+	if _hint_elapsed >= HINT_DURATION_S:
+		hide_hint()
 
 
 func _hide_nudge() -> void:

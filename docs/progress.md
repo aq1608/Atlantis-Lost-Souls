@@ -92,7 +92,7 @@
 - Drips: the Atrium is deliberately the quietest area (nearest drip about 10 m from its centre). Noted in design.md so it is not filed as a bug.
 
 ### Later
-- reset() sets Master back to the default, so the future volume slider in the quirk-toggle menu must re-apply the player's saved level after every restart (or Requirement 2.6 must change).
+- reset() sets Master back to the default, so the future volume slider in the quirk-toggle menu must re-apply the player's saved level after every restart (or Requirement 2.6 must change). FIXED in spec 8 (quirk-toggle-menu): Day1Scene re-applies the saved volume after every audio restart.
 
 ### Next
 - Do the listening check, then run the final checkpoint (Task 12).
@@ -124,7 +124,7 @@
 - Stalker steps are fine at StalkerStepEmitter volume_db 12.0 (unit_size 6, max_distance 40). The groan was accepted on the second listen and stays at -10 dB. The audio is signed off by the user.
 - Recorded check (Godot Movie Maker, commit bb49ec3): the six steps are each about -30.8 dB(A) against -41.6 for the ambience, with a peak of -9.4 dBFS. All 116 tests pass.
 - Still not verified: the web build (no export preset or templates yet): 3D panning in the browser and audio starting after the first click.
-- Later: reset() sets Master back to the default, so the quirk-toggle menu's volume slider must re-apply the player's saved level after every restart.
+- Handled in spec 8 (quirk-toggle-menu): Day1Scene re-applies the saved volume after every reset(). Only a reload_current_scene() restart starts at the default volume.
 
 ## Session 2026-11-27
 
@@ -152,7 +152,7 @@
 - Door slab is 0.3 m thick (x 81.85 to 82.15) but DOOR_CLEARANCE_M = 0.5 assumes a thinner slab: a player at x 82.51 has the capsule edge at 82.11, about 0.04 m inside the slab. Visual only (no collision). DOOR_CLEARANCE_M = 0.6 would fix it, but it changes the door rule and its truth-table positions; the user decides.
 - The lamp has no bulb mesh, so it shows as red light on the door end, not a point of light.
 - Web build still not verified (no export preset or web export templates): the red lamp, 3D panning and audio start after the first click.
-- reset() sets Master back to the default, so the future volume slider in the quirk-toggle menu must re-apply the player's saved level after every restart.
+- reset() sets Master back to the default, so the future volume slider in the quirk-toggle menu must re-apply the player's saved level after every restart. FIXED in spec 8 (quirk-toggle-menu): Day1Scene re-applies the saved volume after every audio restart.
 - One full-suite run during task 9.5 reported 141 tests instead of about 155; later runs gave 150 and 208 with no suite missing. Cause not found.
 
 ### Next
@@ -160,7 +160,7 @@
 - Spec 8: quirk-toggle-menu (28 to 29 Nov): an in-game menu that turns each quirk on and off live. Then web-export-and-addon-release.
 - Housekeeping (unchanged): open a PR; fill in the LICENSE copyright holder before the repo goes public.
 
-## Session 2026-12-01
+## Session 2026-11-29
 
 ### Spec: ship-dressing (BUILT, eye check still open)
 - Branch: feature/ship-dressing. It is pushed to origin/feature/ship-dressing at c1f622c, which was 11 commits ahead of f97d4df before that push. Later commits are local until pushed. The spec change-request commit is de6ceb8.
@@ -177,3 +177,23 @@
 ### Next
 - User does the eye check (task 9); then the final checkpoint (task 11).
 - Housekeeping (unchanged): open a PR; fill in the LICENSE copyright holder before the repo goes public.
+## Session 2026-11-29
+### Spec 8: quirk-toggle-menu (BUILT, eye-and-ear check still open)
+- Branch: feature/quirk-toggle-menu. It is local only and not pushed yet.
+- Tab opens a panel (Day1QuirkPanel) with six quirk rows (ON/OFF state and a one-line hardware cause each; the Post-process row reads "master switch for banding and dither") and a master volume slider. Tab again closes it. A 5 s hint ("Tab: PS1 settings") shows at scene start.
+- Pause uses process_mode (INHERIT, PAUSABLE, ALWAYS, WHEN_PAUSED or DISABLED) on the Player and the Stalker, not get_tree().paused.
+- Rows and keys 1-6 both go through Day1Scene.set_quirk.
+- The saved volume is re-applied after every AudioManager.reset(), which closes the audio-atmosphere known issue (reset() sets Master back to the default). Only a reload_current_scene() restart starts at the default volume.
+- No addon change (git diff main -- game/addons is empty). Tests added; suite is 315 tests (276 baseline + 39), 0 failures, 0 errors, 0 orphans.
+- Panel layout fix: a user-found bug at 1152x648. The Panel was 300x220 with a 500 px Rows minimum, so text spilled out and the volume row overlapped Dithering. The panel is now a 680x284 container layout. New test_quirk_panel_layout.gd checks it.
+### Guard fixes
+- Keys 1-6 stay live while the panel is open.
+- The panel cannot open during the ending, after a catch, or while the door is closing.
+- The chase countdown is frozen while the panel is open.
+- Tab calls set_input_as_handled, and the row buttons and the slider use FOCUS_NONE.
+### Not verified (do not treat as passed)
+- Eye check: the HUD layout at the 1152x648 canvas has not been looked at.
+- Web check of Tab and pointer lock goes to spec 9 (web-export-and-addon-release). Web build still unverified.
+### Next
+- User does the eye check; then the final checkpoint.
+- Housekeeping (unchanged): push the branch and open a PR; fill in the LICENSE copyright holder before the repo goes public.

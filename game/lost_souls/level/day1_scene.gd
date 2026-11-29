@@ -12,6 +12,27 @@ signal restart_requested
 const LEVEL_SCENE: PackedScene = preload("res://lost_souls/level/day1_level.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://lost_souls/level/day1_player.tscn")
 const STALKER_SCENE: PackedScene = preload("res://lost_souls/enemy/stalker.tscn")
+const QUIRK_PANEL_SCENE: PackedScene = preload("res://lost_souls/ui/day1_quirk_panel.tscn")
+
+## The six PS1Settings booleans the quirk path may flip (anything else is ignored).
+const QUIRK_KEYS: Array[StringName] = [
+	&"snap_enabled",
+	&"affine_enabled",
+	&"fog_enabled",
+	&"post_enabled",
+	&"quant_enabled",
+	&"dither_enabled",
+]
+
+## Input Map action -> quirk key, for keys 1-6.
+const QUIRK_ACTIONS: Dictionary = {
+	&"ps1_toggle_snap": &"snap_enabled",
+	&"ps1_toggle_affine": &"affine_enabled",
+	&"ps1_toggle_fog": &"fog_enabled",
+	&"ps1_toggle_post": &"post_enabled",
+	&"ps1_toggle_quant": &"quant_enabled",
+	&"ps1_toggle_dither": &"dither_enabled",
+}
 
 ## Door timeline, seconds after the press: the slab lands at DOOR_CLOSE_S, the bang follows
 ## DOOR_BANG_DELAY_S later (t = 1.6) and the ending starts at DOOR_ENDING_DELAY_S.
@@ -52,6 +73,10 @@ var _door_close_played: bool = false
 var _door_bang_played: bool = false
 var _close_emitter: Variant
 var _bang_emitter: Variant
+var _quirk_panel: Day1QuirkPanel
+var _saved_volume: float = -1.0  # -1.0 means "never set"
+var _player_mode_before_panel: int = Node.PROCESS_MODE_INHERIT
+var _stalker_mode_before_panel: int = Node.PROCESS_MODE_INHERIT
 
 @onready var _viewport: PS1Viewport = $PS1Viewport
 @onready var _hud_node: Day1Hud = $Day1Hud
@@ -63,6 +88,9 @@ func _process(delta: float) -> void:
 		if Input.is_action_just_pressed("ui_accept"):
 			get_tree().reload_current_scene()
 		return
+	_hud_node.advance_hint(delta)  # before the panel gate: same timer whether or not it is open
+	if _quirk_panel != null and _quirk_panel.is_open():
+		return  # panel open: chase countdown and interact checks are frozen
 	if _door_clock >= 0.0:
 		_advance_door_clock(delta)
 	if not _caught and not _door_closed:
@@ -74,6 +102,7 @@ func _ready() -> void:
 	GameState.reset()  # Day 1 always starts from defaults; also makes reload-restart clean
 	_apply_settings()
 	_resolve_nodes()
+	_hud_node.show_hint()
 	_bind_audio()
 	_capture_mouse()
 
@@ -100,6 +129,65 @@ func _resolve_nodes() -> void:
 	_bind_ending(exit_zone)
 	_bind_stalker(root, level, player)
 	_bind_door()
+	_bind_quirk_panel()
+
+
+## Instance the quirk panel and route its row clicks through set_quirk (the one quirk path).
+func _bind_quirk_panel() -> void:
+	_quirk_panel = QUIRK_PANEL_SCENE.instantiate() as Day1QuirkPanel
+	add_child(_quirk_panel)
+	_quirk_panel.bind(settings)
+	_quirk_panel.refresh()
+	_quirk_panel.quirk_row_pressed.connect(set_quirk)
+	_quirk_panel.volume_changed.connect(_on_volume_changed)
+	_quirk_panel.panel_opened.connect(_on_quirk_panel_opened)
+	_quirk_panel.panel_closed.connect(_on_quirk_panel_closed)
+
+
+## Tab: open the panel (refreshes it) or close it. Callers guard the ended/caught/door states.
+func _toggle_quirk_panel() -> void:
+	if _quirk_panel == null:
+		return
+	if _quirk_panel.is_open():
+		_quirk_panel.close()
+	else:
+		# -1.0 means "never set": the bus is at its default, which is full linear volume.
+		_quirk_panel.open(1.0 if _saved_volume < 0.0 else _saved_volume)
+
+
+## Release the mouse, pause the Player and Stalker (saving their modes) and hide the hint.
+func _on_quirk_panel_opened() -> void:
+	_release_mouse()
+	if _player != null and is_instance_valid(_player):
+		_player_mode_before_panel = _player.process_mode
+		_player.process_mode = Node.PROCESS_MODE_DISABLED
+	if _stalker != null and is_instance_valid(_stalker):
+		_stalker_mode_before_panel = _stalker.process_mode
+		_stalker.process_mode = Node.PROCESS_MODE_DISABLED
+	_hud_node.hide_hint()
+
+
+## Restore the saved process modes. The mouse stays released; the next click recaptures it.
+func _on_quirk_panel_closed() -> void:
+	if _player != null and is_instance_valid(_player):
+		_player.process_mode = _player_mode_before_panel as Node.ProcessMode
+	if _stalker != null and is_instance_valid(_stalker):
+		_stalker.process_mode = _stalker_mode_before_panel as Node.ProcessMode
+
+
+func _on_volume_changed(value: float) -> void:
+	_saved_volume = value
+
+
+## The only path that changes a quirk boolean (keys 1-6 and the panel's row click).
+## Unknown keys are ignored.
+func set_quirk(key: StringName) -> void:
+	if not QUIRK_KEYS.has(key):
+		return
+	settings.set(key, not (settings.get(key) as bool))
+	settings.apply_to(_viewport)
+	if _quirk_panel != null:
+		_quirk_panel.refresh()
 
 
 ## Mount the stalker under content_root() and bind it. It exists before _bind_audio runs. Not
@@ -169,11 +257,24 @@ func _enable_audio_listener(root: Node) -> void:
 
 ## Restart-safe audio start (after the level is mounted so the emitters exist) and Atrium trigger.
 func _bind_audio() -> void:
-	AudioManager.reset()
-	AudioManager.start()
+	_restart_audio()
 	_atrium_trigger = get_tree().get_first_node_in_group("atrium_trigger") as Area3D
 	if _atrium_trigger != null:
 		_atrium_trigger.body_entered.connect(_on_atrium_trigger_body_entered)
+
+
+## Reset the audio manager, restore the remembered volume, start again. Safe to call repeatedly.
+func _restart_audio() -> void:
+	AudioManager.reset()
+	_reapply_saved_volume()
+	AudioManager.start()
+
+
+## AudioManager.reset() reverts the Master bus; put the remembered volume back (no-op if never set).
+func _reapply_saved_volume() -> void:
+	if _saved_volume < 0.0:
+		return
+	AudioManager.set_master_volume(_saved_volume)
 
 
 ## Only the Player triggers the Atrium footstep moment (the manager latches it once per run).
@@ -211,7 +312,14 @@ func _notification(what: int) -> void:
 ## first, so mouse-look, click-to-capture, Esc release and the 1-6 quirk toggles are handled here.
 ## Mirrors fp_scene.gd. The ending stops all forwarding and blocks click-to-capture.
 func _input(event: InputEvent) -> void:
-	if _ended or _caught:
+	if _ended or _caught or _door_closed:
+		return
+	if event.is_action_pressed("ps1_toggle_panel"):
+		_toggle_quirk_panel()
+		get_viewport().set_input_as_handled()
+		return
+	if _quirk_panel != null and _quirk_panel.is_open():
+		_flip_quirk(event)  # keys 1-6 stay live; mouse-look and click-to-capture are skipped
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_forward_look(event as InputEventMouseMotion)
@@ -244,23 +352,12 @@ func _handle_capture(event: InputEvent) -> bool:
 	return false
 
 
-## Flip the matching PS1Settings boolean on keys 1-6 and re-apply so the look updates live.
+## Map keys 1-6 to a quirk key and flip it through set_quirk (which re-applies the look).
 func _flip_quirk(event: InputEvent) -> void:
-	if event.is_action_pressed("ps1_toggle_snap"):
-		settings.snap_enabled = not settings.snap_enabled
-	elif event.is_action_pressed("ps1_toggle_affine"):
-		settings.affine_enabled = not settings.affine_enabled
-	elif event.is_action_pressed("ps1_toggle_fog"):
-		settings.fog_enabled = not settings.fog_enabled
-	elif event.is_action_pressed("ps1_toggle_post"):
-		settings.post_enabled = not settings.post_enabled
-	elif event.is_action_pressed("ps1_toggle_quant"):
-		settings.quant_enabled = not settings.quant_enabled
-	elif event.is_action_pressed("ps1_toggle_dither"):
-		settings.dither_enabled = not settings.dither_enabled
-	else:
-		return
-	settings.apply_to(_viewport)
+	for action: StringName in QUIRK_ACTIONS:
+		if event.is_action_pressed(action):
+			set_quirk(QUIRK_ACTIONS[action] as StringName)
+			return
 
 
 ## Wire the interact refs once. The camera is cached here so _process never calls get_node.
