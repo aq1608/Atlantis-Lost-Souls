@@ -149,13 +149,20 @@ function Invoke-GodotStep {
     Write-Host ("Running:    {0}" -f $Label)
     $previous = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
+    $outFile = [IO.Path]::GetTempFileName()
+    $errFile = [IO.Path]::GetTempFileName()
     try {
-        $raw = & $GodotPath @GodotArgs 2>&1
-        $code = $LASTEXITCODE
+        # Start-Process -Wait: the Godot GUI exe returns at once when called with &.
+        $quoted = @($GodotArgs | ForEach-Object { '"' + $_ + '"' })
+        $proc = Start-Process -FilePath $GodotPath -ArgumentList $quoted -Wait -PassThru -NoNewWindow `
+            -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+        $code = $proc.ExitCode
+        $text = @(Get-Content -LiteralPath $outFile) + @(Get-Content -LiteralPath $errFile)
     } finally {
         $ErrorActionPreference = $previous
+        Remove-Item -LiteralPath $outFile, $errFile -Force -ErrorAction SilentlyContinue
     }
-    $text = @($raw | ForEach-Object { $_.ToString() })
+    $text = @($text | ForEach-Object { $_.ToString() })
     Add-Content -LiteralPath $LogPath -Value ("=== {0} (exit {1}) ===" -f $Label, $code)
     Add-Content -LiteralPath $LogPath -Value $text
     if ($code -ne 0) {
@@ -192,6 +199,9 @@ function Test-Output {
 function Test-PackContents {
     $bytes = [IO.File]::ReadAllBytes((Join-Path $WebDir 'index.pck'))
     $text = [Text.Encoding]::GetEncoding(28591).GetString($bytes)
+    # project.binary keeps the editor_plugins/enabled setting as a string. It is a setting,
+    # not a packed file, so remove exactly that string before the scan.
+    $text = $text.Replace('res://addons/gdUnit4/plugin.cfg', '')
     $hits = @($ForbiddenFragments | Where-Object { $text.IndexOf($_, [StringComparison]::Ordinal) -ge 0 })
     if ($hits.Count -gt 0) {
         Stop-Script 5 ("index.pck contains forbidden path fragments: {0}" -f ($hits -join ', '))
