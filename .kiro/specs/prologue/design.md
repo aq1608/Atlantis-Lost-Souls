@@ -51,7 +51,7 @@ addon rule "every shader formula also exists as a pure function" has nothing new
   itself is unchanged.
 - **Prologue_Seen is a `static var`,** the same pattern as `_controls_seen`. It survives
   `reload_current_scene()`, so a catch restart shows neither the Prologue nor the card.
-- **Triangle cap 480.** The parts total 420. The user's target was about 400 and allowed up to 800.
+- **Triangle cap 480.** The parts total 480 (measured from the built mesh arrays). The user's target was about 400 and allowed up to 800.
 
 ### Checked facts
 
@@ -395,20 +395,20 @@ funnel, window (bright warm), cliff, stone, seabed, sea, bubble.
 | ship | box hull (1) | 12 | 12 |
 | ship | prism bow wedge (1) | 8 | 8 |
 | ship | box decks, stacked (3) | 12 | 36 |
-| ship | funnel cylinder, 6 segments, rings 1, both caps (1) | 4 x 6 = 24 | 24 |
+| ship | funnel cylinder, 6 segments, rings 1, both caps (1) | 36 | 36 |
 | ship | window quads, one `MultiMesh`, 12 instances | 2 | 24 |
-| **ship** | | | **104** |
-| cliffs | dark boxes (6) | 12 | **72** |
+| **ship** | | | **116** |
+| cliffs | dark boxes (5) | 12 | **60** |
 | ground | sea plane (1) and seabed plane (1), no subdivision | 2 | **4** |
-| city | broken column cylinders, 6 segments (5) | 24 | 120 |
+| city | broken column cylinders, 6 segments (5) | 36 | 180 |
 | city | stone block boxes (8): two flights of two steps, four fallen blocks | 12 | 96 |
-| **city** | | | **216** |
+| **city** | | | **276** |
 | bubbles | quads, one `MultiMesh`, 12 instances | 2 | **24** |
-| **Total** | | | **420** |
+| **Total** | | | **480** |
 
-The cap is `MAX_TRIANGLES = 480` (60 spare). **Why not 400:** the city (216) and the ship (104) alone are 320,
-the six cliff boxes are 72, the two planes 4 and the bubbles 24. Dropping two more cliff boxes saves 24 and
-reaches 396, but a ring of four boxes no longer closes around the ship, and the bubbles are a requirement.
+The cap is `MAX_TRIANGLES = 480` (no spare). **Why not 400:** the city (276) and the ship (116) alone are 392,
+the five cliff boxes are 60, the two planes 4 and the bubbles 24. Dropping one more cliff box saves 12 and
+reaches 468, but a ring of four boxes no longer closes around the ship, and the bubbles are a requirement.
 The user allowed up to 800 and asked to simplify the cliffs first and never to drop the drowned city, so the
 cap is 480. If tuning ever pushes the total above 480, cut cliff boxes first (down to four, 48 triangles);
 the city (five columns, eight blocks) stays complete (Requirement 3.8). Godot's `CylinderMesh` defaults to
@@ -959,10 +959,10 @@ Santorini, Giglio, Paros and Bimini as substrings and matches Kea with a `\bkea\
 The shot is instanced under a plain `Node` (no viewport needed for the counts).
 
 - `test_total_triangles_within_the_cap` (Req 3.7): `triangle_total() <= SinkingMath.MAX_TRIANGLES` (480).
-- `test_group_triangles_within_the_table` (Req 3.7): ship <= 104, cliffs <= 72, ground <= 4, city <= 216,
+- `test_group_triangles_within_the_table` (Req 3.7): ship <= 116, cliffs <= 60, ground <= 4, city <= 276,
   bubbles <= 24.
 - `test_counter_counts_each_primitive_exactly` (Req 3.11): BoxMesh 12, PrismMesh 8, QuadMesh 2, PlaneMesh 2,
-  CylinderMesh (6 segments, rings 1) 24. If the measured cylinder count differs, the table and the budget
+  CylinderMesh (6 segments, rings 1) 36. If the measured cylinder count differs, the table and the budget
   constants are corrected in task 2.3, not the test.
 - `test_counter_is_additive_over_multimesh_instances` (Property 12)
 - `test_only_primitive_meshes_and_no_imported_assets` (Req 3.2): every `MeshInstance3D` mesh and every
@@ -973,7 +973,7 @@ The shot is instanced under a plain `Node` (no viewport needed for the counts).
   equals `ship_y(t)`; the camera's origin equals `camera_position(t)`, at three times.
 - `test_shot_has_its_own_camera_light_and_environment` (Req 3.10)
 - `test_drowned_city_is_complete` (Req 3.5, 3.8): five cylinders and eight boxes under `City`.
-- `test_cliff_ring_has_six_blocks` (Req 3.4): six boxes under `Cliffs`; the ship, windows (12 instances) and
+- `test_cliff_ring_has_five_blocks` (Req 3.4): `SinkingShot.CLIFF_COUNT` (5) boxes under `Cliffs`; the ship, windows (12 instances) and
   bubbles (12 instances) are also asserted (Req 3.3, 3.6).
 - `test_no_animation_nodes_and_no_tween_in_the_script` (Req 3.10): no `AnimationPlayer` or `AnimationTree` in
   the tree, and `sinking_shot.gd` and `prologue.gd` contain no `create_tween`, `Tween` or `AnimationPlayer`.

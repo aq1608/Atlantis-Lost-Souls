@@ -147,7 +147,7 @@ understand what happened before I walk the corridor.
    `PlaneMesh` resources, and SHALL load no imported model, no new texture and no new audio file.
 3. THE SinkingShot SHALL contain a cruise ship made of a box hull with a wedge bow, three stacked deck boxes,
    one funnel cylinder and twelve lit window quads.
-4. THE SinkingShot SHALL contain a ring of six dark cliff boxes around the ship, the caldera.
+4. THE SinkingShot SHALL contain a ring of five dark cliff boxes around the ship, the caldera.
 5. THE SinkingShot SHALL contain a drowned city of five broken column cylinders and eight stone block boxes,
    four of them stacked as steps, on the seabed.
 6. THE SinkingShot SHALL contain twelve bubble quads that rise past the camera.
@@ -518,7 +518,7 @@ other task depends on it.
 None block the build. Two choices were made without asking, and the design records both so the user can
 change them:
 
-1. **Triangle cap 480, not 400.** The listed parts add up to 420 triangles. Cutting the cliffs to six boxes
+1. **Triangle cap 480, not 400.** The listed parts measure 480 triangles. Cutting the cliffs to five boxes
    was not enough to reach 400 without touching the drowned city. The cap is 480 (the user allowed up to 800).
 2. **The Day_Line precedes the Tab hint.** If the user prefers it to replace the hint, task 8.1 changes by one
    line.
@@ -526,7 +526,7 @@ change them:
 ## Risks
 
 1. **Web frame rate in the sinking shot.** The shot adds a second `PS1Viewport` (a 320x240 render and a post
-   pass), fog that changes every frame, 12 bubble quads and about 420 triangles. The corridor viewport is
+   pass), fog that changes every frame, 12 bubble quads and 480 triangles. The corridor viewport is
    hidden and its update disabled (Requirement 10.8), so only one 3D scene renders at a time. No frame-rate
    change is expected; 60 fps is NOT VERIFIED until the user measures it. A drop during the shot is
    acceptable (Requirement 18.1).

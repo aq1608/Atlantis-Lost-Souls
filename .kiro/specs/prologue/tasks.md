@@ -83,7 +83,7 @@ Repo gotchas carried from the prior specs:
 
 ## Tasks
 
-- [ ] 1. Reference doc, `PrologueInfo`, text constants and the name matcher (Req 1, 6, 12, 13)
+- [x] 1. Reference doc, `PrologueInfo`, text constants and the name matcher (Req 1, 6, 12, 13)
   - [x] 1.1 Check the branch, record the baseline and create `docs/prologue-references.md`
     - Confirm `git branch --show-current` prints `feature/prologue` and `git status --porcelain` is empty.
       Run `git fetch origin`. Run the whole suite once and record the baseline total (expect 409).
@@ -98,7 +98,7 @@ Repo gotchas carried from the prior specs:
     - Run: the Run recipe, whole suite (baseline only). Lint: none (markdown).
     - Commit: `docs(prologue): inspiration references`.
     - _Requirements: 13.1, 13.2, 13.3, 13.4_
-  - [-] 1.2 Create `prologue_info.gd`
+  - [x] 1.2 Create `prologue_info.gd`
     - Create `game/lost_souls/ui/prologue_info.gd` exactly as in the design: `class_name PrologueInfo`,
       `extends RefCounted`, the `Stage` enum, the strings (`TITLE_TEXT`, `PROMPT_TEXT`, `DAY_TEXT`,
       `DAY_LINE_TEXT`, `TEXT_LINES`), the timing constants (including `TEXT_S` as the expression
@@ -111,7 +111,7 @@ Repo gotchas carried from the prior specs:
     - Run: the Import recipe (the Run recipe comes with 1.3).
     - Commit: `feat(prologue): PrologueInfo timeline and strings`.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 6.1, 6.3, 6.5, 6.6_
-  - [~] 1.3 Write `test_prologue_info.gd`
+  - [x] 1.3 Write `test_prologue_info.gd`
     - Create `game/tests/test_prologue_info.gd` (`extends GdUnitTestSuite`, tag `# Feature: prologue`) with the
       ten Group A tests: `test_stage_enum_order`, `test_timing_constants_and_text_total`,
       `test_stage_at_boundaries_and_negative_time`, `test_text_lines_match_the_exact_strings`,
@@ -129,7 +129,7 @@ Repo gotchas carried from the prior specs:
     - Run: `-a res://tests/test_prologue_info.gd`; expect 10 tests, 0 failures, 0 orphans.
     - Commit: `test(prologue): PrologueInfo strings, timings and alphas`.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.2, 6.1, 6.3, 6.4, 6.5, 6.6_
-  - [~] 1.4 Write `test_prologue_forbidden_names.gd`
+  - [x] 1.4 Write `test_prologue_forbidden_names.gd`
     - Create `game/tests/test_prologue_forbidden_names.gd` with the list `FORBIDDEN_NAMES` (Sea Diamond,
       Concordia, Antikythera, Samina, Britannic, Mercedes, Sapona, Santorini, Giglio, Kea, Paros, Bimini) and
       the matcher `_find_forbidden(text) -> PackedStringArray`: case-insensitive substring match for every
@@ -154,7 +154,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6_
 
 - [ ] 2. Build the sinking shot (Req 3, 4, 11)
-  - [~] 2.1 Create `sinking_math.gd`
+  - [x] 2.1 Create `sinking_math.gd`
     - Create `game/lost_souls/level/sinking_math.gd` as in the design: `class_name SinkingMath`, the timing
       and layout constants (`HEEL_START_S`, `ROLL_END_S`, `SETTLE_S`, `HOLD_START_S`, `GROAN_S`,
       `UNDERWATER_S`, `FOG_THIN_START_S`, `FOG_THIN_END_S`, `SURFACE_Y`, `SEABED_Y`, `SHIP_EXTENT_M`,
@@ -168,7 +168,7 @@ Repo gotchas carried from the prior specs:
     - Run: the Import recipe (the Run recipe comes with 2.2).
     - Commit: `feat(prologue): SinkingMath pure motion`.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10_
-  - [~] 2.2 Write `test_sinking_math.gd`
+  - [x] 2.2 Write `test_sinking_math.gd`
     - Create `game/tests/test_sinking_math.gd` (`extends GdUnitTestSuite`) with the twelve Group C tests:
       `test_roll_never_decreases_and_is_clamped` (Property 3),
       `test_roll_is_zero_before_heel_and_pi_after_roll_end`,
@@ -185,7 +185,7 @@ Repo gotchas carried from the prior specs:
     - Run: `-a res://tests/test_sinking_math.gd`; expect 12 tests, 0 failures, 0 orphans.
     - Commit: `test(prologue): sinking pose, camera, fog and bubble properties`.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 5.4_
-  - [~] 2.3 Create `sinking_shot.gd` and `.tscn`
+  - [x] 2.3 Create `sinking_shot.gd` and `.tscn`
     - Create `game/lost_souls/level/sinking_shot.tscn` with the tree from the design (`SinkingShot` root,
       `Camera3D`, `Moon` `DirectionalLight3D`, `WorldEnvironment`, `Ship`, `Cliffs`, `Ground`, `City`,
       `Bubbles`) and `game/lost_souls/level/sinking_shot.gd` (`class_name SinkingShot`, `extends Node3D`).
@@ -193,7 +193,7 @@ Repo gotchas carried from the prior specs:
       `_build_bubbles()`, each under 40 lines, from `BoxMesh`, `PrismMesh`, `CylinderMesh` (set `rings = 1`
       and 6 radial segments), `QuadMesh` and `PlaneMesh` only, with the counts of the triangle table: ship
       (hull box, bow prism, three deck boxes, one funnel cylinder, a 12-instance `MultiMesh` of window quads),
-      six cliff boxes, a sea plane and a seabed plane, a city of five column cylinders and eight stone boxes
+      five cliff boxes, a sea plane and a seabed plane, a city of five column cylinders and eight stone boxes
       (four stacked as two flights of steps), and a 12-instance `MultiMesh` of bubble quads. Use
       `_material(color)` with the addon's `ps1_surface.gdshader` (`albedo_color` only, no texture). Load no
       imported model, texture or audio. Place the ship's rest position within `CITY_RADIUS_M` of
@@ -202,7 +202,7 @@ Repo gotchas carried from the prior specs:
       `static func count_triangles(root)` as in the design. Use `PrimitiveMesh.get_mesh_arrays()` for
       primitives and `surface_get_arrays()` for an `ArrayMesh`; count `ARRAY_INDEX` size / 3 when present,
       else `ARRAY_VERTEX` size / 3; a `MultiMeshInstance3D` adds triangles of its mesh times `instance_count`.
-    - Measure the real total in a scratch run. It should be 420. If the cylinder count or any group differs
+    - Measure the real total in a scratch run. It measured 480 (ship 116, cliffs 60, ground 4, city 276, bubbles 24). If the cylinder count or any group differs
       from the table, correct the table in `design.md` and the group budgets in task 2.4 (the cap stays 480).
       If the total is above 480, cut cliff boxes first (down to four); never touch the city.
     - Run the Import recipe twice and commit the `.uid` files.
@@ -210,18 +210,18 @@ Repo gotchas carried from the prior specs:
     - Run: the Import recipe (the Run recipe comes with 2.4).
     - Commit: `feat(prologue): SinkingShot scene`.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 4.11, 11.5_
-  - [~] 2.4 Write `test_sinking_shot.gd`
+  - [-] 2.4 Write `test_sinking_shot.gd`
     - Create `game/tests/test_sinking_shot.gd` (`extends GdUnitTestSuite`) with the eleven Group D tests:
       `test_total_triangles_within_the_cap`, `test_group_triangles_within_the_table`,
       `test_counter_counts_each_primitive_exactly`, `test_counter_is_additive_over_multimesh_instances`
       (Property 12), `test_only_primitive_meshes_and_no_imported_assets`,
       `test_every_material_uses_the_ps1_surface_shader`, `test_set_time_applies_the_pose`,
       `test_shot_has_its_own_camera_light_and_environment`, `test_drowned_city_is_complete`,
-      `test_cliff_ring_has_six_blocks` (also asserts the ship parts, the 12 window instances and the 12 bubble
+      `test_cliff_ring_has_five_blocks` (also asserts the ship parts, the 12 window instances and the 12 bubble
       instances) and `test_no_animation_nodes_and_no_tween_in_the_script`.
     - The shot is instanced under the suite with `auto_free` and `add_child` (no viewport needed for counts).
-      The cap is `SinkingMath.MAX_TRIANGLES` (480); the group budgets are the table values (ship 104, cliffs
-      72, ground 4, city 216, bubbles 24). The script check reads `sinking_shot.gd` with `FileAccess` (read
+      The cap is `SinkingMath.MAX_TRIANGLES` (480); the group budgets are the table values (ship 116, cliffs
+      60, ground 4, city 276, bubbles 24). The script check reads `sinking_shot.gd` with `FileAccess` (read
       only) and searches for `create_tween`, `Tween` and `AnimationPlayer`.
     - Lint: formatter then linter on `game/tests/test_sinking_shot.gd`.
     - Run: `-a res://tests/test_sinking_shot.gd`; expect 11 tests, 0 failures, 0 orphans.
@@ -499,7 +499,7 @@ Repo gotchas carried from the prior specs:
   - [~] 10.2 Update `docs/progress.md`
     - Append a session entry: what was built (title, 8 s sinking shot in a second `PS1Viewport` with its own
       world, 12 s text, the hand-off to the card with a 0.4 s card guard, skip rules, once per session by a
-      static var, `play_hull_groan()`), the triangle total and cap (420 of 480, and why 480), the decisions
+      static var, `play_hull_groan()`), the triangle total and cap (480 of 480, and why 480), the decisions
       (overlay not replace, audio on the first gesture, quirk keys ignored during the prologue, Day_Line
       precedes the hint if built), the fiction rule and the `docs/prologue-references.md` file, the files
       changed, the new test total (500, or 505 with task 8), the pack scan result, the sizes, the published
