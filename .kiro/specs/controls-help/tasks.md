@@ -284,10 +284,10 @@ Repo gotchas carried from the prior specs:
     - Run: `tools/publish_web.ps1`.
     - _Requirements: 10.2, 10.6_
 
-- [ ] 8. Update the docs (Req 11)
+- [x] 8. Update the docs (Req 11)
   - Line endings: `docs/web-build.md` and `docs/progress.md` use CRLF; `docs/kiro-usage.md` is mixed. Match
     the surrounding lines in each file and check `git diff` shows only the intended lines.
-  - [-] 8.1 Update `docs/web-build.md`
+  - [x] 8.1 Update `docs/web-build.md`
     - Add a status row: "Controls card at start, no mouse capture in `_ready()`: the startup pointer-lock
       error should now be gone. NOT VERIFIED until checked in real Chrome."
     - Browser checklist: add row C "Controls card shows at start; the first click closes it and captures
@@ -299,7 +299,7 @@ Repo gotchas carried from the prior specs:
       task 5.2 (and a canvas about 20 px larger each way).
     - State nowhere that the card, the capture or the console is verified in a browser.
     - _Requirements: 11.1, 11.2, 11.3_
-  - [-] 8.2 Update `docs/progress.md`
+  - [x] 8.2 Update `docs/progress.md`
     - Append a session entry: what was built (card, `ControlsInfo`, Controls line, no capture in `_ready()`,
       once per session through a static var, hint after close), the verified controls table (all eight
       match), the files changed, the new test total (407, 0 failures), the headless `Input.mouse_mode`
@@ -307,7 +307,7 @@ Repo gotchas carried from the prior specs:
       click), and the push result (filled in task 9.1). Next: the user checks the card, the first-click
       capture and the console in real Chrome; Firefox deferred. Not verified: any browser result, 60 fps.
     - _Requirements: 11.4_
-  - [-] 8.3 Update `docs/kiro-usage.md`
+  - [x] 8.3 Update `docs/kiro-usage.md`
     - Add a bullet: Kiro (controls-help spec) built the controls card, `ControlsInfo`, the Tab panel line
       and the tests, including one property test (process_mode restore, seed 42, 500 iterations) and a test
       that checks the control table against the Input Map. No Claude code in this spec. The addon is
@@ -315,8 +315,8 @@ Repo gotchas carried from the prior specs:
     - Commit the three docs as one commit: `docs(controls-help): web-build, progress, kiro-usage`.
     - _Requirements: 11.5_
 
-- [ ] 9. Final check and push
-  - [~] 9.1 Run the whole suite, then push with explicit refspecs
+- [x] 9. Final check and push
+  - [x] 9.1 Run the whole suite, then push with explicit refspecs
     - Run the whole suite once more; expect 407 tests, 0 failures, 0 orphans. Delete the log and
       `game/reports/`.
     - Run `git fetch origin`. For `gh-pages`: if `git merge-base --is-ancestor origin/gh-pages gh-pages`

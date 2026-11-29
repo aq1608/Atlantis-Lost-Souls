@@ -249,6 +249,11 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795982679030
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982733316
       }
     ],
     "8.2 Update `docs/progress.md`": [
@@ -261,6 +266,11 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795982679767
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982733910
       }
     ],
     "8.3 Update `docs/kiro-usage.md`": [
@@ -273,6 +283,11 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795982680255
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982734728
       }
     ],
     "9.1 Run the whole suite, then push with explicit refspecs": [
@@ -280,6 +295,16 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981174300
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982735299
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982823928
       }
     ],
     "1. Add `ControlsInfo`, the single source of the controls (Req 1)": [
@@ -315,6 +340,20 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795982678851
+      }
+    ],
+    "8. Update the docs (Req 11)": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982734861
+      }
+    ],
+    "9. Final check and push": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982824088
       }
     ]
   }
