@@ -164,7 +164,7 @@ Design points every task must honor:
     - Report that this is an HTTP check only; the game was not run in a browser.
     - _Requirements: 4.3, 9.1_
 
-- [ ] 3. Publish script and the local gh-pages branch
+- [x] 3. Publish script and the local gh-pages branch
   - [x] 3.1 Write `tools/publish_web.ps1`
     - Implement the ten steps, the Export_Set pattern, the required list and the exit codes of the design.
       Parameters: `-SourceDir` (default `build/web`), `-Branch` (default `gh-pages`), `-DryRun`, `-Push`.
@@ -192,7 +192,7 @@ Design points every task must honor:
     - Record the three outputs in the task report.
     - _Requirements: 22.2, 22.3, 22.11_
 
-  - [-] 3.3 Create the local gh-pages branch and verify it
+  - [x] 3.3 Create the local gh-pages branch and verify it
     - Run `tools/publish_web.ps1` without `-Push`. Before it, record `git rev-parse HEAD`,
       `git branch --show-current` and `git status --porcelain`.
     - Verify after: `git ls-tree -r --name-only gh-pages` lists only Export_Set names; the first commit has no
@@ -211,7 +211,7 @@ Design points every task must honor:
     0 failures, 0 orphans. Delete `game/reports/` and any log afterwards.
   - Ask the User if questions arise.
 
-- [ ] 5. Addon release
+- [x] 5. Addon release
   - [x] 5.1 Add `ps1_globals.gd` and update `plugin.gd`
     - Create `game/addons/ps1_resurrect/ps1_globals.gd` exactly as in the design (`DEFS`, `missing`,
       `server_type`, `register_missing`), statically typed, each function under 40 lines.
@@ -301,7 +301,7 @@ Design points every task must honor:
     - Must run on Windows PowerShell 5.1 and download nothing.
     - _Requirements: 11.5, 11.6, 15.1, 15.2, 15.3, 15.4, 15.5, 15.6_
 
-  - [~] 5.8 Write `tools/addon_smoke.ps1` and `tools/addon_smoke/smoke_check.gd`
+  - [x] 5.8 Write `tools/addon_smoke.ps1` and `tools/addon_smoke/smoke_check.gd`
     - Implement the flow of the design: run `package_addon.ps1`, create the temp project under
       `[IO.Path]::GetTempPath()`, write the minimal `project.godot` and a one-mesh `smoke_scene.tscn`, unpack
       the zip, run `--headless --import`, run `smoke_check.gd` in `register` then `verify` mode, optional
@@ -313,7 +313,7 @@ Design points every task must honor:
     - Print the caveat that a headless pass cannot compile shaders.
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 17.3_
 
-  - [~] 5.9 Run the addon checks
+  - [x] 5.9 Run the addon checks
     - Run `tools/package_addon.ps1` (expect exit 0), then a negative run: copy the addon folder and the root
       `LICENSE` to a temp folder, put `<YOUR NAME>` in one copy and an email-shaped string in another, run
       the script with `-AddonDir` and `-LicensePath` pointing at them: expect exit 7 each time with the file
@@ -349,7 +349,7 @@ Design points every task must honor:
     - _Requirements: 18.4_
 
 - [ ] 7. Documentation
-  - [~] 7.1 Write `docs/web-build.md`
+  - [x] 7.1 Write `docs/web-build.md`
     - Sections: Status (all browser results NOT VERIFIED); Export templates (installed; the exit-2 safety, file
       name `Godot_v4.7.2-stable_export_templates.tpz`, expected `web_nothreads_release.zip`, the
       `SHA512-SUMS.txt` checksum note, what to do if missing, and a statement that the Agent does not
@@ -383,7 +383,7 @@ Design points every task must honor:
     - Keep CRLF endings; the diff shows only added or changed lines.
     - _Requirements: 5.5, 19.1, 19.2, 19.4, 19.5_
 
-  - [~] 7.3 Update `docs/kiro-usage.md`
+  - [-] 7.3 Update `docs/kiro-usage.md`
     - Append one bullet: Kiro (web-export-and-addon-release spec, via spec-task-execution) built the Web
       preset, the `tools/` scripts (export, publish to gh-pages, addon zip, smoke), `PS1Globals`, the boundary
       and release tests, the README files and the documents; note the shader-global registration as the key

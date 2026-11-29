@@ -191,6 +191,11 @@
         "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795941076384
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941151177
       }
     ],
     "4. Checkpoint - Ensure all tests pass": [
@@ -324,6 +329,16 @@
         "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795939697733
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941151665
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941261482
       }
     ],
     "5.9 Run the addon checks": [
@@ -331,6 +346,16 @@
         "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795939697788
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941262218
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941355985
       }
     ],
     "6.1 Create the root `README.md`": [
@@ -372,6 +397,16 @@
         "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795939697966
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941368154
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941443336
       }
     ],
     "7.2 Update `docs/progress.md`": [
@@ -386,6 +421,11 @@
         "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795939698072
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941368363
       }
     ],
     "8. Final checkpoint - Ensure all tests pass": [
@@ -428,6 +468,20 @@
         "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795941044336
+      }
+    ],
+    "3. Publish script and the local gh-pages branch": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941151328
+      }
+    ],
+    "5. Addon release": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941356152
       }
     ]
   }
