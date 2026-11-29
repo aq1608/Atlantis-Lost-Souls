@@ -21,6 +21,9 @@ const KEYS: Array[StringName] = [
 
 ## Day 1 scene under test. Variant because the instance may already be freed.
 var _scene: Variant = null
+## Cycles in Property 4 whose prior process_mode was DISABLED (proves Req 2.5 is exercised).
+var _disabled_player_cycles: int = 0
+var _disabled_stalker_cycles: int = 0
 
 
 func after_test() -> void:
@@ -182,10 +185,15 @@ func _check_display_property(fuzzer: Fuzzer) -> void:
 # Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5
 func test_open_close_restores_process_mode_exactly() -> void:
 	_scene = await _spawn_manual()
+	_disabled_player_cycles = 0
+	_disabled_stalker_cycles = 0
 	seed(FUZZER_SEED)
 	var fuzzer: Fuzzer = FloatFuzzer.new(0.0, 1.0)
 	for iteration: int in range(FUZZER_ITERATIONS):
 		_check_process_mode_property(fuzzer)
+	# Req 2.5 guard: the already-DISABLED prior value must have been exercised for both nodes.
+	assert_int(_disabled_player_cycles).is_greater(0)
+	assert_int(_disabled_stalker_cycles).is_greater(0)
 
 
 func _random_mode(fuzzer: Fuzzer) -> Node.ProcessMode:
@@ -194,8 +202,16 @@ func _random_mode(fuzzer: Fuzzer) -> Node.ProcessMode:
 		Node.PROCESS_MODE_PAUSABLE,
 		Node.PROCESS_MODE_ALWAYS,
 		Node.PROCESS_MODE_WHEN_PAUSED,
+		Node.PROCESS_MODE_DISABLED,
 	]
 	return modes[_index_from(fuzzer.next_value(), modes.size())]
+
+
+func _count_disabled(player_mode: Node.ProcessMode, stalker_mode: Node.ProcessMode) -> void:
+	if player_mode == Node.PROCESS_MODE_DISABLED:
+		_disabled_player_cycles += 1
+	if stalker_mode == Node.PROCESS_MODE_DISABLED:
+		_disabled_stalker_cycles += 1
 
 
 func _check_process_mode_property(fuzzer: Fuzzer) -> void:
@@ -210,6 +226,7 @@ func _check_process_mode_property(fuzzer: Fuzzer) -> void:
 		var stalker_mode: Node.ProcessMode = _random_mode(fuzzer)
 		player.process_mode = player_mode
 		stalker.process_mode = stalker_mode
+		_count_disabled(player_mode, stalker_mode)
 		_live_scene().call("_toggle_quirk_panel")
 		assert_bool(_panel().is_open()).is_true()
 		assert_int(player.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
