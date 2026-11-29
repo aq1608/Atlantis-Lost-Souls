@@ -12,6 +12,7 @@ config_version=5
 
 config/name="Atlantis: Lost Souls"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+run/main_scene="res://lost_souls/level/day1_scene.tscn"
 
 [autoload]
 
