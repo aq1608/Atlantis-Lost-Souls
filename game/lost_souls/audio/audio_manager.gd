@@ -483,6 +483,16 @@ func play_door_bang(emitter: Variant) -> void:
 	_play_3d(&"door_bang", emitter)
 
 
+## Plays the hull groan now (the prologue asks for it during the roll). Returns false, and plays nothing,
+## while idle or ending, when the player node is gone or when the cue file is missing.
+func play_hull_groan() -> bool:
+	if not _running or _ending or not _is_live(_groan_player):
+		return false
+	var before: int = play_count(&"hull_groan")
+	_play_2d(&"hull_groan", _groan_player)
+	return play_count(&"hull_groan") > before
+
+
 ## Creates Ambience and SFX (sending to Master) only when missing. Adds no effect.
 func _ensure_buses() -> void:
 	for bus_name: StringName in [BUS_AMBIENCE, BUS_SFX]:
