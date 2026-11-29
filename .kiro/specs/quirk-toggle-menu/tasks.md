@@ -316,10 +316,10 @@ Repo gotchas carried from the prior specs:
   - The `tasks.md` fixes for this spec (the `test_quirk_panel_properties.gd` name and `process_mode`
     values) were made when the spec was updated; there is nothing to do for them here.
 
-- [ ] 10. Follow-ups after review
+- [x] 10. Follow-ups after review
   - Repo constraints for all of task 10: LF line endings in game files, UTF-8 without a BOM, and never run
     Godot concurrently. `docs/progress.md` keeps its CRLF line endings.
-  - [ ] 10.1 Extend Property 4 to five prior modes
+  - [x] 10.1 Extend Property 4 to five prior modes
     - In `game/tests/test_quirk_panel_properties.gd`, edit `_random_mode` so it draws from FIVE modes:
       `PROCESS_MODE_INHERIT`, `PROCESS_MODE_PAUSABLE`, `PROCESS_MODE_ALWAYS`, `PROCESS_MODE_WHEN_PAUSED`
       and `PROCESS_MODE_DISABLED`. Update `test_open_close_restores_process_mode_exactly` so a node that
@@ -329,14 +329,14 @@ Repo gotchas carried from the prior specs:
     - **Property 4: Opening then closing the panel restores process_mode exactly**
     - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5**
     - _Requirements: 2.5_
-  - [ ] 10.2 Update the spec 8 entry in `docs/progress.md`
+  - [x] 10.2 Update the spec 8 entry in `docs/progress.md`
     - In the second `## Session 2026-11-29` section (`### Spec 8: quirk-toggle-menu`), add lines for the
       panel layout fix: the 680x340 container layout (now trimmed, see 10.3), the user-found bug at
       1152x648 (the Panel was 300x220 with a 500 px Rows minimum), and the new
       `test_quirk_panel_layout.gd`. Change the test count to 314 (276 baseline + 38).
     - Keep CRLF line endings. The diff must show only added or changed lines.
     - _Requirements: (documentation, no requirement reference)_
-  - [ ] 10.3 Panel polish
+  - [x] 10.3 Panel polish
     - (a) Trim the `Panel` height in `game/lost_souls/ui/day1_quirk_panel.tscn` so no empty band remains
       under the volume slider (about 680x270). Measure the content height (12 px margin, title, grid,
       volume row, 12 px margin) and set the `Panel` size and its centring offsets to match. In
@@ -348,7 +348,7 @@ Repo gotchas carried from the prior specs:
       column. Leave the other five causes unchanged. Update any test in `test_quirk_panel_smoke.gd` or
       `test_quirk_panel_scene.gd` that hard-codes the old text.
     - _Requirements: 3.2, 6.4, 6.5, 6.8_
-  - [ ] 10.4 Run the whole suite and report
+  - [x] 10.4 Run the whole suite and report
     - Run the full headless suite; expect 314 tests (the layout assertion in 10.3 adds no new test),
       0 failures, 0 orphans. Report the total. Delete the logs and `game/reports/`.
     - _Requirements: 2.5, 6.8_
