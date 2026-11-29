@@ -447,7 +447,7 @@ Design points every task must honor:
   - _Requirements: 23.1, 23.2, 23.3, 23.4_
 
 - [ ] 11. Blocker fix: main scene
-  - [-] 11.1 Add the main scene line and the test
+  - [x] 11.1 Add the main scene line and the test
     - Read `[application]` in `game/project.godot` first. Insert the single line
       `run/main_scene="res://lost_souls/level/day1_scene.tscn"` after the last key of that section by a text
       edit (not through the Godot editor, which rewrites the file). Keep the line endings. Nothing else in the
@@ -463,7 +463,7 @@ Design points every task must honor:
     - Commit: `fix: set run/main_scene so the web build starts`, with the test.
     - _Requirements: 24.1, 24.2, 24.3, 24.4_
 
-  - [~] 11.2 Add the guard to `tools/export_web.ps1` and run its negative paths
+  - [x] 11.2 Add the guard to `tools/export_web.ps1` and run its negative paths
     - Add the parameter `-ProjectFile` (default `game/project.godot` under the repository root) and the
       function `Test-MainScene` of the design. Call it right after `Resolve-Godot` and before `Test-Templates`
       and `Clear-WebOutput`. Parse `[application]` for `run/main_scene`; exit 8 with a message when the key is
@@ -480,7 +480,7 @@ Design points every task must honor:
       `fix(tools): export_web refuses to export without a main scene (exit 8)`.
     - _Requirements: 24.5, 24.6_
 
-  - [~] 11.3 Re-export and re-check
+  - [x] 11.3 Re-export and re-check
     - Precondition: `git status --porcelain` prints nothing (tasks 11.1 and 11.2 committed). Record
       `git rev-parse --short HEAD`; this is the new source hash.
     - Run `powershell tools/export_web.ps1` (the Godot path from `GODOT_PATH` or the MCP settings, no
@@ -496,7 +496,7 @@ Design points every task must honor:
       `git status --porcelain` is still empty (`build/` is ignored). Do not commit `build/`.
     - _Requirements: 25.1, 25.2, 5.1, 5.2, 5.3, 4.3_
 
-  - [~] 11.4 Republish `gh-pages` from the new clean commit
+  - [-] 11.4 Republish `gh-pages` from the new clean commit
     - Precondition: `git status --porcelain` prints nothing and `HEAD` is the commit recorded in 11.3. Record
       `git rev-parse gh-pages` (the first publish, source `030f268`), `HEAD`, the current branch and the
       porcelain text.
