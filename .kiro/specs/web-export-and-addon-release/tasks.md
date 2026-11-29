@@ -496,7 +496,7 @@ Design points every task must honor:
       `git status --porcelain` is still empty (`build/` is ignored). Do not commit `build/`.
     - _Requirements: 25.1, 25.2, 5.1, 5.2, 5.3, 4.3_
 
-  - [-] 11.4 Republish `gh-pages` from the new clean commit
+  - [x] 11.4 Republish `gh-pages` from the new clean commit
     - Precondition: `git status --porcelain` prints nothing and `HEAD` is the commit recorded in 11.3. Record
       `git rev-parse gh-pages` (the first publish, source `030f268`), `HEAD`, the current branch and the
       porcelain text.
@@ -510,7 +510,7 @@ Design points every task must honor:
       `git push` here (task 11.6 pushes).
     - _Requirements: 25.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.10_
 
-  - [~] 11.5 Update `docs/web-build.md` and `docs/progress.md`
+  - [-] 11.5 Update `docs/web-build.md` and `docs/progress.md`
     - `docs/web-build.md`: add the two checklist rows of the design at the top of the Browser_Checklist, for
       Chrome and Firefox, each cell `NOT VERIFIED`: "Page starts: the first corridor appears and no 'Can't
       run project: no main scene defined' screen is shown" and "First click captures the mouse (pointer
