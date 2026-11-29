@@ -78,7 +78,7 @@ Design points every task must honor:
 
 ## Tasks
 
-- [ ] 1. Repository hygiene and the Web preset
+- [x] 1. Repository hygiene and the Web preset
   - [x] 1.1 Stop ignoring the export preset
     - In `.gitignore`, delete the line `export_presets.cfg` and keep `build/`. Keep every other line and the
       line ending style. Do not add `docs/` or `build/` exceptions.
@@ -98,7 +98,7 @@ Design points every task must honor:
       shows no export-preset error.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
 
-  - [~] 1.3 Write `game/tests/test_web_export_config.gd`
+  - [x] 1.3 Write `game/tests/test_web_export_config.gd`
     - `export_presets.cfg` sits in the project root, so read it with
       `FileAccess.open("res://export_presets.cfg", FileAccess.READ)` (or the globalized path if `res://`
       refuses the file) and pass the text to `ConfigFile.parse`. Parse `res://project.godot` with `ConfigFile.load`.
@@ -109,7 +109,7 @@ Design points every task must honor:
     - One assertion per behaviour, each with a message that names the key, so a drift is easy to read.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.7, 6.1_
 
-  - [~] 1.4 Write `game/tests/test_web_safety_scan.gd`
+  - [x] 1.4 Write `game/tests/test_web_safety_scan.gd`
     - Recursively read every `.gd` file under `res://lost_souls/` and `res://addons/ps1_resurrect/` (skip
       comment-only lines that start with `##` or `#`) and fail when a line contains `user://`,
       `HTTPRequest`, `HTTPClient`, `WebSocketPeer`, `StreamPeerTCP`, `PacketPeer`, `ENetMultiplayerPeer`,
@@ -119,7 +119,7 @@ Design points every task must honor:
       match and stop.
     - _Requirements: 21.1_
 
-- [ ] 2. Export script, negative runs and the first real export
+- [x] 2. Export script, negative runs and the first real export
   - [x] 2.1 Write `tools/export_web.ps1`
     - Implement the nine steps and exit codes of the design (Resolve-Godot, Test-Templates, Clear-WebOutput,
       Invoke-Godot, Test-Output, Test-PackContents, Measure-Budget, New-ItchZip, `.nojekyll`).
@@ -133,7 +133,7 @@ Design points every task must honor:
     - Must run on Windows PowerShell 5.1 (no `??`, no ternary, no `-AsHashtable`).
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 4.1, 4.2, 5.1, 5.2, 5.3, 21.2_
 
-  - [~] 2.2 Run the script's negative paths
+  - [x] 2.2 Run the script's negative paths
     - Run `tools/export_web.ps1` with no `-Godot` and no `GODOT_PATH`: expect exit 1 and the message.
     - Create an empty folder under the OS temp folder and run `tools/export_web.ps1 -Godot <path from
       GODOT_PATH or .kiro/settings/mcp.json env> -TemplateRoot <that folder>`: expect exit 2, the instruction
@@ -142,7 +142,7 @@ Design points every task must honor:
     - Record both outputs in the task report. Do not write progress.md here (task 7.2 does).
     - _Requirements: 2.1, 2.4, 2.5, 3.5, 3.7_
 
-  - [~] 2.3 Run the first real export and the checks
+  - [x] 2.3 Run the first real export and the checks
     - Run `tools/export_web.ps1`. Expect exit 0, the four required files, a clean pack scan, the size table
       and the Itch_Zip.
     - Record the exact list of file names Godot wrote into `build/web/`. Check that every name matches the
@@ -156,7 +156,7 @@ Design points every task must honor:
     - Say in the report that the export ran headless and proves nothing about shader compilation.
     - _Requirements: 3.1, 3.3, 3.4, 4.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
 
-  - [~] 2.4 Check the build over a plain local server
+  - [x] 2.4 Check the build over a plain local server
     - Start `python -m http.server 8080 --directory build/web` as a background process, request
       `/index.html`, `/index.js`, `/index.wasm` and `/index.pck` with `Invoke-WebRequest`, and confirm each
       answers 200, the wasm file has content type `application/wasm`, and the response has no
@@ -181,7 +181,7 @@ Design points every task must honor:
     - Must run on Windows PowerShell 5.1; downloads nothing; prints the git and PowerShell versions.
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.9_
 
-  - [~] 3.2 Check the publish script's output tree with `-DryRun`
+  - [x] 3.2 Check the publish script's output tree with `-DryRun`
     - Run `tools/publish_web.ps1 -DryRun` on the real `build/web`: expect exit 0, a listing that contains
       only Export_Set names with sizes, `.nojekyll` among them, and the planned commit message. Confirm with
       `git status --porcelain` and `git branch --list gh-pages` that nothing changed.
@@ -192,7 +192,7 @@ Design points every task must honor:
     - Record the three outputs in the task report.
     - _Requirements: 22.2, 22.3, 22.11_
 
-  - [~] 3.3 Create the local gh-pages branch and verify it
+  - [-] 3.3 Create the local gh-pages branch and verify it
     - Run `tools/publish_web.ps1` without `-Push`. Before it, record `git rev-parse HEAD`,
       `git branch --show-current` and `git status --porcelain`.
     - Verify after: `git ls-tree -r --name-only gh-pages` lists only Export_Set names; the first commit has no
@@ -212,7 +212,7 @@ Design points every task must honor:
   - Ask the User if questions arise.
 
 - [ ] 5. Addon release
-  - [~] 5.1 Add `ps1_globals.gd` and update `plugin.gd`
+  - [x] 5.1 Add `ps1_globals.gd` and update `plugin.gd`
     - Create `game/addons/ps1_resurrect/ps1_globals.gd` exactly as in the design (`DEFS`, `missing`,
       `server_type`, `register_missing`), statically typed, each function under 40 lines.
     - Replace `plugin.gd` with the `_enable_plugin` / `_disable_plugin` version of the design.
@@ -222,7 +222,7 @@ Design points every task must honor:
       does not error. Delete the temp folder.
     - _Requirements: 12.1, 12.3, 12.4, 12.5, 12.7_
 
-  - [~] 5.2 Write `game/tests/test_ps1_globals.gd`
+  - [x] 5.2 Write `game/tests/test_ps1_globals.gd`
     - **Property 1: Missing globals are exactly the complement.** Fixed seed 42, 500 iterations, a fuzzer that
       builds a random subset of the 12 names plus random extra names. Tag with
       `Feature: web-export-and-addon-release, Property 1`.
@@ -235,7 +235,7 @@ Design points every task must honor:
       enums.
     - **Validates: Requirements 12.1, 12.2, 12.3, 12.4, 12.7**
 
-  - [~] 5.3 Write `game/tests/test_addon_boundary.gd`
+  - [x] 5.3 Write `game/tests/test_addon_boundary.gd`
     - A static `find_violations(text: String) -> Array` helper (line number and token) shared by the property
       and the scan. Whole-word matching for `GameState`, `AudioManager`, `Day1Scene`, `Player`, `Stalker`,
       `Flashlight`; substring matching for `res://lost_souls` and `res://tests`; any `res://` path that does
@@ -261,7 +261,7 @@ Design points every task must honor:
       both must print nothing. GDScript annotations such as `@tool` do not count as email addresses.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.6_
 
-  - [~] 5.5 Rewrite the addon `README.md`
+  - [x] 5.5 Rewrite the addon `README.md`
     - Follow the section order of Requirement 13.1 and the quirk table of the design. Keep every statement
       that is still true in the current README (the three known limits, requirements, PS1Viewport usage, the
       new `PS1Settings` fields, the post notes) and fix the mojibake (`â€”`, `Ã©`): save as UTF-8 without a
@@ -278,7 +278,7 @@ Design points every task must honor:
       polygon sorting.
     - _Requirements: 12.5, 12.6, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 17.2_
 
-  - [~] 5.6 Write `game/tests/test_addon_release_files.gd`
+  - [x] 5.6 Write `game/tests/test_addon_release_files.gd`
     - Assert: `plugin.cfg` version is `1.0.0`, its author is `aq1608` and its script exists; both `LICENSE`
       files start with `MIT License` and contain `aq1608`; `CHANGELOG.md` exists and has a `[1.0.0]` heading;
       the README contains the required section headings in the required order; every `PS1Settings` field
@@ -290,7 +290,7 @@ Design points every task must honor:
       `someone@example.com` is rejected.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 13.1, 13.3, 13.6, 13.8_
 
-  - [~] 5.7 Write `tools/package_addon.ps1`
+  - [x] 5.7 Write `tools/package_addon.ps1`
     - Implement the steps of the design. Output `build/ps1_resurrect-<version>.zip`. Parameters:
       `-AddonDir` and `-LicensePath` (defaults point at the repository; a negative check overrides them).
       There is no placeholder switch.
@@ -326,8 +326,8 @@ Design points every task must honor:
     - Keep outputs for task 7.2. Do not commit zips.
     - _Requirements: 11.5, 12.3, 15.1, 15.4, 16.1, 16.2, 16.3, 16.4, 16.5, 17.3_
 
-- [ ] 6. Root README and credits
-  - [~] 6.1 Create the root `README.md`
+- [x] 6. Root README and credits
+  - [x] 6.1 Create the root `README.md`
     - Content per Requirement 18.1 and 18.2: the pitch line "The PS1 is dead. We brought its GPU back to
       life.", a `PLAY_LINK_PLACEHOLDER` line (not a link), what each deliverable is, how to build the web
       version (`tools/export_web.ps1`, `tools/publish_web.ps1`, `docs/web-build.md`), how to run the tests,
@@ -340,7 +340,7 @@ Design points every task must honor:
       the web build is live.
     - _Requirements: 18.1, 18.2, 18.3, 18.5_
 
-  - [~] 6.2 Write `game/tests/test_credits_coverage.gd`
+  - [x] 6.2 Write `game/tests/test_credits_coverage.gd`
     - For `res://lost_souls/audio/` and `res://lost_souls/textures/`, list `.ogg` and `.png` files (ignore
       `.import` and `.uid`) and assert each file name appears in the `CREDITS.md` of its folder. Report the
       missing file names.
