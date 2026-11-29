@@ -29,7 +29,7 @@ const QUIRK_ROWS: Array[Dictionary] = [
 	{
 		"key": &"post_enabled",
 		"label": "Post-process",
-		"cause": "Low internal resolution output, upscaled",
+		"cause": "Low-res output; master switch for banding and dither",
 	},
 	{
 		"key": &"quant_enabled",
