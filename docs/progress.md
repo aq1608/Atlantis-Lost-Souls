@@ -180,11 +180,11 @@
 ## Session 2026-11-29
 ### Spec 8: quirk-toggle-menu (BUILT, eye-and-ear check still open)
 - Branch: feature/quirk-toggle-menu. It is local only and not pushed yet.
-- Tab opens a panel (Day1QuirkPanel) with six quirk rows (ON/OFF state and a one-line hardware cause each) and a master volume slider. Tab again closes it. A 5 s hint ("Tab: PS1 settings") shows at scene start.
-- Pause uses process_mode on the Player and the Stalker, not get_tree().paused.
+- Tab opens a panel (Day1QuirkPanel) with six quirk rows (ON/OFF state and a one-line hardware cause each; the Post-process row reads "master switch for banding and dither") and a master volume slider. Tab again closes it. A 5 s hint ("Tab: PS1 settings") shows at scene start.
+- Pause uses process_mode (INHERIT, PAUSABLE, ALWAYS, WHEN_PAUSED or DISABLED) on the Player and the Stalker, not get_tree().paused.
 - Rows and keys 1-6 both go through Day1Scene.set_quirk.
 - The saved volume is re-applied after every AudioManager.reset(), which closes the audio-atmosphere known issue (reset() sets Master back to the default). Only a reload_current_scene() restart starts at the default volume.
-- No addon change (git diff main -- game/addons is empty). Tests added; suite is 314 tests (276 baseline + 38), 0 failures, 0 errors, 0 orphans.
+- No addon change (git diff main -- game/addons is empty). Tests added; suite is 315 tests (276 baseline + 39), 0 failures, 0 errors, 0 orphans.
 - Panel layout fix: a user-found bug at 1152x648. The Panel was 300x220 with a 500 px Rows minimum, so text spilled out and the volume row overlapped Dithering. The panel is now a 680x284 container layout. New test_quirk_panel_layout.gd checks it.
 ### Guard fixes
 - Keys 1-6 stay live while the panel is open.
