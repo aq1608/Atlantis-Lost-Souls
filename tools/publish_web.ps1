@@ -95,9 +95,22 @@ function Get-SourceFiles {
         return @{ Files = $files; Violations = $violations }
     }
     $root = (Resolve-Path -LiteralPath $Dir).ProviderPath.TrimEnd('\', '/')
-    $items = @(Get-ChildItem -LiteralPath $Dir -Force -Recurse)
-    foreach ($item in $items) {
-        $relative = $item.FullName.Substring($root.Length).TrimStart('\', '/').Replace('\', '/')
+    # Enumerate from the resolved root so item paths and $root use the same form (8.3 short vs long names).
+    # Build relative names by walking, not by prefix length: the temp path may mix 8.3 short and long forms.
+    $items = New-Object System.Collections.ArrayList
+    $queue = New-Object System.Collections.Queue
+    $queue.Enqueue(@{ Path = $root; Prefix = '' })
+    while ($queue.Count -gt 0) {
+        $node = $queue.Dequeue()
+        foreach ($child in @(Get-ChildItem -LiteralPath $node.Path -Force)) {
+            $rel = $node.Prefix + $child.Name
+            [void]$items.Add(@{ Item = $child; Relative = $rel })
+            if ($child.PSIsContainer) { $queue.Enqueue(@{ Path = $child.FullName; Prefix = $rel + '/' }) }
+        }
+    }
+    foreach ($entry in $items) {
+        $item = $entry.Item
+        $relative = $entry.Relative
         if ($item.PSIsContainer) {
             [void]$violations.Add("sub-folder not allowed: $relative")
         }
