@@ -220,12 +220,12 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(controls-help): property test for process_mode restore`.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
-- [-] 4. Checkpoint - Ensure all tests pass
+- [x] 4. Checkpoint - Ensure all tests pass
   - Run the whole suite; expect 388 + 16 + 1 = 405 tests, 0 failures, 0 orphans. Delete the log and
     `game/reports/`. Ask the user if questions arise.
 
-- [ ] 5. Add the Controls line to the Tab panel (Req 8)
-  - [~] 5.1 Edit `day1_quirk_panel.tscn` and `.gd`
+- [x] 5. Add the Controls line to the Tab panel (Req 8)
+  - [x] 5.1 Edit `day1_quirk_panel.tscn` and `.gd`
     - In `game/lost_souls/ui/day1_quirk_panel.tscn` add a `Label` named `ControlsLine` as the last child of
       `Panel/Margin/Content` (after `VolumeRow`), with `theme_override_colors/font_color = Color(0.6, 0.6, 0.6,
       1)` and `theme_override_font_sizes/font_size = 14`. Set the `Panel` height to a provisional 308:
@@ -236,7 +236,7 @@ Repo gotchas carried from the prior specs:
     - Run the Import recipe twice. Do not commit yet (5.2 sets the final size).
     - Lint: formatter then linter on `game/lost_souls/ui/day1_quirk_panel.gd`.
     - _Requirements: 8.1, 8.2, 8.5, 8.6_
-  - [~] 5.2 Update `test_quirk_panel_layout.gd` and set the final size
+  - [x] 5.2 Update `test_quirk_panel_layout.gd` and set the final size
     - Run `-a res://tests/test_quirk_panel_layout.gd`. Read the measured `Panel` height from the result
       (the content height is the margins plus the title, grid, volume row and `ControlsLine` plus the three
       `VBoxContainer` separations). Set `offset_top` and `offset_bottom` in the `.tscn` to the measured
@@ -256,7 +256,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `feat(controls-help): Controls line in the Tab panel`.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6_
 
-- [~] 6. Checkpoint - Ensure all tests pass
+- [x] 6. Checkpoint - Ensure all tests pass
   - Run the whole suite; expect 407 tests, 0 failures, 0 orphans. Run `git diff origin/main --stat` and
     confirm no file under `game/addons/ps1_resurrect/`, no `player.gd`, `flashlight.gd`, `stalker.gd`,
     `stalker_logic.gd`, `day1_hud.gd`, `day1_hud.tscn` and no `project.godot` change; confirm the
@@ -264,7 +264,7 @@ Repo gotchas carried from the prior specs:
     user if questions arise.
 
 - [ ] 7. Re-export and republish the web build (Req 10)
-  - [~] 7.1 Re-export and scan the pack
+  - [-] 7.1 Re-export and scan the pack
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2 (see `docs/web-build.md`);
       expect exit 0, no forbidden fragment in the pack scan, every size budget holding and the same file
       names in `build/web/`. Record the `index.pck` size.

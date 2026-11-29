@@ -147,6 +147,11 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795982161443
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982262449
       }
     ],
     "5.1 Edit `day1_quirk_panel.tscn` and `.gd`": [
@@ -154,6 +159,16 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981173384
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982263145
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982371997
       }
     ],
     "5.2 Update `test_quirk_panel_layout.gd` and set the final size": [
@@ -161,6 +176,16 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981173498
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982372625
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982523946
       }
     ],
     "6. Checkpoint - Ensure all tests pass": [
@@ -168,6 +193,16 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981173610
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982524496
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982613996
       }
     ],
     "7.1 Re-export and scan the pack": [
@@ -175,6 +210,11 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981173719
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982614332
       }
     ],
     "7.2 Commit, clear the import noise and republish `gh-pages`": [
@@ -231,6 +271,13 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795982160909
+      }
+    ],
+    "5. Add the Controls line to the Tab panel (Req 8)": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982524121
       }
     ]
   }
