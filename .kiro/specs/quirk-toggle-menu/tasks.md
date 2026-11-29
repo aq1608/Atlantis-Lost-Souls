@@ -19,7 +19,7 @@ instruction after this fix.
 
 **Layout fix:** a user-found bug at 1152x648 (the first 300x220 panel was too small for 500 px rows, and
 the bottom-anchored `VolumeRow` overlapped the Dithering row) is fixed by task 8 with a container-only
-layout, about 680 x 340. The HUD `CanvasLayer` lays out in the 1152x648 window, outside `PS1Viewport`.
+layout, about 680 x 270. The HUD `CanvasLayer` lays out in the 1152x648 window, outside `PS1Viewport`.
 
 **The addon is untouched.** No task edits any file under `game/addons/ps1_resurrect/`.
 
@@ -226,8 +226,8 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 3.4, 3.5, 3.6, 3.7_
   - [x]* 6.3 Write Property 4 (process_mode round trip)
     - Create `game/tests/test_quirk_panel_properties.gd` (extends `stalker_smoke_base.gd`). Fuzz the Player's
-      and the Stalker's starting `process_mode` from the four values `{PROCESS_MODE_INHERIT, PROCESS_MODE_PAUSABLE,
-      PROCESS_MODE_ALWAYS, PROCESS_MODE_WHEN_PAUSED}` (500+ iterations, seed 42); open the panel and assert both are
+      and the Stalker's starting `process_mode` from the five values `{PROCESS_MODE_INHERIT, PROCESS_MODE_PAUSABLE,
+      PROCESS_MODE_ALWAYS, PROCESS_MODE_WHEN_PAUSED, PROCESS_MODE_DISABLED}` (500+ iterations, seed 42); open the panel and assert both are
       `PROCESS_MODE_DISABLED`; close it and assert both are back to the fuzzed values.
       Tag: `# Feature: quirk-toggle-menu, Property 4: Opening then closing the panel restores process_mode exactly`
     - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5**
@@ -271,7 +271,7 @@ Repo gotchas carried from the prior specs:
     concurrently (no editor or second headless instance open while a task runs).
   - [x] 8.1 Rewrite the panel scene and update the script
     - Rewrite `game/lost_souls/ui/day1_quirk_panel.tscn` with the container layout from the design:
-      `Panel` (about 680 x 340, centred, same dark `StyleBoxFlat`) > `Margin` (`MarginContainer`, 12 px
+      `Panel` (about 680 x 270, centred, same dark `StyleBoxFlat`) > `Margin` (`MarginContainer`, 12 px
       on all sides) > `Content` (`VBoxContainer`) > `Title` (`Label`, "PS1 SETTINGS  -  Tab to close"),
       `QuirkGrid` (`GridContainer`, `columns = 3`) and `VolumeRow` (`HBoxContainer` with the
       "Master volume" `Label` and the `VolumeSlider` `HSlider`, 0.0 to 1.0, step 0.01, `FOCUS_NONE`,
@@ -313,8 +313,45 @@ Repo gotchas carried from the prior specs:
       spec 8 (`quirk-toggle-menu`): Day1Scene re-applies the Saved_Volume after every `reset()`." Use LF
       line endings, and check `git diff` shows only those two lines changed.
     - _Requirements: (documentation, no requirement reference)_
-  - The `tasks.md` fixes for this spec (the `test_quirk_panel_properties.gd` name and the four
-    `process_mode` values) were made when the spec was updated; there is nothing to do for them here.
+  - The `tasks.md` fixes for this spec (the `test_quirk_panel_properties.gd` name and `process_mode`
+    values) were made when the spec was updated; there is nothing to do for them here.
+
+- [ ] 10. Follow-ups after review
+  - Repo constraints for all of task 10: LF line endings in game files, UTF-8 without a BOM, and never run
+    Godot concurrently. `docs/progress.md` keeps its CRLF line endings.
+  - [ ] 10.1 Extend Property 4 to five prior modes
+    - In `game/tests/test_quirk_panel_properties.gd`, edit `_random_mode` so it draws from FIVE modes:
+      `PROCESS_MODE_INHERIT`, `PROCESS_MODE_PAUSABLE`, `PROCESS_MODE_ALWAYS`, `PROCESS_MODE_WHEN_PAUSED`
+      and `PROCESS_MODE_DISABLED`. Update `test_open_close_restores_process_mode_exactly` so a node that
+      was `PROCESS_MODE_DISABLED` before open is `PROCESS_MODE_DISABLED` after close (Req 2.5). The
+      save and restore code in `day1_scene.gd` already handles this; no game code changes.
+    - Run `test_quirk_panel_properties.gd` alone and confirm it passes.
+    - **Property 4: Opening then closing the panel restores process_mode exactly**
+    - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5**
+    - _Requirements: 2.5_
+  - [ ] 10.2 Update the spec 8 entry in `docs/progress.md`
+    - In the second `## Session 2026-11-29` section (`### Spec 8: quirk-toggle-menu`), add lines for the
+      panel layout fix: the 680x340 container layout (now trimmed, see 10.3), the user-found bug at
+      1152x648 (the Panel was 300x220 with a 500 px Rows minimum), and the new
+      `test_quirk_panel_layout.gd`. Change the test count to 314 (276 baseline + 38).
+    - Keep CRLF line endings. The diff must show only added or changed lines.
+    - _Requirements: (documentation, no requirement reference)_
+  - [ ] 10.3 Panel polish
+    - (a) Trim the `Panel` height in `game/lost_souls/ui/day1_quirk_panel.tscn` so no empty band remains
+      under the volume slider (about 680x270). Measure the content height (12 px margin, title, grid,
+      volume row, 12 px margin) and set the `Panel` size and its centring offsets to match. In
+      `game/tests/test_quirk_panel_layout.gd` change the expected size from 680x340 to the new size and
+      update the centring assertions. Keep the existing assertions and add one: the `VolumeRow` bottom
+      plus the 12 px margin is within about 6 px of the `Panel` bottom (Req 6.8).
+    - (b) In `QUIRK_ROWS` in `game/lost_souls/ui/day1_quirk_panel.gd`, change the `post_enabled` cause to
+      "Low-res output; master switch for banding and dither". It stays one short line that fits the grid
+      column. Leave the other five causes unchanged. Update any test in `test_quirk_panel_smoke.gd` or
+      `test_quirk_panel_scene.gd` that hard-codes the old text.
+    - _Requirements: 3.2, 6.4, 6.5, 6.8_
+  - [ ] 10.4 Run the whole suite and report
+    - Run the full headless suite; expect 314 tests (the layout assertion in 10.3 adds no new test),
+      0 failures, 0 orphans. Report the total. Delete the logs and `game/reports/`.
+    - _Requirements: 2.5, 6.8_
 
 ## Notes
 
@@ -329,6 +366,8 @@ Repo gotchas carried from the prior specs:
 - **Layout fix and docs.** Task 8 runs after task 7 (waves 13 to 15, one task per wave, since 8.1
   rewrites the panel files that 8.2 tests and 8.3 commits). Task 9.1 edits `docs/progress.md` again, so
   it is the last wave. Tasks 8 and 9 have no `*` markers; the layout test is required.
+- **Follow-ups.** Task 10 runs after task 9, with no `*` markers. 10.1 and 10.3 touch different files
+  and share a wave; 10.2 documents the final size, so it follows 10.3; 10.4 is the last wave.
 - **Housekeeping.** Task 0 touches only `docs/progress.md` and `docs/kiro-usage.md`; task 7.1 appends to
   the same files later, so it sits in the last wave.
 
@@ -353,7 +392,10 @@ Repo gotchas carried from the prior specs:
     { "id": 13, "tasks": ["8.1"] },
     { "id": 14, "tasks": ["8.2"] },
     { "id": 15, "tasks": ["8.3"] },
-    { "id": 16, "tasks": ["9.1"] }
+    { "id": 16, "tasks": ["9.1"] },
+    { "id": 17, "tasks": ["10.1", "10.3"] },
+    { "id": 18, "tasks": ["10.2"] },
+    { "id": 19, "tasks": ["10.4"] }
   ]
 }
 ```

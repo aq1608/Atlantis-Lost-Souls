@@ -52,7 +52,7 @@ warping, depth fog, post-process, colour banding, dithering) and the Master volu
   click target), its state is a `Label`, and its cause is a `Label`. The three controls of one row are
   three cells of one line of the Quirk_Grid.
 - **Panel_Layout**: The container-only node tree of the Quirk_Panel: `Day1QuirkPanel` (`CanvasLayer`) >
-  `Panel` (about 680 x 340 px, centred in the window) > `Margin` (`MarginContainer`, 12 px on every
+  `Panel` (about 680 x 270 px, centred in the window) > `Margin` (`MarginContainer`, 12 px on every
   side) > `Content` (`VBoxContainer`) > [`Title` (`Label`, "PS1 SETTINGS  -  Tab to close"),
   `Quirk_Grid` (`GridContainer`, `columns = 3`, six rows), `VolumeRow` (`HBoxContainer`: `Label`
   "Master volume" and the Volume_Slider)]. No control carries a hand-placed offset inside the `Panel`.
@@ -217,6 +217,9 @@ like it belongs on a PS1, so that opening it does not break the mood the rest of
    dim red, and SHALL show the cause text in a dimmer colour (about 0.6 grey) at font size 14.
 7. THE Quirk_Panel SHALL show a title `Label` reading "PS1 SETTINGS  -  Tab to close" above the
    Quirk_Grid.
+8. WHEN the Quirk_Panel is laid out at the Window_Layout_Size, THE Quirk_Panel SHALL place the bottom of
+   the `VolumeRow` plus the 12 px Margin within about 6 px of the bottom of the `Panel`, so that no
+   empty band remains under the Volume_Slider.
 
 ### Requirement 7: Addon independence
 
@@ -281,6 +284,6 @@ None.
    project's default font.
 7. **Panel layout (spec fix):** the first layout (a 300x220 panel with hand-placed rows) was too small
    at 1152x648: the rows' minimum width was 500 px, so text spilled past the background and the bottom
-   anchored `VolumeRow` overlapped the Dithering row. The panel is now about 680 x 340 and container-only
+   anchored `VolumeRow` overlapped the Dithering row. The panel is now about 680 x 270 and container-only
    (Panel_Layout). The HUD `CanvasLayer` lays out in the 1152x648 window, outside `PS1Viewport`, so the
    320x240 internal resolution is not a layout constraint for the panel.

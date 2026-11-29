@@ -107,7 +107,7 @@ const QUIRK_ROWS: Array[Dictionary] = [
 	{"key": &"snap_enabled", "label": "Vertex jitter", "cause": "GTE fixed-point math, no subpixel precision"},
 	{"key": &"affine_enabled", "label": "Texture warping", "cause": "No perspective correction (affine mapping)"},
 	{"key": &"fog_enabled", "label": "Depth fog", "cause": "GTE faded colors toward a far color by depth"},
-	{"key": &"post_enabled", "label": "Post-process", "cause": "Low internal resolution output, upscaled"},
+	{"key": &"post_enabled", "label": "Post-process", "cause": "Low-res output; master switch for banding and dither"},
 	{"key": &"quant_enabled", "label": "Colour banding", "cause": "15-bit color, 5 bits per channel"},
 	{"key": &"dither_enabled", "label": "Dithering", "cause": "Ordered dither hid banding in hardware"},
 ]
@@ -200,7 +200,7 @@ not constrain it. The new tree uses containers only, with no hand-placed offsets
 
 ```
 Day1QuirkPanel (CanvasLayer, script, visible = false)
-└── Panel (Panel, about 680 x 340, centred; dark StyleBoxFlat)
+└── Panel (Panel, about 680 x 270, centred; dark StyleBoxFlat)
     └── Margin (MarginContainer, 12 px on all four sides, full rect)
         └── Content (VBoxContainer)
             ├── Title (Label, "PS1 SETTINGS  -  Tab to close")
@@ -211,12 +211,17 @@ Day1QuirkPanel (CanvasLayer, script, visible = false)
                   └── VolumeSlider (HSlider, 0.0 to 1.0, step 0.01, FOCUS_NONE, size flag expand-fill)
 ```
 
-The `Panel` is centred with anchors 0.5 and symmetric offsets (about -340/-170 to 340/170). That is the
+The `Panel` is centred with anchors 0.5 and symmetric offsets (about -340/-135 to 340/135). That is the
 only absolute placement in the scene. The `Panel` keeps its fixed size, and the `VBoxContainer` stacks
 the title, the grid and the volume row in that order, so the volume row's top is always below the grid's
 bottom. The `@onready` paths are `$Panel/Margin/Content/QuirkGrid` and
 `$Panel/Margin/Content/VolumeRow/VolumeSlider`. The `value_changed` connection of the slider targets
 `_on_volume_slider_value_changed`, unchanged.
+
+The `Panel` height is sized to its content so no empty band remains under the slider: the 12 px top
+margin, the title, the six-row grid, the volume row and the 12 px bottom margin add up to about 270 px.
+The height is measured in the layout test, which asserts that the `VolumeRow` bottom plus the 12 px margin
+is within about 6 px of the `Panel` bottom (Req 6.8).
 
 ### `day1_scene.gd` edits
 
@@ -407,8 +412,10 @@ emits `quirk_row_pressed` exactly once with that row's key, and no PS1Settings v
 
 ### Property 4: Opening then closing the panel restores process_mode exactly
 
-For any starting `process_mode` of the Player and, independently, of the Stalker (including an already
-`PROCESS_MODE_DISABLED` value), opening the Quirk_Panel sets both to `PROCESS_MODE_DISABLED`, and closing
+For any starting `process_mode` of the Player and, independently, of the Stalker, drawn from the five
+values `PROCESS_MODE_INHERIT`, `PROCESS_MODE_PAUSABLE`, `PROCESS_MODE_ALWAYS`, `PROCESS_MODE_WHEN_PAUSED`
+and `PROCESS_MODE_DISABLED` (an already `PROCESS_MODE_DISABLED` node stays `PROCESS_MODE_DISABLED` after
+close, Req 2.5), opening the Quirk_Panel sets both to `PROCESS_MODE_DISABLED`, and closing
 it restores each to exactly its pre-open value.
 
 **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5**
@@ -478,11 +485,12 @@ from the `stalker_smoke_base.gd` spawn helper, because the chase test needs its 
 **Property tests:** Property 3 in `test_quirk_panel_smoke.gd` (panel only, no scene). Properties 1-2 in
 `test_quirk_scene_properties.gd`. Properties 4-6 in `test_quirk_panel_properties.gd`. Fuzz inputs: an index in
 `[0, 5]` for the key, a `bool` per starting value, a list of indices for sequences, a float in
-`[0.0, 1.0]` for volume, and the four `process_mode` values `PROCESS_MODE_INHERIT`, `PROCESS_MODE_PAUSABLE`, `PROCESS_MODE_ALWAYS` and
-`PROCESS_MODE_WHEN_PAUSED` for Property 4. The volume
+`[0.0, 1.0]` for volume, and the five `process_mode` values `PROCESS_MODE_INHERIT`, `PROCESS_MODE_PAUSABLE`, `PROCESS_MODE_ALWAYS`,
+`PROCESS_MODE_WHEN_PAUSED` and `PROCESS_MODE_DISABLED` for Property 4. The volume
 boundaries 0.0 and 1.0 are explicit example cases.
 
-- **Layout smoke test** (`test_quirk_panel_layout.gd`, Req 6.4, 6.5): instantiate the panel scene,
+- **Layout smoke test** (`test_quirk_panel_layout.gd`, Req 6.4, 6.5, 6.8; it also asserts the `Panel`
+  is 680 x 270, centred, and that `VolumeRow` bottom + 12 px is within about 6 px of the `Panel` bottom): instantiate the panel scene,
   `bind` a fresh `PS1Settings`, add it under a `SubViewport` sized 1152x648 (or a `Window` of that size),
   open it, wait one process frame so containers lay out, then assert that the global rects of `QuirkGrid`
   and `VolumeRow` both lie inside the global rect of `Panel`, and that `VolumeRow`'s top is at or below
