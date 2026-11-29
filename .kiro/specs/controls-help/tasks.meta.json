@@ -1,0 +1,136 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `controls_info.gd`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981172295
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981181694
+      }
+    ],
+    "1.2 Write `test_controls_info.gd`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981172419
+      }
+    ],
+    "2.1 Create `day1_controls_card.gd` and `.tscn`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981172550
+      }
+    ],
+    "2.2 Write `test_controls_card_layout.gd`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981172665
+      }
+    ],
+    "3.1 Edit `day1_scene.gd`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981172790
+      }
+    ],
+    "3.2 Update the existing spawn helpers": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981172907
+      }
+    ],
+    "3.3 Write `test_controls_card_scene.gd`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173017
+      }
+    ],
+    "3.4 Write the process-mode property test": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173127
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173273
+      }
+    ],
+    "5.1 Edit `day1_quirk_panel.tscn` and `.gd`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173384
+      }
+    ],
+    "5.2 Update `test_quirk_panel_layout.gd` and set the final size": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173498
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173610
+      }
+    ],
+    "7.1 Re-export and scan the pack": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173719
+      }
+    ],
+    "7.2 Commit, clear the import noise and republish `gh-pages`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173831
+      }
+    ],
+    "8.1 Update `docs/web-build.md`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173940
+      }
+    ],
+    "8.2 Update `docs/progress.md`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981174052
+      }
+    ],
+    "8.3 Update `docs/kiro-usage.md`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981174194
+      }
+    ],
+    "9.1 Run the whole suite, then push with explicit refspecs": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981174300
+      }
+    ]
+  }
+}

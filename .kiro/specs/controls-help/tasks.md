@@ -71,7 +71,7 @@ Repo gotchas carried from the prior specs:
 ## Tasks
 
 - [ ] 1. Add `ControlsInfo`, the single source of the controls (Req 1)
-  - [ ] 1.1 Create `controls_info.gd`
+  - [-] 1.1 Create `controls_info.gd`
     - Confirm `git branch --show-current` prints `feature/controls-help` and `git status --porcelain` is
       empty. Run the whole suite once and record the baseline total (expect 372).
     - Create `game/lost_souls/ui/controls_info.gd` exactly as in the design: `class_name ControlsInfo`,
@@ -83,7 +83,7 @@ Repo gotchas carried from the prior specs:
     - Run: the Import recipe (the Run recipe comes with 1.2).
     - Commit: `feat(controls-help): add ControlsInfo table`.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.7_
-  - [ ] 1.2 Write `test_controls_info.gd`
+  - [~] 1.2 Write `test_controls_info.gd`
     - Create `game/tests/test_controls_info.gd` (`extends GdUnitTestSuite`, tag
       `# Feature: controls-help`) with the nine Group A tests: `test_table_has_the_eight_rows_in_order`,
       `test_only_the_mouse_row_has_no_actions`, `test_summary_line_text`,
@@ -106,7 +106,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.7, 7.5, 8.1_
 
 - [ ] 2. Build the `Day1ControlsCard` scene (Req 2)
-  - [ ] 2.1 Create `day1_controls_card.gd` and `.tscn`
+  - [~] 2.1 Create `day1_controls_card.gd` and `.tscn`
     - Create `game/lost_souls/ui/day1_controls_card.gd` exactly as in the design (`class_name
       Day1ControlsCard`, `extends CanvasLayer`, signals `card_opened` and `card_closed`,
       `COLOR_DESCRIPTION` (0.6 grey), `_ready()` setting the title and footer from `ControlsInfo` and
@@ -125,7 +125,7 @@ Repo gotchas carried from the prior specs:
     - Run: the Import recipe; then the whole suite must still pass (no scene uses the card yet).
     - Commit: `feat(controls-help): add Day1ControlsCard scene`.
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.7_
-  - [ ] 2.2 Write `test_controls_card_layout.gd`
+  - [~] 2.2 Write `test_controls_card_layout.gd`
     - Create `game/tests/test_controls_card_layout.gd` (`extends GdUnitTestSuite`) modelled on
       `test_quirk_panel_layout.gd`: `before_test` builds a 1152x648 `SubViewport`, adds the card, calls
       `open()`, awaits two process frames; `after_test` frees the viewport.
@@ -144,7 +144,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 1.4, 2.2, 2.3, 2.4, 2.5, 2.6_
 
 - [ ] 3. Wire `day1_scene.gd` and update the spawn helpers (Req 2 to 7)
-  - [ ] 3.1 Edit `day1_scene.gd`
+  - [~] 3.1 Edit `day1_scene.gd`
     - Add `CONTROLS_CARD_SCENE`, `static var _controls_seen`, `static func reset_controls_seen()`,
       `var show_controls_card: bool = true`, `_controls_card` and `_capture_requested`, in gdlint order.
     - `_ready()`: remove `_hud_node.show_hint()` and `_capture_mouse()`; call `_begin_session()` after
@@ -166,7 +166,7 @@ Repo gotchas carried from the prior specs:
     - Commit together with 3.2 (the suite is red between them).
     - _Requirements: 2.1, 2.8, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 5.1,
       5.2, 5.3, 6.1, 6.2, 6.3, 7.1, 7.2, 7.3, 7.4, 7.5_
-  - [ ] 3.2 Update the existing spawn helpers
+  - [~] 3.2 Update the existing spawn helpers
     - `game/tests/stalker_smoke_base.gd`: `_spawn_day1(with_card: bool = false)` sets
       `scene.set("show_controls_card", with_card)` next to `auto_restart` and before `add_child`;
       `_spawn_manual(with_card: bool = false)` and `_restart_scene(old_scene, with_card: bool = false)`
@@ -181,7 +181,7 @@ Repo gotchas carried from the prior specs:
     - Lint: formatter then linter on the three test files.
     - Commit: `feat(controls-help): show the controls card once; no capture in _ready` (3.1 and 3.2).
     - _Requirements: 6.3, 9.2_
-  - [ ] 3.3 Write `test_controls_card_scene.gd`
+  - [~] 3.3 Write `test_controls_card_scene.gd`
     - Create `game/tests/test_controls_card_scene.gd` (`extends "res://tests/stalker_smoke_base.gd"`). In
       `before_test` and `after_test` call `super` and then
       `(load("res://lost_souls/level/day1_scene.gd") as GDScript).call("reset_controls_seen")`; release
@@ -205,7 +205,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(controls-help): card scene tests`.
     - _Requirements: 2.1, 2.8, 3.1, 3.2, 3.3, 3.4, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 5.1, 6.1, 6.2,
       6.3, 7.1, 7.2, 7.3_
-  - [ ] 3.4 Write the process-mode property test
+  - [~] 3.4 Write the process-mode property test
     - Create `game/tests/test_controls_card_properties.gd` (`extends "res://tests/stalker_smoke_base.gd"`)
       with `FUZZER_SEED = 42`, `FUZZER_ITERATIONS = 500` and the test
       `test_card_open_close_restores_process_mode_exactly` as in Group D: `seed(FUZZER_SEED)`,
@@ -220,12 +220,12 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(controls-help): property test for process_mode restore`.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
-- [ ] 4. Checkpoint - Ensure all tests pass
+- [~] 4. Checkpoint - Ensure all tests pass
   - Run the whole suite; expect 388 + 16 + 1 = 405 tests, 0 failures, 0 orphans. Delete the log and
     `game/reports/`. Ask the user if questions arise.
 
 - [ ] 5. Add the Controls line to the Tab panel (Req 8)
-  - [ ] 5.1 Edit `day1_quirk_panel.tscn` and `.gd`
+  - [~] 5.1 Edit `day1_quirk_panel.tscn` and `.gd`
     - In `game/lost_souls/ui/day1_quirk_panel.tscn` add a `Label` named `ControlsLine` as the last child of
       `Panel/Margin/Content` (after `VolumeRow`), with `theme_override_colors/font_color = Color(0.6, 0.6, 0.6,
       1)` and `theme_override_font_sizes/font_size = 14`. Set the `Panel` height to a provisional 308:
@@ -236,7 +236,7 @@ Repo gotchas carried from the prior specs:
     - Run the Import recipe twice. Do not commit yet (5.2 sets the final size).
     - Lint: formatter then linter on `game/lost_souls/ui/day1_quirk_panel.gd`.
     - _Requirements: 8.1, 8.2, 8.5, 8.6_
-  - [ ] 5.2 Update `test_quirk_panel_layout.gd` and set the final size
+  - [~] 5.2 Update `test_quirk_panel_layout.gd` and set the final size
     - Run `-a res://tests/test_quirk_panel_layout.gd`. Read the measured `Panel` height from the result
       (the content height is the margins plus the title, grid, volume row and `ControlsLine` plus the three
       `VBoxContainer` separations). Set `offset_top` and `offset_bottom` in the `.tscn` to the measured
@@ -256,7 +256,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `feat(controls-help): Controls line in the Tab panel`.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6_
 
-- [ ] 6. Checkpoint - Ensure all tests pass
+- [~] 6. Checkpoint - Ensure all tests pass
   - Run the whole suite; expect 407 tests, 0 failures, 0 orphans. Run `git diff origin/main --stat` and
     confirm no file under `game/addons/ps1_resurrect/`, no `player.gd`, `flashlight.gd`, `stalker.gd`,
     `stalker_logic.gd`, `day1_hud.gd`, `day1_hud.tscn` and no `project.godot` change; confirm the
@@ -264,7 +264,7 @@ Repo gotchas carried from the prior specs:
     user if questions arise.
 
 - [ ] 7. Re-export and republish the web build (Req 10)
-  - [ ] 7.1 Re-export and scan the pack
+  - [~] 7.1 Re-export and scan the pack
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2 (see `docs/web-build.md`);
       expect exit 0, no forbidden fragment in the pack scan, every size budget holding and the same file
       names in `build/web/`. Record the `index.pck` size.
@@ -273,7 +273,7 @@ Repo gotchas carried from the prior specs:
       and report; do not publish.
     - Run: `tools/export_web.ps1`.
     - _Requirements: 10.1_
-  - [ ] 7.2 Commit, clear the import noise and republish `gh-pages`
+  - [~] 7.2 Commit, clear the import noise and republish `gh-pages`
     - Run `git add -- game/addons game/lost_souls game/tests .kiro` to clear the `.import` stat noise, then
       commit anything staged (`chore(controls-help): refresh import state` if needed). Run
       `git status --porcelain`; it must be empty. If it is not, stop and report.
@@ -287,7 +287,7 @@ Repo gotchas carried from the prior specs:
 - [ ] 8. Update the docs (Req 11)
   - Line endings: `docs/web-build.md` and `docs/progress.md` use CRLF; `docs/kiro-usage.md` is mixed. Match
     the surrounding lines in each file and check `git diff` shows only the intended lines.
-  - [ ] 8.1 Update `docs/web-build.md`
+  - [~] 8.1 Update `docs/web-build.md`
     - Add a status row: "Controls card at start, no mouse capture in `_ready()`: the startup pointer-lock
       error should now be gone. NOT VERIFIED until checked in real Chrome."
     - Browser checklist: add row C "Controls card shows at start; the first click closes it and captures
@@ -299,7 +299,7 @@ Repo gotchas carried from the prior specs:
       task 5.2 (and a canvas about 20 px larger each way).
     - State nowhere that the card, the capture or the console is verified in a browser.
     - _Requirements: 11.1, 11.2, 11.3_
-  - [ ] 8.2 Update `docs/progress.md`
+  - [~] 8.2 Update `docs/progress.md`
     - Append a session entry: what was built (card, `ControlsInfo`, Controls line, no capture in `_ready()`,
       once per session through a static var, hint after close), the verified controls table (all eight
       match), the files changed, the new test total (407, 0 failures), the headless `Input.mouse_mode`
@@ -307,7 +307,7 @@ Repo gotchas carried from the prior specs:
       click), and the push result (filled in task 9.1). Next: the user checks the card, the first-click
       capture and the console in real Chrome; Firefox deferred. Not verified: any browser result, 60 fps.
     - _Requirements: 11.4_
-  - [ ] 8.3 Update `docs/kiro-usage.md`
+  - [~] 8.3 Update `docs/kiro-usage.md`
     - Add a bullet: Kiro (controls-help spec) built the controls card, `ControlsInfo`, the Tab panel line
       and the tests, including one property test (process_mode restore, seed 42, 500 iterations) and a test
       that checks the control table against the Input Map. No Claude code in this spec. The addon is
@@ -316,7 +316,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 11.5_
 
 - [ ] 9. Final check and push
-  - [ ] 9.1 Run the whole suite, then push with explicit refspecs
+  - [~] 9.1 Run the whole suite, then push with explicit refspecs
     - Run the whole suite once more; expect 407 tests, 0 failures, 0 orphans. Delete the log and
       `game/reports/`.
     - Run `git fetch origin`. For `gh-pages`: if `git merge-base --is-ancestor origin/gh-pages gh-pages`
