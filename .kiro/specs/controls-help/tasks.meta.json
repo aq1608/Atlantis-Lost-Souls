@@ -232,6 +232,11 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795982665573
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982678786
       }
     ],
     "8.1 Update `docs/web-build.md`": [
@@ -239,6 +244,11 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981173940
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982679030
       }
     ],
     "8.2 Update `docs/progress.md`": [
@@ -246,6 +256,11 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981174052
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982679767
       }
     ],
     "8.3 Update `docs/kiro-usage.md`": [
@@ -253,6 +268,11 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981174194
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982680255
       }
     ],
     "9.1 Run the whole suite, then push with explicit refspecs": [
@@ -288,6 +308,13 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795982524121
+      }
+    ],
+    "7. Re-export and republish the web build (Req 10)": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982678851
       }
     ]
   }

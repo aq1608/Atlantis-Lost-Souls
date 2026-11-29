@@ -263,7 +263,7 @@ Repo gotchas carried from the prior specs:
     `[autoload]` list is still `GameState` and `AudioManager`. Delete the log and `game/reports/`. Ask the
     user if questions arise.
 
-- [ ] 7. Re-export and republish the web build (Req 10)
+- [x] 7. Re-export and republish the web build (Req 10)
   - [x] 7.1 Re-export and scan the pack
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2 (see `docs/web-build.md`);
       expect exit 0, no forbidden fragment in the pack scan, every size budget holding and the same file
@@ -273,7 +273,7 @@ Repo gotchas carried from the prior specs:
       and report; do not publish.
     - Run: `tools/export_web.ps1`.
     - _Requirements: 10.1_
-  - [-] 7.2 Commit, clear the import noise and republish `gh-pages`
+  - [x] 7.2 Commit, clear the import noise and republish `gh-pages`
     - Run `git add -- game/addons game/lost_souls game/tests .kiro` to clear the `.import` stat noise, then
       commit anything staged (`chore(controls-help): refresh import state` if needed). Run
       `git status --porcelain`; it must be empty. If it is not, stop and report.
@@ -287,7 +287,7 @@ Repo gotchas carried from the prior specs:
 - [ ] 8. Update the docs (Req 11)
   - Line endings: `docs/web-build.md` and `docs/progress.md` use CRLF; `docs/kiro-usage.md` is mixed. Match
     the surrounding lines in each file and check `git diff` shows only the intended lines.
-  - [~] 8.1 Update `docs/web-build.md`
+  - [-] 8.1 Update `docs/web-build.md`
     - Add a status row: "Controls card at start, no mouse capture in `_ready()`: the startup pointer-lock
       error should now be gone. NOT VERIFIED until checked in real Chrome."
     - Browser checklist: add row C "Controls card shows at start; the first click closes it and captures
@@ -299,7 +299,7 @@ Repo gotchas carried from the prior specs:
       task 5.2 (and a canvas about 20 px larger each way).
     - State nowhere that the card, the capture or the console is verified in a browser.
     - _Requirements: 11.1, 11.2, 11.3_
-  - [~] 8.2 Update `docs/progress.md`
+  - [-] 8.2 Update `docs/progress.md`
     - Append a session entry: what was built (card, `ControlsInfo`, Controls line, no capture in `_ready()`,
       once per session through a static var, hint after close), the verified controls table (all eight
       match), the files changed, the new test total (407, 0 failures), the headless `Input.mouse_mode`
@@ -307,7 +307,7 @@ Repo gotchas carried from the prior specs:
       click), and the push result (filled in task 9.1). Next: the user checks the card, the first-click
       capture and the console in real Chrome; Firefox deferred. Not verified: any browser result, 60 fps.
     - _Requirements: 11.4_
-  - [~] 8.3 Update `docs/kiro-usage.md`
+  - [-] 8.3 Update `docs/kiro-usage.md`
     - Add a bullet: Kiro (controls-help spec) built the controls card, `ControlsInfo`, the Tab panel line
       and the tests, including one property test (process_mode restore, seed 42, 500 iterations) and a test
       that checks the control table against the Input Map. No Claude code in this spec. The addon is
