@@ -33,13 +33,13 @@ This plan fixes the silent web build. It adds `game/default_bus_layout.tres` so 
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 8.1, 8.2_
 
 - [ ] 2. Re-export, publish and document
-  - [~] 2.1 Re-export the web build and scan the pack
+  - [x] 2.1 Re-export the web build and scan the pack
     - Run `tools/export_web.ps1`; expect exit 0, no forbidden fragment, every size budget number holding and the same 10 file names in `build/web/`.
     - Search `build/web/index.pck` for the ASCII text `default_bus_layout` (for example with `Select-String -Path ... -Pattern default_bus_layout -SimpleMatch -Encoding ascii` or a byte scan). If it is absent, stop and report; do not publish.
     - Record the measured `index.pck` size.
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
 
-  - [~] 2.2 Republish `gh-pages` from a clean tree
+  - [-] 2.2 Republish `gh-pages` from a clean tree
     - Run `git status --porcelain`. If it lists only `.import` directories with unchanged content, run `git add` on those directories and re-check. If it is still not empty, stop and report.
     - Run `tools/publish_web.ps1` and confirm one new commit on top of the `gh-pages` tip with the message `Publish web build from <new short hash>` and no `-dirty` suffix.
     - _Requirements: 6.1, 6.2, 6.3_
