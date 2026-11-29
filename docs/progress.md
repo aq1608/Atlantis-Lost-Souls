@@ -20,7 +20,7 @@
 
 ### Next
 - Spec 3: first-person-controller (per the brief schedule): player walks a gray box room through the PS1 renderer.
-- Housekeeping: open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
+- Housekeeping: open a PR from feature/project-setup into main.
 
 ## Session 2026-11-17
 
@@ -35,7 +35,7 @@
 
 ### Next
 - Spec 4: flashlight (per the brief schedule, 18-20 Nov): toggle, flicker, and battery drain with tests passing. Likely a SpotLight3D on the player camera, toggled through an Input Map action, with pure testable math (battery never below 0, never increases while the light is on).
-- Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
+- Housekeeping (unchanged): open a PR from feature/project-setup into main.
 
 ## Session 2026-11-18
 
@@ -49,7 +49,7 @@
 
 ### Next
 - Spec 5 per the brief schedule (the stalker enemy / clue, or audio; check kiro-brief.md for the next dated item).
-- Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
+- Housekeeping (unchanged): open a PR from feature/project-setup into main.
 
 
 ## Session 2026-11-20
@@ -74,7 +74,7 @@
 
 ### Next
 - Spec 6: audio-atmosphere (23-25 Nov): ambience, dripping water, footsteps per surface type. The Player already emits a footstep signal; this spec adds the second allowed autoload, AudioManager.
-- Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
+- Housekeeping (unchanged): open a PR from feature/project-setup into main.
 
 ## Session 2026-11-23
 
@@ -97,7 +97,7 @@
 ### Next
 - Do the listening check, then run the final checkpoint (Task 12).
 - Spec 7: stalker-enemy (25-28 Nov). It reuses the AudioManager footstep cadence (set_stalker_speed) and the StalkerStepEmitter.
-- Housekeeping (unchanged): open a PR from feature/project-setup into main; fill in the LICENSE copyright holder before the repo goes public.
+- Housekeeping (unchanged): open a PR from feature/project-setup into main.
 
 ### Audio blocker found by the recorded mix check (fixed in code, not yet re-measured)
 - Blocker: every AudioStreamPlayer3D was silent in Day 1 (drips and stalker steps about -93 dB). The scene renders inside PS1Viewport SubViewportA, and a SubViewport has audio_listener_enable_3d off by default, so no 3D listener existed. The 114 tests passed because they only check playing and play_count, not what reaches the mix.
@@ -111,14 +111,14 @@
 - Groan: GroanPlayer volume_db is now -10.0 (constant GROAN_VOLUME_DB in audio_manager.gd). Measured before: about 20 dB(A) over the ambience, peaking at -1.3 dBFS. The SFX bus is untouched because the stalker steps share it.
 - Steps: StalkerStepEmitter volume_db is now 6.0 in day1_level.tscn, with unit_size kept at 6 and max_distance 40. Measured before: about level with the ambience from the Atrium. This replaces the earlier suggestion of unit_size 15 plus volume_db +4 for the stalker; drip unit_size stays 2.
 - Smoke case 21 asserts the groan player level and the stalker emitter's volume_db and unit_size. Suite is 116 tests, 0 failures.
-- Still open: a second listen after this change, then the final checkpoint (Task 12); web build unverified.
+- Still open: a second listen after this change, then the final checkpoint (Task 12); web build unverified (preset added in spec 9; still unverified in a browser).
 
 ### Second listen (user, headphones)
 - Groan accepted: GroanPlayer stays at -10 dB (GROAN_VOLUME_DB).
 - Stalker steps were still too quiet: only one or two of the six were heard, because the early, distant steps were lost under the ambience. StalkerStepEmitter volume_db raised from 6.0 to 12.0 (unit_size kept at 6, max_distance 40). The change is linear, so the Atrium step should land around -30.5 dB(A): about 11 dB over the ambience and still under the groan (about -27). This is an estimate from the earlier recording, not a new measurement.
 - Two-hit "ti-tak" step is in (committed earlier). Note: the file is 1.64 s but steps come every 1.33 s, so each step restarts the player and cuts the previous echo tail; listen for an abrupt cut.
 - Smoke case 21 expects volume_db 12.0. Suite is 116 tests, 0 failures.
-- Next: a third listen for the steps only (can you now hear all six?). Then Task 12 (final checkpoint). Web build still unverified.
+- Next: a third listen for the steps only (can you now hear all six?). Then Task 12 (final checkpoint). Web build still unverified (preset added in spec 9; still unverified in a browser).
 
 ### Audio sign-off (user, third listen)
 - Stalker steps are fine at StalkerStepEmitter volume_db 12.0 (unit_size 6, max_distance 40). The groan was accepted on the second listen and stays at -10 dB. The audio is signed off by the user.
@@ -158,7 +158,7 @@
 ### Next
 - User does the eye-and-ear pass (task 14); then the final checkpoint (task 17).
 - Spec 8: quirk-toggle-menu (28 to 29 Nov): an in-game menu that turns each quirk on and off live. Then web-export-and-addon-release.
-- Housekeeping (unchanged): open a PR; fill in the LICENSE copyright holder before the repo goes public.
+- Housekeeping (unchanged): open a PR.
 
 ## Session 2026-11-29
 
@@ -172,11 +172,11 @@
 
 ### Not verified (do not treat as passed)
 - Eye check (task 9): still open for the user.
-- Web build: still unverified (no export preset or web export templates yet).
+- Web build: still unverified (no export preset or web export templates yet); preset added in spec 9; still unverified in a browser.
 
 ### Next
 - User does the eye check (task 9); then the final checkpoint (task 11).
-- Housekeeping (unchanged): open a PR; fill in the LICENSE copyright holder before the repo goes public.
+- Housekeeping (unchanged): open a PR.
 ## Session 2026-11-29
 ### Spec 8: quirk-toggle-menu (BUILT, eye-and-ear check still open)
 - Branch: feature/quirk-toggle-menu. It is local only and not pushed yet.
@@ -193,7 +193,34 @@
 - Tab calls set_input_as_handled, and the row buttons and the slider use FOCUS_NONE.
 ### Not verified (do not treat as passed)
 - Eye check: the HUD layout at the 1152x648 canvas has not been looked at.
-- Web check of Tab and pointer lock goes to spec 9 (web-export-and-addon-release). Web build still unverified.
+- Web check of Tab and pointer lock goes to spec 9 (web-export-and-addon-release). Web build still unverified (preset added in spec 9; still unverified in a browser).
 ### Next
 - User does the eye check; then the final checkpoint.
-- Housekeeping (unchanged): push the branch and open a PR; fill in the LICENSE copyright holder before the repo goes public.
+- Housekeeping (unchanged): push the branch and open a PR.
+### Spec 9: web-export-and-addon-release (BUILT; browser checks NOT VERIFIED)
+- Web export preset: threads off, editor and test files excluded, Compatibility renderer. Single-threaded, so no COOP/COEP headers are needed.
+- tools/ scripts: export_web.ps1, publish_web.ps1, package_addon.ps1, addon_smoke.ps1.
+- First real export: exit 0. index.wasm 39,514,754 B, index.pck 552,220 B, total 38.53 MB (budget 50 MB). Itch zip 10.10 MB (provisional budget 15 MB). 10 files.
+- Pack scan clean. It found one project.binary editor_plugins entry for gdUnit4, which is ignored on purpose.
+- Local HTTP check OK: all four files answered, and there were no COOP/COEP headers (single-thread).
+- gh-pages: a local orphan branch holds only the 10 export files. It is NOT pushed. The user decides on `tools/publish_web.ps1 -Push` and enables GitHub Pages.
+- Addon: PS1Globals registers the 12 shader globals when the plugin is enabled (drop-in fix). plugin.cfg is 1.0.0, author aq1608. LICENSE and CHANGELOG added, README rewritten. Package zip has 31 entries (24,520 bytes).
+- Addon smoke: headless OK; windowed OpenGL3 OK on this machine only.
+- Root README created with a Play link placeholder (not live).
+- Suite is 359 tests (315 + 44), 0 failures.
+- Bugs found by running the scripts: the GUI-subsystem Godot exe returns immediately (fixed with Start-Process -Wait); a pack scan false positive; a publish script 8.3 short-path bug (fixed).
+- Housekeeping update: LICENSE copyright holder is now aq1608.
+### Not verified (do not treat as passed)
+- Any browser result (Chrome, Firefox).
+- 60 fps.
+- Audio unlock.
+- Pointer lock.
+- Tab key behaviour in the browser.
+- Shader look under WebGL2.
+- GitHub Pages live URL.
+- itch.io (optional, not started).
+- Held fallbacks, not applied: canvas_items with keep stretch, Tab swallow, audio unlock.
+### Next
+- User runs the browser checklist in docs/web-build.md.
+- User pushes gh-pages with `tools/publish_web.ps1 -Push` and enables Pages.
+- The v1.0.0 tag is created locally only on 2 Dec, after the checklist passes.
