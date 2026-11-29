@@ -245,3 +245,4 @@
 - Audio in real Chrome and Firefox.
 #### Next
 - User checks sound in real Chrome and Firefox (tasks 9 and 10 of web-export-and-addon-release).
+- Real-browser web check: Chrome checklist passed in full, Firefox deferred (not tested yet). Details in docs/web-build.md.
