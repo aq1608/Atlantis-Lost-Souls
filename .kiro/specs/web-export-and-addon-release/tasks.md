@@ -14,8 +14,9 @@ credits.
 
 **Branch:** `feature/web-export-and-addon-release`, created from the current `main` (level with
 `origin/main`; PR #9 and PR #10 are merged). The only other branch the Agent touches is the local
-`gh-pages` branch that `tools/publish_web.ps1` maintains. Do not push or open a pull request unless the User
-asks.
+`gh-pages` branch that `tools/publish_web.ps1` maintains. The feature branch is already on `origin` (at
+`f42ce83`). Do not push or open a pull request unless the User asks; the one exception is task 11.6, where the
+User authorised pushing the feature branch and `gh-pages` as normal fast-forwards.
 
 **What the Agent does and what the User does.**
 - Agent: files, tests, headless imports and exports, local zips, local scripts, a local HTTP check, and the
@@ -53,12 +54,26 @@ Order, following the design:
 6. Root README and credits coverage.
 7. Docs.
 8. Final checkpoint, then the User's browser check and the User-gated tag.
+9. Blocker fix (task 11, added after the first publish): set the main scene, guard it in the test and the export
+   script, re-export, republish `gh-pages` from the new clean commit, update the docs, push. The User's
+   browser check (task 9) runs against the rebuilt page, not the first one.
+
+**Blocker found after the first publish.** `game/project.godot` had no `run/main_scene`, so the page showed only
+"Can't run project: no main scene defined" and the first `gh-pages` commit (source `030f268`) could not start.
+Task 11 fixes it with one added line, `run/main_scene="res://lost_souls/level/day1_scene.tscn"` under
+`[application]`. This is the only `game/` file outside the listed ones that task 11 edits, and it edits no scene
+and no script. Claude ran a scratch export with that line in a Chromium-based in-app browser: it loaded (WebGL 2,
+single-threaded), the PS1 look rendered, Tab opened the panel and key 3 toggled fog. Pointer lock and audio are
+NOT VERIFIED (that browser refuses pointer lock). The startup capture attempt logs a pointer-lock error before
+the first click; the User checks in real Chrome and Firefox that the first click still captures.
 
 Design points every task must honor:
 - **Single-threaded only.** `variant/thread_support=false` and `variant/extensions_support=false`. No
   header, no `SharedArrayBuffer`, no `head_include` unless the User approves the Tab fallback.
 - **Nothing is installed or downloaded.** No export template, addon or MCP server. Scripts download nothing.
-- **No push.** No Agent run passes `-Push` or runs `git push`. Never force-push.
+- **No push, except task 11.6.** No Agent run passes `-Push`. `git push` appears only in task 11.6 (the User
+  authorised the feature branch and `gh-pages`), always as a normal push after `git fetch origin`. Never
+  force-push: no `--force`, no `--force-with-lease`, no `+` refspec.
 - **Nothing is claimed that was not run.** Browser results, pointer lock, Tab focus, audio start, 3D panning,
   60 fps, shader compile in a browser, the Play link and the windowed smoke pass stay NOT VERIFIED until the
   User reports them.
@@ -431,6 +446,108 @@ Design points every task must honor:
   - This task is not in the dependency graph.
   - _Requirements: 23.1, 23.2, 23.3, 23.4_
 
+- [ ] 11. Blocker fix: main scene
+  - [~] 11.1 Add the main scene line and the test
+    - Read `[application]` in `game/project.godot` first. Insert the single line
+      `run/main_scene="res://lost_souls/level/day1_scene.tscn"` after the last key of that section by a text
+      edit (not through the Godot editor, which rewrites the file). Keep the line endings. Nothing else in the
+      file changes; confirm with `git diff game/project.godot` that exactly one line is added.
+    - Write `game/tests/test_main_scene.gd` (typed GDScript, functions under 40 lines). It parses
+      `res://project.godot` with `ConfigFile`, asserts `application/run/main_scene` equals
+      `res://lost_souls/level/day1_scene.tscn`, asserts `ResourceLoader.exists` on that path, loads it as a
+      `PackedScene`, instantiates it, asserts the node is not null and frees it (no orphan). One assertion per
+      behaviour, each message names the key or the path. Do not add the node to the tree.
+    - Run `--headless --import` twice (keep the new `.uid`), then the new test alone, then confirm the
+      assertions fail when the line is absent by reading the test logic (do not edit the repository file to
+      try it). Headless proves nothing about shaders; say so in the report.
+    - Commit: `fix: set run/main_scene so the web build starts`, with the test.
+    - _Requirements: 24.1, 24.2, 24.3, 24.4_
+
+  - [~] 11.2 Add the guard to `tools/export_web.ps1` and run its negative paths
+    - Add the parameter `-ProjectFile` (default `game/project.godot` under the repository root) and the
+      function `Test-MainScene` of the design. Call it right after `Resolve-Godot` and before `Test-Templates`
+      and `Clear-WebOutput`. Parse `[application]` for `run/main_scene`; exit 8 with a message when the key is
+      absent, the value does not start with `res://`, or the file is missing under the project folder. Keep
+      the script runnable on Windows PowerShell 5.1 and every existing exit code unchanged.
+    - Negative path 1 (no repository edit): copy `game/project.godot` to a folder under the OS temp folder,
+      delete the `run/main_scene` line from the copy, run `tools/export_web.ps1 -Godot <path> -ProjectFile
+      <copy>`: expect exit 8, the message, and nothing written under `build/web/`.
+    - Negative path 2: another temp copy with `run/main_scene="res://lost_souls/level/nope.tscn"`: expect exit 8.
+    - Positive path: run `tools/export_web.ps1 -Godot <path> -TemplateRoot <empty temp folder>` against the
+      real project: the guard passes and the run reaches exit 2 (templates), which shows the guard did not
+      block a valid project. Delete the temp folders. Record the three outputs in the task report.
+    - Confirm `git status --porcelain` shows only `tools/export_web.ps1` as changed, then commit:
+      `fix(tools): export_web refuses to export without a main scene (exit 8)`.
+    - _Requirements: 24.5, 24.6_
+
+  - [~] 11.3 Re-export and re-check
+    - Precondition: `git status --porcelain` prints nothing (tasks 11.1 and 11.2 committed). Record
+      `git rev-parse --short HEAD`; this is the new source hash.
+    - Run `powershell tools/export_web.ps1` (the Godot path from `GODOT_PATH` or the MCP settings, no
+      hard-coded path). Expect exit 0, the clean pack scan the script performs, the size table within the
+      Size_Budget, and the Itch_Zip.
+    - Re-check the budgets against the first export and the User's test export, and report any difference.
+      Re-list `build/web/` and confirm the same 10 file names that task 2.3 recorded and that every name
+      matches the Export_Set pattern.
+    - Repeat the local HTTP check of task 2.4 (`python -m http.server 8080 --directory build/web` as a
+      background process, status 200 for the four main files, wasm content type `application/wasm`, no
+      `Cross-Origin-Opener-Policy` or `Cross-Origin-Embedder-Policy` header), then stop the server.
+    - Say in the report that this is a headless export and an HTTP check, not a run in a browser, and that
+      `git status --porcelain` is still empty (`build/` is ignored). Do not commit `build/`.
+    - _Requirements: 25.1, 25.2, 5.1, 5.2, 5.3, 4.3_
+
+  - [~] 11.4 Republish `gh-pages` from the new clean commit
+    - Precondition: `git status --porcelain` prints nothing and `HEAD` is the commit recorded in 11.3. Record
+      `git rev-parse gh-pages` (the first publish, source `030f268`), `HEAD`, the current branch and the
+      porcelain text.
+    - Run `tools/publish_web.ps1 -DryRun`: expect exit 0 and Export_Set names only. Then run
+      `tools/publish_web.ps1` without `-Push`.
+    - Verify: `git log --oneline gh-pages` shows two commits; the new one has the old tip as its parent and its
+      message is `Publish web build from <new short hash>` with no `-dirty`; `git ls-tree -r --name-only
+      gh-pages` lists only Export_Set names, `.nojekyll` included; `git worktree list` shows no leftover; HEAD,
+      branch and status equal the recorded values.
+    - Run the script a second time: expect "up to date" and no third commit. Do not pass `-Push` and do not run
+      `git push` here (task 11.6 pushes).
+    - _Requirements: 25.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.10_
+
+  - [~] 11.5 Update `docs/web-build.md` and `docs/progress.md`
+    - `docs/web-build.md`: add the two checklist rows of the design at the top of the Browser_Checklist, for
+      Chrome and Firefox, each cell `NOT VERIFIED`: "Page starts: the first corridor appears and no 'Can't
+      run project: no main scene defined' screen is shown" and "First click captures the mouse (pointer
+      lock); the console may show one pointer-lock error before the first click, which is the startup capture
+      attempt". Add a second table labelled "Chromium-based in-app browser, local server": loads = OK,
+      renders = OK, Tab panel opens = OK, key toggle (key 3, fog) = OK, pointer lock = NOT VERIFIED, audio =
+      NOT VERIFIED, every other row NOT VERIFIED until the User checks. State that this browser refuses pointer
+      lock and that the User must check in real Chrome and Firefox that the first click still captures. Add
+      the exit 8 guard to the Build section.
+    - `docs/progress.md`: append a session entry (system date) that notes the blocker (no `run/main_scene`),
+      the fix (one line), the guards (`test_main_scene.gd`, exit 8), that the first `gh-pages` commit (source
+      `030f268`) could not start, the new source hash, the new measured sizes from 11.3, the `gh-pages`
+      two-commit state, and that the feature branch was already on `origin` at `f42ce83`. Keep the Not
+      verified list: browser runs, pointer lock, audio, the first-click capture, 60 fps.
+    - Correct any line in these two files that says the feature branch was not on `origin`.
+    - Keep CRLF endings; the diff shows only added or changed lines. Do not mark any browser cell as passed
+      beyond the four Claude results above. No email address.
+    - Commit the docs on top of the fix commit (the exported content does not change).
+    - _Requirements: 25.10, 25.11, 25.12, 9.5, 9.6, 19.1, 19.2_
+
+  - [~] 11.6 Run the whole suite and push the feature branch and `gh-pages`
+    - Run the full headless gdUnit4 suite (`addons/gdUnit4/runtest.cmd --ignoreHeadlessMode -a res://tests`
+      from `game/`): expect the earlier total plus the new `test_main_scene.gd` tests, 0 failures, 0 errors,
+      0 orphans. Delete `game/reports/` and logs afterwards.
+    - Run `git status --short` (clean) and `git fetch origin`. Push the feature branch with
+      `git push origin feature/web-export-and-addon-release` (normal push, expected fast-forward from
+      `f42ce83`).
+    - `gh-pages`: if `git ls-remote --heads origin gh-pages` prints nothing, run `git push origin gh-pages`.
+      Otherwise run `git merge-base --is-ancestor origin/gh-pages gh-pages`; on success run
+      `git push origin gh-pages`; on failure stop and report both tips, and push nothing.
+    - Never pass `--force`, `--force-with-lease` or a `+` refspec. Do not open a pull request. Do not create
+      or push a tag.
+    - Confirm with `git ls-remote --heads origin` that both tips equal the local tips and report them. Tell the
+      User that enabling Pages (`Deploy from a branch`, `gh-pages`, `/ (root)`) and the browser checks of
+      task 9 are theirs.
+    - _Requirements: 25.4, 25.5, 25.6, 25.7, 25.8, 25.9, 21.5_
+
 ## Notes
 
 - **This spec has no optional tasks** (no sub-task is marked `*`). Every test, check and script run is
@@ -440,6 +557,13 @@ Design points every task must honor:
   browser checklist has passed on the Pages build. The Agent prepares the Itch_Zip (task 2.1 builds it unless
   `-SkipZip`) and writes the upload steps into `docs/web-build.md` (task 7.1). The upload, the viewport
   setting and the page are the User's. It is not on the critical path and nothing waits for it.
+- **Task 11 order and the User's tasks.** Tasks 9 and 10 stay the User's and stay out of the dependency graph.
+  Task 11 is queued after task 8 in waves 7 to 12, one task per wave, because each step needs the previous
+  commit or build. The User's browser check (task 9) should be run against the page republished by task 11.
+  The earlier notes that say the Agent never pushes were true for tasks 1 to 8 (the check in task 8 that no
+  `origin/gh-pages` exists reflects that time); task 11.6 is the one authorised push.
+- **Task 11 files.** `game/project.godot` (one added line, 11.1 only), `game/tests/test_main_scene.gd` (11.1),
+  `tools/export_web.ps1` (11.2 only), `docs/web-build.md` and `docs/progress.md` (11.5 only).
 - **Templates.** The 4.7.2 web templates are installed; there is no gate. If `tools/export_web.ps1` ever exits
   with code 2, report it and stop; do not install anything.
 - **Same-file sequences.** `docs/progress.md` and `docs/kiro-usage.md` are edited only in the last waves.
@@ -467,7 +591,13 @@ Design points every task must honor:
     { "id": 3, "tasks": ["2.4", "3.2", "5.9"] },
     { "id": 4, "tasks": ["3.3"] },
     { "id": 5, "tasks": ["7.1"] },
-    { "id": 6, "tasks": ["7.2", "7.3"] }
+    { "id": 6, "tasks": ["7.2", "7.3"] },
+    { "id": 7, "tasks": ["11.1"] },
+    { "id": 8, "tasks": ["11.2"] },
+    { "id": 9, "tasks": ["11.3"] },
+    { "id": 10, "tasks": ["11.4"] },
+    { "id": 11, "tasks": ["11.5"] },
+    { "id": 12, "tasks": ["11.6"] }
   ]
 }
 ```

@@ -535,6 +535,48 @@
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795941629851
       }
+    ],
+    "11.1 Add the main scene line and the test": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943874514
+      }
+    ],
+    "11.2 Add the guard to `tools/export_web.ps1` and run its negative paths": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943874646
+      }
+    ],
+    "11.3 Re-export and re-check": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943874798
+      }
+    ],
+    "11.4 Republish `gh-pages` from the new clean commit": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943874926
+      }
+    ],
+    "11.5 Update `docs/web-build.md` and `docs/progress.md`": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943875055
+      }
+    ],
+    "11.6 Run the whole suite and push the feature branch and `gh-pages`": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943875180
+      }
     ]
   }
 }

@@ -220,7 +220,8 @@ After installing, run this script again.
 ```
 
 Exit codes: 0 ok, 1 usage or missing Godot, 2 templates missing, 3 export failure, 4 file check,
-5 pack scan, 6 size budget.
+5 pack scan, 6 size budget, 8 main scene missing (Main_Scene_Guard, Requirement 24; the number is
+per script, `addon_smoke.ps1` also uses 8 for its own failure).
 
 ### `tools/publish_web.ps1`
 
@@ -461,6 +462,99 @@ Screenshots placeholder list (names only, no embedded images):
 (key 3), `post_on_off.png` (key 4), `quant_banding.png` (key 5), `dither_on_off.png` (key 6),
 `panel.png` (the Day 1 quirk panel), `inspector_ps1settings.png` (the resource in the inspector).
 
+### Main scene blocker (added after the first publish)
+
+**What happened.** `game/project.godot` has no `run/main_scene`. The first `gh-pages` commit (source
+`030f268`) therefore served a page that shows only "Can't run project: no main scene defined". The User found
+this by serving the local `gh-pages`. A scratch export with the single line below, run by Claude in a
+Chromium-based in-app browser, loaded (WebGL 2, single-threaded), rendered the PS1 look, opened the quirk panel
+with Tab and toggled fog live with key 3. Pointer lock and audio stay NOT VERIFIED because that browser
+refuses pointer lock.
+
+**The fix.** One line under `[application]`, added by a text edit (not by the Godot editor, which would
+rewrite the file):
+
+```ini
+run/main_scene="res://lost_souls/level/day1_scene.tscn"
+```
+
+`git diff game/project.godot` must show exactly one added line. If a later editor save rewrites the value to
+the `uid://` form, `test_main_scene.gd` and the guard fail with a message that names the key; that is a
+decision for the User, not a silent change.
+
+**Why nothing caught it.** Every check so far ran a part of the project and none ran the project.
+
+| Check | What it ran | Why it passed without a main scene |
+|---|---|---|
+| gdUnit4 suite | `runtest.cmd -a res://tests`, which loads the scenes each test names | The runner never reads `run/main_scene` |
+| `test_web_export_config.gd` | Parsed the preset, the renderer, the autoloads, `display/window` | It did not read the `[application]` section |
+| Headless export | `--headless --export-release` | The exporter packs the project and does not require a main scene, and the dummy renderer starts nothing |
+| Pack scan and size table | Looked for forbidden paths and counted bytes | A pack without a main scene has the right bytes |
+| Local HTTP check | Requested four files and read status 200 | A file that downloads is not a game that starts |
+| Addon smoke test | Ran a temporary project, not the game | It is not the game project |
+
+**How the guards catch it now.**
+
+| Guard | When it runs | What it catches |
+|---|---|---|
+| `test_main_scene.gd` | Every suite run | Line absent, value changed, file missing, scene that does not load or instantiate |
+| Main_Scene_Guard in `export_web.ps1` | Before any export | A project without a usable main scene never reaches `build/web/` or `gh-pages` |
+| Browser_Checklist row "Page starts" | Each browser check | A page that shows an engine error screen |
+
+**Main_Scene_Guard.** A new step `Test-MainScene` runs right after `Resolve-Godot` and before
+`Test-Templates` and `Clear-WebOutput`. The new parameter `-ProjectFile` defaults to `game/project.godot`; the
+`res://` root is the folder that holds the project file.
+
+```powershell
+function Test-MainScene {
+    param([string]$ProjectFile)
+    $root = Split-Path -Parent $ProjectFile
+    $inApp = $false
+    $scene = $null
+    foreach ($line in Get-Content -LiteralPath $ProjectFile) {
+        if ($line -match '^\s*\[(.+)\]\s*$') { $inApp = ($Matches[1] -eq 'application'); continue }
+        if ($inApp -and $line -match '^\s*run/main_scene\s*=\s*"(.+)"\s*$') { $scene = $Matches[1] }
+    }
+    if (-not $scene) {
+        Write-Error "run/main_scene is not set in [application] of $ProjectFile"; exit 8
+    }
+    $rel = $scene -replace '^res://', ''
+    if (($scene -notmatch '^res://') -or -not (Test-Path -LiteralPath (Join-Path $root $rel))) {
+        Write-Error "run/main_scene names '$scene', which is not a file under $root"; exit 8
+    }
+}
+```
+
+**Negative path.** The Agent copies `game/project.godot` to a temporary folder, removes the
+`run/main_scene` line from the copy, and runs `export_web.ps1 -ProjectFile <copy>`; expected exit 8. A second
+copy points at a missing scene; expected exit 8. The temporary folder is deleted; the repository file is
+untouched.
+
+**Test.** `game/tests/test_main_scene.gd` (a new file, so `test_web_export_config.gd` keeps its scope) parses
+`res://project.godot` with `ConfigFile`, asserts `application/run/main_scene` equals
+`res://lost_souls/level/day1_scene.tscn`, asserts `ResourceLoader.exists` on it, loads it as a `PackedScene`,
+instantiates it, asserts the node is not null and frees it. It is an example test; no property applies
+(one fixed value, one fixed file). Instantiating the scene runs `_init` and the property setters; `_ready`
+runs only when the node enters the tree, which the test does not do, so no orphan remains after `free()`.
+
+**Republish order (task 11).** Commit the fix, run `export_web.ps1`, run `publish_web.ps1` from the clean tree
+(the message names the fix commit, no `-dirty`), then edit the docs and commit them on top, which does not
+change the exported content. `gh-pages` ends with two commits. After the full suite the Agent runs
+`git fetch origin` and pushes the feature branch and `gh-pages` as normal fast-forwards (the User authorised
+both pushes in this change). No force flag is ever used. If `origin/gh-pages` exists and is not an ancestor
+of the local branch, the Agent stops and reports.
+
+**Web_Doc wording.** The checklist gains two rows at the top, each for Chrome and Firefox, each starting
+`NOT VERIFIED`:
+
+- "Page starts: the first corridor appears and no 'Can't run project: no main scene defined' screen is shown."
+- "First click captures the mouse (pointer lock). The console may show one pointer-lock error before the first
+  click; it is the startup capture attempt. Confirm the first click still captures."
+
+Claude's partial check is recorded in its own table under the label "Chromium-based in-app browser, local
+server": loads, renders, Tab panel opens, key toggle changes fog = OK; pointer lock and audio = NOT VERIFIED;
+every other cell NOT VERIFIED until the User reports it.
+
 ### Tests (gdUnit4, under `game/tests/`)
 
 | File | Covers | Kind |
@@ -584,6 +678,7 @@ violation whose line number is that line. A token that is only part of a longer 
 | Godot binary not found | `export_web.ps1`, `package_addon.ps1` and `addon_smoke.ps1` exit 1 with a message naming `-Godot` and `GODOT_PATH` |
 | Wrong Godot version | Exit 1, print the version found and the one required |
 | Templates missing (safety) | Exit 2, print the instruction text, list the versions found |
+| `run/main_scene` absent from `[application]`, or the file it names is missing | `export_web.ps1` exits 8 before it clears `build/web/` or starts Godot, and names the key, the project file and the path |
 | `build/web` holds a file outside the Export_Set, or lacks a required file | `publish_web.ps1` exits 10, lists the names, changes nothing in git |
 | Git error during a publish | Exit 11 with the git message; the `finally` block removes the temporary worktree |
 | Main checkout changed during a publish | Exit 12 (HEAD or `git status` differs from the start) |
@@ -637,6 +732,9 @@ run and a manual checklist. Property tests cover only the three pure functions a
 - `export_web.ps1` with no Godot path: expect exit 1. With `-TemplateRoot` set to an empty temporary
   folder: expect exit 2 and the instruction text.
 - `export_web.ps1` (templates installed): expect exit 0, the table, the zip.
+- `export_web.ps1 -ProjectFile <temp copy of project.godot without run/main_scene>` and
+  `<temp copy with run/main_scene="res://lost_souls/level/nope.tscn">`: expect exit 8 each time, and nothing
+  written under `build/web/`. The repository file is never edited for this check.
 - `publish_web.ps1 -DryRun`: expect exit 0 and Export_Set names only; with a stray file in a temporary
   source folder expect exit 10; a real local run creates the orphan `gh-pages` branch, and
   `git ls-tree -r --name-only gh-pages` lists only Export_Set names.
