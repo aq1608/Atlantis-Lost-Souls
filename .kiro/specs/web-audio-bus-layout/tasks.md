@@ -32,7 +32,7 @@ This plan fixes the silent web build. It adds `game/default_bus_layout.tres` so 
     - Commit the layout and the test as one focused commit on `feature/web-audio-bus-layout`.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 8.1, 8.2_
 
-- [ ] 2. Re-export, publish and document
+- [x] 2. Re-export, publish and document
   - [x] 2.1 Re-export the web build and scan the pack
     - Run `tools/export_web.ps1`; expect exit 0, no forbidden fragment, every size budget number holding and the same 10 file names in `build/web/`.
     - Search `build/web/index.pck` for the ASCII text `default_bus_layout` (for example with `Select-String -Path ... -Pattern default_bus_layout -SimpleMatch -Encoding ascii` or a byte scan). If it is absent, stop and report; do not publish.
@@ -44,13 +44,13 @@ This plan fixes the silent web build. It adds `game/default_bus_layout.tres` so 
     - Run `tools/publish_web.ps1` and confirm one new commit on top of the `gh-pages` tip with the message `Publish web build from <new short hash>` and no `-dirty` suffix.
     - _Requirements: 6.1, 6.2, 6.3_
 
-  - [-] 2.3 Update the docs
+  - [x] 2.3 Update the docs
     - `docs/web-build.md`: add the status or known-issue row "No sound on Web: runtime-created buses form a muted loop. Fixed by default_bus_layout.tres." Record Claude's scratch check (Chromium, `14f8831`: no loop, peak about 0.5, ambience and stalker steps play, ambience still playing at 94 s) labelled as not a real-browser check. Keep every audio cell NOT VERIFIED.
     - `docs/progress.md`: add the session entry with cause, fix, pack search result, published source hash, test counts and the push result (fill the push line in task 2.4). Add the next step: the User checks sound in real Chrome and Firefox (tasks 9 and 10 of `web-export-and-addon-release`).
     - Commit the docs as one commit. State nowhere that sound works in a browser.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-  - [~] 2.4 Run the whole suite, then push
+  - [x] 2.4 Run the whole suite, then push
     - Run the whole suite and confirm it passes.
     - Run `git fetch origin`. For `gh-pages`: if `origin/gh-pages` is an ancestor of the local branch (`git merge-base --is-ancestor`), run `git push origin gh-pages`; if it is not, stop and report both tips.
     - Run `git push origin feature/web-audio-bus-layout` as a normal push. Use no `--force`, no `--force-with-lease`, no `+` refspec. Open no pull request.
