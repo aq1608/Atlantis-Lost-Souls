@@ -510,7 +510,7 @@ Design points every task must honor:
       `git push` here (task 11.6 pushes).
     - _Requirements: 25.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.10_
 
-  - [-] 11.5 Update `docs/web-build.md` and `docs/progress.md`
+  - [x] 11.5 Update `docs/web-build.md` and `docs/progress.md`
     - `docs/web-build.md`: add the two checklist rows of the design at the top of the Browser_Checklist, for
       Chrome and Firefox, each cell `NOT VERIFIED`: "Page starts: the first corridor appears and no 'Can't
       run project: no main scene defined' screen is shown" and "First click captures the mouse (pointer
@@ -531,7 +531,7 @@ Design points every task must honor:
     - Commit the docs on top of the fix commit (the exported content does not change).
     - _Requirements: 25.10, 25.11, 25.12, 9.5, 9.6, 19.1, 19.2_
 
-  - [~] 11.6 Run the whole suite and push the feature branch and `gh-pages`
+  - [-] 11.6 Run the whole suite and push the feature branch and `gh-pages`
     - Run the full headless gdUnit4 suite (`addons/gdUnit4/runtest.cmd --ignoreHeadlessMode -a res://tests`
       from `game/`): expect the earlier total plus the new `test_main_scene.gd` tests, 0 failures, 0 errors,
       0 orphans. Delete `game/reports/` and logs afterwards.
