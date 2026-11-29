@@ -446,7 +446,7 @@ Design points every task must honor:
   - This task is not in the dependency graph.
   - _Requirements: 23.1, 23.2, 23.3, 23.4_
 
-- [ ] 11. Blocker fix: main scene
+- [x] 11. Blocker fix: main scene
   - [x] 11.1 Add the main scene line and the test
     - Read `[application]` in `game/project.godot` first. Insert the single line
       `run/main_scene="res://lost_souls/level/day1_scene.tscn"` after the last key of that section by a text
@@ -531,7 +531,7 @@ Design points every task must honor:
     - Commit the docs on top of the fix commit (the exported content does not change).
     - _Requirements: 25.10, 25.11, 25.12, 9.5, 9.6, 19.1, 19.2_
 
-  - [-] 11.6 Run the whole suite and push the feature branch and `gh-pages`
+  - [x] 11.6 Run the whole suite and push the feature branch and `gh-pages`
     - Run the full headless gdUnit4 suite (`addons/gdUnit4/runtest.cmd --ignoreHeadlessMode -a res://tests`
       from `game/`): expect the earlier total plus the new `test_main_scene.gd` tests, 0 failures, 0 errors,
       0 orphans. Delete `game/reports/` and logs afterwards.
