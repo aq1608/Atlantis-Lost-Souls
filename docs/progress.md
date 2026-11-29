@@ -203,18 +203,26 @@
 - First real export: exit 0. index.wasm 39,514,754 B, index.pck 552,220 B, total 38.53 MB (budget 50 MB). Itch zip 10.10 MB (provisional budget 15 MB). 10 files.
 - Pack scan clean. It found one project.binary editor_plugins entry for gdUnit4, which is ignored on purpose.
 - Local HTTP check OK: all four files answered, and there were no COOP/COEP headers (single-thread).
-- gh-pages: a local orphan branch holds only the 10 export files. It is NOT pushed. The user decides on `tools/publish_web.ps1 -Push` and enables GitHub Pages.
+- gh-pages: a local orphan branch holds only the 10 export files (two commits, see below). The push is done by task 11.6; the user enables GitHub Pages.
 - Addon: PS1Globals registers the 12 shader globals when the plugin is enabled (drop-in fix). plugin.cfg is 1.0.0, author aq1608. LICENSE and CHANGELOG added, README rewritten. Package zip has 31 entries (24,520 bytes).
 - Addon smoke: headless OK; windowed OpenGL3 OK on this machine only.
 - Root README created with a Play link placeholder (not live).
 - Suite is 359 tests (315 + 44), 0 failures.
 - Bugs found by running the scripts: the GUI-subsystem Godot exe returns immediately (fixed with Start-Process -Wait); a pack scan false positive; a publish script 8.3 short-path bug (fixed).
 - Housekeeping update: LICENSE copyright holder is now aq1608.
+#### Blocker found and fixed
+- `run/main_scene` was missing from `project.godot`, so the exported page showed "no main scene defined". It was found by serving gh-pages locally. The first gh-pages commit (source 030f268) could not start.
+- Fix: one line in `project.godot`, plus `game/tests/test_main_scene.gd` (6 new tests) and an exit 8 guard in `tools/export_web.ps1`. Re-exported: pack scan clean, pck 552,396 B, total 38.53 MB, zip 10.10 MB. gh-pages was republished (2nd commit, source 888d10d). It stays local until task 11.6 pushes it; Pages must be enabled by the user, and no live URL is claimed.
+- Claude's partial check in a Chromium-based in-app browser (local server, scratch export with the fix): loads, renders, Tab opens the panel, key 3 toggles fog. Pointer lock and audio not verified (that browser refuses pointer lock).
+- The startup capture attempt logs a pointer-lock error before the first click (harmless, expected without a user gesture). The user must check that the first click still captures the mouse in real Chrome and Firefox.
+- The feature branch was already on origin at f42ce83.
+- Suite: expected 365 (359 + 6 new main-scene tests), confirmed in 11.6.
 ### Not verified (do not treat as passed)
 - Any browser result (Chrome, Firefox).
 - 60 fps.
 - Audio unlock.
 - Pointer lock.
+- First click still captures the mouse in real Chrome and Firefox.
 - Tab key behaviour in the browser.
 - Shader look under WebGL2.
 - GitHub Pages live URL.
@@ -222,5 +230,5 @@
 - Held fallbacks, not applied: canvas_items with keep stretch, Tab swallow, audio unlock.
 ### Next
 - User runs the browser checklist in docs/web-build.md.
-- User pushes gh-pages with `tools/publish_web.ps1 -Push` and enables Pages.
+- gh-pages is pushed by task 11.6; the user enables Pages.
 - The v1.0.0 tag is created locally only on 2 Dec, after the checklist passes.

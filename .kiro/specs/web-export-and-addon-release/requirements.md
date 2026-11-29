@@ -35,6 +35,16 @@ depend on game code, and a smoke test that loads the zip in an empty Godot 4.7.2
 - The addon has no `LICENSE`, no `CHANGELOG`, `plugin.cfg` says `version="0.1.0"`, and the addon already
   ships a small `demo/` folder (two scenes, one script pair, one texture).
 - The game code contains no `user://` access and no network classes (searched `game/lost_souls`).
+- **Blocker found after the first publish (by the User):** `game/project.godot` has no `run/main_scene` under
+  `[application]`, so the web build shows only "Can't run project: no main scene defined" and the first
+  `gh-pages` commit (source `030f268`) cannot start the game. Requirements 24 and 25 fix and republish it. A
+  scratch export with the one line `run/main_scene="res://lost_souls/level/day1_scene.tscn"` was run by Claude
+  in a Chromium-based in-app browser: it loaded (WebGL 2, single-threaded), the PS1 look rendered, Tab opened
+  the quirk panel and key 3 toggled fog live. Pointer lock and audio are NOT VERIFIED, because that browser
+  refuses pointer lock. The startup capture attempt logs a pointer-lock error before the first click (harmless
+  in that browser); the User must check in real Chrome and Firefox that the first click still captures.
+- The feature branch `feature/web-export-and-addon-release` is already on `origin` (at `f42ce83`). The local
+  `gh-pages` branch is not on `origin` yet.
 - Every web, audio-in-browser and pointer-lock item in `docs/progress.md` is marked NOT VERIFIED.
 
 **Builds on (consumed unchanged):** every earlier spec. This spec edits no game scene and no game script.
@@ -94,6 +104,11 @@ confirm the browser checklist and push the release tag. Every step that needs th
   `GODOT_PATH` environment variable. No script hard-codes a user path.
 - **Baseline_Suite**: The gdUnit4 suite on `main` when the work starts (315 tests at commit `6d1853b`; the
   Agent counts it again before the first task), with 0 failures and 0 orphans.
+
+- **Main_Scene**: The scene `res://lost_souls/level/day1_scene.tscn` (file `game/lost_souls/level/day1_scene.tscn`),
+  named by `run/main_scene` under `[application]` in `game/project.godot`.
+- **Main_Scene_Guard**: The check in `export_web.ps1` that `run/main_scene` is present and names an existing
+  file. It exits with code 8 when the check fails (Requirement 24).
 
 ## Requirements
 
@@ -550,7 +565,7 @@ so that the release does not break the game.
 5. WHEN the final checkpoint runs, THE full gdUnit4 suite SHALL pass with the Baseline_Suite plus the new
    tests, with 0 failures and 0 orphans.
 6. THE Agent SHALL work on `feature/web-export-and-addon-release`, created from the current `main`, SHALL
-   commit in small focused commits, SHALL NOT push or open a pull request without the User's request, and
+   commit in small focused commits, SHALL NOT push or open a pull request without the User's request (Requirement 25 records the User's one authorisation to push the feature branch and `gh-pages`), and
    SHALL touch no other branch except the local `gh-pages` branch that the Publish_Script maintains.
 7. THE file `.kiro/steering/structure.md` SHALL list the `tools/` folder with the single line
    `tools/                      PowerShell scripts: web export, publish to gh-pages, addon zip`, and the
@@ -585,7 +600,7 @@ Pages can serve it while `main` never holds build output.
    SHALL NOT create an empty commit.
 9. THE Publish_Script SHALL NOT push unless the `-Push` switch is given, SHALL push only the `gh-pages`
    branch, and SHALL NEVER force-push. The push of `gh-pages` and the enabling of Pages in the repository
-   settings SHALL remain User decisions.
+   settings SHALL remain User decisions, except for the one push that Requirement 25 authorises.
 10. THE `build/` folder SHALL stay ignored on `main` and on every feature branch, and
     `git ls-tree -r --name-only gh-pages` SHALL list only Export_Set names.
 11. THE Agent SHALL verify criteria 2 and 3 with a `-DryRun` run on the real `build/web` (expect exit 0 and
@@ -607,6 +622,68 @@ build in a browser, so that the tag never marks an unverified build.
 3. IF the system date is not 2 December when the User reports the checklist passed, THEN THE Agent SHALL
    report the date and SHALL NOT create the tag.
 4. THE Agent SHALL NOT push the tag. Pushing the tag SHALL remain a User decision.
+
+### Requirement 24: Main scene set and loadable
+
+**User Story:** As a judge, I want the published page to start the game, so that I see the first corridor and
+not an engine error screen.
+
+The tests, the exports and the HTTP checks of this spec never started the project, so none of them could see a
+missing main scene. This requirement adds the setting and two guards.
+
+#### Acceptance Criteria
+
+1. THE `game/project.godot` file SHALL set `run/main_scene="res://lost_souls/level/day1_scene.tscn"` under
+   `[application]`.
+2. WHEN the line of criterion 1 is added, THE `game/project.godot` diff SHALL consist of that one added line
+   and no other change.
+3. THE Main_Scene file SHALL exist, and WHEN a headless run loads and instantiates it, THE instantiation SHALL
+   return a non-null node that the test then frees.
+4. THE `test_main_scene.gd` test SHALL parse `res://project.godot` and fail when `run/main_scene` is absent
+   from `[application]`, when its value differs from the value of criterion 1, when the file does not exist,
+   or when the scene does not load and instantiate.
+5. IF `run/main_scene` is absent from `[application]` of the project file, or names a file that does not
+   exist, THEN THE `export_web.ps1` script SHALL exit with code 8 before it empties `build/web/` and before it
+   starts an import or an export, and SHALL print a message that names the key `run/main_scene`, the project
+   file and (when a path is set) the missing path.
+6. THE `export_web.ps1` script SHALL accept a `-ProjectFile` parameter (default `game/project.godot`), so that
+   the exit-8 path can be tested against a temporary copy without editing the repository.
+
+### Requirement 25: Republish after the blocker fix
+
+**User Story:** As a judge, I want the live page replaced by a build that starts, so that the Play link works.
+
+The User authorised pushing both the feature branch and `gh-pages` in this change. For that push this
+requirement takes precedence over Requirements 21.6 and 22.9 and Resolved Decision 3. Force-pushing stays
+forbidden. Enabling Pages, the browser checks, the repository visibility and the tag stay with the User.
+
+#### Acceptance Criteria
+
+1. WHEN the main scene fix is committed, THE `export_web.ps1` script SHALL exit 0 on the re-export, the pack
+   scan SHALL find no forbidden fragment, every Size_Budget number SHALL hold, and `build/web/` SHALL hold the
+   same 10 file names that task 2.3 recorded at the first export.
+2. WHEN the re-export passes, THE Agent SHALL repeat the local HTTP check of Requirement 4.3 on the new build.
+3. WHEN `git status --porcelain` prints nothing and the fix is committed, THE Publish_Script SHALL add one
+   commit on top of the existing `gh-pages` tip, with the message `Publish web build from <new short hash>`
+   and without the `-dirty` suffix, so that `gh-pages` holds two commits.
+4. WHEN the Agent pushes `gh-pages`, THE Agent SHALL first run `git fetch origin`.
+5. IF `origin` has no `gh-pages` after the fetch, THEN THE Agent SHALL push with `git push origin gh-pages`.
+6. IF `origin/gh-pages` exists and is an ancestor of the local `gh-pages`, THEN THE Agent SHALL push with
+   `git push origin gh-pages` as a fast-forward.
+7. IF `origin/gh-pages` exists and is not an ancestor of the local `gh-pages`, THEN THE Agent SHALL stop,
+   report both tips and wait for the User.
+8. THE Agent SHALL NOT use `--force`, `--force-with-lease` or a refspec that starts with `+` in any push.
+9. WHEN the full suite passes, THE Agent SHALL push `feature/web-export-and-addon-release` to `origin` as a
+   normal fast-forward and SHALL NOT open a pull request.
+10. THE Web_Doc SHALL record Claude's partial check with the label "Chromium-based in-app browser, local
+    server": loads, renders, Tab panel opens and key toggle work are recorded as OK; pointer lock and audio
+    are recorded as NOT VERIFIED; every other cell stays NOT VERIFIED until the User reports it.
+11. THE Web_Doc Browser_Checklist SHALL start with the row "Page starts: the first corridor appears and no
+    'Can't run project: no main scene defined' screen is shown" and SHALL hold a row "First click captures the
+    mouse (pointer lock); the console may show one pointer-lock error before the first click, which is the
+    startup capture attempt", each for Chrome and for Firefox, each cell NOT VERIFIED.
+12. THE `docs/progress.md` file SHALL record the blocker, the fix, and that the first `gh-pages` commit (source
+    `030f268`) could not start the game.
 
 ## Out of Scope
 
@@ -633,7 +710,7 @@ build in a browser, so that the tag never marks an unverified build.
 3. **Build output is not on `main` (User decision).** The web export is published to a separate orphan
    `gh-pages` branch that holds only the exported files, through `tools/publish_web.ps1` (Requirement 22).
    `build/` stays ignored on `main` and on feature branches. The Agent may create and commit the local
-   `gh-pages` branch; pushing it and enabling Pages are the User's.
+   `gh-pages` branch; enabling Pages is the User's, and the one push of `gh-pages` that Requirement 25 authorises is the only push the Agent makes.
 4. **Host: GitHub Pages primary (User decision).** Pages serves the game as a top-level page, so pointer
    lock is not blocked by an iframe `allow` policy, and the URL is stable. itch.io is optional and only if
    time allows after Pages works; it is described in the Web_Doc and the notes, not queued as a task.
@@ -767,3 +844,10 @@ tag) are answered by decisions 3, 4, 12, 15, 16 and the `structure.md` note in d
 | 22.9 | No `-Push` in any Agent run; `git branch -r` shows no new `origin/gh-pages` from the Agent | Agent |
 | 22.10 | `git ls-tree -r --name-only gh-pages` lists only Export_Set names; `git check-ignore build/web/index.html` prints a match | Agent |
 | 23.1 to 23.4 | `git tag -l v1.0.0` is empty until the User reports the checklist passed on 2 December; tag is not pushed | Agent, User |
+| 24.1, 24.2 | `git diff` of `game/project.godot` shows exactly one added line, and `test_main_scene.gd` | Agent |
+| 24.3, 24.4 | `test_main_scene.gd` (parse, equality, file exists, load, instantiate, free) | Agent |
+| 24.5, 24.6 | `export_web.ps1 -ProjectFile <temp copy without the line>` and `<temp copy with a missing path>`: expect exit 8 each time | Agent |
+| 25.1, 25.2 | Re-run `export_web.ps1` (exit 0, pack scan, budgets, 10 names), then the local HTTP check | Agent |
+| 25.3 | `publish_web.ps1` from a clean tree; `git log gh-pages` shows two commits and the new hash | Agent |
+| 25.4 to 25.9 | `git fetch origin`, `git merge-base --is-ancestor`, then the two normal pushes; `git ls-remote` shows both tips; no force flag in the command history | Agent |
+| 25.10 to 25.12 | Review of `docs/web-build.md` and `docs/progress.md` | Agent writes, User supplies browser results |

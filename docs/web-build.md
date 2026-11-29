@@ -10,13 +10,14 @@ How to build, publish and check the single-threaded web export of the game.
 | Headless export, size check, pack scan, zip | Run by the Agent, passed |
 | Plain local HTTP check (200s, wasm content type, no COOP/COEP headers) | Run by the Agent, passed |
 | Addon zip smoke test, headless and windowed | Run by the Agent (see `docs/progress.md` for the results) |
-| Local `gh-pages` branch | Created locally, **not pushed** |
-| GitHub Pages | **Not enabled by the Agent. Nothing is live.** |
+| First `gh-pages` commit (source `030f268`) | Could not start: the project had no main scene (`run/main_scene` was missing). Replaced. |
+| Republished `gh-pages` (source `888d10d`) | Fixes the missing main scene. Local branch with two commits; pushed by task 11.6; Pages must be enabled by the user. |
+| GitHub Pages | **Not enabled by the Agent. The live URL is not claimed.** |
 | Game in Chrome | NOT VERIFIED |
 | Game in Firefox | NOT VERIFIED |
 | Pointer lock, Tab focus, audio start, 3D panning, 60 fps, shader compile in a browser | NOT VERIFIED |
 
-The Agent cannot run a browser. Every browser result below stays `NOT VERIFIED` until you report it.
+The Agent cannot run a real Chrome or Firefox. Claude made one partial check in a Chromium-based in-app browser (see the second table in the Browser checklist). Every other browser result below stays `NOT VERIFIED` until you report it.
 
 A `--headless` run uses a dummy renderer. A headless export or test run cannot compile shaders, so it
 proves nothing about them. Only a browser run (or the windowed addon smoke pass) does.
@@ -54,19 +55,21 @@ The script imports the project, exports the `Web` preset to `build/web/index.htm
 required files, scans `index.pck` for test and addon-demo paths, prints the size table, writes `.nojekyll`
 and builds `build/atlantis-lost-souls-web.zip`. `build/` is ignored by git.
 
-Files written to `build/web/` by the first export:
+`export_web.ps1` also checks that `run/main_scene` is set in `project.godot` and that the file it names exists. If not, it exits with code 8 before it exports.
+
+Files written to `build/web/` by the export:
 
 `.nojekyll`, `index.html`, `index.js`, `index.wasm`, `index.pck`, `index.png`, `index.icon.png`,
 `index.apple-touch-icon.png`, `index.audio.worklet.js`, `index.audio.position.worklet.js`.
 
-### Measured sizes (first export)
+### Measured sizes (export after the main-scene fix)
 
 | Item | Size |
 |---|---|
 | `index.wasm` | 39,514,754 bytes |
-| `index.pck` | 552,220 bytes |
+| `index.pck` | 552,396 bytes (552,220 in the first export) |
 | `build/web/` total | 38.53 MB |
-| `atlantis-lost-souls-web.zip` | 10.10 MB (10,592,089 bytes) |
+| `atlantis-lost-souls-web.zip` | 10.10 MB |
 
 Budgets: total 50 MB, `index.pck` 8 MB, zip about 15 MB (provisional, derived from the wasm and now
 measured at 10.10 MB). The engine wasm is almost all of the size. The game assets are about 0.5 MB.
@@ -92,7 +95,7 @@ exported files.
    nothing. It exits 10 if the source folder has a stray file, a sub-folder or a missing required file.
 2. Commit locally: `tools/publish_web.ps1`. It works in a temporary git worktree, so your checkout and
    branch stay as they are. A second run with no change reports "up to date".
-3. **User action:** push the branch, either `tools/publish_web.ps1 -Push` or `git push origin gh-pages`.
+3. **User action:** push the branch (task 11.6 pushes `gh-pages` once, with the user's authorisation; later pushes are yours), either `tools/publish_web.ps1 -Push` or `git push origin gh-pages`.
    The script never force-pushes. Publish on purpose, not on every change: each new `index.wasm` adds about
    40 MB (uncompressed) to the branch history.
 4. **User action:** on GitHub, open `Settings > Pages`, set the source to `Deploy from a branch`, the branch
@@ -154,6 +157,8 @@ address once it is live. Record results in your own words; the Agent copies them
 
 | # | Check | Chrome | Firefox |
 |---|---|---|---|
+| A | Page starts: the first corridor appears and no "Can't run project: no main scene defined" screen is shown | NOT VERIFIED | NOT VERIFIED |
+| B | First click captures the mouse (pointer lock); the console may show one pointer-lock error before the first click, which is the startup capture attempt | NOT VERIFIED | NOT VERIFIED |
 | 1 | Page loads and the loading bar completes | NOT VERIFIED | NOT VERIFIED |
 | 2 | `crossOriginIsolated` is `false` in the console and there is no `SharedArrayBuffer` error | NOT VERIFIED | NOT VERIFIED |
 | 3 | Click to start: mouse is captured, ambience starts | NOT VERIFIED | NOT VERIFIED |
@@ -172,6 +177,22 @@ address once it is live. Record results in your own words; the Agent copies them
 | 16 | Footsteps, groans and drips are audible and panned; no crackle | NOT VERIFIED | NOT VERIFIED |
 | 17 | Frame rate (see below) | NOT VERIFIED | NOT VERIFIED |
 | 18 | Browser console has no errors or shader messages | NOT VERIFIED | NOT VERIFIED |
+
+Note on the pointer-lock error: the startup capture attempt logs a pointer-lock error before the first click. This is harmless and expected in a browser without a user gesture. You must check in real Chrome and Firefox that the first click still captures the mouse.
+
+### Partial check: Chromium-based in-app browser, local server (Claude, scratch export with the one-line fix)
+
+This browser refuses pointer lock, so pointer lock and audio could not be checked. Every other row stays `NOT VERIFIED` until you check it.
+
+| Check | Result |
+|---|---|
+| Loads (WebGL 2, single-threaded) | OK |
+| Renders (PS1 look) | OK |
+| Tab opens the quirk panel | OK |
+| Key 3 toggles fog live | OK |
+| Pointer lock | NOT VERIFIED (this browser refuses it) |
+| Audio | NOT VERIFIED |
+| All other rows | NOT VERIFIED |
 
 Frame rate: in Chrome use DevTools, `More tools > Rendering > Frame Rendering Stats`. Report the number
 you see while walking a corridor with the stalker active. Target is 60 fps.

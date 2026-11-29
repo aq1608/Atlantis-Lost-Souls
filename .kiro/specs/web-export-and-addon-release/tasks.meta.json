@@ -535,6 +535,125 @@
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795941629851
       }
+    ],
+    "11.1 Add the main scene line and the test": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943874514
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943882671
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944050065
+      }
+    ],
+    "11.2 Add the guard to `tools/export_web.ps1` and run its negative paths": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943874646
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944050673
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944095020
+      }
+    ],
+    "11.3 Re-export and re-check": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943874798
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944095729
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944199171
+      }
+    ],
+    "11.4 Republish `gh-pages` from the new clean commit": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943874926
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944199473
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944245450
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944249565
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944335865
+      }
+    ],
+    "11.5 Update `docs/web-build.md` and `docs/progress.md`": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943875055
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944336209
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944411515
+      }
+    ],
+    "11.6 Run the whole suite and push the feature branch and `gh-pages`": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795943875180
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944412262
+      },
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944498829
+      }
+    ],
+    "11. Blocker fix: main scene": [
+      {
+        "executionId": "e5c0a88c-a315-4065-97de-1a635a07e8a8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795944498994
+      }
     ]
   }
 }
