@@ -14,12 +14,17 @@
       4  a required output file is missing
       5  pack scan found a forbidden path fragment
       6  size budget exceeded
+      8  main scene missing: run/main_scene unset or not an existing file
 
 .PARAMETER Godot
     Path to the Godot 4.7.2 stable executable. Falls back to $env:GODOT_PATH.
 
 .PARAMETER SkipZip
     Do not create build/atlantis-lost-souls-web.zip.
+
+.PARAMETER ProjectFile
+    Path to project.godot checked by the main scene guard. Default: game/project.godot.
+    The res:// root is the folder that holds this file. Used to test exit 8 on temp copies.
 
 .PARAMETER TemplateRoot
     Folder that holds the export template version folders.
@@ -29,7 +34,8 @@
 param(
     [string]$Godot = '',
     [switch]$SkipZip,
-    [string]$TemplateRoot = ''
+    [string]$TemplateRoot = '',
+    [string]$ProjectFile = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -55,6 +61,30 @@ function Stop-Script {
         if ($Code -eq 0) { Write-Host $Message } else { [Console]::Error.WriteLine($Message) }
     }
     exit $Code
+}
+
+
+function Test-MainScene {
+    param([string]$Path)
+    if (-not $Path) { $Path = Join-Path (Join-Path $RepoRoot 'game') 'project.godot' }
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        Stop-Script 8 ("Project file not found: {0}. run/main_scene cannot be checked." -f $Path)
+    }
+    $root = Split-Path -Parent ([IO.Path]::GetFullPath($Path))
+    $inApp = $false
+    $scene = $null
+    foreach ($line in Get-Content -LiteralPath $Path) {
+        if ($line -match '^\s*\[(.+)\]\s*$') { $inApp = ($Matches[1] -eq 'application'); continue }
+        if ($inApp -and $line -match '^\s*run/main_scene\s*=\s*"(.+)"\s*$') { $scene = $Matches[1] }
+    }
+    if (-not $scene) {
+        Stop-Script 8 ("run/main_scene is not set in [application] of {0}. The exported page would not start the game." -f $Path)
+    }
+    $rel = $scene -replace '^res://', ''
+    if (($scene -notmatch '^res://') -or -not (Test-Path -LiteralPath (Join-Path $root $rel) -PathType Leaf)) {
+        Stop-Script 8 ("run/main_scene in {0} names '{1}', which is not a file under {2}" -f $Path, $scene, $root)
+    }
+    Write-Host ("Main scene: {0}" -f $scene)
 }
 
 
@@ -266,6 +296,7 @@ function Measure-Budget {
 
 function Main {
     Write-Host ("PowerShell: {0}" -f $PSVersionTable.PSVersion)
+    Test-MainScene $ProjectFile
     $godotPath = Resolve-Godot $Godot
     Test-Templates $TemplateRoot
     Clear-WebOutput
