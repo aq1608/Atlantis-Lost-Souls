@@ -392,7 +392,7 @@ Design points every task must honor:
     - Mention that the build was not run in a browser by the Agent.
     - _Requirements: 19.3_
 
-- [~] 8. Final checkpoint - Ensure all tests pass
+- [x] 8. Final checkpoint - Ensure all tests pass
   - Run the full headless gdUnit4 suite: expect the Baseline_Suite plus the new tests, 0 failures, 0
     errors, 0 orphans. Delete `game/reports/` and logs.
   - Run `git check-ignore .kiro` (expect no output) and `git ls-files .kiro | Select-Object -First 1` (expect a
