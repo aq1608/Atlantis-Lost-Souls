@@ -11,6 +11,11 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981181694
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981245833
       }
     ],
     "1.2 Write `test_controls_info.gd`": [
@@ -18,6 +23,16 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981172419
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981246495
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981335986
       }
     ],
     "2.1 Create `day1_controls_card.gd` and `.tscn`": [
@@ -25,6 +40,16 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981172550
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981336600
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981555714
       }
     ],
     "2.2 Write `test_controls_card_layout.gd`": [
@@ -32,6 +57,16 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981172665
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981556300
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981632910
       }
     ],
     "3.1 Edit `day1_scene.gd`": [
@@ -39,6 +74,16 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981172790
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981633637
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981809720
       }
     ],
     "3.2 Update the existing spawn helpers": [
@@ -46,6 +91,16 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981172907
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981810114
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981964838
       }
     ],
     "3.3 Write `test_controls_card_scene.gd`": [
@@ -53,6 +108,16 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981173017
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981965445
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982103043
       }
     ],
     "3.4 Write the process-mode property test": [
@@ -60,6 +125,16 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981173127
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982103724
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982160792
       }
     ],
     "4. Checkpoint - Ensure all tests pass": [
@@ -67,6 +142,11 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981173273
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982161443
       }
     ],
     "5.1 Edit `day1_quirk_panel.tscn` and `.gd`": [
@@ -130,6 +210,27 @@
         "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795981174300
+      }
+    ],
+    "1. Add `ControlsInfo`, the single source of the controls (Req 1)": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981336114
+      }
+    ],
+    "2. Build the `Day1ControlsCard` scene (Req 2)": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981633068
+      }
+    ],
+    "3. Wire `day1_scene.gd` and update the spawn helpers (Req 2 to 7)": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982160909
       }
     ]
   }

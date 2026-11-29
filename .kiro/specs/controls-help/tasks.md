@@ -70,8 +70,8 @@ Repo gotchas carried from the prior specs:
 
 ## Tasks
 
-- [ ] 1. Add `ControlsInfo`, the single source of the controls (Req 1)
-  - [-] 1.1 Create `controls_info.gd`
+- [x] 1. Add `ControlsInfo`, the single source of the controls (Req 1)
+  - [x] 1.1 Create `controls_info.gd`
     - Confirm `git branch --show-current` prints `feature/controls-help` and `git status --porcelain` is
       empty. Run the whole suite once and record the baseline total (expect 372).
     - Create `game/lost_souls/ui/controls_info.gd` exactly as in the design: `class_name ControlsInfo`,
@@ -83,7 +83,7 @@ Repo gotchas carried from the prior specs:
     - Run: the Import recipe (the Run recipe comes with 1.2).
     - Commit: `feat(controls-help): add ControlsInfo table`.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.7_
-  - [~] 1.2 Write `test_controls_info.gd`
+  - [x] 1.2 Write `test_controls_info.gd`
     - Create `game/tests/test_controls_info.gd` (`extends GdUnitTestSuite`, tag
       `# Feature: controls-help`) with the nine Group A tests: `test_table_has_the_eight_rows_in_order`,
       `test_only_the_mouse_row_has_no_actions`, `test_summary_line_text`,
@@ -105,8 +105,8 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(controls-help): ControlsInfo table, summary and Input Map checks`.
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.7, 7.5, 8.1_
 
-- [ ] 2. Build the `Day1ControlsCard` scene (Req 2)
-  - [~] 2.1 Create `day1_controls_card.gd` and `.tscn`
+- [x] 2. Build the `Day1ControlsCard` scene (Req 2)
+  - [x] 2.1 Create `day1_controls_card.gd` and `.tscn`
     - Create `game/lost_souls/ui/day1_controls_card.gd` exactly as in the design (`class_name
       Day1ControlsCard`, `extends CanvasLayer`, signals `card_opened` and `card_closed`,
       `COLOR_DESCRIPTION` (0.6 grey), `_ready()` setting the title and footer from `ControlsInfo` and
@@ -125,7 +125,7 @@ Repo gotchas carried from the prior specs:
     - Run: the Import recipe; then the whole suite must still pass (no scene uses the card yet).
     - Commit: `feat(controls-help): add Day1ControlsCard scene`.
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.7_
-  - [~] 2.2 Write `test_controls_card_layout.gd`
+  - [x] 2.2 Write `test_controls_card_layout.gd`
     - Create `game/tests/test_controls_card_layout.gd` (`extends GdUnitTestSuite`) modelled on
       `test_quirk_panel_layout.gd`: `before_test` builds a 1152x648 `SubViewport`, adds the card, calls
       `open()`, awaits two process frames; `after_test` frees the viewport.
@@ -143,8 +143,8 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(controls-help): card layout at 1152x648 and 1024x600`.
     - _Requirements: 1.4, 2.2, 2.3, 2.4, 2.5, 2.6_
 
-- [ ] 3. Wire `day1_scene.gd` and update the spawn helpers (Req 2 to 7)
-  - [~] 3.1 Edit `day1_scene.gd`
+- [x] 3. Wire `day1_scene.gd` and update the spawn helpers (Req 2 to 7)
+  - [x] 3.1 Edit `day1_scene.gd`
     - Add `CONTROLS_CARD_SCENE`, `static var _controls_seen`, `static func reset_controls_seen()`,
       `var show_controls_card: bool = true`, `_controls_card` and `_capture_requested`, in gdlint order.
     - `_ready()`: remove `_hud_node.show_hint()` and `_capture_mouse()`; call `_begin_session()` after
@@ -166,7 +166,7 @@ Repo gotchas carried from the prior specs:
     - Commit together with 3.2 (the suite is red between them).
     - _Requirements: 2.1, 2.8, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 5.1,
       5.2, 5.3, 6.1, 6.2, 6.3, 7.1, 7.2, 7.3, 7.4, 7.5_
-  - [~] 3.2 Update the existing spawn helpers
+  - [x] 3.2 Update the existing spawn helpers
     - `game/tests/stalker_smoke_base.gd`: `_spawn_day1(with_card: bool = false)` sets
       `scene.set("show_controls_card", with_card)` next to `auto_restart` and before `add_child`;
       `_spawn_manual(with_card: bool = false)` and `_restart_scene(old_scene, with_card: bool = false)`
@@ -181,7 +181,7 @@ Repo gotchas carried from the prior specs:
     - Lint: formatter then linter on the three test files.
     - Commit: `feat(controls-help): show the controls card once; no capture in _ready` (3.1 and 3.2).
     - _Requirements: 6.3, 9.2_
-  - [~] 3.3 Write `test_controls_card_scene.gd`
+  - [x] 3.3 Write `test_controls_card_scene.gd`
     - Create `game/tests/test_controls_card_scene.gd` (`extends "res://tests/stalker_smoke_base.gd"`). In
       `before_test` and `after_test` call `super` and then
       `(load("res://lost_souls/level/day1_scene.gd") as GDScript).call("reset_controls_seen")`; release
@@ -205,7 +205,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(controls-help): card scene tests`.
     - _Requirements: 2.1, 2.8, 3.1, 3.2, 3.3, 3.4, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 5.1, 6.1, 6.2,
       6.3, 7.1, 7.2, 7.3_
-  - [~] 3.4 Write the process-mode property test
+  - [x] 3.4 Write the process-mode property test
     - Create `game/tests/test_controls_card_properties.gd` (`extends "res://tests/stalker_smoke_base.gd"`)
       with `FUZZER_SEED = 42`, `FUZZER_ITERATIONS = 500` and the test
       `test_card_open_close_restores_process_mode_exactly` as in Group D: `seed(FUZZER_SEED)`,
@@ -220,7 +220,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(controls-help): property test for process_mode restore`.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
-- [~] 4. Checkpoint - Ensure all tests pass
+- [-] 4. Checkpoint - Ensure all tests pass
   - Run the whole suite; expect 388 + 16 + 1 = 405 tests, 0 failures, 0 orphans. Delete the log and
     `game/reports/`. Ask the user if questions arise.
 
