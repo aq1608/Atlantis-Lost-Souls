@@ -6,7 +6,7 @@ This design turns the finished game and addon into two releasable things without
 
 - **Web export.** A committed `Web` preset (single-threaded), one PowerShell script that imports, exports,
   checks size and pack contents, and zips, and one document (`docs/web-build.md`) that carries the
-  template gate, the shader review, the browser checklist and the fallback list. The Agent builds and
+  the publishing steps, the shader review, the browser checklist and the fallback list. The Agent builds and
   checks everything a shell can check. The browser results belong to the User.
 - **Addon release.** Release files (`LICENSE`, `CHANGELOG.md`, README, version 1.0.0), one new addon
   script (`PS1Globals`) so the addon works when copied into a project that has no `[shader_globals]`, a
@@ -17,9 +17,13 @@ This design turns the finished game and addon into two releasable things without
 | Decision | Choice | Why |
 |---|---|---|
 | Export preset in git | Commit `game/export_presets.cfg` | Reproducible from a clean clone; the Web preset holds no secret. |
-| Output folder | `build/web/` (ignored) | `build/` is already in `.gitignore`; a 30 MB wasm in history is permanent. |
-| Host recommendation | GitHub Pages first, itch.io second | Top-level page, so no iframe pointer-lock policy; stable URL. |
-| Scripts | PowerShell in root `tools/` | Windows is the working platform; outside `game/` so Godot neither imports nor exports them. |
+| Output folder | `build/web/` (ignored on `main` and feature branches) | `build/` is already in `.gitignore`; a 40 MB wasm on `main` would stay in history. |
+| Publishing | `tools/publish_web.ps1` writes an orphan `gh-pages` branch through a temporary worktree | Only exported files reach the branch; the main checkout is never touched; no push without `-Push`. |
+| Host | GitHub Pages primary; itch.io optional, only if time allows | Top-level page, so no iframe pointer-lock policy; stable URL. itch.io is a note, not a task. |
+| Copyright holder | `aq1608`, no email | User decision; a guard in `package_addon.ps1` and a test fail on `<YOUR NAME>` or an email. |
+| Stretch mode | Disabled for the first build; `canvas_items` + `keep` held as a fallback | Only a browser can show a wrong-size HUD; the change alters the desktop look. |
+| Release tag | Local `v1.0.0`, 2 December, after the User's checklist passes | The tag must not mark an unverified build; push is the User's. |
+| Scripts | PowerShell in root `tools/` (listed in `structure.md`) | Windows is the working platform; outside `game/` so Godot neither imports nor exports them. |
 | Drop-in globals | `PS1Globals` + `plugin._enable_plugin()` | The addon shaders need 12 globals that only `project.godot` defines today. |
 | Boundary check | gdUnit4 test + zip entry check | Runs with the normal suite; the smoke project is the strong proof. |
 | Demo | Keep existing `demo/`, add none | Already 12 KB and works; a new demo is new scope. |
@@ -32,7 +36,10 @@ This design turns the finished game and addon into two releasable things without
   and do not need the cross-origin headers that threaded exports need
   ([Godot web export docs](https://docs.godotengine.org/en/4.5/tutorials/export/exporting_for_web.html)).
   The exact option names are checked against the 4.7.2 documentation when the preset is written (task 1.2),
-  and by the User opening `Project > Export` once (task 3).
+  and by the first real export (task 2.3).
+- The User checked that all 8 web template zips are in `%APPDATA%\Godot\export_templates\4.7.2.stable`, and a
+  User-run no-threads test export measured about 40 MB (`index.wasm` 39.5 MB, `index.pck` 0.6 MB). The
+  template gate is cleared; the script keeps its exit-2 check as a safety.
 - A forum thread on itch.io web builds also says that Thread Support must be off for a build that "just
   works everywhere", and that the itch.io SharedArrayBuffer option breaks some embeds
   ([Godot forum](https://forum.godotengine.org/t/exporting-godot-4-games-to-itch-as-web-builds-no-threads-mouse-capture-and-other-gotchas/147630)).
@@ -50,23 +57,26 @@ This design turns the finished game and addon into two releasable things without
 flowchart TD
     subgraph Agent["Agent (shell, headless Godot)"]
         P[export_presets.cfg] --> E[tools/export_web.ps1]
-        E -->|gate check| G{Templates for 4.7.2.stable present?}
-        G -- no --> STOP[Exit non-zero, print gate instructions]
+        E -->|safety check| G{Templates for 4.7.2.stable present?}
+        G -- no --> STOP[Exit 2, print Template_Check instructions]
         G -- yes --> I[godot --headless --import]
         I --> X[godot --headless --export-release Web]
         X --> C[Checks: files, pack scan, size budget]
         C --> W[build/web + Itch_Zip]
+        W --> PUB[tools/publish_web.ps1: temp worktree, Export_Set check]
+        PUB --> GHP[local gh-pages branch, orphan, Export_Set only]
         A[addons/ps1_resurrect] --> PK[tools/package_addon.ps1]
         PK --> AZ[build/ps1_resurrect-1.0.0.zip]
         AZ --> SM[tools/addon_smoke.ps1: temp project]
     end
     subgraph User["User (browser, accounts, repo settings)"]
-        TG[Install 4.7.2 templates] --> G
         W --> SRV[python -m http.server 8080]
         SRV --> BC[Browser_Checklist in Chrome and Firefox]
         BC --> RES[Report results]
-        W --> UP[Upload to Pages or itch.io]
-        UP --> LINK[Play link in README]
+        GHP --> PUSH[Push gh-pages and enable Pages]
+        PUSH --> LINK[Play link in README]
+        RES --> TAG[Local tag v1.0.0 on 2 December]
+        W -.optional, if time allows.-> ITCH[itch.io upload]
     end
     RES --> LOG[docs/progress.md: NOT VERIFIED until reported]
 ```
@@ -76,12 +86,15 @@ flowchart TD
 | Step | Agent | User |
 |---|---|---|
 | Write preset, scripts, docs, tests | yes | review |
-| Install export templates (gate) | prints instructions | yes |
-| Headless import and export | yes, after the gate | no |
+| Export templates | checks they exist (safety, exit 2) | installed already |
+| Headless import and export | yes | no |
 | Size and pack checks, zip | yes | no |
+| Create and commit the local `gh-pages` branch | yes, with `publish_web.ps1` | no |
 | Run in a browser, read fps and console | no | yes |
-| Upload, enable Pages, set repo public | no | yes |
-| Copyright holder, host, stretch mode | asks | answers |
+| Push `gh-pages`, enable Pages, set repo public | no | yes |
+| Optional itch.io upload | no | yes, only if time allows |
+| Stretch-mode fallback | proposes after a browser report | approves |
+| Release tag `v1.0.0` | creates locally, 2 December, after the checklist passes | confirms the checklist, pushes the tag |
 | Addon zip, smoke test (headless) | yes | no |
 | Windowed smoke test | yes if a GPU session exists | otherwise yes |
 
@@ -154,7 +167,12 @@ progressive_web_app/enabled=false
 Notes for the implementer:
 - Option names and `script_export_mode` come from the Godot 4.7.2 export plugin; task 1.2 checks them
   against the documentation and against what the editor would write, and keeps only options that exist.
-  Unknown keys are ignored by Godot, so a wrong name is silent. The User's editor check (task 3) catches it.
+  Unknown keys are ignored by Godot, so a wrong name is silent. The first real export (task 2.3) and the User's editor check catch it.
+
+Held fallback, not applied: if the browser shows a wrong-size HUD or quirk panel, add
+`display/window/stretch/mode="canvas_items"` and `display/window/stretch/aspect="keep"` to `project.godot`.
+This changes the desktop HUD look, so it needs the User's approval after a browser report (Requirement 6.6).
+`test_web_export_config.gd` asserts that no `display/window` keys exist until the fallback is approved.
 - `exclude_filter` entries are glob patterns relative to `res://`. `*.md` removes the addon README and the
   `CREDITS.md` files from the pack. Credits stay in the repository and on the page.
 - `html/head_include` stays empty. The Tab fallback (Requirement 7.5) would fill it, only with approval.
@@ -162,13 +180,15 @@ Notes for the implementer:
 
 ### `tools/export_web.ps1`
 
-Parameters: `-Godot <path>` (default `$env:GODOT_PATH`), `-SkipZip`. Steps, each a small function (under
-40 lines):
+Parameters: `-Godot <path>` (default `$env:GODOT_PATH`), `-SkipZip`, `-TemplateRoot <path>` (default
+`Join-Path $env:APPDATA 'Godot\export_templates'`; a test points it at an empty temporary folder to reach
+exit 2 without touching the installed templates). Steps, each a small function (under 40 lines):
 
 1. `Resolve-Godot`: fail if the path is empty or missing. Run `--version`; require the prefix
    `4.7.2.stable`.
-2. `Test-Templates`: path `Join-Path $env:APPDATA 'Godot\export_templates\4.7.2.stable\web_nothreads_release.zip'`.
-   If missing, list the version folders found under `export_templates`, print the gate text (below), exit 2.
+2. `Test-Templates` (a safety check; the templates are installed): path
+   `Join-Path $TemplateRoot '4.7.2.stable\web_nothreads_release.zip'`. If missing, list the version folders
+   found under `$TemplateRoot`, print the instruction text (below), exit 2.
 3. `Clear-WebOutput`: resolve `build/web` against the repository root, assert the resolved path ends in
    `build\web` and sits under the repo, then delete its contents.
 4. `Invoke-Godot`: run `--headless --path game --import`, then
@@ -179,13 +199,13 @@ Parameters: `-Godot <path>` (default `$env:GODOT_PATH`), `-SkipZip`. Steps, each
    `reports/`, `ps1_resurrect/demo`. (The pack directory stores paths as plain text when the pack is not
    encrypted.)
 7. `Measure-Budget`: print a table of file sizes in MB, the total, the `index.pck` size and the zip size;
-   fail over 50, 8 and 25 MB.
+   fail over 50 MB (total), 8 MB (pck) and 15 MB (zip, provisional, see the Size budget table).
 8. `New-ItchZip`: use `System.IO.Compression.ZipFile` and add entries by hand with names built from the
    relative path with `/` separators (Compress-Archive in Windows PowerShell 5.1 writes backslashes). Skip
    `.nojekyll`. Write `build/atlantis-lost-souls-web.zip`.
 9. Write `.nojekyll` into `build/web/`.
 
-Gate text printed by step 2:
+Instruction text printed by step 2:
 
 ```
 Godot 4.7.2 web export templates are not installed. The Agent does not install them.
@@ -199,13 +219,70 @@ Expected file: %APPDATA%\Godot\export_templates\4.7.2.stable\web_nothreads_relea
 After installing, run this script again.
 ```
 
-Exit codes: 0 ok, 1 usage or missing Godot, 2 template gate, 3 export failure, 4 file check, 5 pack scan,
-6 size budget.
+Exit codes: 0 ok, 1 usage or missing Godot, 2 templates missing, 3 export failure, 4 file check,
+5 pack scan, 6 size budget.
+
+### `tools/publish_web.ps1`
+
+Parameters: `-SourceDir <path>` (default `build/web` under the repository root), `-Branch` (default
+`gh-pages`), `-DryRun`, `-Push`. No parameter turns a push on by default, and no `--force` appears in the
+script. The Export_Set is a regex plus a required list:
+
+```powershell
+$ExportPattern = '^(\.nojekyll|index(\.[A-Za-z0-9-]+)*\.(html|js|wasm|pck|png))$'
+$Required = @('index.html', 'index.js', 'index.wasm', 'index.pck')
+```
+
+Godot 4.x writes names such as `index.html`, `index.js`, `index.wasm`, `index.pck`, `index.png`,
+`index.icon.png`, `index.apple-touch-icon.png`, `index.audio.worklet.js` and
+`index.audio.position.worklet.js`. Task 2.3 records the real list from the first export; the pattern is
+changed only to cover those exact names.
+
+Steps, each a small function (under 40 lines):
+
+1. `Resolve-Repo`: `git rev-parse --show-toplevel` from the script folder; fail with exit 1 outside a repo.
+2. `Get-SourceFiles`: list `-SourceDir` recursively. Any sub-folder, any name not matching
+   `$ExportPattern`, or any missing `$Required` name goes into a violation list.
+3. `Show-Plan`: print the relative names with sizes, the target branch state (`exists` or `will be created
+   as orphan`) and the planned commit message. With violations, print them and exit 10 (also in `-DryRun`).
+   With `-DryRun`, stop here with exit 0 and change nothing.
+4. `Get-SourceStamp`: `git rev-parse --short HEAD`, plus `-dirty` when `git status --porcelain` is not empty.
+   Record `HEAD` and the porcelain text for the later comparison.
+5. `New-Worktree`: a path under `[IO.Path]::GetTempPath()` named `ps1-pages-<guid>`. If the local branch
+   exists, `git worktree add <path> <branch>`. Otherwise `git worktree add --detach <path>`, then in that
+   worktree `git checkout --orphan <branch>` and `git rm -rf --quiet .`, so the first commit has no parent.
+6. `Sync-Files`: in the worktree, delete every file except `.git`, copy the source files, write
+   `.nojekyll`, `git add -A`.
+7. `Save-Commit`: if `git diff --cached --quiet` shows no change, print "up to date" and skip the commit.
+   Otherwise `git commit -m "Publish web build from <hash>"`. The script never changes git config; if git
+   has no identity the commit fails and the script exits 11 with the git message.
+8. `Remove-Worktree` (in `finally`): `git worktree remove --force <path>`, delete the folder only when its
+   resolved path starts with `[IO.Path]::GetTempPath()` (else exit 13), then `git worktree prune`.
+9. `Test-MainTreeUnchanged`: compare `HEAD` and the porcelain text with the step 4 values; exit 12 if they
+   differ.
+10. `Push-Branch` (only with `-Push`): `git push origin <branch>`, nothing else. The script prints that
+    enabling Pages is a User step in the repository settings.
+
+Exit codes: 0 ok, 1 usage or not a repo, 10 Export_Set violation, 11 git failure, 12 main tree changed,
+13 temp path guard. Works on Windows PowerShell 5.1 and PowerShell 7; downloads nothing; prints the git and
+PowerShell versions it used.
+
+Checks the Agent runs (task 3.2 and 3.3): `-DryRun` on `build/web` (exit 0, only Export_Set names listed);
+`-DryRun -SourceDir <temp folder with copies of the four files plus a stray notes.md>` (exit 10); a real
+local run; then `git ls-tree -r --name-only gh-pages` (only Export_Set names), `git worktree list` (no
+leftover), `git rev-parse HEAD` and `git status --porcelain` (unchanged), and a second run (reports "up to
+date").
 
 ### `tools/package_addon.ps1`
 
+Parameters: `-Godot` is not needed. `-AddonDir` and `-LicensePath` default to the repository paths and are
+overridden only by the negative check (a temporary copy). No placeholder switch exists.
+
 1. Read `version` from `game/addons/ps1_resurrect/plugin.cfg` with a regex.
-2. Refuse when `LICENSE` contains `<YOUR NAME>` unless `-AllowPlaceholder`.
+2. `Test-Holder`: scan the root `LICENSE` and every text file under the addon folder (`.gd`, `.md`, `.cfg`,
+   `.tscn`, `.tres`, `.gdshader`, `.gdshaderinc`, `LICENSE`) for `<YOUR NAME>` and for an email address with
+   `[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+`. GDScript annotations (`@tool`, `@export`) have no
+   text before the `@` and no domain, so they do not match. On a hit print the file and line and exit 7.
 3. Collect files under `game/addons/ps1_resurrect/`, skipping nothing inside the folder (the folder holds
    only addon files, and the Boundary_Test guards its content).
 4. Zip entries are named `addons/ps1_resurrect/<relative path with />`, written with
@@ -331,7 +408,7 @@ Notes: `DEFS` is the single source for the addon; `PS1Settings` defaults already
 `RenderingServer.global_shader_parameter_add` raises an error if the name already exists in the server;
 `register_missing` only calls it for names missing from `ProjectSettings`. In the headless smoke the server
 has no entry yet, so the call is safe; in the editor, a global that exists in the server but not in the
-settings is not expected. If task 5.2 finds that the call errors in some state, the function wraps it with
+settings is not expected. If task 5.9 finds that the call errors in some state, the function wraps it with
 a `ProjectSettings`-only path and the README says to restart the editor.
 
 ### `game/addons/ps1_resurrect/plugin.gd` (edited)
@@ -361,9 +438,9 @@ plugin on, not on every editor start. A project that already has the block (this
 
 | File | Content |
 |---|---|
-| `plugin.cfg` | `version="1.0.0"`; description "Drop-in Godot 4 addon that recreates the PlayStation 1 GPU: vertex jitter, affine texture warping, Gouraud lighting, blocky textures, 15-bit colour banding, dithering, low resolution and depth cueing."; author unchanged until Open Question 1 |
-| `LICENSE` | MIT, holder from the User |
-| `CHANGELOG.md` | Keep a Changelog; `[1.0.0] - <system date>` |
+| `plugin.cfg` | `version="1.0.0"`; description "Drop-in Godot 4 addon that recreates the PlayStation 1 GPU: vertex jitter, affine texture warping, Gouraud lighting, blocky textures, 15-bit colour banding, dithering, low resolution and depth cueing."; `author="aq1608"` (no email) |
+| `LICENSE` | MIT, `Copyright (c) 2026 aq1608`; the root `LICENSE` gets the same holder |
+| `CHANGELOG.md` | Keep a Changelog; `[1.0.0] - <system date>`, credited to `aq1608` where an author is named |
 | `README.md` | Rewritten in the section order of Requirement 13, UTF-8 without BOM |
 
 README quirk table (field names and ranges from `ps1_settings.gd`):
@@ -392,7 +469,7 @@ Screenshots placeholder list (names only, no embedded images):
 | `test_web_safety_scan.gd` | Requirement 21.1 | Example, scans source text |
 | `test_ps1_globals.gd` | Requirements 12.1, 12.2, 12.7 | Property and example |
 | `test_addon_boundary.gd` | Requirements 14, 17.4 | Property (matcher) and example (scan) |
-| `test_addon_release_files.gd` | Requirements 11.1, 11.4, 13 | Example, reads `plugin.cfg`, `CHANGELOG.md`, `README.md` |
+| `test_addon_release_files.gd` | Requirements 11.1 to 11.5, 13 | Example, reads `plugin.cfg`, both `LICENSE` files, `CHANGELOG.md`, `README.md`; asserts holder `aq1608`, no `<YOUR NAME>`, no email |
 | `test_credits_coverage.gd` | Requirement 18.4 | Example, folder against `CREDITS.md` |
 
 All six are pure file-reading tests, so they run headless and do not need a scene.
@@ -422,7 +499,11 @@ All six are pure file-reading tests, so they run headless and do not need a scen
 |---|---|---|
 | `build/web/` total | 50 MB | `export_web.ps1` table |
 | `index.pck` | 8 MB | same |
-| Itch_Zip | 25 MB | same |
+| Itch_Zip | about 15 MB, provisional | same; derived from the wasm on the assumption that it compresses well, to be measured at the first export, not assumed |
+
+The User's test export measured about 40 MB in total (wasm 39.5 MB, pck 0.6 MB), so the 50 MB total and the
+8 MB pck budgets hold. Task 2.3 re-checks every number after the first real export. If the measured zip is
+above 15 MB the Agent reports it and the User decides whether to raise the number.
 
 ### Zip layouts
 
@@ -502,11 +583,15 @@ violation whose line number is that line. A token that is only part of a longer 
 |---|---|
 | Godot binary not found | `export_web.ps1`, `package_addon.ps1` and `addon_smoke.ps1` exit 1 with a message naming `-Godot` and `GODOT_PATH` |
 | Wrong Godot version | Exit 1, print the version found and the one required |
-| Templates missing | Exit 2, print the gate text, list the versions found |
+| Templates missing (safety) | Exit 2, print the instruction text, list the versions found |
+| `build/web` holds a file outside the Export_Set, or lacks a required file | `publish_web.ps1` exits 10, lists the names, changes nothing in git |
+| Git error during a publish | Exit 11 with the git message; the `finally` block removes the temporary worktree |
+| Main checkout changed during a publish | Exit 12 (HEAD or `git status` differs from the start) |
+| Temp worktree path outside the temp folder | Exit 13, nothing is deleted |
 | Export fails | Exit 3, print the last 40 output lines, keep the log in `build/` |
 | Pack contains a forbidden path | Exit 5, print the matching fragment |
 | Over the size budget | Exit 6, print the table and the three largest files |
-| LICENSE has the placeholder | `package_addon.ps1` exits 7 unless `-AllowPlaceholder` is given |
+| `<YOUR NAME>` or an email address in `LICENSE` or an addon text file | `package_addon.ps1` exits 7 with file and line; no switch overrides it |
 | Smoke step fails | `addon_smoke.ps1` prints the failing step and its output tail, deletes the temp folder, exits 8 |
 | Temp path check fails | The script refuses to delete anything and exits 9 |
 | `ProjectSettings.save()` fails in `_enable_plugin` | Print a warning with the manual block location in the README; do not throw |
@@ -540,23 +625,31 @@ run and a manual checklist. Property tests cover only the three pure functions a
 - `test_web_safety_scan.gd`: no forbidden network or `user://` token in `game/lost_souls/` and the addon,
   plus a self-test string.
 - `test_addon_boundary.gd`: the real addon folder is clean, including `demo/`.
-- `test_addon_release_files.gd`: `plugin.cfg` version `1.0.0`, `LICENSE` and `CHANGELOG.md` exist, the
+- `test_addon_release_files.gd`: `plugin.cfg` version `1.0.0` and author `aq1608`, both `LICENSE` files start
+  with `MIT License` and name `aq1608`, none of the release files contains `<YOUR NAME>` or an email address
+  (a regex that ignores GDScript annotations), `CHANGELOG.md` exists, the
   README sections appear in the required order, every `PS1Settings` field named in the quirks table exists
   in `ps1_settings.gd`, and the README contains no `â€` or `Ã` mojibake.
 - `test_credits_coverage.gd`: each `.ogg` and `.png` in the two folders is named in its `CREDITS.md`.
 
 ### Script and smoke runs (Agent)
 
-- `export_web.ps1` with templates absent: expect exit 2 and the gate text. This works today.
-- `export_web.ps1` after the Template_Gate: expect exit 0, the table, the zip.
-- `package_addon.ps1`: expect the zip, the entry rules and the hash; expect exit 7 with the placeholder.
+- `export_web.ps1` with no Godot path: expect exit 1. With `-TemplateRoot` set to an empty temporary
+  folder: expect exit 2 and the instruction text.
+- `export_web.ps1` (templates installed): expect exit 0, the table, the zip.
+- `publish_web.ps1 -DryRun`: expect exit 0 and Export_Set names only; with a stray file in a temporary
+  source folder expect exit 10; a real local run creates the orphan `gh-pages` branch, and
+  `git ls-tree -r --name-only gh-pages` lists only Export_Set names.
+- `package_addon.ps1`: expect the zip, the entry rules and the hash; expect exit 7 on a temporary copy that holds
+`<YOUR NAME>` or an email address.
 - `addon_smoke.ps1`: expect `SMOKE_OK`; with `-Windowed`, no shader error text.
 
 ### Manual checks (User)
 
 The Browser_Checklist in `docs/web-build.md`, one row per item and browser, all `NOT VERIFIED` until
-reported. Also: open `Project > Export` once and confirm Thread Support is off (task 3), enable the plugin in
-a copy of a fresh project once if wanted, upload, set the repository public.
+reported. Also: open `Project > Export` once and confirm Thread Support is off, enable the plugin in
+a copy of a fresh project once if wanted, push `gh-pages`, enable Pages, set the repository public. The
+optional itch.io upload happens only if time allows after Pages works.
 
 ### Final run
 
@@ -573,16 +666,17 @@ a copy of a fresh project once if wanted, upload, set the repository public.
 | `tech.md`: all quirk settings in one `PS1Settings` resource | Unchanged; `PS1Globals` only defines the global names and defaults |
 | `tech.md`: every shader formula has a pure function in `ps1_math.gd` | Unchanged; no shader formula is edited |
 | `security.md`: no analytics or network calls, no `user://` loads | `test_web_safety_scan.gd` |
-| `security.md`: do not install addons, MCP servers or templates | Template_Gate; scripts download nothing |
+| `security.md`: do not install addons, MCP servers or templates | Template check only; scripts download nothing; `publish_web.ps1` pushes only with `-Push` |
 | `security.md`: pin versions, no "latest" | Version gate `4.7.2.stable`; gdUnit4 6.2.3 and godot-mcp 0.1.1 named in the README |
 | `security.md`: MCP autoApprove stays empty | Not touched |
-| `structure.md`: addon folder has no game code | Boundary_Test; the new `tools/` folder is flagged as Open Question 5 |
+| `structure.md`: addon folder has no game code | Boundary_Test; the new `tools/` folder is listed in `structure.md` by the one line the User approved |
 | `hackathon.md`: repo public, MIT visible, `.kiro/` committed, web build live | Requirement 20 |
-| `AGENTS.md`: `feature/*` branch, small commits, docs updated, Claude noted | Requirements 19 and 21.6 |
+| `AGENTS.md`: `feature/*` branch, small commits, docs updated, Claude noted | Requirements 19 and 21.6; the only other branch is the local `gh-pages` publishing branch the User asked for |
 
 ### Requirements coverage
 
-Every requirement 1 to 21 maps to a component and a verification in the Requirements-to-Verification Map
-of `requirements.md`. Requirements that only the User can finish (2 gate, 6.2, 6.3, 6.5, 7.1 to 7.4, 9, 20
+Every requirement 1 to 23 maps to a component and a verification in the Requirements-to-Verification Map
+of `requirements.md`. Requirements that only the User can finish (6.2, 6.3, 6.5, 7.1 to 7.4, 9, 20, the
+`gh-pages` push, the Pages setting, the tag push, the optional itch.io
 upload items) are covered by the Web_Doc, which tells the User what to run and records the result as
 `NOT VERIFIED` until it is reported.

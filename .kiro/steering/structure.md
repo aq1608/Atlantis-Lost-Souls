@@ -22,6 +22,7 @@ game/
     textures/
     models/
   tests/                    gdUnit4 tests
+tools/                      PowerShell scripts: web export, publish to gh-pages, addon zip
 docs/
   progress.md               session log for both agents
   kiro-usage.md             notes for the Devpost write-up
