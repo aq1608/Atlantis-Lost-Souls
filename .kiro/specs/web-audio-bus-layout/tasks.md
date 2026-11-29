@@ -39,12 +39,12 @@ This plan fixes the silent web build. It adds `game/default_bus_layout.tres` so 
     - Record the measured `index.pck` size.
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
 
-  - [-] 2.2 Republish `gh-pages` from a clean tree
+  - [x] 2.2 Republish `gh-pages` from a clean tree
     - Run `git status --porcelain`. If it lists only `.import` directories with unchanged content, run `git add` on those directories and re-check. If it is still not empty, stop and report.
     - Run `tools/publish_web.ps1` and confirm one new commit on top of the `gh-pages` tip with the message `Publish web build from <new short hash>` and no `-dirty` suffix.
     - _Requirements: 6.1, 6.2, 6.3_
 
-  - [~] 2.3 Update the docs
+  - [-] 2.3 Update the docs
     - `docs/web-build.md`: add the status or known-issue row "No sound on Web: runtime-created buses form a muted loop. Fixed by default_bus_layout.tres." Record Claude's scratch check (Chromium, `14f8831`: no loop, peak about 0.5, ambience and stalker steps play, ambience still playing at 94 s) labelled as not a real-browser check. Keep every audio cell NOT VERIFIED.
     - `docs/progress.md`: add the session entry with cause, fix, pack search result, published source hash, test counts and the push result (fill the push line in task 2.4). Add the next step: the User checks sound in real Chrome and Firefox (tasks 9 and 10 of `web-export-and-addon-release`).
     - Commit the docs as one commit. State nowhere that sound works in a browser.
