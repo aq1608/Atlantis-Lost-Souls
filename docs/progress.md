@@ -245,3 +245,21 @@
 - Audio in real Chrome and Firefox.
 #### Next
 - User checks sound in real Chrome and Firefox (tasks 9 and 10 of web-export-and-addon-release).
+### Spec: controls-help (BUILT; real-browser check NOT VERIFIED)
+- `ControlsInfo` is the single source of the controls text (`class_name`, no autoload).
+- `Day1ControlsCard` shows on the first start only. A static seen flag on `Day1Scene` tracks it. No card after a catch restart.
+- The first left click closes the card and captures the mouse. Tab, 1-6 and Esc are ignored while it is open.
+- Player and Stalker process modes are saved and restored. `_process` is frozen while the card is open. The hint starts after the card closes.
+- Mouse capture removed from `_ready()`. The startup pointer-lock error on Web should be gone: NOT VERIFIED until checked in real Chrome.
+- Tab panel has a Controls line. Panel is 680x308 and fits at 1152x648 and 1024x600.
+- Test seam: `show_controls_card`.
+- Tests: suite is 409 (372 baseline + 37).
+- gh-pages republished from e901d9b. pck 561,484 B, total 38.54 MB, zip 10.10 MB.
+- Pushed the feature branch and gh-pages by explicit refspec. Never main.
+#### Open point
+- After a catch restart there is no card and no `_ready()` capture, so the cursor stays visible until the first click. One extra click on every platform.
+#### Not verified
+- Card, first-click capture and console in real Chrome.
+- Firefox: deferred by the user, not tested yet.
+#### Next
+- User checks the card, the first-click capture and the console in real Chrome. Firefox later.
