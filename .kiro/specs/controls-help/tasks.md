@@ -264,7 +264,7 @@ Repo gotchas carried from the prior specs:
     user if questions arise.
 
 - [ ] 7. Re-export and republish the web build (Req 10)
-  - [-] 7.1 Re-export and scan the pack
+  - [x] 7.1 Re-export and scan the pack
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2 (see `docs/web-build.md`);
       expect exit 0, no forbidden fragment in the pack scan, every size budget holding and the same file
       names in `build/web/`. Record the `index.pck` size.
@@ -273,7 +273,7 @@ Repo gotchas carried from the prior specs:
       and report; do not publish.
     - Run: `tools/export_web.ps1`.
     - _Requirements: 10.1_
-  - [~] 7.2 Commit, clear the import noise and republish `gh-pages`
+  - [-] 7.2 Commit, clear the import noise and republish `gh-pages`
     - Run `git add -- game/addons game/lost_souls game/tests .kiro` to clear the `.import` stat noise, then
       commit anything staged (`chore(controls-help): refresh import state` if needed). Run
       `git status --porcelain`; it must be empty. If it is not, stop and report.
