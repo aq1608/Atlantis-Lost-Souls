@@ -1,0 +1,360 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `controls_info.gd`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981172295
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981181694
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981245833
+      }
+    ],
+    "1.2 Write `test_controls_info.gd`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981172419
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981246495
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981335986
+      }
+    ],
+    "2.1 Create `day1_controls_card.gd` and `.tscn`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981172550
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981336600
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981555714
+      }
+    ],
+    "2.2 Write `test_controls_card_layout.gd`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981172665
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981556300
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981632910
+      }
+    ],
+    "3.1 Edit `day1_scene.gd`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981172790
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981633637
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981809720
+      }
+    ],
+    "3.2 Update the existing spawn helpers": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981172907
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981810114
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981964838
+      }
+    ],
+    "3.3 Write `test_controls_card_scene.gd`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173017
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981965445
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982103043
+      }
+    ],
+    "3.4 Write the process-mode property test": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173127
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982103724
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982160792
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173273
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982161443
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982262449
+      }
+    ],
+    "5.1 Edit `day1_quirk_panel.tscn` and `.gd`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173384
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982263145
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982371997
+      }
+    ],
+    "5.2 Update `test_quirk_panel_layout.gd` and set the final size": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173498
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982372625
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982523946
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173610
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982524496
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982613996
+      }
+    ],
+    "7.1 Re-export and scan the pack": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173719
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982614332
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982665273
+      }
+    ],
+    "7.2 Commit, clear the import noise and republish `gh-pages`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173831
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982665573
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982678786
+      }
+    ],
+    "8.1 Update `docs/web-build.md`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981173940
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982679030
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982733316
+      }
+    ],
+    "8.2 Update `docs/progress.md`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981174052
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982679767
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982733910
+      }
+    ],
+    "8.3 Update `docs/kiro-usage.md`": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981174194
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982680255
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982734728
+      }
+    ],
+    "9.1 Run the whole suite, then push with explicit refspecs": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981174300
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982735299
+      },
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982823928
+      }
+    ],
+    "1. Add `ControlsInfo`, the single source of the controls (Req 1)": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981336114
+      }
+    ],
+    "2. Build the `Day1ControlsCard` scene (Req 2)": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795981633068
+      }
+    ],
+    "3. Wire `day1_scene.gd` and update the spawn helpers (Req 2 to 7)": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982160909
+      }
+    ],
+    "5. Add the Controls line to the Tab panel (Req 8)": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982524121
+      }
+    ],
+    "7. Re-export and republish the web build (Req 10)": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982678851
+      }
+    ],
+    "8. Update the docs (Req 11)": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982734861
+      }
+    ],
+    "9. Final check and push": [
+      {
+        "executionId": "ce9b30b6-3b43-4a2e-9ae0-03e0a054624c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795982824088
+      }
+    ]
+  }
+}

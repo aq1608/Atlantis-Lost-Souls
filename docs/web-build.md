@@ -19,6 +19,7 @@ How to build, publish and check the single-threaded web export of the game.
 | Game in Firefox | NOT VERIFIED |
 | Pointer lock, Tab focus, audio start, 3D panning, 60 fps, shader compile in a browser | NOT VERIFIED |
 | Audio in real Chrome and Firefox | NOT VERIFIED |
+| Republished `gh-pages` (source `e901d9b`, includes the controls card) | `index.pck` 561,484 bytes, `build/web/` total 38.54 MB, zip 10.10 MB. Pages must be enabled by the user. Card, first-click capture and console are NOT VERIFIED in a browser. |
 
 The Agent cannot run a real Chrome or Firefox. Claude made one partial check in a Chromium-based in-app browser (see the second table in the Browser checklist). Every other browser result below stays `NOT VERIFIED` until you report it.
 
@@ -33,6 +34,14 @@ proves nothing about them. Only a browser run (or the windowed addon smoke pass)
 - Claude's scratch check (Chromium-based, scratch Web export, not a real-browser check): no loop, output peak about 0.5 instead of 0.0, ambience and stalker steps play, ambience still playing at 94 s.
 - Audio stays `NOT VERIFIED` (checks 3, 10 and 16 above, and the audio rows in the status table) until you hear it in real Chrome and Firefox.
 - Rule for later work: define every audio bus in the layout. Do not create buses at runtime.
+## Controls card and startup pointer lock
+
+- A controls card now shows on the first start of a session.
+- The mouse is no longer captured when the scene starts. The first click on the card closes it and captures the mouse.
+- The pointer-lock error that appeared in the console before the first click should now be gone, because the startup capture attempt was removed.
+- NOT VERIFIED until the user checks it in real Chrome (checklist rows C and D).
+- Firefox: deferred by the user, not tested yet.
+
 ## Prerequisites
 
 - Godot 4.7.2 stable (`--version` must start with `4.7.2.stable`).
@@ -188,6 +197,8 @@ address once it is live. Record results in your own words; the Agent copies them
 | 16 | Footsteps, groans and drips are audible and panned; no crackle | NOT VERIFIED | NOT VERIFIED |
 | 17 | Frame rate (see below) | NOT VERIFIED | NOT VERIFIED |
 | 18 | Browser console has no errors or shader messages | NOT VERIFIED | NOT VERIFIED |
+| C | Controls card shows at start; first click closes it and captures the mouse; no pointer-lock error in the console before that click | NOT VERIFIED | NOT VERIFIED |
+| D | Tab panel shows the Controls line and fits at about 1024 x 600 | NOT VERIFIED | NOT VERIFIED |
 
 Note on the pointer-lock error: the startup capture attempt logs a pointer-lock error before the first click. This is harmless and expected in a browser without a user gesture. You must check in real Chrome and Firefox that the first click still captures the mouse.
 

@@ -13,6 +13,7 @@ const LEVEL_SCENE: PackedScene = preload("res://lost_souls/level/day1_level.tscn
 const PLAYER_SCENE: PackedScene = preload("res://lost_souls/level/day1_player.tscn")
 const STALKER_SCENE: PackedScene = preload("res://lost_souls/enemy/stalker.tscn")
 const QUIRK_PANEL_SCENE: PackedScene = preload("res://lost_souls/ui/day1_quirk_panel.tscn")
+const CONTROLS_CARD_SCENE: PackedScene = preload("res://lost_souls/ui/day1_controls_card.tscn")
 
 ## The six PS1Settings booleans the quirk path may flip (anything else is ignored).
 const QUIRK_KEYS: Array[StringName] = [
@@ -44,6 +45,10 @@ const DOOR_ENDING_DELAY_S: float = 2.0
 ## the door (x > door x + 0.5) after running through it, about 4 m from the slab.
 const DOOR_RANGE_M: float = 4.0
 
+## True once the Controls_Card has been closed in this session. A static var survives
+## reload_current_scene() (the script stays loaded), so a catch restart shows no card.
+static var _controls_seen: bool = false
+
 ## Interaction range in metres (design value).
 @export var max_range: float = 2.0
 ## Angular tolerance in degrees (design value).
@@ -55,6 +60,12 @@ const DOOR_RANGE_M: float = 4.0
 ## When true the scene restarts itself after a catch. Tests turn it off.
 var auto_restart: bool = true
 
+## Test seam, like auto_restart: when false the scene never opens the Controls_Card.
+## Set before add_child.
+var show_controls_card: bool = true
+
+var _controls_card: Day1ControlsCard
+var _capture_requested: bool = false
 var _player: Player
 var _camera: Camera3D
 var _clue: Node3D
@@ -89,8 +100,8 @@ func _process(delta: float) -> void:
 			get_tree().reload_current_scene()
 		return
 	_hud_node.advance_hint(delta)  # before the panel gate: same timer whether or not it is open
-	if _quirk_panel != null and _quirk_panel.is_open():
-		return  # panel open: chase countdown and interact checks are frozen
+	if _overlay_open():
+		return  # card or panel open: chase countdown, door clock and interact checks are frozen
 	if _door_clock >= 0.0:
 		_advance_door_clock(delta)
 	if not _caught and not _door_closed:
@@ -102,9 +113,36 @@ func _ready() -> void:
 	GameState.reset()  # Day 1 always starts from defaults; also makes reload-restart clean
 	_apply_settings()
 	_resolve_nodes()
-	_hud_node.show_hint()
+	_begin_session()
 	_bind_audio()
-	_capture_mouse()
+
+
+## Static test helper: forget that the card was seen, so the next scene shows it again.
+static func reset_controls_seen() -> void:
+	_controls_seen = false
+
+
+## First run: show the card and wait for the click. Otherwise start the hint now.
+func _begin_session() -> void:
+	if show_controls_card and not _controls_seen:
+		_controls_card.open()
+	else:
+		_hud_node.show_hint()
+
+
+func _card_open() -> bool:
+	return _controls_card != null and _controls_card.is_open()
+
+
+## The quirk panel or the controls card is open: gameplay waits.
+func _overlay_open() -> bool:
+	return (_quirk_panel != null and _quirk_panel.is_open()) or _card_open()
+
+
+## True after a capture request and until the next release. Headless Input.mouse_mode does not
+## read back CAPTURED, so tests use this.
+func is_mouse_capture_requested() -> bool:
+	return _capture_requested
 
 
 ## Own one PS1Settings (default if none assigned) and apply it, mirroring fp_scene.gd.
@@ -130,6 +168,15 @@ func _resolve_nodes() -> void:
 	_bind_stalker(root, level, player)
 	_bind_door()
 	_bind_quirk_panel()
+	_bind_controls_card()
+
+
+## Instance the controls card next to the quirk panel (closed until _begin_session opens it).
+func _bind_controls_card() -> void:
+	_controls_card = CONTROLS_CARD_SCENE.instantiate() as Day1ControlsCard
+	add_child(_controls_card)
+	_controls_card.card_opened.connect(_on_controls_card_opened)
+	_controls_card.card_closed.connect(_on_controls_card_closed)
 
 
 ## Instance the quirk panel and route its row clicks through set_quirk (the one quirk path).
@@ -146,7 +193,7 @@ func _bind_quirk_panel() -> void:
 
 ## Tab: open the panel (refreshes it) or close it. Callers guard the ended/caught/door states.
 func _toggle_quirk_panel() -> void:
-	if _quirk_panel == null:
+	if _quirk_panel == null or _card_open():
 		return
 	if _quirk_panel.is_open():
 		_quirk_panel.close()
@@ -158,21 +205,41 @@ func _toggle_quirk_panel() -> void:
 ## Release the mouse, pause the Player and Stalker (saving their modes) and hide the hint.
 func _on_quirk_panel_opened() -> void:
 	_release_mouse()
+	_pause_actors()
+	_hud_node.hide_hint()
+
+
+## Restore the saved process modes. The mouse stays released; the next click recaptures it.
+func _on_quirk_panel_closed() -> void:
+	_restore_actors()
+
+
+## Save the Player's and Stalker's process modes, then disable both.
+func _pause_actors() -> void:
 	if _player != null and is_instance_valid(_player):
 		_player_mode_before_panel = _player.process_mode
 		_player.process_mode = Node.PROCESS_MODE_DISABLED
 	if _stalker != null and is_instance_valid(_stalker):
 		_stalker_mode_before_panel = _stalker.process_mode
 		_stalker.process_mode = Node.PROCESS_MODE_DISABLED
-	_hud_node.hide_hint()
 
 
-## Restore the saved process modes. The mouse stays released; the next click recaptures it.
-func _on_quirk_panel_closed() -> void:
+func _restore_actors() -> void:
 	if _player != null and is_instance_valid(_player):
 		_player.process_mode = _player_mode_before_panel as Node.ProcessMode
 	if _stalker != null and is_instance_valid(_stalker):
 		_stalker.process_mode = _stalker_mode_before_panel as Node.ProcessMode
+
+
+func _on_controls_card_opened() -> void:
+	_release_mouse()
+	_pause_actors()
+
+
+func _on_controls_card_closed() -> void:
+	_restore_actors()
+	_controls_seen = true
+	_hud_node.show_hint()  # the 5 s hint starts now, not at scene start
 
 
 func _on_volume_changed(value: float) -> void:
@@ -292,12 +359,14 @@ func _place_player(player: Player, spawn: Node3D) -> void:
 
 
 func _capture_mouse() -> void:
-	if _ended:
-		return  # the end screen keeps the cursor visible
+	if _ended or _card_open():
+		return  # the end screen keeps the cursor; the card waits for its click
+	_capture_requested = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _release_mouse() -> void:
+	_capture_requested = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -314,6 +383,9 @@ func _notification(what: int) -> void:
 func _input(event: InputEvent) -> void:
 	if _ended or _caught or _door_closed:
 		return
+	if _card_open():
+		_handle_card_input(event)  # Tab, 1-6, Esc, motion and other buttons are all ignored
+		return
 	if event.is_action_pressed("ps1_toggle_panel"):
 		_toggle_quirk_panel()
 		get_viewport().set_input_as_handled()
@@ -327,6 +399,16 @@ func _input(event: InputEvent) -> void:
 		pass  # click-to-capture or Esc release handled
 	else:
 		_flip_quirk(event)
+
+
+## Only a left button press closes the card. It is consumed, so nothing else sees the click.
+func _handle_card_input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	_controls_card.close()  # card_closed: restore modes, seen = true, start the hint
+	_capture_mouse()  # same event, so the browser sees a user gesture
+	get_viewport().set_input_as_handled()
 
 
 ## Forward relative mouse motion to the Player (same call as fp_scene). Null-safe.
