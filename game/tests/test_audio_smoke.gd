@@ -353,6 +353,7 @@ func _spawn_day1() -> Control:
 	var packed: PackedScene = load(DAY1_SCENE_PATH) as PackedScene
 	var scene: Control = auto_free(packed.instantiate()) as Control
 	scene.set("auto_restart", false)  # a catch must never reload the gdUnit4 runner
+	scene.set("show_controls_card", false)
 	add_child(scene)
 	await get_tree().process_frame
 	await get_tree().process_frame
