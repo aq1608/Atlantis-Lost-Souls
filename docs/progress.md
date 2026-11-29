@@ -232,3 +232,16 @@
 - User runs the browser checklist in docs/web-build.md.
 - gh-pages is pushed by task 11.6; the user enables Pages.
 - The v1.0.0 tag is created locally only on 2 Dec, after the checklist passes.
+## Session 2026-11-30
+### Web audio blocker: bus loop
+- Cause: `AudioManager._ensure_buses()` created the Ambience and SFX buses at runtime. In the Web export Godot wired Master back into them, the Web Audio graph looped, and Chromium muted it. The gh-pages build from 888d10d had no sound. Found by Claude on the live gh-pages build.
+- Fix: `game/default_bus_layout.tres` defines Ambience and SFX so they exist at startup. No script, scene or project.godot change.
+- Tests: 7 new tests in `game/tests/test_audio_bus_layout.gd`. Suite is 372 tests.
+- Re-export and pack scan clean. pck 553,444 B, total 38.53 MB, zip 10.11 MB.
+- gh-pages republished from affbd23 (second republish). Pushed per task 2.4 of web-audio-bus-layout as normal pushes (gh-pages and feature/web-audio-bus-layout), no force.
+- Claude's scratch Web export check (Chromium, not a real-browser check): no loop, output peak about 0.5 instead of 0.0, ambience and stalker steps play, ambience still playing at 94 s.
+- Risk to remember: the Web audio graph risk applies to any future runtime-created bus. Define buses in the layout.
+#### Not verified
+- Audio in real Chrome and Firefox.
+#### Next
+- User checks sound in real Chrome and Firefox (tasks 9 and 10 of web-export-and-addon-release).

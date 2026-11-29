@@ -11,17 +11,28 @@ How to build, publish and check the single-threaded web export of the game.
 | Plain local HTTP check (200s, wasm content type, no COOP/COEP headers) | Run by the Agent, passed |
 | Addon zip smoke test, headless and windowed | Run by the Agent (see `docs/progress.md` for the results) |
 | First `gh-pages` commit (source `030f268`) | Could not start: the project had no main scene (`run/main_scene` was missing). Replaced. |
-| Republished `gh-pages` (source `888d10d`) | Fixes the missing main scene. Local branch with two commits; pushed by task 11.6; Pages must be enabled by the user. |
+| Republished `gh-pages` (source `888d10d`) | Fixed the missing main scene but had no sound (see the next rows). Superseded. |
+| Republished `gh-pages` (source `affbd23`, second republish) | Adds `default_bus_layout.tres`, which fixes the silent build. Pages must be enabled by the user. |
+| No sound on Web: runtime-created buses form a muted loop. Fixed by `default_bus_layout.tres`. | Fixed in the build. Audio in a real browser is NOT VERIFIED (see Known issue below). |
 | GitHub Pages | **Not enabled by the Agent. The live URL is not claimed.** |
 | Game in Chrome | NOT VERIFIED |
 | Game in Firefox | NOT VERIFIED |
 | Pointer lock, Tab focus, audio start, 3D panning, 60 fps, shader compile in a browser | NOT VERIFIED |
+| Audio in real Chrome and Firefox | NOT VERIFIED |
 
 The Agent cannot run a real Chrome or Firefox. Claude made one partial check in a Chromium-based in-app browser (see the second table in the Browser checklist). Every other browser result below stays `NOT VERIFIED` until you report it.
 
 A `--headless` run uses a dummy renderer. A headless export or test run cannot compile shaders, so it
 proves nothing about them. Only a browser run (or the windowed addon smoke pass) does.
 
+## Known issue: no sound on Web (fixed, not verified in a browser)
+- Symptom: the published page (source `888d10d`) was silent.
+- Cause: `AudioManager._ensure_buses()` created the Ambience and SFX buses at runtime. In the Web export Godot wired Master back into them, so the Web Audio graph formed a loop and Chromium muted the output.
+- Found by Claude on the live `gh-pages` build.
+- Fix: `game/default_bus_layout.tres` defines Ambience and SFX (both send to Master) so they exist at startup.
+- Claude's scratch check (Chromium-based, scratch Web export, not a real-browser check): no loop, output peak about 0.5 instead of 0.0, ambience and stalker steps play, ambience still playing at 94 s.
+- Audio stays `NOT VERIFIED` (checks 3, 10 and 16 above, and the audio rows in the status table) until you hear it in real Chrome and Firefox.
+- Rule for later work: define every audio bus in the layout. Do not create buses at runtime.
 ## Prerequisites
 
 - Godot 4.7.2 stable (`--version` must start with `4.7.2.stable`).
@@ -62,17 +73,17 @@ Files written to `build/web/` by the export:
 `.nojekyll`, `index.html`, `index.js`, `index.wasm`, `index.pck`, `index.png`, `index.icon.png`,
 `index.apple-touch-icon.png`, `index.audio.worklet.js`, `index.audio.position.worklet.js`.
 
-### Measured sizes (export after the main-scene fix)
+### Measured sizes (export after the bus-layout fix)
 
 | Item | Size |
 |---|---|
 | `index.wasm` | 39,514,754 bytes |
-| `index.pck` | 552,396 bytes (552,220 in the first export) |
+| `index.pck` | 553,444 bytes (552,396 after the main-scene fix, 552,220 in the first export) |
 | `build/web/` total | 38.53 MB |
-| `atlantis-lost-souls-web.zip` | 10.10 MB |
+| `atlantis-lost-souls-web.zip` | 10.11 MB |
 
 Budgets: total 50 MB, `index.pck` 8 MB, zip about 15 MB (provisional, derived from the wasm and now
-measured at 10.10 MB). The engine wasm is almost all of the size. The game assets are about 0.5 MB.
+measured at 10.11 MB). The engine wasm is almost all of the size. The game assets are about 0.5 MB.
 The Agent's export matches the earlier test export on the working machine (wasm about 39.5 MB, pck about
 0.6 MB).
 
