@@ -1,0 +1,584 @@
+# Implementation Plan: prologue
+
+## Overview
+
+This plan adds the Day 1 prologue: a title screen, an 8 second 3D shot of the ship rolling over and sinking
+into a drowned city, a 12 second text screen, then the existing controls card. A new `PrologueInfo` holds the
+timeline and strings. A new `SinkingMath` holds the pure motion, and a new `SinkingShot` draws it from
+primitive meshes (at most 480 triangles) in a second `PS1Viewport` with its own 3D world. A new `Prologue`
+overlay runs the stage machine from `delta`. `day1_scene.gd` opens the prologue on the first run, pauses the
+Player and Stalker, hides the corridor viewport, starts the audio on the title click, and hands over to the
+controls card. `AudioManager` gets one method, `play_hull_groan()`. Then the web build is re-exported,
+republished and pushed, and the docs are updated. `docs/prologue-references.md` records the real-world
+inspirations; the game itself names none of them.
+
+**Implementation language: GDScript** (the design gives concrete GDScript, as in every prior spec).
+PowerShell 5.1-compatible for the existing `tools/` scripts.
+
+**Branch:** `feature/prologue` (already created and checked out). Kiro works on `feature/*` branches
+(`AGENTS.md`). Pull before starting (`git fetch origin`; the branch has no upstream yet) and commit small
+focused changes. Merge only through a pull request; the Agent opens none (the user does). Never push `main`.
+Deadline: merged by the evening of 1 December; if it is not merged, v1.0.0 ships without the prologue (a
+schedule note, no code consequence).
+
+**Every test task is required. No task carries a `*` marker, including the optional task 8.**
+
+**Not touched by any task:** `game/addons/ps1_resurrect/`, `player.gd`, `flashlight.gd`, `stalker.gd`,
+`stalker_logic.gd`, `day1_controls_card.gd` and `.tscn`, `controls_info.gd`, `day1_quirk_panel.gd` and `.tscn`,
+`project.godot`, the `[autoload]` list, every `.ogg`, and `.kiro/steering/product.md`.
+
+Design points every task must honor:
+- **Fiction only.** No real ship name, place, date, death toll or victim in any `game/lost_souls` file. The
+  twelve names live only in `docs/prologue-references.md` and in the test file. `Atlantis` and `caldera` are
+  allowed.
+- **One timeline.** Every timing and prologue string comes from `PrologueInfo`; the motion comes from
+  `SinkingMath`. No copy in a scene, a script or a test (tests compare to the constants, and the five text
+  lines and four other strings to a copy written in the test).
+- **Time is accumulated `delta`.** `Prologue.advance(delta)` is the only clock. No `Tween`, no
+  `AnimationPlayer`, no timer node.
+- **The title click begins; later clicks skip; Esc skips from every stage.** The prologue never captures the
+  mouse; the controls card click does.
+- **Audio starts on the first gesture,** inside the input event, with no `await` and no deferred call.
+- **Own world.** The Prologue_Viewport's `content_root()` has `own_world_3d = true`.
+- **Existing tests keep working** through the `show_prologue` seam (task 5.2).
+
+Project code rules that apply to every GDScript task below:
+- Static typing on all variables, parameters and return values; explicitly type locals.
+- Keep every function under 40 lines. Use `@onready` for node references; never call `get_node` in
+  `_process`. Use `delta` for timers.
+- Read input only through the Input Map or typed event classes; no hardcoded key.
+- Prefix private members with an underscore. `PrologueInfo`, `SinkingMath`, `SinkingShot` and `Prologue` get
+  `class_name`; `day1_scene.gd` keeps its no-`class_name` convention.
+- No `FileAccess` writes, no `user://` (not even in a comment: `test_web_safety_scan.gd` scans for it), no
+  network call, no analytics, no `Tween`, no `AnimationPlayer`.
+- gdlint order in `day1_scene.gd`: consts, then static vars, then public vars, then private vars.
+
+Repo gotchas carried from the prior specs:
+- Write every `.gd` with **real tab** indentation, **UTF-8 without a BOM**, using the file-writing tool.
+  **Never** use a PowerShell here-string. Write `.tscn` UTF-8 without a BOM with LF newlines.
+- **Lint recipe** (from the repo root, for each edited `.gd`; gdlint limits: at most 20 public methods per
+  class and 1000 lines per file, at most 20 public test methods per test file):
+  `C:/Users/lophiiformes/AppData/Local/Programs/Python/Python312/python.exe -m gdtoolkit.formatter <file>`
+  then
+  `C:/Users/lophiiformes/AppData/Local/Programs/Python/Python312/python.exe -m gdtoolkit.linter <file>`.
+  Fix every error.
+- **Run recipe.** Set `GODOT_BIN` to
+  `C:/Users/lophiiformes/AppData/Local/Programs/Godot/Godot_v4.7.2-stable_win64.exe` and run
+  `addons/gdUnit4/runtest.cmd --ignoreHeadlessMode -a res://tests/<file>.gd` from `game/` for one suite, or
+  `-a res://tests` for the whole suite. Redirect the output to a log **in `cmd`** (PowerShell truncates Godot
+  output) and **read the log with the file reader**. Then delete the log and `game/reports/` with a
+  **separate** `Remove-Item -Recurse -Force` command.
+- **Import recipe.** After adding or changing a script or scene, run
+  `& $env:GODOT_BIN --headless --path game --import` **twice** so `.uid` files are generated. Commit the
+  `.uid` files. Do not hand-write them. Never run Godot concurrently (no editor and no second headless
+  instance while a task runs), which is why the dependency graph has one Godot task per wave.
+- **Never call `get_tree().reload_current_scene()` in a test.** Simulate a restart as in design.md.
+- Reset `GameState` and `AudioManager` in `before_test` and `after_test` (the base class does). Prologue and
+  card tests also call `reset_prologue_seen` and `reset_controls_seen` through the `GDScript` resource, and
+  release every action a test pressed.
+- Do not touch any existing `.ogg`.
+- **Baseline.** `docs/progress.md` records 409 tests, 0 failures after controls-help. Confirm the current
+  total in task 1.1. Running totals: 1.3 gives 419, 1.4 gives 428, 2.2 gives 440, 2.4 gives 451, 3.2 gives 455,
+  4.2 gives 462, 5.3 gives 479, 5.4 gives 498, 6.1 gives 500. Task 8.2 adds 5 (505).
+
+## Tasks
+
+- [ ] 1. Reference doc, `PrologueInfo`, text constants and the name matcher (Req 1, 6, 12, 13)
+  - [~] 1.1 Check the branch, record the baseline and create `docs/prologue-references.md`
+    - Confirm `git branch --show-current` prints `feature/prologue` and `git status --porcelain` is empty.
+      Run `git fetch origin`. Run the whole suite once and record the baseline total (expect 409).
+    - Create `docs/prologue-references.md` with the exact content given in the design under
+      "`docs/prologue-references.md` (content for task 1.1, verbatim)". The first line is the heading
+      `# Inspiration only. Nothing here is named, shown or quoted in the game.` The seven references, their
+      roles and their links are copied as written, and the Britannic link uses `en.wikipedia.org` with the
+      note about the corrected host.
+    - Check with `Select-String`: the first line equals the heading exactly; the file contains all seven
+      reference names; it contains `https://en.wikipedia.org/wiki/RMS_Britannic` and does not contain
+      `en.wikipedia.com` outside the note sentence.
+    - Run: the Run recipe, whole suite (baseline only). Lint: none (markdown).
+    - Commit: `docs(prologue): inspiration references`.
+    - _Requirements: 13.1, 13.2, 13.3, 13.4_
+  - [ ] 1.2 Create `prologue_info.gd`
+    - Create `game/lost_souls/ui/prologue_info.gd` exactly as in the design: `class_name PrologueInfo`,
+      `extends RefCounted`, the `Stage` enum, the strings (`TITLE_TEXT`, `PROMPT_TEXT`, `DAY_TEXT`,
+      `DAY_LINE_TEXT`, `TEXT_LINES`), the timing constants (including `TEXT_S` as the expression
+      `4.0 * LINE_INTERVAL_S + LAST_LINE_HOLD_S + DAY_FADE_S`, `DAY_START_S`, `TOTAL_S`), and the pure
+      functions `stage_at`, `text_time`, `line_alpha`, `lines_alpha`, `day_alpha`, `black_alpha`. Type the
+      `TEXT_LINES` constant as `Array[String]`. Line 4 has no full stop; line 5 ends with three ASCII dots.
+      Do not register it as an autoload.
+    - Run the Import recipe twice and commit the `.uid`.
+    - Lint: formatter then linter on `game/lost_souls/ui/prologue_info.gd`.
+    - Run: the Import recipe (the Run recipe comes with 1.3).
+    - Commit: `feat(prologue): PrologueInfo timeline and strings`.
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 6.1, 6.3, 6.5, 6.6_
+  - [ ] 1.3 Write `test_prologue_info.gd`
+    - Create `game/tests/test_prologue_info.gd` (`extends GdUnitTestSuite`, tag `# Feature: prologue`) with the
+      ten Group A tests: `test_stage_enum_order`, `test_timing_constants_and_text_total`,
+      `test_stage_at_boundaries_and_negative_time`, `test_text_lines_match_the_exact_strings`,
+      `test_line_four_has_no_full_stop_and_line_five_has_three_ascii_dots`,
+      `test_title_prompt_and_day_strings`, `test_line_alpha_fades_in_one_at_a_time` (Property 9),
+      `test_fade_alphas_stay_in_range_and_black_never_returns` (Property 10),
+      `test_last_line_holds_three_seconds_before_the_day_one_fade` and
+      `test_prologue_info_is_not_an_autoload` (the autoload list is exactly `GameState` and `AudioManager`).
+    - The exact-string test compares to a copy of the five lines written in the test file (character for
+      character, with the missing full stop on line 4 and three ASCII dots on line 5), and also compares the
+      title, prompt and "DAY 1" strings to written copies.
+    - Properties use `seed(42)` and fuzzers, 500 iterations, tagged
+      `# Feature: prologue, Property N: <title>` and `# Validates: Requirements ...`.
+    - Lint: formatter then linter on `game/tests/test_prologue_info.gd`.
+    - Run: `-a res://tests/test_prologue_info.gd`; expect 10 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): PrologueInfo strings, timings and alphas`.
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.2, 6.1, 6.3, 6.4, 6.5, 6.6_
+  - [ ] 1.4 Write `test_prologue_forbidden_names.gd`
+    - Create `game/tests/test_prologue_forbidden_names.gd` with the list `FORBIDDEN_NAMES` (Sea Diamond,
+      Concordia, Antikythera, Samina, Britannic, Mercedes, Sapona, Santorini, Giglio, Kea, Paros, Bimini) and
+      the matcher `_find_forbidden(text) -> PackedStringArray`: case-insensitive substring match for every
+      name except Kea, and a whole-word match for Kea (`\bkea\b`, case-insensitive, with `RegEx`).
+    - Add the nine Group B tests: `test_matcher_hits_every_injected_name` (Property 11),
+      `test_matcher_ignores_case`, `test_kea_matches_whole_word_only` ("Kea" and "KEA." hit; "keaton",
+      "break", "Keane", "sneakers" do not), `test_clean_text_never_matches` (Property 11),
+      `test_atlantis_and_caldera_are_allowed`, `test_list_has_the_twelve_names`,
+      `test_no_prologue_string_has_a_forbidden_name`, `test_no_forbidden_name_in_game_lost_souls` and
+      `test_scan_reads_only_game_lost_souls_scripts_scenes_and_resources`.
+    - In this task `test_no_prologue_string_has_a_forbidden_name` checks every `PrologueInfo` string constant
+      and every `TEXT_LINES` entry. Task 4.2 extends it to the node names and label texts of `Prologue` and
+      `SinkingShot` (they do not exist yet).
+    - The scan reads `res://lost_souls/` recursively with `FileAccess` (read only), the extensions `gd`,
+      `tscn` and `tres`, and never `docs/`, `tests/` or `.kiro/`. Do not write a forbidden name into any file
+      under `game/lost_souls/`; the names appear only in this test file.
+    - Run `Select-String` over `game/lost_souls` for the twelve names (Kea as a whole word) before the test
+      and confirm no hit.
+    - Lint: formatter then linter on `game/tests/test_prologue_forbidden_names.gd`.
+    - Run: `-a res://tests/test_prologue_forbidden_names.gd`; expect 9 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): forbidden real-world names stay out of the game`.
+    - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6_
+
+- [ ] 2. Build the sinking shot (Req 3, 4, 11)
+  - [ ] 2.1 Create `sinking_math.gd`
+    - Create `game/lost_souls/level/sinking_math.gd` as in the design: `class_name SinkingMath`, the timing
+      and layout constants (`HEEL_START_S`, `ROLL_END_S`, `SETTLE_S`, `HOLD_START_S`, `GROAN_S`,
+      `UNDERWATER_S`, `FOG_THIN_START_S`, `FOG_THIN_END_S`, `SURFACE_Y`, `SEABED_Y`, `SHIP_EXTENT_M`,
+      `SHIP_REST_Y`, `CITY_CENTRE`, `CITY_RADIUS_M`, `CAMERA_MAX_SPEED`, `MAX_TRIANGLES = 480`),
+      `CAMERA_KEYS`, `FOG_KEYS`, and the pure functions `clamp_time`, `smoother`, `roll`, `ship_y`, `pose`,
+      `camera_pose`, `fog_near`, `fog_far`, `bubble_height`, `bubble_scale`. `camera_pose` and the fog
+      functions look up the segment in the key table, ease it with `smoother`, and hold the last key.
+      `clamp_time` clamps to `0 .. PrologueInfo.SINKING_S`. No `Tween`.
+    - Run the Import recipe twice and commit the `.uid`.
+    - Lint: formatter then linter on `game/lost_souls/level/sinking_math.gd`.
+    - Run: the Import recipe (the Run recipe comes with 2.2).
+    - Commit: `feat(prologue): SinkingMath pure motion`.
+    - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10_
+  - [ ] 2.2 Write `test_sinking_math.gd`
+    - Create `game/tests/test_sinking_math.gd` (`extends GdUnitTestSuite`) with the twelve Group C tests:
+      `test_roll_never_decreases_and_is_clamped` (Property 3),
+      `test_roll_is_zero_before_heel_and_pi_after_roll_end`,
+      `test_ship_never_rises_and_rests_below_the_surface` (Property 4),
+      `test_pose_holds_for_the_last_second` (Property 5), `test_duration_is_between_7_5_and_8_5_seconds`,
+      `test_camera_moves_without_jumps` (Property 6), `test_camera_starts_above_and_ends_below_the_water`,
+      `test_fog_thins_and_near_stays_below_far` (Property 7),
+      `test_bubbles_rise_and_hide_before_underwater` (Property 8), `test_groan_time_is_inside_the_roll`,
+      `test_ship_rests_among_the_city` and `test_pose_is_pure`.
+    - Assert relations, not tuned literals. Properties use `seed(42)`, `Fuzzers.rangef`, 500 iterations, and the
+      tag format of task 1.3. If a relation fails because a value in `sinking_math.gd` is wrong, fix the
+      value, not the test, and report it.
+    - Lint: formatter then linter on `game/tests/test_sinking_math.gd`.
+    - Run: `-a res://tests/test_sinking_math.gd`; expect 12 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): sinking pose, camera, fog and bubble properties`.
+    - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 5.4_
+  - [ ] 2.3 Create `sinking_shot.gd` and `.tscn`
+    - Create `game/lost_souls/level/sinking_shot.tscn` with the tree from the design (`SinkingShot` root,
+      `Camera3D`, `Moon` `DirectionalLight3D`, `WorldEnvironment`, `Ship`, `Cliffs`, `Ground`, `City`,
+      `Bubbles`) and `game/lost_souls/level/sinking_shot.gd` (`class_name SinkingShot`, `extends Node3D`).
+    - Build the geometry in `_build_ship()`, `_build_cliffs()`, `_build_ground()`, `_build_city()` and
+      `_build_bubbles()`, each under 40 lines, from `BoxMesh`, `PrismMesh`, `CylinderMesh` (set `rings = 1`
+      and 6 radial segments), `QuadMesh` and `PlaneMesh` only, with the counts of the triangle table: ship
+      (hull box, bow prism, three deck boxes, one funnel cylinder, a 12-instance `MultiMesh` of window quads),
+      six cliff boxes, a sea plane and a seabed plane, a city of five column cylinders and eight stone boxes
+      (four stacked as two flights of steps), and a 12-instance `MultiMesh` of bubble quads. Use
+      `_material(color)` with the addon's `ps1_surface.gdshader` (`albedo_color` only, no texture). Load no
+      imported model, texture or audio. Place the ship's rest position within `CITY_RADIUS_M` of
+      `CITY_CENTRE`.
+    - Add `set_time(t)`, `triangle_counts()`, `triangle_total()`, `static func mesh_triangles(mesh)` and
+      `static func count_triangles(root)` as in the design. Use `PrimitiveMesh.get_mesh_arrays()` for
+      primitives and `surface_get_arrays()` for an `ArrayMesh`; count `ARRAY_INDEX` size / 3 when present,
+      else `ARRAY_VERTEX` size / 3; a `MultiMeshInstance3D` adds triangles of its mesh times `instance_count`.
+    - Measure the real total in a scratch run. It should be 420. If the cylinder count or any group differs
+      from the table, correct the table in `design.md` and the group budgets in task 2.4 (the cap stays 480).
+      If the total is above 480, cut cliff boxes first (down to four); never touch the city.
+    - Run the Import recipe twice and commit the `.uid` files.
+    - Lint: formatter then linter on `game/lost_souls/level/sinking_shot.gd`.
+    - Run: the Import recipe (the Run recipe comes with 2.4).
+    - Commit: `feat(prologue): SinkingShot scene`.
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 4.11, 11.5_
+  - [ ] 2.4 Write `test_sinking_shot.gd`
+    - Create `game/tests/test_sinking_shot.gd` (`extends GdUnitTestSuite`) with the eleven Group D tests:
+      `test_total_triangles_within_the_cap`, `test_group_triangles_within_the_table`,
+      `test_counter_counts_each_primitive_exactly`, `test_counter_is_additive_over_multimesh_instances`
+      (Property 12), `test_only_primitive_meshes_and_no_imported_assets`,
+      `test_every_material_uses_the_ps1_surface_shader`, `test_set_time_applies_the_pose`,
+      `test_shot_has_its_own_camera_light_and_environment`, `test_drowned_city_is_complete`,
+      `test_cliff_ring_has_six_blocks` (also asserts the ship parts, the 12 window instances and the 12 bubble
+      instances) and `test_no_animation_nodes_and_no_tween_in_the_script`.
+    - The shot is instanced under the suite with `auto_free` and `add_child` (no viewport needed for counts).
+      The cap is `SinkingMath.MAX_TRIANGLES` (480); the group budgets are the table values (ship 104, cliffs
+      72, ground 4, city 216, bubbles 24). The script check reads `sinking_shot.gd` with `FileAccess` (read
+      only) and searches for `create_tween`, `Tween` and `AnimationPlayer`.
+    - Lint: formatter then linter on `game/tests/test_sinking_shot.gd`.
+    - Run: `-a res://tests/test_sinking_shot.gd`; expect 11 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): sinking shot triangle guard and content`.
+    - _Requirements: 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 4.11_
+
+- [ ] 3. Add `AudioManager.play_hull_groan()` (Req 5)
+  - [ ] 3.1 Edit `audio_manager.gd`
+    - Add the public method `play_hull_groan() -> bool` exactly as in the design, placed after
+      `play_door_bang`. Change nothing else in the file: no new cue slot, no change to `CUES`, `start()`,
+      `reset()` or the timers.
+    - Check the file stays under the gdlint limits (at most 20 public methods, under 1000 lines).
+    - Run the Import recipe twice.
+    - Lint: formatter then linter on `game/lost_souls/audio/audio_manager.gd`.
+    - Run: `-a res://tests/test_audio_smoke.gd`; every existing test still passes (the file is unchanged in
+      meaning).
+    - Commit together with 3.2.
+    - _Requirements: 5.1, 5.2, 5.6, 16.4_
+  - [ ] 3.2 Write `test_audio_hull_groan.gd`
+    - Create `game/tests/test_audio_hull_groan.gd` (`extends GdUnitTestSuite`; `before_test` and `after_test`
+      call `AudioManager.reset()`) with the four Group I tests:
+      `test_idle_manager_plays_nothing_and_returns_false`, `test_running_manager_plays_and_counts_once`,
+      `test_ending_manager_plays_nothing` and `test_reset_clears_the_count`.
+    - Observe the cue through `AudioManager.play_count(&"hull_groan")`, as `test_audio_smoke.gd` does. A running
+      manager needs `AudioManager.start()` (the groan player is created there). Call `AudioManager.stop()` at
+      the end of each test that started it.
+    - Lint: formatter then linter on `game/tests/test_audio_hull_groan.gd`.
+    - Run: `-a res://tests/test_audio_hull_groan.gd`; expect 4 tests, 0 failures, 0 orphans.
+    - Commit: `feat(prologue): AudioManager.play_hull_groan and tests` (3.1 and 3.2).
+    - _Requirements: 5.1, 5.2_
+
+- [ ] 4. Build the `Prologue` overlay (Req 2, 6, 8, 11, 14)
+  - [ ] 4.1 Create `prologue.gd` and `.tscn`
+    - Create `game/lost_souls/ui/prologue.tscn` with the container tree from the design (`Prologue`
+      `CanvasLayer` layer 30, `visible = false`; `Root` full-rect `Control`; `Background` black `ColorRect`;
+      `TitleScreen` > `TitleBox` > `TitleLabel` (size 32) and `PromptLabel` (size 16, grey 0.6); `TextScreen`
+      > `LinesBox` (`custom_minimum_size` x 640, separation 12), initially visible false; `DayScreen` >
+      `DayLabel` (size 48), visible false). Every node has `mouse_filter` IGNORE, centred label alignment,
+      the project's default font and no hand-placed offsets inside the screens. Leave the label texts empty.
+    - Create `game/lost_souls/ui/prologue.gd` (`class_name Prologue`, `extends CanvasLayer`) as in the design:
+      the five signals, `bind(settings)` (keeps a `duplicate()`), `open()`, `begin()`, `skip()`,
+      `advance(delta)`, `stage()`, `elapsed()`, `is_open()`, `_enter()`, `_finish()`, `_update_visuals()`,
+      `_apply_fog()` and `_play_groan_once()`. `_ready()` sets the title, prompt and "DAY 1" texts from
+      `PrologueInfo` and builds the five `Line0` to `Line4` labels from `TEXT_LINES` (font size 20, centred,
+      `AUTOWRAP_WORD_SMART`).
+    - `begin()` instances the addon's `ps1_viewport.tscn` under `Root` (above `Background`, below the screens),
+      sets `own_world_3d = true` on its `content_root()` `SubViewport`, applies the settings duplicate to it,
+      mounts the `SinkingShot`, hides the Title_Screen and enters SINKING. `_enter(TEXT)` frees the viewport
+      and the shot and shows the Text_Screen. `_finish()` is idempotent and emits `stage_changed(DONE)` then
+      `finished(skipped)` once. `advance()` makes no progress in TITLE, uses `maxf(delta, 0.0)`, requests the
+      groan before the stage loop, enters each stage in order, and emits `reveal_started` once at
+      `PrologueInfo.DAY_START_S` of text time.
+    - Run the Import recipe twice and commit the `.uid` files.
+    - Lint: formatter then linter on `game/lost_souls/ui/prologue.gd`.
+    - Run: the Import recipe; then the whole suite must still pass (no scene uses the prologue yet: 455).
+    - Commit: `feat(prologue): Prologue overlay and stage machine`.
+    - _Requirements: 2.2, 2.3, 2.7, 4.11, 5.3, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 8.4, 8.5, 8.8, 11.1, 11.2,
+      11.3, 11.4, 14.4, 14.5_
+  - [ ] 4.2 Write `test_prologue_layout.gd` and extend the name test
+    - Create `game/tests/test_prologue_layout.gd` (`extends GdUnitTestSuite`) modelled on
+      `test_controls_card_layout.gd`: `before_test` builds a 1152x648 `SubViewport`, adds the `Prologue`, calls
+      `bind(PS1Settings.new())` and `open()`, awaits two process frames; `after_test` frees the viewport.
+    - Add the seven Group E tests: `test_title_texts_come_from_prologue_info`, `test_title_fits_at_1152x648`,
+      `test_title_fits_at_1024x600` (resize, await two frames, same helper),
+      `test_text_lines_fit_at_1152x648`, `test_text_lines_fit_at_1024x600`,
+      `test_day_label_is_centred_at_both_sizes` and `test_prologue_is_on_layer_30_above_card_and_hud`.
+      For the text and DAY screens call `begin()` and `advance(...)` to the needed time (design Group E).
+    - The title helper asserts: both rects inside the window, centred within 2 px, prompt below the title. The
+      text helper asserts: five rects with at least 24 px to each window edge, top to bottom without overlap,
+      centred within 2 px, none empty. The layer test asserts layer 30 is above the layer of the instanced
+      `Day1Hud` and `Day1ControlsCard` scenes.
+    - Edit `game/tests/test_prologue_forbidden_names.gd` (task 1.4): extend
+      `test_no_prologue_string_has_a_forbidden_name` to also instance `Prologue` and `SinkingShot` and check
+      every node name and every `Label` text.
+    - Lint: formatter then linter on both test files.
+    - Run: `-a res://tests/test_prologue_layout.gd`, then `-a res://tests/test_prologue_forbidden_names.gd`;
+      expect 7 and 9 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): title and text layout at 1152x648 and 1024x600`.
+    - _Requirements: 2.2, 12.1, 14.1, 14.2, 14.3, 14.4_
+
+- [ ] 5. Wire `day1_scene.gd` and update the spawn helpers (Req 2, 7 to 11, 15)
+  - [ ] 5.1 Edit `day1_scene.gd`
+    - Add `PROLOGUE_SCENE`, `static var _prologue_seen`, `static func reset_prologue_seen()`,
+      `var show_prologue: bool = true`, `_prologue`, `_audio_started`, `_corridor_hidden`,
+      `_corridor_mode_before`, `_prologue_played` and `_card_guard_s`, in gdlint order.
+    - `_resolve_nodes()`: call `_bind_prologue()` after `_bind_controls_card()`. Add `_bind_prologue()`,
+      `_prologue_open()`, `_on_prologue_opened()`, `_hide_corridor()`, `_show_corridor()`,
+      `_on_prologue_finished()`, `_ensure_audio_started()`, `_open_card_or_hint()` and
+      `_handle_prologue_input()` exactly as in the design.
+    - `_begin_session()`: open the prologue when `show_prologue and not _prologue_seen`, else
+      `_open_card_or_hint()` (the old card or hint logic moves there). `_bind_audio()`: call
+      `_ensure_audio_started()` only when the prologue is not open; keep the Atrium trigger lines.
+    - `_input`: add the prologue branch right after the ended, caught and door guard, before the card branch.
+      `_handle_card_input`: first line eats the click while `_card_guard_s > 0.0` (handled, no close, no
+      capture). `_process`: after `advance_hint(delta)`, count down `_card_guard_s`, then advance and return
+      while the prologue is open, then the existing `_overlay_open()` return. `_overlay_open`,
+      `_toggle_quirk_panel` and `_capture_mouse`: also check `_prologue_open()`.
+    - Do not edit any other function. Keep every function under 40 lines and the file under 1000 lines.
+    - Run the Import recipe twice. Do not run the suites yet (the helpers change in 5.2).
+    - Lint: formatter then linter on `game/lost_souls/level/day1_scene.gd`.
+    - Commit together with 5.2 (the suite is red between them).
+    - _Requirements: 2.1, 2.4, 2.5, 2.6, 7.1, 7.2, 7.3, 7.5, 7.6, 7.7, 8.1, 8.2, 8.3, 8.6, 8.7, 9.1, 9.2, 9.3,
+      9.4, 9.5, 9.6, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 11.6, 15.1, 15.2_
+  - [ ] 5.2 Update the existing spawn helpers
+    - `game/tests/stalker_smoke_base.gd`: `_spawn_day1(with_card: bool = false, with_prologue: bool = false)`
+      sets `scene.set("show_prologue", with_prologue)` next to `show_controls_card` and before `add_child`;
+      `_spawn_manual(with_card: bool = false, with_prologue: bool = false)` and
+      `_restart_scene(old_scene, with_card: bool = false, with_prologue: bool = false)` pass both on.
+      Existing callers keep the defaults.
+    - `game/tests/test_day1_smoke.gd` (`_spawn_scene`) and `game/tests/test_audio_smoke.gd` (`_spawn_day1`):
+      add `scene.set("show_prologue", false)` next to `auto_restart`.
+    - Edit no test body. In particular `test_controls_card_scene.gd`, `test_controls_card_properties.gd`,
+      `test_quirk_panel_scene.gd`, `test_stalker_smoke.gd` and `test_main_scene.gd` stay as they are.
+    - Run: the whole suite; expect 462 tests (409 + 10 + 9 + 12 + 11 + 4 + 7), 0 failures, 0 orphans. If any
+      existing test fails, find out whether it spawns the scene without these helpers and fix the spawn,
+      never the assertion.
+    - Lint: formatter then linter on the three test files.
+    - Commit: `feat(prologue): open the prologue once per session; audio starts on the title click` (5.1 and
+      5.2).
+    - _Requirements: 15.2, 15.3, 15.4, 15.5, 15.6_
+  - [ ] 5.3 Write `test_prologue_flow.gd`
+    - Create `game/tests/test_prologue_flow.gd` (`extends "res://tests/stalker_smoke_base.gd"`). In `before_test`
+      and `after_test` call `super` and then `reset_prologue_seen` and `reset_controls_seen` through the
+      `GDScript` resource (`(load("res://lost_souls/level/day1_scene.gd") as GDScript).call(...)`); release
+      `ps1_toggle_panel` and the six `ps1_toggle_*` actions in `after_test`. Spawn with
+      `_spawn_manual(false, true)` or `_spawn_manual(true, true)`. Helpers: a left-click event, a right-click
+      event, an `ui_cancel` action event, `_advance(scene, seconds, step)` that calls the prologue's
+      `advance`, and `_prologue_of(scene)`.
+    - Add the seventeen Group F tests with the names in the design: `test_prologue_opens_at_the_title`,
+      `test_stage_order_is_title_sinking_text_card`, `test_title_click_begins_and_does_not_skip`,
+      `test_esc_at_the_title_skips_to_the_card`, `test_click_during_the_sinking_shot_skips`,
+      `test_click_during_the_text_skips`, `test_click_during_the_day_one_fade_skips`,
+      `test_esc_skips_from_sinking_and_text`, `test_natural_end_opens_the_card`,
+      `test_second_skip_is_harmless`, `test_click_inside_the_card_guard_does_not_close_the_card`,
+      `test_click_after_the_card_guard_closes_card_and_captures`, `test_prologue_plays_once_per_session`,
+      `test_no_prologue_after_a_catch_restart`, `test_seam_off_gives_the_old_start`,
+      `test_hint_waits_for_the_card` and `test_reset_prologue_seen_shows_it_again`.
+    - Details: the order test records `stage_changed` and checks `[SINKING, TEXT, DONE]` then the card open.
+      The restart test finishes the prologue (skip), closes the card with a click, calls `_request_restart()`,
+      frees the scene (`queue_free` and a frame, as `_restart_scene` does), spawns a new one with
+      `_spawn_manual(true, true)`, and asserts the prologue is not open, the card is closed, the hint is
+      visible and `is_mouse_capture_requested()` is false. The guard tests drive `_process(0.1)` through
+      `scene.call("_process", 0.1)` four times to pass 0.4 s. Read the capture only through
+      `is_mouse_capture_requested()`, never `Input.mouse_mode`.
+    - Lint: formatter then linter on `game/tests/test_prologue_flow.gd`.
+    - Run: `-a res://tests/test_prologue_flow.gd`; expect 17 tests, 0 failures, 0 orphans. Then
+      `-a res://tests/test_controls_card_scene.gd` to confirm the card tests still pass.
+    - Commit: `test(prologue): stage order, skips, once per session, restart`.
+    - _Requirements: 2.1, 2.4, 6.7, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 8.1, 8.2, 8.3, 8.5, 9.1, 9.2, 9.3, 9.4,
+      15.2_
+  - [ ] 5.4 Write `test_prologue_gating.gd`
+    - Create `game/tests/test_prologue_gating.gd` (`extends "res://tests/stalker_smoke_base.gd"`) with the same
+      `before_test` and `after_test` as 5.3.
+    - Add the nineteen Group G tests with the names in the design:
+      `test_player_and_stalker_disabled_while_the_prologue_runs`, `test_modes_restored_after_a_skip`,
+      `test_chase_door_and_interact_frozen`, `test_tab_ignored`, `test_keys_1_to_6_ignored`,
+      `test_esc_only_skips`, `test_other_events_ignored`, `test_no_capture_request_during_the_prologue`,
+      `test_focus_in_does_not_capture`, `test_corridor_hidden_and_not_updating_then_restored`,
+      `test_corridor_shows_during_the_day_one_fade`, `test_audio_idle_before_the_title_click`,
+      `test_title_click_starts_audio`, `test_esc_skip_at_the_title_starts_audio`,
+      `test_hull_groan_requested_once_during_the_roll`, `test_prologue_viewport_has_its_own_world`,
+      `test_underwater_fog_applied_then_restored`, `test_prologue_nodes_freed_after_finish` and
+      `test_quirk_state_unchanged_by_the_prologue`.
+    - Details: the groan test keeps `AudioManager.set_process(false)` (the spawn helper does), clicks the
+      title, advances to 1.4 s and asserts `play_count(&"hull_groan")` is 0, advances to 1.6 s and asserts 1,
+      advances to 8 s and asserts still 1. The audio tests use `AudioManager.is_running()`. The fog test reads
+      `RenderingServer.global_shader_parameter_get(&"ps1_fog_color")`. The own-world test reads the
+      `own_world_3d` of the Prologue_Viewport's `content_root()`. The corridor test reads `visible` and
+      `render_target_update_mode` of the corridor `PS1Viewport` and its `content_root()`.
+    - Lint: formatter then linter on `game/tests/test_prologue_gating.gd`.
+    - Run: `-a res://tests/test_prologue_gating.gd`; expect 19 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): gating, audio unlock, corridor viewport and shader globals`.
+    - _Requirements: 2.5, 2.6, 5.1, 5.3, 5.5, 8.7, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9,
+      11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
+
+- [ ] 6. Write the prologue property tests (Req 1, 2, 8, 10)
+  - [ ] 6.1 Write `test_prologue_properties.gd`
+    - Create `game/tests/test_prologue_properties.gd` (`extends "res://tests/stalker_smoke_base.gd"`) with
+      `FUZZER_SEED = 42`, `FUZZER_ITERATIONS = 500` and the two Group H tests.
+    - `test_prologue_open_finish_restores_process_mode_exactly` (Property 1): `seed(FUZZER_SEED)`, one scene
+      with the card off and the prologue on, the 500-iteration loop in the test body, five prior modes
+      (`PROCESS_MODE_INHERIT`, `_PAUSABLE`, `_ALWAYS`, `_WHEN_PAUSED`, `_DISABLED`) for the Player and the
+      Stalker, `_prologue.open()` then asserts both DISABLED, `_prologue.skip()` then asserts both equal the
+      prior values, and a guard that the DISABLED prior value was drawn at least once per node.
+    - `test_stage_sequence_and_single_finish_for_any_deltas_and_skip` (Property 2): a bare `Prologue` instance
+      (`auto_free`, `add_child`, `bind(PS1Settings.new())`); each iteration draws up to 40 deltas from 0.0 to
+      3.0 and a skip index (or none), calls `open()` and `begin()`, records `stage_changed` and `finished`,
+      and asserts a strictly increasing stage sequence ending at DONE, exactly one `finished`, no change from
+      later `advance`/`skip` calls, and `elapsed() == 0.0` before `begin()`. Free the instance each iteration.
+    - Tag: `# Feature: prologue, Property N: <title>` and `# Validates: Requirements ...`.
+    - Lint: formatter then linter on `game/tests/test_prologue_properties.gd`.
+    - Run: `-a res://tests/test_prologue_properties.gd`; expect 2 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): process_mode restore and stage-sequence properties`.
+    - _Requirements: 1.4, 2.3, 8.4, 8.5, 8.8, 10.1, 10.2_
+
+- [ ] 7. Checkpoint - Ensure all tests pass
+  - Run the whole suite; expect 500 tests, 0 failures, 0 orphans. Run `git diff origin/main --stat` and confirm
+    no file under `game/addons/ps1_resurrect/`, no `player.gd`, `flashlight.gd`, `stalker.gd`,
+    `stalker_logic.gd`, `day1_controls_card.*`, `controls_info.gd`, `day1_quirk_panel.*`, no `project.godot`
+    and no `.kiro/steering/product.md` change; confirm the `[autoload]` list is still `GameState` and
+    `AudioManager`, and that `audio_manager.gd` differs only by `play_hull_groan()`. Run the `Select-String`
+    scan of `game/lost_souls` for the twelve names again. Delete the log and `game/reports/`. Ask the user if
+    questions arise.
+
+- [ ] 8. OPTIONAL, last code task: the "DAY 1 - 7 DAYS REMAIN" HUD line (Req 19)
+  - Not on the critical path. It is queued after every other code task and before the web build, so the export
+    includes it if it is built. No other task depends on it. If time is short, the user removes this task and
+    the plan still holds (the totals then stay at 500). It is still a normal task: no `*` marker, and its tests
+    are required if the task is built.
+  - [ ] 8.1 Edit `day1_hud.gd`, `day1_hud.tscn` and `day1_scene.gd`
+    - Read `day1_hud.tscn` first and place a `Label` named `DayLine` where and how `HintLine` is placed (same
+      container and style), hidden at start. In `day1_hud.gd` add `show_day_line()` and
+      `is_day_line_visible()`, and extend `advance_hint(delta)`: while the line is active add `delta`; at
+      `PrologueInfo.DAY_LINE_DURATION_S` hide the line and call `show_hint()`. The text comes from
+      `PrologueInfo.DAY_LINE_TEXT`. No `Tween`. Keep every existing method and behaviour.
+    - In `day1_scene.gd` add `_start_hud_line()`: `show_day_line()` when `_prologue_played`, else
+      `show_hint()`. Call it in `_on_controls_card_closed()` and in the no-card branch of
+      `_open_card_or_hint()` instead of `show_hint()`.
+    - Run the Import recipe twice.
+    - Lint: formatter then linter on `game/lost_souls/ui/day1_hud.gd` and `game/lost_souls/level/day1_scene.gd`.
+    - Run: the whole suite; expect 500 tests still passing (existing hint tests are unchanged because the
+      seam turns the prologue off).
+    - Commit: `feat(prologue): optional Day 1 HUD line`.
+    - _Requirements: 19.1, 19.2, 19.3, 19.5_
+  - [ ] 8.2 Write `test_day_line.gd`
+    - Create `game/tests/test_day_line.gd` (`extends "res://tests/stalker_smoke_base.gd"`) with the five Group J
+      tests: `test_day_line_text_comes_from_prologue_info`,
+      `test_day_line_shows_after_the_card_when_the_prologue_played`,
+      `test_day_line_runs_four_seconds_then_the_hint_starts`, `test_no_day_line_without_the_prologue` and
+      `test_day_line_fits_at_both_sizes` (the `Day1Hud` in a `SubViewport` at 1152x648 and 1024x600, centred
+      within 2 px and inside the window).
+    - Lint: formatter then linter on `game/tests/test_day_line.gd`.
+    - Run: `-a res://tests/test_day_line.gd`; expect 5 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): Day 1 HUD line`.
+    - _Requirements: 19.1, 19.2, 19.3, 19.4_
+
+- [ ] 9. Re-export and republish the web build (Req 17)
+  - [ ] 9.1 Re-export and scan the pack
+    - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2 (see `docs/web-build.md`);
+      expect exit 0, no forbidden fragment in the pack scan, every size budget holding (total 50 MB,
+      `index.pck` 8 MB, zip 15 MB, provisional) and the same file names in `build/web/`. Record the sizes of
+      `index.pck`, `build/web/` and the zip.
+    - Search `build/web/index.pck` for the ASCII text `prologue_info`, `sinking_shot` and `prologue.tscn`
+      (for example with `Select-String -Path ... -Pattern prologue_info -SimpleMatch -Encoding ascii`). If any
+      is absent, stop and report; do not publish.
+    - Run: `tools/export_web.ps1`.
+    - _Requirements: 17.1, 17.2_
+  - [ ] 9.2 Commit, clear the import noise and republish `gh-pages`
+    - Run `git add -- game/addons game/lost_souls game/tests .kiro` to clear the `.import` stat noise, then
+      commit anything staged (`chore(prologue): refresh import state` if needed). Run `git status --porcelain`;
+      it must be empty. If it is not, stop and report.
+    - Run `tools/publish_web.ps1 -DryRun`, then `tools/publish_web.ps1` from that clean tree. Confirm one new
+      commit on top of the `gh-pages` tip with the message `Publish web build from <short hash>` and no
+      `-dirty` suffix. Run the script yourself only if the sandbox allows it. If the sandbox blocks it, stop
+      here, report that, and leave this step and task 11.1 to the orchestrator.
+    - Run: `tools/publish_web.ps1`.
+    - _Requirements: 17.3, 17.7_
+
+- [ ] 10. Update the docs (Req 18)
+  - Line endings: `docs/web-build.md` and `docs/progress.md` use CRLF; `docs/kiro-usage.md` is mixed. Match
+    the surrounding lines in each file and check `git diff` shows only the intended lines.
+  - [ ] 10.1 Update `docs/web-build.md`
+    - Add a status row: "Prologue (title, sinking shot, text) before the controls card, audio starts on the
+      title click. NOT VERIFIED in a browser." and a row for the republished `gh-pages` source hash with the
+      new `index.pck`, `build/web/` and zip sizes from task 9.1.
+    - Browser checklist: add row E "The prologue plays: title, sinking shot, text, then the controls card; a
+      click or Esc skips; audio starts after the title click; the frame rate during the sinking shot is
+      acceptable", Chrome and Firefox cells NOT VERIFIED. Note under the checklist: Firefox is deferred by the
+      user and not tested yet.
+    - Mention in the frame-rate section that the sinking shot is the heaviest 3D moment of the intro and its
+      frame rate is NOT VERIFIED.
+    - Mark no Firefox cell as checked anywhere. State nowhere that the prologue, the audio unlock or the frame
+      rate is verified in a browser.
+    - _Requirements: 18.1, 18.2_
+  - [ ] 10.2 Update `docs/progress.md`
+    - Append a session entry: what was built (title, 8 s sinking shot in a second `PS1Viewport` with its own
+      world, 12 s text, the hand-off to the card with a 0.4 s card guard, skip rules, once per session by a
+      static var, `play_hull_groan()`), the triangle total and cap (420 of 480, and why 480), the decisions
+      (overlay not replace, audio on the first gesture, quirk keys ignored during the prologue, Day_Line
+      precedes the hint if built), the fiction rule and the `docs/prologue-references.md` file, the files
+      changed, the new test total (500, or 505 with task 8), the pack scan result, the sizes, the published
+      source hash and the push result (filled in task 11.1). Next: the user checks the prologue, the audio
+      unlock and the frame rate in real Chrome; Firefox deferred. Not verified: any browser result, 60 fps.
+      Deadline note: merged by the evening of 1 December, otherwise v1.0.0 ships without it.
+    - _Requirements: 18.3_
+  - [ ] 10.3 Update `docs/kiro-usage.md`
+    - Add a bullet: "Claude researched the references; the user proposed the prologue design; Kiro built it
+      (prologue spec: `PrologueInfo`, `SinkingMath`, `SinkingShot`, `Prologue`, the Day1Scene wiring,
+      `AudioManager.play_hull_groan()` and the tests, including properties with seed 42 and 500 iterations)."
+      No Claude code is in this spec. The addon is untouched. `.kiro/steering/product.md` is not changed.
+    - Commit the three docs as one commit: `docs(prologue): web-build, progress, kiro-usage`.
+    - _Requirements: 18.4, 18.5_
+
+- [ ] 11. Final check and push
+  - [ ] 11.1 Run the whole suite, then push with explicit refspecs
+    - Run the whole suite once more; expect 500 tests (505 if task 8 was built), 0 failures, 0 orphans. Delete
+      the log and `game/reports/`. Run `git diff origin/main --stat -- .kiro/steering/product.md`; it must be
+      empty.
+    - Run `git fetch origin`. For `gh-pages`: if `git merge-base --is-ancestor origin/gh-pages gh-pages`
+      succeeds, run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`; if not, stop and report both
+      tips.
+    - Run `git push origin refs/heads/feature/prologue:refs/heads/feature/prologue`, then
+      `git branch --set-upstream-to=origin/feature/prologue feature/prologue`, and confirm
+      `git rev-parse --abbrev-ref feature/prologue@{upstream}` prints `origin/feature/prologue`.
+    - Never run `git push` without a refspec, never push `main`, use no `--force`, no `--force-with-lease` and
+      no `+` refspec. Open no pull request: the user opens it.
+    - Add the push result to the `docs/progress.md` entry and commit it; if that commit is made after the push,
+      push the feature branch again with the same explicit refspec.
+    - If task 9.2 was left to the orchestrator, leave this task to the orchestrator as well.
+    - _Requirements: 15.7, 17.4, 17.5, 17.6, 17.7, 18.3_
+
+## Notes
+
+- **No optional tasks.** Every test sub-task is required and none is marked with `*`. Task 8 is optional in the
+  product sense (the HUD line), queued last among the code tasks, and still a normal task.
+- **One Godot task per wave.** The graph serialises every task that runs Godot (import, tests, export). Only the
+  three docs tasks share a wave, because they edit different files and do not run Godot.
+- **5.1 and 5.2 are one commit.** The suite is red between them: 5.1 turns the prologue on by default and 5.2
+  turns it off in the helpers. Likewise 3.1 and 3.2 are one commit.
+- **Same-file sequences.** `day1_scene.gd` is written by 5.1 and again by 8.1 in separate waves.
+  `test_prologue_forbidden_names.gd` is written by 1.4 and extended by 4.2. `docs/progress.md` is written by
+  10.2 and again by 11.1.
+- **Existing tests checked and left alone:** `test_controls_card_scene.gd`, `test_controls_card_properties.gd`,
+  `test_quirk_panel_scene.gd`, `test_stalker_smoke.gd`, `test_main_scene.gd`. See design.md Group K.
+- **What this plan does not prove:** the look of the shot, the audio unlock, pointer lock, the console and 60 fps
+  in a real browser. They are the user's checks and stay NOT VERIFIED.
+- **Fiction check.** The twelve names appear only in `docs/prologue-references.md`, `.kiro/specs/prologue/` and
+  `game/tests/test_prologue_forbidden_names.gd`.
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["1.1"] },
+    { "id": 1, "tasks": ["1.2"] },
+    { "id": 2, "tasks": ["1.3"] },
+    { "id": 3, "tasks": ["1.4"] },
+    { "id": 4, "tasks": ["2.1"] },
+    { "id": 5, "tasks": ["2.2"] },
+    { "id": 6, "tasks": ["2.3"] },
+    { "id": 7, "tasks": ["2.4"] },
+    { "id": 8, "tasks": ["3.1"] },
+    { "id": 9, "tasks": ["3.2"] },
+    { "id": 10, "tasks": ["4.1"] },
+    { "id": 11, "tasks": ["4.2"] },
+    { "id": 12, "tasks": ["5.1"] },
+    { "id": 13, "tasks": ["5.2"] },
+    { "id": 14, "tasks": ["5.3"] },
+    { "id": 15, "tasks": ["5.4"] },
+    { "id": 16, "tasks": ["6.1"] },
+    { "id": 17, "tasks": ["8.1"] },
+    { "id": 18, "tasks": ["8.2"] },
+    { "id": 19, "tasks": ["9.1"] },
+    { "id": 20, "tasks": ["9.2"] },
+    { "id": 21, "tasks": ["10.1", "10.2", "10.3"] },
+    { "id": 22, "tasks": ["11.1"] }
+  ]
+}
+```
