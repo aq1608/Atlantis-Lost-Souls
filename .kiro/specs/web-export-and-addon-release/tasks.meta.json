@@ -1,0 +1,540 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Stop ignoring the export preset": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939696242
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939711689
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939796855
+      }
+    ],
+    "1.2 Write `game/export_presets.cfg`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939696338
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939711849
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939797082
+      }
+    ],
+    "1.3 Write `game/tests/test_web_export_config.gd`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939696402
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940359275
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940428394
+      }
+    ],
+    "1.4 Write `game/tests/test_web_safety_scan.gd`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939696471
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939808545
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939881414
+      }
+    ],
+    "2.1 Write `tools/export_web.ps1`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939696568
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939712241
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939797801
+      }
+    ],
+    "2.2 Run the script's negative paths": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939696741
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940680098
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940748252
+      }
+    ],
+    "2.3 Run the first real export and the checks": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939696822
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940748867
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940910713
+      }
+    ],
+    "2.4 Check the build over a plain local server": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939696901
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940911208
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941044122
+      }
+    ],
+    "3.1 Write `tools/publish_web.ps1`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939696989
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939713050
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939798635
+      }
+    ],
+    "3.2 Check the publish script's output tree with `-DryRun`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697117
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940911631
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941044790
+      }
+    ],
+    "3.3 Create the local gh-pages branch and verify it": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697169
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941045327
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941072273
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941076384
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941151177
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697235
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941444888
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941547717
+      }
+    ],
+    "5.1 Add `ps1_globals.gd` and update `plugin.gd`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697287
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939882002
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940199598
+      }
+    ],
+    "5.2 Write `game/tests/test_ps1_globals.gd`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697346
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940429066
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940508248
+      }
+    ],
+    "5.3 Write `game/tests/test_addon_boundary.gd`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697411
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940206177
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940275342
+      }
+    ],
+    "5.4 Update `plugin.cfg`, add `CHANGELOG.md` and `LICENSE`, set the holder": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697504
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939713702
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939799519
+      }
+    ],
+    "5.5 Rewrite the addon `README.md`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697557
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940282993
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940357215
+      }
+    ],
+    "5.6 Write `game/tests/test_addon_release_files.gd`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697617
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940509049
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940607632
+      }
+    ],
+    "5.7 Write `tools/package_addon.ps1`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697675
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940283219
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940357595
+      }
+    ],
+    "5.8 Write `tools/addon_smoke.ps1` and `tools/addon_smoke/smoke_check.gd`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697733
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941151665
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941261482
+      }
+    ],
+    "5.9 Run the addon checks": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697788
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941262218
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941355985
+      }
+    ],
+    "6.1 Create the root `README.md`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697842
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940283551
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940358687
+      }
+    ],
+    "6.2 Write `game/tests/test_credits_coverage.gd`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697900
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940609994
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940679362
+      }
+    ],
+    "7.1 Write `docs/web-build.md`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939697966
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941368154
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941443336
+      }
+    ],
+    "7.2 Update `docs/progress.md`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939698016
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941548032
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941595134
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941599191
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941629779
+      }
+    ],
+    "7.3 Update `docs/kiro-usage.md`": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939698072
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941368363
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941444145
+      }
+    ],
+    "8. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939698139
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941630571
+      },
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941729517
+      }
+    ],
+    "9. USER CHECK: run the web build in Chrome and Firefox (human task, not executed by the Agent)": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939698205
+      }
+    ],
+    "10. USER-GATED: create the local release tag `v1.0.0` (not queued; runs only on the User's word)": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795939698265
+      }
+    ],
+    "1. Repository hygiene and the Web preset": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940428537
+      }
+    ],
+    "6. Root README and credits": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795940679601
+      }
+    ],
+    "2. Export script, negative runs and the first real export": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941044336
+      }
+    ],
+    "3. Publish script and the local gh-pages branch": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941151328
+      }
+    ],
+    "5. Addon release": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941356152
+      }
+    ],
+    "7. Documentation": [
+      {
+        "executionId": "4f736d6d-0087-4a52-bc9e-7c754b9102df",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795941629851
+      }
+    ]
+  }
+}

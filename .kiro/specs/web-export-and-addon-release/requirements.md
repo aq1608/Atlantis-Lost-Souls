@@ -7,7 +7,9 @@ The `web-export-and-addon-release` feature has two deliverables that turn the fi
 
 **A. Web export of the showcase game.** A single-threaded Godot 4.7.2 web export of *Atlantis: Lost Souls*
 (Compatibility renderer, no special server headers, no SharedArrayBuffer, no network calls) that judges can
-play in one click, plus the scripts and checklists to build, size-check, serve and verify it.
+play in one click, plus the scripts and checklists to build, size-check, serve and verify it, and a script that publishes the
+export to a separate `gh-pages` branch for GitHub Pages (the primary host). The build output is never
+committed on `main` or on a feature branch.
 
 **B. Addon release of `ps1_resurrect`.** The addon becomes a drop-in package: version 1.0.0 manifest, MIT
 licence, changelog, a README that explains the install steps, the `PS1Settings` resource, every quirk with
@@ -16,13 +18,18 @@ depend on game code, and a smoke test that loads the zip in an empty Godot 4.7.2
 
 **What this spec found in the repository (verified before writing):**
 - `game/export_presets.cfg` does not exist, and `.gitignore` ignores `export_presets.cfg`.
-- `%APPDATA%\Godot\export_templates\` exists but is empty, so no web export templates are installed.
+- The User has installed the Godot 4.7.2 export templates: all 8 web zips are in
+  `%APPDATA%\Godot\export_templates\4.7.2.stable`. A User-run no-threads test export measured about 40 MB
+  (`index.wasm` 39.5 MB, `index.pck` 0.6 MB). The template gate is cleared; the export script keeps its
+  missing-template check as a safety.
+- The branch is level with `origin/main`; the quirk toggle menu (PR #9) and this spec (PR #10) are merged.
 - `game/project.godot` has no `display/window` section: the window is the Godot default 1152x648 with
   stretch mode disabled. The HUD uses edge and centre anchors; the quirk panel is about 680 x 284 px.
 - `project.godot` is the only place that defines the 12 `ps1_*` shader globals (`[shader_globals]`). The
   addon shaders use `global uniform`, so a project that only copies `addons/ps1_resurrect/` has no such
   globals and the shaders do not compile. This is a drop-in blocker, handled by Requirement 12.
-- The root `LICENSE` reads `Copyright (c) 2026 <YOUR NAME>`. There is no root `README.md` on any branch
+- The root `LICENSE` reads `Copyright (c) 2026 <YOUR NAME>` (the User has decided the holder is `aq1608`, with
+  no email address anywhere). There is no root `README.md` on any branch
   (`main` holds only `.gitignore`, `.kiro`, `AGENTS.md`, `LICENSE`, `docs.md`, `docs`, `game`, `gdlintrc`,
   `kiro-brief.md`). The root README is therefore created, not updated.
 - The addon has no `LICENSE`, no `CHANGELOG`, `plugin.cfg` says `version="0.1.0"`, and the addon already
@@ -32,37 +39,46 @@ depend on game code, and a smoke test that loads the zip in an empty Godot 4.7.2
 
 **Builds on (consumed unchanged):** every earlier spec. This spec edits no game scene and no game script.
 The only game-folder files it adds are `game/export_presets.cfg`, new tests under `game/tests/`, and (if
-the user approves a fallback in Requirement 10 or the Tab fallback in Requirement 7) a named settings
-change. It edits the addon only for release files, `plugin.cfg`, `plugin.gd` and one new script
+the user approves a fallback in Requirement 10, the Tab fallback in Requirement 7 or the stretch-mode
+fallback in Requirement 6) a named settings change. It edits the addon only for release files, `plugin.cfg`, `plugin.gd` and one new script
 (`ps1_globals.gd`).
 
 **Who does what.** The Agent can write files, run `godot --headless` exports and tests, build zips
-locally and run scripts. Only the User can install the export templates, run a browser, upload to itch.io
-or GitHub Pages, make the repository public, enable Pages and answer the open questions. Every step that
-needs the User is a named gate. Nothing the User must do is ever reported as done by the Agent.
+locally, run scripts, and create and commit the local `gh-pages` branch. Only the User can run a browser,
+push `gh-pages`, enable Pages in the repository settings, upload to itch.io, make the repository public,
+confirm the browser checklist and push the release tag. Every step that needs the User is a named gate. Nothing the User must do is ever reported as done by the Agent.
 
 ## Glossary
 
 - **Agent**: Kiro (or Claude in its review role) working in this repository with file, shell and headless
   Godot access. It cannot run a browser or a windowed GPU session on behalf of the User.
-- **User**: The project owner, the only person who can install the export templates, run a browser, upload
-  builds, change repository settings and decide the open questions.
+- **User**: The project owner, the only person who can run a browser, push `gh-pages`, upload builds,
+  change repository settings and confirm the Browser_Checklist.
 - **Game**: The Godot project in `game/`, the showcase *Atlantis: Lost Souls*.
 - **Addon**: The folder `game/addons/ps1_resurrect/`.
 - **Web_Preset**: The export preset named `Web` (platform Web) stored in `game/export_presets.cfg`.
 - **Export_Templates**: The Godot 4.7.2 stable export templates. The Web_Preset needs the file
   `web_nothreads_release.zip` in `%APPDATA%\Godot\export_templates\4.7.2.stable\`.
-- **Template_Gate**: The User action of installing the Export_Templates. Until it is done the Agent cannot
-  export (Requirement 2).
+- **Template_Check**: The check in `export_web.ps1` that the Export_Templates exist. The User has installed
+  them, so the check is a safety that stops the script with exit code 2 if the files are ever missing
+  (Requirement 2).
 - **Web_Build**: The folder `build/web/` at the repository root produced by the export, holding
   `index.html`, `index.js`, `index.wasm`, `index.pck` and the icon and worklet files Godot writes.
 - **Itch_Zip**: `build/atlantis-lost-souls-web.zip`, the Web_Build zipped with `index.html` at the zip root.
+  Used only for the optional itch.io upload.
+- **Export_Set**: The only files allowed on the `gh-pages` branch: `index.html`, `index.js`, `index.wasm`,
+  `index.pck`, the icon, worklet and other `index.*` files Godot writes (names matching
+  `index(.<part>)*.(html|js|wasm|pck|png)`), and `.nojekyll`. No folder, no source, no document.
+- **Gh_Pages_Branch**: The git branch `gh-pages`, an orphan branch holding only the Export_Set. GitHub Pages
+  serves it from the branch root.
+- **Publish_Script**: `tools/publish_web.ps1`, which updates the Gh_Pages_Branch from `build/web/` through a
+  temporary git worktree.
 - **Release_Scripts**: The PowerShell scripts in the new repository folder `tools/`: `export_web.ps1`,
-  `package_addon.ps1`, `addon_smoke.ps1`, plus `tools/addon_smoke/smoke_check.gd`.
+  `publish_web.ps1`, `package_addon.ps1`, `addon_smoke.ps1`, plus `tools/addon_smoke/smoke_check.gd`.
 - **Web_Doc**: The new file `docs/web-build.md` holding the gate instructions, the shader review, the
   browser checklist with its results table, the fallback list and the risks.
-- **Size_Budget**: The numbers in Requirement 5: Web_Build at most 50 MB, Itch_Zip at most 25 MB,
-  `index.pck` at most 8 MB.
+- **Size_Budget**: The numbers in Requirement 5: Web_Build at most 50 MB, `index.pck` at most 8 MB, and
+  Itch_Zip at most about 15 MB (provisional, to be measured at the first export).
 - **Browser_Checklist**: The User-run list in Requirement 9. Every result starts as NOT VERIFIED.
 - **PS1_Globals**: The new addon script `ps1_globals.gd` (`class_name PS1Globals`) holding the 12 shader
   global definitions and the function that registers the missing ones.
@@ -72,10 +88,12 @@ needs the User is a named gate. Nothing the User must do is ever reported as don
   the operating-system temp folder, unpacks the Addon_Zip into it and exercises the addon.
 - **Boundary_Test**: The gdUnit4 test `game/tests/test_addon_boundary.gd` that fails when any addon file
   refers to game code.
-- **Copyright_Holder**: The name that replaces `<YOUR NAME>` in `LICENSE`. Only the User can supply it.
+- **Copyright_Holder**: The name `aq1608`, chosen by the User. It replaces `<YOUR NAME>` in `LICENSE` and
+  appears in the addon `plugin.cfg` author, README and CHANGELOG. No email address appears anywhere.
 - **Godot_Binary**: The Godot 4.7.2 stable executable, passed to scripts by `-Godot <path>` or the
   `GODOT_PATH` environment variable. No script hard-codes a user path.
-- **Baseline_Suite**: The 315-test gdUnit4 suite at commit `6d1853b` (0 failures, 0 orphans).
+- **Baseline_Suite**: The gdUnit4 suite on `main` when the work starts (315 tests at commit `6d1853b`; the
+  Agent counts it again before the first task), with 0 failures and 0 orphans.
 
 ## Requirements
 
@@ -102,20 +120,22 @@ reproduce the same single-threaded build from a clean clone.
    fail when any criterion 1 to 5 value differs, when `rendering_method` is not `gl_compatibility`, or when
    the autoload list differs from exactly `GameState` and `AudioManager`.
 
-### Requirement 2: Export template gate
+### Requirement 2: Export template check
 
-**User Story:** As the project owner, I want the export to stop and tell me exactly what to install, so
-that no template is downloaded or installed without my decision.
+**User Story:** As the project owner, I want the export to stop with clear instructions if the templates
+are ever missing, so that no template is downloaded or installed without my decision.
+
+The User has installed the 4.7.2 web templates, so this check is a safety. Export tasks are not blocked.
 
 #### Acceptance Criteria
 
 1. IF the folder `%APPDATA%\Godot\export_templates\4.7.2.stable\` does not contain
-   `web_nothreads_release.zip`, THEN THE `export_web.ps1` script SHALL exit with a non-zero code before it
-   starts an export and SHALL print the Template_Gate instructions.
-2. THE Template_Gate instructions SHALL name the menu path `Editor > Manage Export Templates`, the choice
+   `web_nothreads_release.zip`, THEN THE `export_web.ps1` script SHALL exit with code 2 before it
+   starts an export and SHALL print the Template_Check instructions.
+2. THE Template_Check instructions SHALL name the menu path `Editor > Manage Export Templates`, the choice
    `Download and Install` (or `Install From File` with the file `Godot_v4.7.2-stable_export_templates.tpz`
    from the official Godot 4.7.2 release page), the target folder and the expected file name.
-3. THE Template_Gate instructions SHALL tell the User to compare the downloaded `.tpz` against the checksum
+3. THE Template_Check instructions SHALL tell the User to compare the downloaded `.tpz` against the checksum
    listed for it in the `SHA512-SUMS.txt` file published with the 4.7.2 release, and the Agent SHALL NOT
    write or guess a checksum value in any document.
 4. IF the templates folder holds only other versions, THEN THE script SHALL list the versions it found and
@@ -132,7 +152,7 @@ export is repeatable and does not depend on the editor.
 
 #### Acceptance Criteria
 
-1. WHEN the Template_Gate is satisfied and `tools/export_web.ps1` runs, THE script SHALL run
+1. WHEN the Template_Check passes and `tools/export_web.ps1` runs, THE script SHALL run
    `Godot_Binary --headless --path game --import`, then
    `Godot_Binary --headless --path game --export-release "Web" ../build/web/index.html`.
 2. THE script SHALL empty `build/web/` before exporting and SHALL never delete anything outside `build/`.
@@ -143,24 +163,31 @@ export is repeatable and does not depend on the editor.
 5. THE script SHALL take the Godot_Binary from `-Godot` or `GODOT_PATH` and SHALL fail with a message when
    neither is set.
 6. THE script SHALL run on Windows PowerShell 5.1 and PowerShell 7.
+7. THE script SHALL accept a `-TemplateRoot` parameter (default `%APPDATA%\Godot\export_templates`) so that
+   the exit-2 path can be tested against an empty temporary folder without touching the installed templates.
 
 ### Requirement 4: Hosting layout
 
 **User Story:** As a judge, I want to open one link and play, so that I do not install anything.
 
+GitHub Pages is the primary host. itch.io is optional and only if time allows after Pages works.
+
 #### Acceptance Criteria
 
 1. WHEN the export has passed the checks, THE script SHALL create the Itch_Zip with `index.html` at the zip
-   root and every entry name written with forward slashes.
+   root and every entry name written with forward slashes, unless `-SkipZip` is given.
 2. THE script SHALL write an empty `.nojekyll` file into `build/web/` and SHALL NOT put it in the Itch_Zip.
 3. THE Web_Build SHALL be hostable from any static server root without extra response headers.
-4. THE repository SHALL NOT commit `build/` (see Resolved Decision 3), and `docs/` SHALL NOT be used as
-   the GitHub Pages source because it holds the project notes.
-5. WHERE the User chooses GitHub Pages, THE Web_Doc SHALL give the steps to publish the contents of
-   `build/web/` at the Pages root from a `gh-pages` branch, marked as a User action.
-6. WHERE the User chooses itch.io, THE Web_Doc SHALL give the steps to upload the Itch_Zip as an HTML
-   project, set the viewport to 1152 x 648, enable the fullscreen button and leave the
-   SharedArrayBuffer option off, marked as a User action.
+4. THE repository SHALL keep `build/` ignored on `main` and on every feature branch, and the web export
+   SHALL reach the Gh_Pages_Branch only through the Publish_Script (Requirement 22). `docs/` SHALL NOT be
+   used as the GitHub Pages source because it holds the project notes.
+5. THE Web_Doc SHALL give the GitHub Pages steps as User actions: push `gh-pages` (the script's `-Push`
+   switch or `git push origin gh-pages`), then enable Pages in the repository settings with source
+   `Deploy from a branch`, branch `gh-pages`, folder `/ (root)`.
+6. WHERE the User chooses to also use itch.io, THE Web_Doc SHALL give the steps to upload the Itch_Zip as an
+   HTML project, set the viewport to 1152 x 648, enable the fullscreen button and leave the
+   SharedArrayBuffer option off, marked as an optional User action that is done only after the Pages build
+   works and only if time allows.
 
 ### Requirement 5: Size budget and pack contents
 
@@ -169,16 +196,23 @@ without waiting.
 
 #### Acceptance Criteria
 
-1. THE Web_Build SHALL be at most 50 MB in total, THE Itch_Zip SHALL be at most 25 MB, and `index.pck`
-   SHALL be at most 8 MB.
+1. THE Web_Build SHALL be at most 50 MB in total and `index.pck` SHALL be at most 8 MB. THE Itch_Zip SHALL
+   be at most about 15 MB, a provisional figure derived from the measured `index.wasm` size (39.5 MB in the
+   User's test export) on the assumption that the wasm compresses well. The zip figure is to be measured at
+   the first export, not assumed.
 2. WHEN the export finishes, THE script SHALL print a table of each file size, the Web_Build total, the
    Itch_Zip size and the `index.pck` size, and SHALL exit non-zero when any Size_Budget number is exceeded.
+   IF the measured Itch_Zip is above 15 MB while the other numbers hold, THEN THE Agent SHALL report the
+   measured size and ask the User whether to raise the zip number, and SHALL NOT raise it alone.
 3. WHEN the export finishes, THE script SHALL scan `index.pck` for the path fragments `gdUnit4`, `res://tests`,
    `reports/` and `ps1_resurrect/demo` and SHALL exit non-zero when any is found.
 4. IF a Size_Budget number is exceeded, THEN THE Agent SHALL report the largest contributors and SHALL NOT
    change an asset, a texture size or the look to fit the budget without the User's approval.
 5. THE Agent SHALL record the measured numbers in `docs/progress.md` and SHALL NOT quote an estimate as a
    measurement.
+6. WHEN the first real export finishes, THE Agent SHALL compare the measured total and `index.pck` size
+   with the 50 MB and 8 MB numbers and with the User's test export (about 40 MB, wasm 39.5 MB, pck 0.6 MB),
+   and SHALL report any difference.
 
 ### Requirement 6: Canvas and window behaviour
 
@@ -188,7 +222,8 @@ is cut off.
 #### Acceptance Criteria
 
 1. THE Game SHALL keep its current window settings (1152x648, stretch mode disabled) for the first web
-   build, and THE Agent SHALL NOT add a `display/window` entry without the User's approval (Open Question 4).
+   build, and THE Agent SHALL NOT add a `display/window` entry unless the User asks for the held fallback
+   of criterion 6.
 2. WHILE the browser canvas is at least 700 x 300 CSS pixels, THE quirk panel SHALL be fully visible and
    centred.
 3. WHEN the canvas is resized, THE `PS1Viewport` SHALL keep the 4:3 image centred with letterbox bars, as
@@ -197,6 +232,10 @@ is cut off.
    edge-anchored, and text does not scale with the canvas because stretch is disabled.
 5. THE Browser_Checklist SHALL include resizing the browser window to about 1024 x 600 and to fullscreen
    and checking the HUD, the panel and the ending screen.
+6. IF the User reports that the HUD or the quirk panel is the wrong size in the browser, THEN THE Agent SHALL
+   propose the held fallback `display/window/stretch/mode="canvas_items"` with
+   `display/window/stretch/aspect="keep"`, state that it changes the desktop HUD look, and apply it only
+   after the User approves. The fallback is recorded in the Web_Doc and is not applied in this spec.
 
 ### Requirement 7: Browser input and audio
 
@@ -294,18 +333,20 @@ so that I can drop it into my project and know what I am using.
 
 #### Acceptance Criteria
 
-1. THE `plugin.cfg` SHALL set `version="1.0.0"`, keep `script="plugin.gd"`, and carry a one-sentence
-   `description`.
-2. THE Addon SHALL contain a `LICENSE` file with the MIT text and the same Copyright_Holder as the root
-   `LICENSE`.
-3. IF the User has not given the Copyright_Holder, THEN THE Agent SHALL leave the `<YOUR NAME>` placeholder
-   in both files, SHALL NOT invent a name, and THE `package_addon.ps1` script SHALL refuse to build unless
-   it is given `-AllowPlaceholder`.
-4. THE Addon SHALL contain a `CHANGELOG.md` in Keep a Changelog form with a `[1.0.0]` entry dated with the
+1. THE `plugin.cfg` SHALL set `version="1.0.0"`, keep `script="plugin.gd"`, set `author="aq1608"`, and
+   carry a one-sentence `description`.
+2. THE Addon SHALL contain a `LICENSE` file with the MIT text and the Copyright_Holder `aq1608`, and the root
+   `LICENSE` SHALL carry the same holder: `Copyright (c) 2026 aq1608`.
+3. THE root `LICENSE`, the Addon `LICENSE`, `plugin.cfg`, the Addon `README.md` and the Addon `CHANGELOG.md`
+   SHALL contain neither the text `<YOUR NAME>` nor an email address.
+4. THE Addon `CHANGELOG.md` SHALL be in Keep a Changelog form with a `[1.0.0]` entry dated with the
    system date when the entry is written, listing the eight quirks, `PS1Settings`, `PS1Viewport`,
    `PS1Math`, the globals registration and the demo scenes.
-5. WHEN the Copyright_Holder is supplied, THE Agent SHALL replace the placeholder in the root `LICENSE` and
-   the Addon `LICENSE` in the same commit and SHALL remove the open item from `docs/progress.md`.
+5. IF `<YOUR NAME>` or an email address (the pattern `name@domain.tld`) appears in the root `LICENSE` or in
+   any file under the Addon folder, THEN THE `package_addon.ps1` script SHALL exit with code 7 and name the
+   file and line, and THE `test_addon_release_files.gd` test SHALL fail. GDScript annotations such as
+   `@tool` and `@export` are not email addresses and SHALL NOT trigger the guard.
+6. THE `package_addon.ps1` script SHALL need no placeholder switch.
 
 ### Requirement 12: Drop-in shader globals
 
@@ -354,6 +395,8 @@ so that I get the PS1 look without reading the source.
 6. THE README SHALL repair the characters that currently display as `â€”` and `Ã©` (UTF-8 text saved with
    the wrong encoding) and SHALL be saved as UTF-8 without a byte order mark.
 7. THE README SHALL state the known limit that z-buffer and polygon-sorting emulation are not recreated.
+8. THE README licence section SHALL name the MIT licence and the holder `aq1608` and SHALL contain no email
+   address.
 
 ### Requirement 14: Addon boundary check
 
@@ -388,8 +431,8 @@ addon and nothing else.
    SHALL print the entry count, the zip size and its SHA-256.
 5. THE script SHALL be committed in `tools/`, the Addon_Zip SHALL NOT be committed, and every entry name
    SHALL use forward slashes.
-6. IF `LICENSE` still contains `<YOUR NAME>`, THEN THE script SHALL refuse to build unless
-   `-AllowPlaceholder` is given (Requirement 11.3).
+6. IF `<YOUR NAME>` or an email address appears in the root `LICENSE` or in a text file of the Addon, THEN
+   THE script SHALL exit with code 7 before it writes the zip (Requirement 11.5).
 
 ### Requirement 16: Empty-project smoke test
 
@@ -437,7 +480,7 @@ and who made what, so that I can judge it fast.
 
 1. THE root `README.md` SHALL be created with: the pitch line, a Play link placeholder
    (`PLAY_LINK_PLACEHOLDER`) that the User replaces after upload, what each deliverable is, how to build
-   (`tools/export_web.ps1`, the template gate), how to run the tests, the addon install pointer, the roadmap
+   (`tools/export_web.ps1`, the export templates, `tools/publish_web.ps1`), how to run the tests, the addon install pointer, the roadmap
    as "what comes next" only, and the credits.
 2. THE credits section SHALL state: textures from Screaming Brain Studios (CC0, Tiny Texture Pack 2),
    audio sources and authors as listed in `game/lost_souls/audio/CREDITS.md`, gdUnit4 6.2.3 by Mike Schulze
@@ -465,8 +508,8 @@ submit a claim I cannot back.
    browser, the Play link, and the empty-project windowed pass if it was not run.
 3. THE Agent SHALL add a `docs/kiro-usage.md` entry for this spec, naming Kiro as the builder and Claude only
    where Claude contributed code.
-4. THE Agent SHALL mark the copyright holder, the hosting choice and the repository visibility as open items
-   until the User answers.
+4. THE Agent SHALL mark these as open User items until the User reports them done: the `gh-pages` push, the
+   Pages setting, the repository visibility, the browser checklist and the release tag push.
 5. THE `docs/progress.md` entry SHALL close the existing items "web build not verified: no export preset"
    only to the extent they are true: the preset exists, the verification stays open.
 
@@ -506,16 +549,73 @@ so that the release does not break the game.
 4. THE `.kiro/settings/mcp.json` file SHALL keep empty `autoApprove` lists, and THE Agent SHALL NOT edit it.
 5. WHEN the final checkpoint runs, THE full gdUnit4 suite SHALL pass with the Baseline_Suite plus the new
    tests, with 0 failures and 0 orphans.
-6. THE Agent SHALL work only on `feature/web-export-and-addon-release`, SHALL commit in small focused
-   commits, and SHALL NOT push or open a pull request without the User's request.
+6. THE Agent SHALL work on `feature/web-export-and-addon-release`, created from the current `main`, SHALL
+   commit in small focused commits, SHALL NOT push or open a pull request without the User's request, and
+   SHALL touch no other branch except the local `gh-pages` branch that the Publish_Script maintains.
+7. THE file `.kiro/steering/structure.md` SHALL list the `tools/` folder with the single line
+   `tools/                      PowerShell scripts: web export, publish to gh-pages, addon zip`, and the
+   Agent SHALL make no other edit to that file.
+
+### Requirement 22: Publish the web export to the gh-pages branch
+
+**User Story:** As the project owner, I want the web export on its own `gh-pages` branch, so that GitHub
+Pages can serve it while `main` never holds build output.
+
+#### Acceptance Criteria
+
+1. WHEN `tools/publish_web.ps1` runs, THE Publish_Script SHALL read the source folder (default `build/web`),
+   copy only the Export_Set into the Gh_Pages_Branch, and write `.nojekyll`.
+2. IF the source folder holds a file outside the Export_Set, a sub-folder, or lacks any of `index.html`,
+   `index.js`, `index.wasm` and `index.pck`, THEN THE Publish_Script SHALL exit with code 10, list the
+   offending names, and change nothing in git.
+3. WHERE the `-DryRun` switch is given, THE Publish_Script SHALL print the file listing with sizes, the
+   target branch state and the planned commit message, SHALL change nothing in git or on disk, and SHALL
+   apply the same check as criterion 2 (exit code 10 on a violation).
+4. THE Publish_Script SHALL do every git write inside a temporary git worktree created under the operating
+   system temp folder, and SHALL remove the worktree and its folder at the end, including after a failure.
+5. WHILE the Publish_Script runs, THE current working tree, index and checked-out branch SHALL stay
+   unchanged, and THE script SHALL compare `HEAD` and `git status --porcelain` before and after and exit
+   with code 12 if they differ.
+6. IF the local branch `gh-pages` does not exist, THEN THE Publish_Script SHALL create it as an orphan
+   branch with no history from `main`. Otherwise THE script SHALL add one commit on top of it.
+7. THE Publish_Script SHALL write the commit message `Publish web build from <short hash>`, where the hash is
+   the current `HEAD` of the source tree, with the suffix `-dirty` when the working tree has uncommitted
+   changes.
+8. IF the new tree equals the tree of the branch tip, THEN THE Publish_Script SHALL report "up to date" and
+   SHALL NOT create an empty commit.
+9. THE Publish_Script SHALL NOT push unless the `-Push` switch is given, SHALL push only the `gh-pages`
+   branch, and SHALL NEVER force-push. The push of `gh-pages` and the enabling of Pages in the repository
+   settings SHALL remain User decisions.
+10. THE `build/` folder SHALL stay ignored on `main` and on every feature branch, and
+    `git ls-tree -r --name-only gh-pages` SHALL list only Export_Set names.
+11. THE Agent SHALL verify criteria 2 and 3 with a `-DryRun` run on the real `build/web` (expect exit 0 and
+    a listing of Export_Set files only) and with a `-DryRun -SourceDir` run on a temporary folder that holds
+    a stray file (expect exit 10).
+
+### Requirement 23: Release tag
+
+**User Story:** As the project owner, I want the `v1.0.0` tag created only after I have confirmed the web
+build in a browser, so that the tag never marks an unverified build.
+
+#### Acceptance Criteria
+
+1. WHILE the User has not reported that the Browser_Checklist passed, THE Agent SHALL NOT create the tag
+   `v1.0.0`.
+2. WHEN the User reports that the Browser_Checklist passed and the system date is 2 December, THE Agent
+   SHALL create the local annotated tag `v1.0.0` on the commit the User names, after it has checked that
+   `plugin.cfg` reads `version="1.0.0"` and that the commit exists.
+3. IF the system date is not 2 December when the User reports the checklist passed, THEN THE Agent SHALL
+   report the date and SHALL NOT create the tag.
+4. THE Agent SHALL NOT push the tag. Pushing the tag SHALL remain a User decision.
 
 ## Out of Scope
 
 - Days 2 to 7, the seabed map, more creatures (roadmap only).
 - Any new game feature, scene, asset or look change. Fallbacks in Requirement 10 need the User's approval.
-- Installing export templates, addons or MCP servers (User gate).
-- Running a browser, uploading to itch.io or GitHub Pages, making the repository public, enabling Pages,
-  tagging a release (User actions).
+- Installing export templates, addons or MCP servers (the Agent never does this).
+- Running a browser, pushing `gh-pages`, uploading to itch.io, making the repository public, enabling Pages
+  in the repository settings, pushing a tag (User actions).
+- The itch.io upload itself: optional, only if time allows after Pages works, and not a task in this plan.
 - The video, the social post and the blog post (User; see `hackathon.md`).
 - A GitHub Actions workflow (it would download templates in CI, which this project has not approved).
 - Godot Asset Library submission.
@@ -530,23 +630,26 @@ so that the release does not break the game.
    drift in the options.
 2. **Export path `../build/web/index.html`.** `build/` is already ignored. `index.html` is the file name
    because GitHub Pages and itch.io both look for it at the root, and Godot names its other files after it.
-3. **Do not commit the build output.** A 30 to 40 MB binary `index.wasm` in git history is permanent and
-   makes clones slow. Pages is fed from a `gh-pages` branch the User pushes, and itch.io gets the zip.
-   Open Question 3 lets the User overrule this.
-4. **Primary host recommendation: GitHub Pages, itch.io second.** Pages serves the game as a top-level page,
-   so pointer lock is not blocked by an iframe `allow` policy, and the URL is stable. itch.io is a good
-   second home and easy for judges, and its zip layout is prepared either way. The choice stays open
-   (Open Question 2).
-5. **Size numbers 50 / 25 / 8 MB.** The engine `index.wasm` dominates and is outside our control; the game
-   assets are about 0.55 MB in `lost_souls/` today. The numbers leave room for the engine and fail on an
-   accidental inclusion (a test folder, a large texture). The real figures are measured, not assumed.
+3. **Build output is not on `main` (User decision).** The web export is published to a separate orphan
+   `gh-pages` branch that holds only the exported files, through `tools/publish_web.ps1` (Requirement 22).
+   `build/` stays ignored on `main` and on feature branches. The Agent may create and commit the local
+   `gh-pages` branch; pushing it and enabling Pages are the User's.
+4. **Host: GitHub Pages primary (User decision).** Pages serves the game as a top-level page, so pointer
+   lock is not blocked by an iframe `allow` policy, and the URL is stable. itch.io is optional and only if
+   time allows after Pages works; it is described in the Web_Doc and the notes, not queued as a task.
+5. **Size numbers 50 MB total, 8 MB pck, about 15 MB zip.** The engine `index.wasm` dominates and is outside
+   our control (39.5 MB in the User's test export); the game assets are about 0.6 MB. The total and pck
+   numbers stay as approved. The zip number is derived from the wasm on the assumption that it compresses
+   well and is to be measured at the first export, not assumed; the original 25 MB ceiling is dropped in
+   favour of 15 MB, and the User decides if the measurement is higher.
 6. **Exclude `demo/` and `*.md` from the web pack, not from the addon zip.** The game does not use the demo
    scenes, and the addon needs them.
 7. **Keep the existing demo folder; add no new demo scene.** It is already small (about 12 KB) and shows the
    toggles. A second demo would be new scope.
 8. **Scripts live in a new root folder `tools/`, committed as small `.ps1` files.** They are repository
    tooling, not game code, so they must not sit inside `game/` where Godot would import them and the export
-   would have to exclude them. `structure.md` does not list `tools/` yet (Open Question 5).
+   would have to exclude them. The User approved one line for `tools/` in `.kiro/steering/structure.md`
+   (Requirement 21.7); that edit is made.
 9. **The Addon_Zip is built by script and not committed.** The script is the source of truth, and a zip in
    git would go stale with every addon edit.
 10. **The plugin registers the shader globals.** Without them the addon is not drop-in. `plugin.gd` writes
@@ -554,31 +657,29 @@ so that the release does not break the game.
 11. **The boundary check is a gdUnit4 test.** It runs with the normal suite, and `package_addon.ps1` checks
     the zip entry list on its own. The smoke project is the stronger proof: a reference to game code fails to
     load there.
-12. **Window and stretch settings stay as they are for the first web build.** The only evidence is a browser
-    check by the User, so the first build changes nothing and the fallbacks are written down.
+12. **Canvas stretch mode stays disabled for the first web build (User decision).** The held fallback is
+    `canvas_items` with aspect `keep`, applied only if the browser shows a wrong-size HUD or panel and the
+    User approves (Requirement 6.6).
 13. **`.nojekyll` is written to `build/web/`, not the zip.** It stops GitHub Pages from running Jekyll over
     the files, and itch.io has no use for it.
 14. **No new autoload and no game-code change** for the web build. Any fix the browser check calls for is a
     named fallback that waits for the User's approval.
+15. **Copyright holder is `aq1608`, with no email address (User decision).** It is used in both `LICENSE`
+    files, the `plugin.cfg` author, the README and the CHANGELOG. `package_addon.ps1` fails on `<YOUR NAME>`
+    or an email address, so the placeholder switch is gone.
+16. **Release tag `v1.0.0` (User decision).** Created locally on 2 December and only after the User reports
+    that the browser checklist passed. The push is the User's (Requirement 23).
+17. **Template check is a safety, not a gate.** The templates are installed. The script keeps exit code 2 and
+    a `-TemplateRoot` parameter so the path can be tested without touching them.
 
-## Open Questions
-
-1. **Copyright holder name** for both `LICENSE` files (and for the `plugin.cfg` author, if it should
-   differ from `Atlantis: Lost Souls Team`). The Agent cannot invent it. Until it is given, the placeholder
-   stays and `package_addon.ps1` refuses to build without `-AllowPlaceholder`.
-2. **itch.io or GitHub Pages** (or both) for the Play link. Recommendation: GitHub Pages first.
-3. **Commit the build output or not.** Recommendation: no (Resolved Decision 3).
-4. **Canvas stretch mode.** Keep disabled (default, recommended for the first build) or set
-   `canvas_items` with aspect `keep` so the HUD scales with the canvas. The second changes the desktop look
-   of the HUD and needs an eye check.
-5. **Add `tools/` to `structure.md`.** The steering file is the User's; the Agent will not edit it.
-6. **Release tag and date** (`v1.0.0`) and who creates it.
+All six earlier open questions (copyright holder, host, build output, stretch mode, `structure.md`, release
+tag) are answered by decisions 3, 4, 12, 15, 16 and the `structure.md` note in decision 8.
 
 ## Risks
 
-1. **Pointer lock inside an iframe (itch.io).** An iframe without the right `allow` attributes can refuse
-   pointer lock, and fullscreen may be needed. Mitigation: Pages as the primary link, the itch.io fullscreen
-   button, and a checklist row for each host.
+1. **Pointer lock inside an iframe (itch.io, optional).** An iframe without the right `allow` attributes can
+   refuse pointer lock, and fullscreen may be needed. Mitigation: Pages is the primary link; the itch.io
+   fullscreen button and a checklist row apply only if the optional itch.io page is made.
 2. **Tab focus.** The browser may move focus off the canvas on Tab, and the panel's `set_input_as_handled`
    does not stop the browser. Mitigation: a manual check and the approved-only `head_include` fallback.
 3. **Audio autoplay.** The browser starts the audio context only after a gesture; the ambience may be silent
@@ -599,8 +700,22 @@ so that the release does not break the game.
 9. **Drop-in globals through `ProjectSettings`.** A running editor may need a restart to pick up new globals.
    Mitigation: also register them with `RenderingServer` at enable time, and keep the manual block in the
    README; the windowed smoke pass tests the result.
-10. **Template mismatch.** Templates for another 4.x version will not export. Mitigation: the version gate
-    in Requirement 2.5.
+10. **Template mismatch.** Templates for another 4.x version will not export. Mitigation: the version check
+    in Requirement 2.5 and the template check in Requirement 2.1.
+11. **Wrong files on `gh-pages`.** A careless publish could put source, documents or a stray file on a public
+    branch. Mitigation: the Export_Set check with exit code 10, the `-DryRun` listing, the temporary
+    worktree, and a `git ls-tree` check of the branch (Requirement 22).
+12. **Working tree disturbed by the publish.** Branch switching in the main checkout could lose work.
+    Mitigation: the script never checks out another branch in the main checkout; HEAD and `git status` are
+    compared before and after (exit code 12).
+13. **Wasm in `gh-pages` history.** Every publish with a changed `index.wasm` adds about 40 MB (uncompressed)
+    to the repository history, and GitHub warns on files over 50 MB and rejects files over 100 MB. The
+    current wasm is below the warning size. Mitigation: publish deliberately, not on every change; the
+    User may later squash `gh-pages` by deleting and re-creating it, which is outside this spec.
+14. **Zip budget is a guess until measured.** The 15 MB zip number assumes the wasm compresses well.
+    Mitigation: the first export measures it and the Agent reports the real number (Requirement 5.2).
+15. **Stretch fallback changes the look.** Switching to `canvas_items` would change the desktop HUD. It is
+    held, not applied (Requirement 6.6).
 
 ## Requirements-to-Verification Map
 
@@ -608,14 +723,18 @@ so that the release does not break the game.
 |---|---|---|
 | 1.1 to 1.5, 1.7 | `test_web_export_config.gd` (gdUnit4, example) | Agent |
 | 1.6 | `git check-ignore game/export_presets.cfg` prints nothing; `git check-ignore build/web` prints a match | Agent |
-| 2.1 to 2.5 | Run `export_web.ps1` with templates absent; expect non-zero exit and the instructions | Agent |
+| 2.1 to 2.5 | Run `export_web.ps1 -TemplateRoot <empty temp folder>`: expect exit 2 and the instructions; run it with no Godot path: expect exit 1 | Agent |
 | 2.6 | Review of the diff: no template, addon or MCP change | Agent |
-| 3.1 to 3.6 | `export_web.ps1` run after the Template_Gate | Agent (after the gate) |
-| 4.1, 4.2 | Script run; list zip entries and check `index.html` has no folder prefix | Agent (after the gate) |
-| 4.3 to 4.6 | Web_Doc review | Agent writes, User performs the upload |
-| 5.1 to 5.3 | The script's size table and pack scan | Agent (after the gate) |
-| 5.4, 5.5 | Report in `docs/progress.md` | Agent |
+| 3.1 to 3.6 | `export_web.ps1` real run (templates installed) | Agent |
+| 3.7 | The `-TemplateRoot` negative run above | Agent |
+| 4.1, 4.2 | Script run; list zip entries and check `index.html` has no folder prefix | Agent |
+| 4.3 | Local HTTP check of headers | Agent |
+| 4.4 | `git check-ignore build/web/index.html` prints the `build/` rule; `git ls-tree` of `main` has no `build/` | Agent |
+| 4.5, 4.6 | Web_Doc review | Agent writes, User performs the push, Pages setting and any itch.io upload |
+| 5.1 to 5.3 | The script's size table and pack scan | Agent |
+| 5.4, 5.5, 5.6 | Report in `docs/progress.md`, compared with the User's test export | Agent |
 | 6.1 | `test_web_export_config.gd` asserts no `display/window` keys were added | Agent |
+| 6.6 | Web_Doc fallback text; diff shows no `display/window` change | Agent |
 | 6.2, 6.3, 6.5 | Browser_Checklist | User |
 | 7.1 to 7.4 | Browser_Checklist | User |
 | 7.5 to 7.7 | Fallback applied only after approval; diff review | Agent, User |
@@ -623,12 +742,12 @@ so that the release does not break the game.
 | 8.4, 8.5 | Browser_Checklist | User |
 | 9.1 to 9.6 | Web_Doc content; results from the browser | Agent writes, User runs |
 | 10.1 to 10.4 | Web_Doc content; no unapproved change in the diff | Agent |
-| 11.1, 11.4 | `plugin.cfg` and `CHANGELOG.md` review; `test_addon_release_files.gd` | Agent |
-| 11.2, 11.3, 11.5 | `package_addon.ps1` refusal run; LICENSE diff | Agent (needs User's name) |
+| 11.1 to 11.4 | `plugin.cfg`, `LICENSE`, `CHANGELOG.md` review; `test_addon_release_files.gd` (holder `aq1608`, no placeholder, no email) | Agent |
+| 11.5, 11.6 | `package_addon.ps1` run (expect 0) and a negative run on a temp copy holding `<YOUR NAME>` or an email (expect exit 7) | Agent |
 | 12.1, 12.2, 12.7 | `test_ps1_globals.gd` (parity, missing-list property) | Agent |
 | 12.3 to 12.5 | `addon_smoke.ps1` registration step; editor enable by the User | Agent, User |
 | 12.6 | README review | Agent |
-| 13.1 to 13.7 | `test_addon_release_files.gd` (section order, field names, no mojibake) | Agent |
+| 13.1 to 13.8 | `test_addon_release_files.gd` (section order, field names, no mojibake) | Agent |
 | 14.1 to 14.4, 17.4 | `test_addon_boundary.gd` | Agent |
 | 15.1 to 15.6 | `package_addon.ps1` run and zip entry list | Agent |
 | 16.1 to 16.3, 16.5, 16.6, 17.3 | `addon_smoke.ps1` (headless) | Agent |
@@ -642,3 +761,9 @@ so that the release does not break the game.
 | 21.1 | `test_web_safety_scan.gd` | Agent |
 | 21.2 to 21.4, 21.6 | Diff review | Agent |
 | 21.5 | Full headless gdUnit4 run | Agent |
+| 21.7 | `git diff main -- .kiro/steering/structure.md` shows exactly one added line | Agent |
+| 22.1, 22.2, 22.3, 22.11 | `publish_web.ps1 -DryRun` on `build/web` (exit 0, Export_Set listing only) and on a temp folder with a stray file (exit 10) | Agent |
+| 22.4 to 22.8 | Local `publish_web.ps1` run, then `git worktree list`, `git status`, `git rev-parse HEAD` unchanged; a second run reports "up to date" | Agent |
+| 22.9 | No `-Push` in any Agent run; `git branch -r` shows no new `origin/gh-pages` from the Agent | Agent |
+| 22.10 | `git ls-tree -r --name-only gh-pages` lists only Export_Set names; `git check-ignore build/web/index.html` prints a match | Agent |
+| 23.1 to 23.4 | `git tag -l v1.0.0` is empty until the User reports the checklist passed on 2 December; tag is not pushed | Agent, User |

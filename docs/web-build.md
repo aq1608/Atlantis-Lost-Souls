@@ -1,0 +1,243 @@
+# Web build: Atlantis: Lost Souls
+
+How to build, publish and check the single-threaded web export of the game.
+
+## Status
+
+| Item | State |
+|---|---|
+| Web preset (`game/export_presets.cfg`) | Written |
+| Headless export, size check, pack scan, zip | Run by the Agent, passed |
+| Plain local HTTP check (200s, wasm content type, no COOP/COEP headers) | Run by the Agent, passed |
+| Addon zip smoke test, headless and windowed | Run by the Agent (see `docs/progress.md` for the results) |
+| Local `gh-pages` branch | Created locally, **not pushed** |
+| GitHub Pages | **Not enabled by the Agent. Nothing is live.** |
+| Game in Chrome | NOT VERIFIED |
+| Game in Firefox | NOT VERIFIED |
+| Pointer lock, Tab focus, audio start, 3D panning, 60 fps, shader compile in a browser | NOT VERIFIED |
+
+The Agent cannot run a browser. Every browser result below stays `NOT VERIFIED` until you report it.
+
+A `--headless` run uses a dummy renderer. A headless export or test run cannot compile shaders, so it
+proves nothing about them. Only a browser run (or the windowed addon smoke pass) does.
+
+## Prerequisites
+
+- Godot 4.7.2 stable (`--version` must start with `4.7.2.stable`).
+- Godot 4.7.2 web export templates installed. The Web preset needs
+  `%APPDATA%\Godot\export_templates\4.7.2.stable\web_nothreads_release.zip`. All 8 web zips are installed
+  on the working machine.
+- Windows PowerShell 5.1 or PowerShell 7, git, and Python (only for the local server).
+- The Godot path in `-Godot <path>` or the `GODOT_PATH` environment variable.
+
+### If the templates are missing
+
+`tools/export_web.ps1` stops with exit code 2 and prints the steps. They are:
+
+1. In the Godot 4.7.2 editor: `Editor > Manage Export Templates > Download and Install`, or
+   `Install From File` with `Godot_v4.7.2-stable_export_templates.tpz` from the official Godot 4.7.2
+   release page.
+2. Compare the downloaded `.tpz` with the checksum listed for it in `SHA512-SUMS.txt` on the same release
+   page. No checksum value is written in this repository.
+3. Check the expected file exists, then run the script again.
+
+The Agent does not download or install templates, addons or MCP servers.
+
+## Build
+
+```powershell
+$env:GODOT_PATH = "<path to Godot 4.7.2 console executable>"
+tools/export_web.ps1            # add -SkipZip to skip the itch.io zip
+```
+
+The script imports the project, exports the `Web` preset to `build/web/index.html`, checks the four
+required files, scans `index.pck` for test and addon-demo paths, prints the size table, writes `.nojekyll`
+and builds `build/atlantis-lost-souls-web.zip`. `build/` is ignored by git.
+
+Files written to `build/web/` by the first export:
+
+`.nojekyll`, `index.html`, `index.js`, `index.wasm`, `index.pck`, `index.png`, `index.icon.png`,
+`index.apple-touch-icon.png`, `index.audio.worklet.js`, `index.audio.position.worklet.js`.
+
+### Measured sizes (first export)
+
+| Item | Size |
+|---|---|
+| `index.wasm` | 39,514,754 bytes |
+| `index.pck` | 552,220 bytes |
+| `build/web/` total | 38.53 MB |
+| `atlantis-lost-souls-web.zip` | 10.10 MB (10,592,089 bytes) |
+
+Budgets: total 50 MB, `index.pck` 8 MB, zip about 15 MB (provisional, derived from the wasm and now
+measured at 10.10 MB). The engine wasm is almost all of the size. The game assets are about 0.5 MB.
+The Agent's export matches the earlier test export on the working machine (wasm about 39.5 MB, pck about
+0.6 MB).
+
+## Local test
+
+```powershell
+python -m http.server 8080 --directory build/web
+```
+
+Open `http://localhost:8080/`. This server sends no special headers, which is what the single-threaded
+build needs. The Agent's HTTP check confirmed the four main files answer 200 and that `index.wasm` has
+content type `application/wasm`. That check did not run the game.
+
+## Publish to GitHub Pages (primary host)
+
+The web build never goes on `main`. It goes on a separate orphan `gh-pages` branch that holds only the
+exported files.
+
+1. Preview: `tools/publish_web.ps1 -DryRun`. It lists the files and the planned commit message and changes
+   nothing. It exits 10 if the source folder has a stray file, a sub-folder or a missing required file.
+2. Commit locally: `tools/publish_web.ps1`. It works in a temporary git worktree, so your checkout and
+   branch stay as they are. A second run with no change reports "up to date".
+3. **User action:** push the branch, either `tools/publish_web.ps1 -Push` or `git push origin gh-pages`.
+   The script never force-pushes. Publish on purpose, not on every change: each new `index.wasm` adds about
+   40 MB (uncompressed) to the branch history.
+4. **User action:** on GitHub, open `Settings > Pages`, set the source to `Deploy from a branch`, the branch
+   to `gh-pages` and the folder to `/ (root)`. Save.
+5. **User action:** open the Pages address once it is built, run the browser checklist below, then put the
+   address in the root `README.md` in place of `PLAY_LINK_PLACEHOLDER`.
+
+Do not use `docs/` as the Pages source. It holds the project notes.
+
+## itch.io (optional, only if time allows)
+
+Do this only after the Pages build works. All steps are User actions.
+
+- Upload `build/atlantis-lost-souls-web.zip` (made by `tools/export_web.ps1`) as an HTML project. The zip
+  has `index.html` at its root.
+- Set the viewport to 1152 x 648 and enable the fullscreen button.
+- Leave the SharedArrayBuffer option off. The build is single-threaded and does not need it.
+- Risk: itch.io shows the game in an iframe, and an iframe can refuse pointer lock unless it is allowed to
+  use it. If mouse look fails there, try fullscreen first. The Pages link has no iframe, so it is the
+  link to submit.
+
+## Canvas and window facts
+
+- `game/project.godot` has no `display/window` section. The window is the Godot default of 1152 x 648 and
+  stretch mode is disabled.
+- The HUD uses edge and centre anchors. The quirk panel is about 680 x 284 px and needs a canvas of at
+  least 700 x 300 CSS pixels to be fully visible.
+- Text does not scale with the canvas, because stretch is disabled.
+- `PS1Viewport` keeps the 4:3 image centred with letterbox bars when the canvas is resized.
+- The Web preset uses canvas resize policy 2 (adaptive) and focuses the canvas on start.
+
+## Shader review (WebGL2 / Compatibility)
+
+Reviewed by reading `ps1_surface.gdshaderinc`, `ps1_surface.gdshader`, `ps1_surface_pixel_lit.gdshader`,
+`ps1_post.gdshader` and `game/lost_souls/level/ps1_ship_surface.gdshader`. No feature appeared that is not
+in this table. Headless runs cannot compile shaders, so every row stays `Reviewed by reading` until the
+browser console is checked.
+
+| Feature | File | Why it needs a look in WebGL2 | Status |
+|---|---|---|---|
+| `global uniform` bool, vec2, vec4 (color), float | all PS1 shaders | The 12 globals must exist in the project with matching types | Reviewed by reading |
+| Clip-space snap `floor(clip.xy / clip.w * half_res + 0.5)` | surface, ship surface | Needs precision in the vertex stage | Reviewed by reading |
+| `varying flat int face` | ship surface | Integer varyings need `flat`, which GLSL ES 3.00 allows | Reviewed by reading |
+| `const int BAYER[16]` indexed at run time | post | GLSL ES 3.00 allows run-time indexing of constant arrays | Reviewed by reading |
+| `filter_nearest`, `repeat_enable` samplers | all | Hints are supported in Compatibility; no mipmaps needed | Reviewed by reading |
+| `ViewportTexture` bound in code | `PS1Viewport` | Set with `set_shader_parameter` at `_ready` | Reviewed by reading |
+| No `hint_screen_texture` | all | Not used, so the screen-copy cost does not apply | Reviewed by reading |
+| `vertex_lighting` | surface, ship surface | Compatibility draws at most 8 lights per mesh | Reviewed by reading |
+| `discard` under `alpha_cutout` | surface | Early-out is lost on some GPUs; the game leaves it off | Reviewed by reading |
+
+If the browser console shows a shader error, copy the exact message into `docs/progress.md` and stop for a
+decision.
+
+## Browser checklist (User)
+
+Run in Chrome and in Firefox on a mid-range laptop. Serve `build/web` locally first, or use the Pages
+address once it is live. Record results in your own words; the Agent copies them into
+`docs/progress.md` as you report them.
+
+| # | Check | Chrome | Firefox |
+|---|---|---|---|
+| 1 | Page loads and the loading bar completes | NOT VERIFIED | NOT VERIFIED |
+| 2 | `crossOriginIsolated` is `false` in the console and there is no `SharedArrayBuffer` error | NOT VERIFIED | NOT VERIFIED |
+| 3 | Click to start: mouse is captured, ambience starts | NOT VERIFIED | NOT VERIFIED |
+| 4 | Mouse look works | NOT VERIFIED | NOT VERIFIED |
+| 5 | Walk the corridors (WASD) | NOT VERIFIED | NOT VERIFIED |
+| 6 | Flashlight toggles with F | NOT VERIFIED | NOT VERIFIED |
+| 7 | The stalker appears and vanishes in the beam | NOT VERIFIED | NOT VERIFIED |
+| 8 | Tab opens the quirk panel with live state, focus stays on the canvas | NOT VERIFIED | NOT VERIFIED |
+| 9 | Keys 1 to 6 toggle each quirk | NOT VERIFIED | NOT VERIFIED |
+| 10 | Volume slider changes the volume | NOT VERIFIED | NOT VERIFIED |
+| 11 | Esc releases the mouse; a click captures it again (a second click may be needed) | NOT VERIFIED | NOT VERIFIED |
+| 12 | Panel closed with Tab leaves the mouse released until the next click | NOT VERIFIED | NOT VERIFIED |
+| 13 | Exit door ending plays and Enter restarts | NOT VERIFIED | NOT VERIFIED |
+| 14 | Being caught fades out and restarts | NOT VERIFIED | NOT VERIFIED |
+| 15 | HUD, panel and ending screen fit at about 1024 x 600 and in fullscreen | NOT VERIFIED | NOT VERIFIED |
+| 16 | Footsteps, groans and drips are audible and panned; no crackle | NOT VERIFIED | NOT VERIFIED |
+| 17 | Frame rate (see below) | NOT VERIFIED | NOT VERIFIED |
+| 18 | Browser console has no errors or shader messages | NOT VERIFIED | NOT VERIFIED |
+
+Frame rate: in Chrome use DevTools, `More tools > Rendering > Frame Rendering Stats`. Report the number
+you see while walking a corridor with the stalker active. Target is 60 fps.
+
+## Held fallbacks (apply only with your approval, only after a browser report)
+
+None of these is applied. Each needs a browser report first, then your approval.
+
+| Fallback | Apply when | What changes |
+|---|---|---|
+| Stretch: set `display/window/stretch/mode="canvas_items"` and `display/window/stretch/aspect="keep"` in `project.godot` | The HUD or the quirk panel is the wrong size or cut off in the browser (checks 15, 18) | Changes the desktop HUD look too. `test_web_export_config.gd` asserts there are no `display/window` keys, so it must be updated in the same change. |
+| Tab swallow: a `html/head_include` snippet that calls `preventDefault` for Tab | Tab moves focus off the canvas or the panel does not open (check 8) | Adds an inline script to the page |
+| Audio unlock: a click-to-start prompt, or stream playback on the five 3D emitters | No sound after the first click, or 3D panning is wrong (checks 3, 16) | Adds a start screen, or changes the audio playback mode of the emitters |
+
+## Performance fallbacks
+
+Apply only if you report a frame rate below 60. Take the next unused item, one at a time, with your
+approval.
+
+| Order | Change | Look impact |
+|---|---|---|
+| 1 | Reduce the number of shadow-casting lights | Fewer shadows in some rooms |
+| 2 | Turn off shadows on the flashlight `SpotLight3D` | The beam no longer casts shadows |
+| 3 | Reduce `omni_range` or the light count per segment | Smaller or fewer pools of light |
+| 4 | Reduce simultaneous audio emitters (`MAX_POSITIONAL_PLAYERS` is 6) if the single-threaded mix causes frame spikes | Fewer sounds at once |
+| 5 | Cap `Engine.max_fps` at 60 | None on a 60 Hz display |
+| 6 | Lower the `PS1Viewport` internal resolution below 320 x 240 | Changes the PS1 look. Last resort. |
+
+No fallback changes resolution, snap, quantize, dither or fog values without your approval.
+
+## Hackathon submission checklist
+
+| Item | Owner |
+|---|---|
+| Repository public, MIT licence visible | User (the Agent prepares the licence file) |
+| `.kiro/` committed and not in `.gitignore` | Agent checks |
+| Web build live and linked | User uploads or enables Pages; the Agent prepares the build and the README placeholder |
+| Pre-hackathon note and third-party disclosure | In the root `README.md`, User reviews |
+| Demo video | User (out of scope for this spec) |
+| Write-up | User |
+| Social post | User (out of scope) |
+| Blog post | User (out of scope) |
+
+Rules for the video, social post and blog post are in `.kiro/steering/hackathon.md`.
+
+## Release tag `v1.0.0`
+
+- The tag is created only after you report that the browser checklist passed.
+- It is created on 2 December. If you report a pass on another date, no tag is made.
+- The Agent creates a local annotated tag on the commit you name, after checking that `plugin.cfg` reads
+  `version="1.0.0"` and that the commit exists.
+- The Agent never pushes the tag. Pushing is yours: `git push origin v1.0.0`.
+- Until then `git tag -l v1.0.0` prints nothing.
+
+## Godot Asset Library
+
+Not part of this release. The addon zip layout (`addons/ps1_resurrect/...`) and its `LICENSE` are
+compatible with a later submission.
+
+## Risks
+
+- Pointer lock inside an iframe (itch.io only). Pages is the primary link.
+- Tab may move browser focus. See the Tab fallback.
+- Browsers start audio only after a gesture. Ambience may be silent until the first click.
+- Some browsers refuse a new pointer lock for about a second after Esc.
+- The engine wasm is about 38 MB, so the first load is slow on a poor connection.
+- The no-threads template mixes audio on the main thread, which can cause crackle on a frame spike.
+- Shader precision on mobile GPUs is not tested. Mobile is out of scope.
+- Every publish with a changed `index.wasm` adds about 40 MB to the `gh-pages` history.
