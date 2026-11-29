@@ -447,7 +447,7 @@ Design points every task must honor:
   - _Requirements: 23.1, 23.2, 23.3, 23.4_
 
 - [ ] 11. Blocker fix: main scene
-  - [~] 11.1 Add the main scene line and the test
+  - [-] 11.1 Add the main scene line and the test
     - Read `[application]` in `game/project.godot` first. Insert the single line
       `run/main_scene="res://lost_souls/level/day1_scene.tscn"` after the last key of that section by a text
       edit (not through the Godot editor, which rewrites the file). Keep the line endings. Nothing else in the
