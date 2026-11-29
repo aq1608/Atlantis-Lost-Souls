@@ -179,7 +179,7 @@ The web build of the showcase game excludes `demo/`.
 
 ## Requirements
 
-- Godot 4.4 or newer (needed for `vertex_lighting`).
+- Godot 4.4 or newer (the addon ships `.uid` files, which Godot 4.4 introduced; `vertex_lighting` itself exists since 4.0).
 - Tested on Godot 4.7.2 with the Compatibility renderer.
 - Headless runs use a dummy renderer and cannot compile shaders. Check the look in a windowed run.
 
