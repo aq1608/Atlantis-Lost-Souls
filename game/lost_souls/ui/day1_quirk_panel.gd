@@ -55,12 +55,14 @@ var _buttons: Dictionary = {}  # StringName -> Button
 
 @onready var _grid: GridContainer = $Panel/Margin/Content/QuirkGrid
 @onready var _volume_slider: HSlider = $Panel/Margin/Content/VolumeRow/VolumeSlider
+@onready var _controls_line: Label = $Panel/Margin/Content/ControlsLine
 
 
 func bind(settings: PS1Settings) -> void:
 	_settings = settings
 	_build_rows()
 	_volume_slider.focus_mode = Control.FOCUS_NONE
+	_controls_line.text = ControlsInfo.panel_line()
 
 
 func open(saved_volume: float) -> void:

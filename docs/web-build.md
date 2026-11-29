@@ -12,9 +12,9 @@ How to build, publish and check the single-threaded web export of the game.
 | Addon zip smoke test, headless and windowed | Run by the Agent (see `docs/progress.md` for the results) |
 | First `gh-pages` commit (source `030f268`) | Could not start: the project had no main scene (`run/main_scene` was missing). Replaced. |
 | Republished `gh-pages` (source `888d10d`) | Fixed the missing main scene but had no sound (see the next rows). Superseded. |
-| Republished `gh-pages` (source `affbd23`, second republish) | Adds `default_bus_layout.tres`, which fixes the silent build. Pages must be enabled by the user. |
-| No sound on Web: runtime-created buses form a muted loop. Fixed by `default_bus_layout.tres`. | Fixed in the build. Audio in a real browser is NOT VERIFIED (see Known issue below). |
-| GitHub Pages | **Not enabled by the Agent. The live URL is not claimed.** |
+| Republished `gh-pages` (source `affbd23`, second republish) | Adds `default_bus_layout.tres`, which fixes the silent build. Confirmed in real Chrome. |
+| No sound on Web: runtime-created buses form a muted loop. Fixed by `default_bus_layout.tres`. | Fixed in the build. Audio in real Chrome: OK (user hears it). Audio in Firefox: NOT VERIFIED (deferred by the user). |
+| GitHub Pages | Enabled by the user. Live at `https://aq1608.github.io/Atlantis-Lost-Souls/`; the live build was checked by Claude and by the user in real Chrome. Firefox: not tested yet. |
 | Game in Chrome | OK: the full Chrome checklist passed (see the Browser checklist) |
 | Game in Firefox | NOT VERIFIED |
 | Pointer lock, Tab focus, audio start, 3D panning, 60 fps, shader compile in a browser | Chrome: OK. Firefox: NOT VERIFIED |
@@ -34,6 +34,14 @@ proves nothing about them. Only a browser run (or the windowed addon smoke pass)
 - Claude's scratch check (Chromium-based, scratch Web export, not a real-browser check): no loop, output peak about 0.5 instead of 0.0, ambience and stalker steps play, ambience still playing at 94 s.
 - Real Chrome: the user hears the ambience and Claude measured an output peak of 0.52 (checks 3, 10 and 16, Chrome column: OK). Audio in Firefox stays `NOT VERIFIED`: Firefox deferred by the user; not tested yet.
 - Rule for later work: define every audio bus in the layout. Do not create buses at runtime.
+## Controls card and startup pointer lock
+
+- A controls card now shows on the first start of a session.
+- The mouse is no longer captured when the scene starts. The first click on the card closes it and captures the mouse.
+- The pointer-lock error that appeared in the console before the first click should now be gone, because the startup capture attempt was removed.
+- NOT VERIFIED until the user checks it in real Chrome (checklist rows C and D).
+- Firefox: deferred by the user, not tested yet.
+
 ## Prerequisites
 
 - Godot 4.7.2 stable (`--version` must start with `4.7.2.stable`).
@@ -169,17 +177,17 @@ address once it is live. Record results in your own words; the Agent copies them
 
 | # | Check | Chrome | Firefox |
 |---|---|---|---|
-| A | Page starts: the first corridor appears and no "Can't run project: no main scene defined" screen is shown | OK (Claude + user) | NOT VERIFIED |
+| A | Page starts: the first corridor appears and no "Can't run project: no main scene defined" screen is shown | OK (Claude + user; confirmed by the user in real Chrome) | NOT VERIFIED |
 | B | First click captures the mouse (pointer lock); the console may show one pointer-lock error before the first click, which is the startup capture attempt | OK (user, real Chrome) | NOT VERIFIED |
 | 1 | Page loads and the loading bar completes | OK (user, full run) | NOT VERIFIED |
-| 2 | `crossOriginIsolated` is `false` in the console and there is no `SharedArrayBuffer` error | OK (Claude, real Chrome) | NOT VERIFIED |
+| 2 | `crossOriginIsolated` is `false` in the console and there is no `SharedArrayBuffer` error | OK (Claude, real Chrome; confirmed by the user in real Chrome) | NOT VERIFIED |
 | 3 | Click to start: mouse is captured, ambience starts | OK (user hears it; Claude measured output peak 0.52) | NOT VERIFIED |
 | 4 | Mouse look works | OK (user, full run) | NOT VERIFIED |
 | 5 | Walk the corridors (WASD) | OK (user, full run) | NOT VERIFIED |
 | 6 | Flashlight toggles with F | OK (user, full run) | NOT VERIFIED |
 | 7 | The stalker appears and vanishes in the beam | OK (user, full run) | NOT VERIFIED |
-| 8 | Tab opens the quirk panel with live state, focus stays on the canvas | OK (Claude) | NOT VERIFIED |
-| 9 | Keys 1 to 6 toggle each quirk | OK (Claude: key 3 fog toggle; user, full run) | NOT VERIFIED |
+| 8 | Tab opens the quirk panel with live state, focus stays on the canvas | OK (Claude; confirmed by the user in real Chrome) | NOT VERIFIED |
+| 9 | Keys 1 to 6 toggle each quirk | OK (Claude: key 3 fog toggle; user, full run, in real Chrome) | NOT VERIFIED |
 | 10 | Volume slider changes the volume | OK (user, full run) | NOT VERIFIED |
 | 11 | Esc releases the mouse; a click captures it again (a second click may be needed) | OK (user, full run) | NOT VERIFIED |
 | 12 | Panel closed with Tab leaves the mouse released until the next click | OK (user, full run) | NOT VERIFIED |
@@ -187,8 +195,10 @@ address once it is live. Record results in your own words; the Agent copies them
 | 14 | Being caught fades out and restarts | OK (user, full run) | NOT VERIFIED |
 | 15 | HUD, panel and ending screen fit at about 1024 x 600 and in fullscreen | OK (user, full run) | NOT VERIFIED |
 | 16 | Footsteps, groans and drips are audible and panned; no crackle | OK (user, full run) | NOT VERIFIED |
-| 17 | Frame rate (see below) | OK: 60 fps at 1280x631 (Claude, real Chrome, rAF count over 2 s) | NOT VERIFIED |
-| 18 | Browser console has no errors or shader messages | OK (Claude, real Chrome console: shader compile, no WebGL errors) | NOT VERIFIED |
+| 17 | Frame rate (see below) | OK: 60 fps at 1280x631 (Claude, real Chrome, rAF count over 2 s; confirmed by the user in real Chrome) | NOT VERIFIED |
+| 18 | Browser console has no errors or shader messages | OK (Claude, real Chrome console: shader compile, no WebGL errors; confirmed by the user in real Chrome) | NOT VERIFIED |
+| C | Controls card shows at start; first click closes it and captures the mouse; no pointer-lock error in the console before that click | NOT VERIFIED | NOT VERIFIED |
+| D | Tab panel shows the Controls line and fits at about 1024 x 600 | NOT VERIFIED | NOT VERIFIED |
 
 Note on the pointer-lock error: the startup capture attempt logs a pointer-lock error before the first click. This is harmless and expected in a browser without a user gesture. Real Chrome: the first click captures the mouse (check B, OK). Firefox: still to check.
 

@@ -123,7 +123,7 @@
 ### Audio sign-off (user, third listen)
 - Stalker steps are fine at StalkerStepEmitter volume_db 12.0 (unit_size 6, max_distance 40). The groan was accepted on the second listen and stays at -10 dB. The audio is signed off by the user.
 - Recorded check (Godot Movie Maker, commit bb49ec3): the six steps are each about -30.8 dB(A) against -41.6 for the ambience, with a peak of -9.4 dBFS. All 116 tests pass.
-- Still not verified: the web build (no export preset or templates yet): 3D panning in the browser and audio starting after the first click.
+- Still not verified: the web build (no export preset or templates yet): 3D panning in the browser and audio starting after the first click. Update: checked in real Chrome (see docs/web-build.md); Firefox deferred.
 - Handled in spec 8 (quirk-toggle-menu): Day1Scene re-applies the saved volume after every reset(). Only a reload_current_scene() restart starts at the default volume.
 
 ## Session 2026-11-27
@@ -151,7 +151,7 @@
 ### Known issues and open items
 - Door slab is 0.3 m thick (x 81.85 to 82.15) but DOOR_CLEARANCE_M = 0.5 assumes a thinner slab: a player at x 82.51 has the capsule edge at 82.11, about 0.04 m inside the slab. Visual only (no collision). DOOR_CLEARANCE_M = 0.6 would fix it, but it changes the door rule and its truth-table positions; the user decides.
 - The lamp has no bulb mesh, so it shows as red light on the door end, not a point of light.
-- Web build still not verified (no export preset or web export templates): the red lamp, 3D panning and audio start after the first click.
+- Web build still not verified (no export preset or web export templates): the red lamp, 3D panning and audio start after the first click. Update: checked in real Chrome (see docs/web-build.md); Firefox deferred.
 - reset() sets Master back to the default, so the future volume slider in the quirk-toggle menu must re-apply the player's saved level after every restart. FIXED in spec 8 (quirk-toggle-menu): Day1Scene re-applies the saved volume after every audio restart.
 - One full-suite run during task 9.5 reported 141 tests instead of about 155; later runs gave 150 and 208 with no suite missing. Cause not found.
 
@@ -218,11 +218,11 @@
 - The feature branch was already on origin at f42ce83.
 - Suite: expected 365 (359 + 6 new main-scene tests), confirmed in 11.6.
 ### Not verified (do not treat as passed)
-- Any browser result (Chrome, Firefox).
+- Any browser result (Chrome, Firefox). Update: Chrome passed in full in real Chrome (see docs/web-build.md); Firefox deferred by the user.
 - 60 fps.
 - Audio unlock.
 - Pointer lock.
-- First click still captures the mouse in real Chrome and Firefox.
+- First click still captures the mouse in real Chrome and Firefox. Update: real Chrome OK (check B); Firefox deferred by the user.
 - Tab key behaviour in the browser.
 - Shader look under WebGL2.
 - GitHub Pages live URL.
@@ -242,7 +242,25 @@
 - Claude's scratch Web export check (Chromium, not a real-browser check): no loop, output peak about 0.5 instead of 0.0, ambience and stalker steps play, ambience still playing at 94 s.
 - Risk to remember: the Web audio graph risk applies to any future runtime-created bus. Define buses in the layout.
 #### Not verified
-- Audio in real Chrome and Firefox.
+- Audio in real Chrome and Firefox. Update: real Chrome OK (the user hears it); Firefox deferred by the user.
 #### Next
-- User checks sound in real Chrome and Firefox (tasks 9 and 10 of web-export-and-addon-release).
-- Real-browser web check: Chrome checklist passed in full, Firefox deferred (not tested yet). Details in docs/web-build.md.
+- User checks sound in real Chrome and Firefox (tasks 9 and 10 of web-export-and-addon-release). Update: done in real Chrome; Firefox deferred by the user.
+### Spec: controls-help (BUILT; real-browser check NOT VERIFIED)
+- `ControlsInfo` is the single source of the controls text (`class_name`, no autoload).
+- `Day1ControlsCard` shows on the first start only. A static seen flag on `Day1Scene` tracks it. No card after a catch restart.
+- The first left click closes the card and captures the mouse. Tab, 1-6 and Esc are ignored while it is open.
+- Player and Stalker process modes are saved and restored. `_process` is frozen while the card is open. The hint starts after the card closes.
+- Mouse capture removed from `_ready()`. The startup pointer-lock error on Web should be gone: NOT VERIFIED until checked in real Chrome.
+- Tab panel has a Controls line. Panel is 680x308 and fits at 1152x648 and 1024x600.
+- Test seam: `show_controls_card`.
+- Tests: suite is 409 (372 baseline + 37).
+- gh-pages republished from e901d9b. pck 561,484 B, total 38.54 MB, zip 10.10 MB.
+- Pushed the feature branch and gh-pages by explicit refspec. Never main.
+#### Open point
+- After a catch restart there is no card and no `_ready()` capture, so the cursor stays visible until the first click. One extra click on every platform.
+#### Not verified
+- Card, first-click capture and console in real Chrome.
+- Firefox: deferred by the user, not tested yet.
+#### Next
+- User checks the card, the first-click capture and the console in real Chrome. Firefox later.
+- Real-browser web check: Chrome checklist rows A to 18 passed in full in real Chrome, Firefox deferred (not tested yet). Rows C and D (controls card, Tab panel line) are still NOT VERIFIED. Details in docs/web-build.md.
