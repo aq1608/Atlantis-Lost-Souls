@@ -12,21 +12,21 @@ This plan fixes the silent web build. It adds `game/default_bus_layout.tres` so 
 
 ## Tasks
 
-- [ ] 1. Add the bus layout and its tests
-  - [-] 1.1 Add `game/default_bus_layout.tres`
+- [x] 1. Add the bus layout and its tests
+  - [x] 1.1 Add `game/default_bus_layout.tres`
     - Write the exact text from the design (header `[gd_resource type="AudioBusLayout" format=3]`, then `[resource]`, then `bus/1/*` for `Ambience` and `bus/2/*` for `SFX`, each with `solo`, `mute`, `bypass_fx` false, `volume_db = 0.0`, `send = &"Master"`) by hand. Do not use the editor.
     - Confirm `game/project.godot` has no `audio/buses/default_bus_layout` line and add none.
     - Verify with a temporary headless script (`--headless --path game --script <temp>`): `load()` returns an `AudioBusLayout`; after `AudioServer.set_bus_layout()` the bus count is 3, names are Master, Ambience, SFX, sends of buses 1 and 2 are `Master`, Master send is empty. Quote the output in the final report, then delete the temp script.
     - If the load fails or the count is not 3, stop and report.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8_
 
-  - [~] 1.2 Write `game/tests/test_audio_bus_layout.gd`
+  - [x] 1.2 Write `game/tests/test_audio_bus_layout.gd`
     - Seven tests and the helpers from the design: file exists and loads, file text, live buses, Master send empty, applied layout without fallback, fallback keeps the count, layout restored after apply. Save the layout in `before_test` and restore it in `after_test`.
     - Static typing on every variable and function, at most 20 public methods, functions under 40 lines, tag the file with `# Feature: web-audio-bus-layout`.
     - Run `gdlint game/tests/test_audio_bus_layout.gd` and fix every error.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
 
-  - [~] 1.3 Run the audio tests and the whole suite
+  - [x] 1.3 Run the audio tests and the whole suite
     - Run `test_audio_bus_layout.gd`, then `test_audio_smoke.gd`, `test_stalker_smoke.gd`, `test_quirk_panel_properties.gd`, then the whole gdUnit4 suite. Edit no existing test.
     - Run `git diff --stat main` and confirm the only changes are `game/default_bus_layout.tres`, `game/tests/test_audio_bus_layout.gd` and the spec files.
     - Commit the layout and the test as one focused commit on `feature/web-audio-bus-layout`.
