@@ -26,3 +26,6 @@ game/reports/
 
 # Graphics-driver log folder left in the project dir during rendering runs
 game/NVIDIA Corporation/
+
+# Third-party source audio for the prologue (never committed; see tools/audio/)
+audio_src/
