@@ -29,6 +29,10 @@ const GROUP_COUNTS: Dictionary = {
 }
 const GROUP_SUM: int = 790
 const POSE_TIMES: Array[float] = [0.0, 3.5, 5.0, 7.0]
+## Seconds after a bubble's emit time at which the tests sample it.
+const BUBBLE_MARGIN_S: float = 0.5
+## Shorter sample offset that keeps a bubble below the surface.
+const BUBBLE_SAMPLE_S: float = 0.1
 const FORBIDDEN_SCRIPT_WORDS: PackedStringArray = ["create_tween", "Tween", "AnimationPlayer"]
 const FORBIDDEN_PATH_ENDS: PackedStringArray = [".glb", ".png", ".ogg"]
 const FORBIDDEN_NODE_NAMES: PackedStringArray = [
@@ -420,16 +424,23 @@ func test_bubbles_in_world_space() -> void:
 	for ancestor: Node in [node.get_parent(), node.get_parent().get_parent()]:
 		assert_bool(ancestor is Camera3D).is_false()
 	assert_object(camera.find_child("Bubbles", true, false)).is_null()
-	shot.set_time(9.0)
-	var cam_a: Vector3 = camera.transform.origin
-	var first: Transform3D = bubbles.get_instance_transform(0)
+	# Each of bubbles 0..10 is sampled just after its own emit time, while it is still under water
+	# (a bubble that has risen above the surface is hidden by design, Req 20.29).
 	for i: int in range(11):
+		var sample_s: float = SinkingMath.bubble_emit_time(i) + BUBBLE_SAMPLE_S
+		assert_float(sample_s).is_less(PrologueInfo.SINKING_S)
+		shot.set_time(sample_s)
 		var xform: Transform3D = bubbles.get_instance_transform(i)
 		assert_float(xform.basis.get_scale().x).is_between(0.1 - 0.001, 0.3 + 0.001)
 		assert_vector(xform.origin).is_equal_approx(
-			SinkingMath.bubble_world(i, 9.0), Vector3.ONE * 0.001
+			SinkingMath.bubble_world(i, sample_s), Vector3.ONE * 0.001
 		)
-	shot.set_time(10.0)
+	# Bubble 0 rises slowly next to the camera one second apart (bubble 0 is already out).
+	var window_s: float = SinkingMath.bubble_emit_time(0) + BUBBLE_MARGIN_S
+	shot.set_time(window_s)
+	var cam_a: Vector3 = camera.transform.origin
+	var first: Transform3D = bubbles.get_instance_transform(0)
+	shot.set_time(window_s + 1.0)
 	var bubble_move: float = bubbles.get_instance_transform(0).origin.distance_to(first.origin)
 	var camera_move: float = camera.transform.origin.distance_to(cam_a)
 	assert_float(bubble_move * 3.0).is_less(camera_move)
