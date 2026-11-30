@@ -149,6 +149,13 @@ func test_hint_waits_for_the_card() -> void:
 	assert_bool(_hint_label(scene).visible).is_false()
 	_pass_guard(scene)
 	_send(scene, _click())
+	# With the prologue played, the DAY line comes first and the Tab hint waits for it.
+	var hud: Day1Hud = _hud_of(scene)
+	assert_bool(_card_of(scene).is_open()).is_false()
+	assert_bool(hud.is_day_line_visible()).is_true()
+	assert_bool(_hint_label(scene).visible).is_false()
+	hud.advance_hint(PrologueInfo.DAY_LINE_DURATION_S)
+	assert_bool(hud.is_day_line_visible()).is_false()
 	assert_bool(_hint_label(scene).visible).is_true()
 
 
