@@ -21,6 +21,7 @@ How to build, publish and check the single-threaded web export of the game.
 | Audio in real Chrome and Firefox | NOT VERIFIED |
 | Republished `gh-pages` (source `e901d9b`, includes the controls card) | `index.pck` 561,484 bytes, `build/web/` total 38.54 MB, zip 10.10 MB. Pages must be enabled by the user. Card, first-click capture and console are NOT VERIFIED in a browser. |
 | Republished `gh-pages` (source `35342dc`, includes the prologue) | `index.pck` 591,092 bytes, `build/web/` total 38.57 MB, zip 10.12 MB. Pushed by task 11.1. Prologue, audio start and frame rate are NOT VERIFIED in a browser. |
+| Republished `gh-pages` (republished after the capsize rework (task 12.8)) | `index.pck` 601,652 bytes, `build/web/` total 38.58 MB, zip 10.13 MB (previous: pck 591,092 bytes, total 38.57 MB, zip 10.12 MB). Budgets 50 MB / 8 MB / 15 MB (zip provisional) hold. Prologue, audio start and frame rate are NOT VERIFIED in Chrome or Firefox (Firefox deferred by the user). |
 
 The Agent cannot run a real Chrome or Firefox. Claude made one partial check in a Chromium-based in-app browser (see the second table in the Browser checklist). Every other browser result below stays `NOT VERIFIED` until you report it.
 
@@ -47,6 +48,9 @@ proves nothing about them. Only a browser run (or the windowed addon smoke pass)
 
 - The game opens with a prologue: title, sinking shot, text lines, then the controls card.
 - The sinking shot is 480 triangles on the PS1 shaders, drawn in a second viewport. This adds a second WebGL viewport, so watch the frame rate during the sinking shot. It is the heaviest 3D moment of the intro and its frame rate is NOT VERIFIED.
+- The sinking shot is now 12 s (was 8 s). The ship capsizes onto its side while sinking, and the lights go out at the fast roll.
+- The shot shows a sea surface, a moon strip and a horizon, and world-space bubbles. The drowned city is revealed in the last 3 s.
+- The shot is now 790 of 800 triangles (was 480). Its frame rate in a browser is still NOT VERIFIED in Chrome and Firefox.
 - A click or Esc skips the prologue.
 - It plays once per session.
 - NOT VERIFIED in a browser. Firefox: deferred by the user, not tested yet.

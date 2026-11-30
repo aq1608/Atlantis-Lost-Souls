@@ -288,3 +288,29 @@
 #### Next
 - User checks the prologue, the audio unlock and the frame rate in real Chrome. Firefox later.
 - Deadline: merged by the evening of 1 Dec, otherwise v1.0.0 ships without it.
+
+#### Capsize rework (task 12.8)
+- Five user problems fixed: the ship now capsizes onto its side while sinking, the lights go out at the fast roll, the sea surface, moon strip and horizon are drawn, the bubbles are in world space, and the drowned city is revealed in the last 3 s.
+- Moon direction fix applied.
+- Timing: `SINKING_S` is 12 s (was 8 s). The hull groan plays at the fast roll.
+- Triangles per group (790 of 800):
+
+| Group | Triangles |
+|---|---|
+| ship | 20 |
+| decks | 48 |
+| lifeboats | 60 |
+| funnel_mast | 48 |
+| windows | 80 |
+| cliffs | 96 |
+| ground | 2 |
+| water | 84 |
+| village | 28 |
+| city | 276 |
+| bubbles | 48 |
+| total | 790 |
+
+- Render check (`%TEMP%\prologue_smoke2\report.txt`): sea minus sky luminance +0.079 in frame 0; warm pixels 2046 at t4 vs 357 at t6; mean luminance 0.047 at t8 vs 0.074 at t12.
+- The render check used a fallback smoke scene (PS1Viewport + SinkingShot with the game's fog colour), because the Prologue scene needs the AudioManager autoload.
+- Export: exit 0, pack scan clean, pck 601,652 B, total 38.58 MB, zip 10.13 MB (previous pck 591,092 B, 38.57 MB, 10.12 MB). No forbidden names in `index.pck`.
+- Not verified: the shot in real Chrome. Firefox is deferred by the user.
