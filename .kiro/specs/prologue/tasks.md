@@ -1025,7 +1025,7 @@ Repo gotchas carried from the prior specs:
     - Lint: none. Run: none.
     - _Requirements: 17.4, 17.5, 17.6, 17.7, 18.3_
 
-- [ ] 14. Fixes from the live Chrome check (Req 22)
+- [x] 14. Fixes from the live Chrome check (Req 22)
   - Scope: two fixes found in a live Chrome check. (1) BUG, blocks the merge: after the prologue the corridor view
     stays frozen on a zoomed-in wall until key 4 (post pass off) is pressed. The cause is the shared PostRect
     `ShaderMaterial` in `ps1_viewport.tscn` (a `sub_resource` without `resource_local_to_scene`): the prologue's
@@ -1176,7 +1176,7 @@ Repo gotchas carried from the prior specs:
     - Lint: none (markdown). Run: the export script.
     - Commit: `docs(prologue): material fix and one-line text stage (web-build, progress, sizes)`.
     - _Requirements: 17.1, 17.2, 17.3, 18.1, 18.2, 18.3_
-  - [-] 14.8 Publish from a clean tree (the orchestrator) and push
+  - [x] 14.8 Publish from a clean tree (the orchestrator) and push
     - Run `git add -- game/addons game/lost_souls game/tests .kiro` and commit anything staged
       (`chore(prologue): refresh import state`). Run `git status --porcelain`; it must be empty or stop. Run
       `tools/publish_web.ps1 -DryRun`.
