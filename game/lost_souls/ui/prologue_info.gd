@@ -20,18 +20,15 @@ const TEXT_LINES: Array[String] = [
 ]
 
 const SINKING_S: float = 12.0
-const LINE_INTERVAL_S: float = 2.0
-const LINE_FADE_IN_S: float = 0.5
-const LAST_LINE_HOLD_S: float = 3.0
-const LINES_FADE_OUT_S: float = 0.5
+const LINE_SLOT_S: float = 3.0
+const LAST_LINE_SLOT_S: float = 4.0
+const LINE_FADE_S: float = 0.5
 const DAY_FADE_S: float = 1.0
 const CARD_GUARD_S: float = 0.4
 const DAY_LINE_DURATION_S: float = 4.0  # optional task 8 only
-## 4 x 2.0 + 3.0 + 1.0 = 12.0
-const TEXT_S: float = 4.0 * LINE_INTERVAL_S + LAST_LINE_HOLD_S + DAY_FADE_S
-## Text time at which the last line starts, and at which the DAY 1 fade starts.
-const LAST_LINE_START_S: float = 4.0 * LINE_INTERVAL_S
-const DAY_START_S: float = LAST_LINE_START_S + LAST_LINE_HOLD_S
+## Text time at which the DAY 1 fade starts: 4 x 3.0 + 4.0 = 16.0
+const DAY_START_S: float = 4.0 * LINE_SLOT_S + LAST_LINE_SLOT_S
+const TEXT_S: float = DAY_START_S + DAY_FADE_S
 const TOTAL_S: float = SINKING_S + TEXT_S
 
 
@@ -50,15 +47,23 @@ static func text_time(elapsed: float) -> float:
 	return clampf(elapsed - SINKING_S, 0.0, TEXT_S)
 
 
-## Fade-in of one line, 0.0 .. 1.0, for the text time t. Line i starts at i * LINE_INTERVAL_S.
+## Alpha of one line, 0.0 .. 1.0, for the text time t.
+## In over LINE_FADE_S, hold, out over LINE_FADE_S.
+## Line i owns the slot that starts at i * LINE_SLOT_S; it is 0.0 outside that slot.
 static func line_alpha(index: int, t: float) -> float:
-	var start: float = float(index) * LINE_INTERVAL_S
-	return clampf((t - start) / LINE_FADE_IN_S, 0.0, 1.0)
+	var slot: float = LAST_LINE_SLOT_S if index == TEXT_LINES.size() - 1 else LINE_SLOT_S
+	var local: float = t - float(index) * LINE_SLOT_S
+	if local <= 0.0 or local >= slot:
+		return 0.0
+	return clampf(minf(local, slot - local) / LINE_FADE_S, 0.0, 1.0)
 
 
-## Fade-out of the whole block of lines when the DAY 1 fade begins.
+## The strongest alpha among the five lines.
 static func lines_alpha(t: float) -> float:
-	return 1.0 - clampf((t - DAY_START_S) / LINES_FADE_OUT_S, 0.0, 1.0)
+	var best: float = 0.0
+	for i: int in range(TEXT_LINES.size()):
+		best = maxf(best, line_alpha(i, t))
+	return best
 
 
 ## The "DAY 1" label: up to 1.0 at the middle of the fade, back to 0.0 at the end.
