@@ -25,6 +25,8 @@ const FORBIDDEN_NAMES: PackedStringArray = [
 
 ## The one name that is matched as a whole word.
 const WHOLE_WORD_NAME: String = "Kea"
+const PROLOGUE_SCENE_PATH: String = "res://lost_souls/ui/prologue.tscn"
+const SHOT_SCENE_PATH: String = "res://lost_souls/level/sinking_shot.tscn"
 const SCAN_ROOT: String = "res://lost_souls/"
 const SCAN_EXTENSIONS: PackedStringArray = ["gd", "tscn", "tres"]
 
@@ -215,6 +217,32 @@ func test_no_prologue_string_has_a_forbidden_name() -> void:
 	assert_bool(checked >= 9).is_true()
 	for line: String in PrologueInfo.TEXT_LINES:
 		assert_array(_find_forbidden(line)).is_empty()
+	_assert_scene_strings_clean(PROLOGUE_SCENE_PATH)
+	_assert_scene_strings_clean(SHOT_SCENE_PATH)
+
+
+## Instances a scene and checks every node name and every Label text.
+func _assert_scene_strings_clean(scene_path: String) -> void:
+	var root: Node = (load(scene_path) as PackedScene).instantiate()
+	add_child(root)
+	var strings: PackedStringArray = PackedStringArray()
+	_collect_scene_strings(root, strings)
+	assert_bool(strings.size() > 0).is_true()
+	for text: String in strings:
+		(
+			assert_array(_find_forbidden(text))
+			. override_failure_message("%s has a forbidden name: '%s'" % [scene_path, text])
+			. is_empty()
+		)
+	root.free()
+
+
+static func _collect_scene_strings(node: Node, out: PackedStringArray) -> void:
+	out.append(String(node.name))
+	if node is Label:
+		out.append((node as Label).text)
+	for child: Node in node.get_children():
+		_collect_scene_strings(child, out)
 
 
 # Validates: Requirements 12.2
