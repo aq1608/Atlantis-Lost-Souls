@@ -1,45 +1,73 @@
 class_name SinkingMath
 extends RefCounted
-## Pure motion of the sinking shot. pose(t) is the whole animation. Values are the starting
-## values; the tests assert relations (monotone, bounded, continuous), not literals.
+## Pure motion of the capsize shot (Requirement 20). pose(t) is the whole animation. Values are
+## the starting values; the tests assert relations (monotone, bounded, continuous), not literals.
 
-const HEEL_START_S: float = 1.0
-const ROLL_END_S: float = 3.5
-const SETTLE_S: float = 6.5
-const HOLD_START_S: float = 7.0
-const GROAN_S: float = 1.5
-const UNDERWATER_S: float = 4.5
-const FOG_THIN_START_S: float = 5.5
-const FOG_THIN_END_S: float = 7.0
+const LIST_START_S: float = 3.0
+const ROCK_END_S: float = 4.0
+const FLICKER_START_S: float = 5.5
+const LIGHTS_OUT_S: float = 6.0
+const FAST_ROLL_START_S: float = 6.0
+const ROLL_END_S: float = 8.0
+const FOAM_END_S: float = 8.5
+const UNDERWATER_S: float = 7.5
+const FOG_REVEAL_START_S: float = 9.0
+const SETTLE_S: float = 11.0
+const HOLD_START_S: float = 11.0
+## The hull groan plays when the fast roll starts (Requirement 20.14).
+const GROAN_S: float = FAST_ROLL_START_S
 
 const SURFACE_Y: float = 0.0
 const SEABED_Y: float = -26.0
-## Highest point of the ship in its own frame (the funnel top).
-## Rolled over, it touches the seabed.
-const SHIP_EXTENT_M: float = 11.0
-const SHIP_REST_Y: float = SEABED_Y + SHIP_EXTENT_M
+const SHIP_LENGTH_M: float = 28.0
+const SHIP_BEAM_M: float = 4.0
+## Highest point of the superstructure in the ship's own frame.
+const SHIP_EXTENT_M: float = 6.0
+## How far the lowest point of the ship is below the seabed at rest.
+const SHIP_BURY_M: float = 2.5
+const SHIP_REST_Y: float = SEABED_Y + SHIP_EXTENT_M - SHIP_BURY_M
 const CITY_CENTRE: Vector3 = Vector3(0.0, SEABED_Y, 0.0)
 const CITY_RADIUS_M: float = 14.0
+
+const LIST_MAX_RAD: float = PI * 20.0 / 180.0
+const ROLL_FINAL_RAD: float = PI * 100.0 / 180.0
+const PITCH_REST_RAD: float = PI * 10.0 / 180.0
+const ROCK_AMPLITUDE_RAD: float = PI * 1.5 / 180.0
+const ROCK_PERIOD_S: float = 2.5
+## Height lost during the fast roll; at least SHIP_BEAM_M.
+const ROLL_SINK_M: float = 4.0
+
 ## Metres per second, the continuity bound for the camera.
-const CAMERA_MAX_SPEED: float = 30.0
-const MAX_TRIANGLES: int = 480
+const CAMERA_MAX_SPEED: float = 15.0
+const CAMERA_FOV_DEG: float = 60.0
+const DECK_COUNT: int = 4
+const BUBBLE_COUNT: int = 24
+const HULL_BUBBLE_COUNT: int = 16
+const BUBBLE_EMIT_STEP_S: float = 0.15
+const BUBBLE_RISE_MPS: float = 1.5
+const BUBBLE_SWAY_M: float = 0.3
+const FOAM_COUNT: int = 5
+const WAVE_AMPLITUDE_M: float = 0.4
+const MAX_TRIANGLES: int = 800
+## Light flicker rate while a deck is going out, in steps per second.
+const FLICKER_RATE: float = 16.0
 
 ## Camera keyframes: time, position, look-at target. Between keys: smootherstep of the segment.
 const CAMERA_KEYS: Array[Dictionary] = [
-	{"t": 0.0, "pos": Vector3(46.0, 9.0, 52.0), "target": Vector3(0.0, 2.0, 0.0)},
-	{"t": 3.5, "pos": Vector3(30.0, 8.0, 34.0), "target": Vector3(0.0, 0.0, 0.0)},
-	{"t": 4.6, "pos": Vector3(20.0, -1.0, 24.0), "target": Vector3(0.0, -4.0, 0.0)},
-	{"t": 6.5, "pos": Vector3(14.0, -12.0, 18.0), "target": Vector3(0.0, -15.0, 0.0)},
-	{"t": 7.0, "pos": Vector3(12.0, -14.0, 16.0), "target": Vector3(0.0, -15.0, 0.0)},
+	{"t": 0.0, "pos": Vector3(8.0, 4.0, 36.0), "target": Vector3(0.0, 2.0, 0.0)},
+	{"t": 6.0, "pos": Vector3(8.0, 3.5, 34.0), "target": Vector3(0.0, 1.0, 0.0)},
+	{"t": 8.0, "pos": Vector3(8.0, -2.0, 30.0), "target": Vector3(0.0, -3.0, 0.0)},
+	{"t": 11.0, "pos": Vector3(6.0, -19.0, 24.0), "target": Vector3(0.0, -22.5, 0.0)},
+	{"t": 12.0, "pos": Vector3(6.0, -19.0, 24.0), "target": Vector3(0.0, -22.5, 0.0)},
 ]
 
-## Fog keyframes: time, near, far. Night haze, then murk at the dive, then thinning (5.5 to 7.0).
+## Fog keyframes: time, near, far. Night haze, murk under the water, then the last-3-s reveal.
 const FOG_KEYS: Array[Dictionary] = [
-	{"t": 0.0, "near": 20.0, "far": 140.0},
-	{"t": 4.2, "near": 20.0, "far": 140.0},
-	{"t": 4.6, "near": 1.0, "far": 12.0},
-	{"t": 5.5, "near": 1.0, "far": 12.0},
-	{"t": 7.0, "near": 1.0, "far": 34.0},
+	{"t": 0.0, "near": 30.0, "far": 160.0},
+	{"t": 6.0, "near": 30.0, "far": 160.0},
+	{"t": 7.5, "near": 3.0, "far": 32.0},
+	{"t": 9.0, "near": 3.0, "far": 32.0},
+	{"t": 12.0, "near": 4.0, "far": 80.0},
 ]
 
 
@@ -52,30 +80,91 @@ static func smoother(x: float) -> float:
 	return u * u * u * (u * (u * 6.0 - 15.0) + 10.0)
 
 
-## Roll about the ship's long axis, radians: 0 at anchor, PI at ROLL_END_S, never decreasing.
+## Rock about the long axis, radians: fades out between LIST_START_S and ROCK_END_S.
+## Requirements 20.2, 20.3.
+static func rock(t: float) -> float:
+	var c: float = clamp_time(t)
+	var fade: float = 1.0 - smoother(c - LIST_START_S)
+	return ROCK_AMPLITUDE_RAD * sin(TAU * c / ROCK_PERIOD_S) * fade
+
+
+## Roll without the rock, radians, never decreasing: the list to 20 degrees at FAST_ROLL_START_S,
+## then the fast roll to about 100 degrees at ROLL_END_S (Req 20.2, 20.4, 20.5, 20.8).
 static func roll(t: float) -> float:
 	var c: float = clamp_time(t)
-	return PI * smoother((c - HEEL_START_S) / (ROLL_END_S - HEEL_START_S))
+	var list: float = (
+		LIST_MAX_RAD * smoother((c - LIST_START_S) / (FAST_ROLL_START_S - LIST_START_S))
+	)
+	var fast: float = (
+		(ROLL_FINAL_RAD - LIST_MAX_RAD)
+		* smoother((c - FAST_ROLL_START_S) / (ROLL_END_S - FAST_ROLL_START_S))
+	)
+	return list + fast
 
 
-## Ship height: 0 until the roll is done, then down to SHIP_REST_Y by SETTLE_S, never rising.
+## Resting tilt, bow down, radians: 0 until ROLL_END_S, then up to PITCH_REST_RAD at SETTLE_S.
+## Requirement 20.10.
+static func pitch(t: float) -> float:
+	var c: float = clamp_time(t)
+	return PITCH_REST_RAD * smoother((c - ROLL_END_S) / (SETTLE_S - ROLL_END_S))
+
+
+## Ship height: 0 to FAST_ROLL_START_S, down ROLL_SINK_M by ROLL_END_S, down to SHIP_REST_Y by
+## SETTLE_S, never rising (Req 20.6, 20.7, 20.9).
 static func ship_y(t: float) -> float:
 	var c: float = clamp_time(t)
-	return lerpf(SURFACE_Y, SHIP_REST_Y, smoother((c - ROLL_END_S) / (SETTLE_S - ROLL_END_S)))
+	var roll_part: float = smoother((c - FAST_ROLL_START_S) / (ROLL_END_S - FAST_ROLL_START_S))
+	var settle_part: float = smoother((c - ROLL_END_S) / (SETTLE_S - ROLL_END_S))
+	return (
+		SURFACE_Y - ROLL_SINK_M * roll_part + (SHIP_REST_Y + ROLL_SINK_M - SURFACE_Y) * settle_part
+	)
 
 
-## {"roll", "ship_y", "camera_position", "camera_target"} for the time t, clamped to 0 .. SINKING_S.
+## Ship transform: roll plus rock about X, minus pitch about Z, origin (0, ship_y, 0) (Req 20.1).
+static func ship_transform(t: float) -> Transform3D:
+	var angles: Vector3 = Vector3(roll(t) + rock(t), 0.0, -pitch(t))
+	return Transform3D(Basis.from_euler(angles), Vector3(0.0, ship_y(t), 0.0))
+
+
+## {roll, rock, pitch, ship_y, camera_position, camera_target} for t clamped to 0 .. SINKING_S.
+## Requirements 20.1 to 20.11.
 static func pose(t: float) -> Dictionary:
 	var cam: Dictionary = camera_pose(t)
 	return {
 		"roll": roll(t),
+		"rock": rock(t),
+		"pitch": pitch(t),
 		"ship_y": ship_y(t),
 		"camera_position": cam["position"],
 		"camera_target": cam["target"],
 	}
 
 
-## {"position", "target"} of the camera at t: eased between keys, held after the last key.
+## Time at which a deck goes out, inside FLICKER_START_S .. LIGHTS_OUT_S; deck 0 is lowest.
+## Requirement 20.13.
+static func deck_out_time(deck: int) -> float:
+	return FLICKER_START_S + float(deck + 1) * (LIGHTS_OUT_S - FLICKER_START_S) / float(DECK_COUNT)
+
+
+## Light level of a deck, 0.0 .. 1.0: 1.0 before its flicker, a square flicker, 0.0 after.
+## Requirements 20.12, 20.13.
+static func deck_light(deck: int, t: float) -> float:
+	var out: float = deck_out_time(deck)
+	var start: float = out - (LIGHTS_OUT_S - FLICKER_START_S) / float(DECK_COUNT)
+	if t < start:
+		return 1.0
+	if t >= out:
+		return 0.0
+	return 1.0 if int(floor((t - start) * FLICKER_RATE)) % 2 == 0 else 0.0
+
+
+## True while the ship lights have not begun to flicker (Req 20.12).
+static func lights_on(t: float) -> bool:
+	return t < FLICKER_START_S
+
+
+## {position, target} of the camera at t: eased between keys, held after the last key.
+## Requirements 20.15 to 20.17.
 static func camera_pose(t: float) -> Dictionary:
 	var seg: Dictionary = _segment(CAMERA_KEYS, clamp_time(t))
 	var a: Dictionary = CAMERA_KEYS[seg["index"]]
@@ -88,24 +177,74 @@ static func camera_pose(t: float) -> Dictionary:
 	return {"position": from.lerp(to, k), "target": from_target.lerp(to_target, k)}
 
 
-## Fog near distance at t.
+## Fog near distance at t (Req 20.18).
 static func fog_near(t: float) -> float:
 	return _fog_value("near", t)
 
 
-## Fog far distance at t.
+## Fog far distance at t; grows over the last three seconds (Req 20.19).
 static func fog_far(t: float) -> float:
 	return _fog_value("far", t)
 
 
-## Bubble height in metres above the camera's view centre for bubble i; rises with t, no wrap.
-static func bubble_height(i: int, t: float) -> float:
-	return -3.0 + 0.5 * float(i) + 1.6 * maxf(clamp_time(t) - UNDERWATER_S, 0.0)
+## Time at which bubble i leaves the ship (Req 20.28).
+static func bubble_emit_time(i: int) -> float:
+	return UNDERWATER_S + BUBBLE_EMIT_STEP_S * float(i)
 
 
-## 0.0 before UNDERWATER_S, 1.0 after: a bubble is scaled to nothing until the dive.
-static func bubble_scale(t: float) -> float:
-	return 1.0 if clamp_time(t) >= UNDERWATER_S else 0.0
+## Ship-local start point of bubble i: along the hull for the first 16, else the funnel top.
+static func bubble_origin(i: int) -> Vector3:
+	if i < HULL_BUBBLE_COUNT:
+		var k: float = float(i) / float(HULL_BUBBLE_COUNT - 1)
+		return Vector3(lerpf(-10.0, 10.0, k), 0.5, 0.0)
+	var j: float = float(i - HULL_BUBBLE_COUNT)
+	return Vector3(-2.0 + 0.25 * j, SHIP_EXTENT_M - 0.5, 0.0)
+
+
+## World position of bubble i at t. No camera argument: it starts on the ship at its emission time,
+## rises at BUBBLE_RISE_MPS and sways at most BUBBLE_SWAY_M sideways (Req 20.28).
+static func bubble_world(i: int, t: float) -> Vector3:
+	var emit: float = bubble_emit_time(i)
+	var age: float = maxf(clamp_time(t) - emit, 0.0)
+	var start: Vector3 = ship_transform(emit) * bubble_origin(i)
+	var dir: Vector3 = Vector3(cos(float(i)), 0.0, sin(float(i)))
+	var sway: Vector3 = dir * (0.5 * BUBBLE_SWAY_M) * sin(2.0 * age + float(i))
+	return start + Vector3.UP * (BUBBLE_RISE_MPS * age) + sway
+
+
+## Side length of bubble i, 0.1 .. 0.3 metres (Req 20.27).
+static func bubble_size(i: int) -> float:
+	return 0.1 + 0.02 * float((i * 7) % 11)
+
+
+## 0.0 before emission and once the bubble is above SURFACE_Y; 1.0 otherwise (Req 20.29).
+static func bubble_scale(i: int, t: float) -> float:
+	if clamp_time(t) < bubble_emit_time(i):
+		return 0.0
+	return 1.0 if bubble_world(i, t).y <= SURFACE_Y else 0.0
+
+
+## Foam quad scale: 0.0 outside FAST_ROLL_START_S .. FOAM_END_S, a bump inside (Req 20.23).
+static func foam_scale(i: int, t: float) -> float:
+	if t <= FAST_ROLL_START_S or t >= FOAM_END_S:
+		return 0.0
+	var u: float = (t - FAST_ROLL_START_S) / (FOAM_END_S - FAST_ROLL_START_S)
+	return sin(PI * u) * (0.8 + 0.1 * float(i % 3))
+
+
+## World position of foam quad i on the waterline along the ship's length (Req 20.23).
+static func foam_position(i: int, t: float) -> Vector3:
+	var k: float = float(i) / float(FOAM_COUNT - 1)
+	var x: float = lerpf(-10.0, 10.0, k)
+	var side: float = 1.0 if i % 2 == 0 else -1.0
+	var z: float = side * (SHIP_BEAM_M * 0.5 + 0.3)
+	return Vector3(x, SURFACE_Y + wave_height(x, z, t) + 0.05, z)
+
+
+## Mirror of the sea shader wave, |h| <= WAVE_AMPLITUDE_M (Req 20.21).
+static func wave_height(x: float, z: float, elapsed: float) -> float:
+	var waves: float = sin(x * 0.21 + elapsed * 0.9) + sin(z * 0.17 + elapsed * 0.7)
+	return WAVE_AMPLITUDE_M * waves * 0.5
 
 
 static func _fog_value(key: String, t: float) -> float:

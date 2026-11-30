@@ -19,7 +19,7 @@ const TEXT_LINES: Array[String] = [
 	"Before your soul gets trapped in the Atlantis forever...",
 ]
 
-const SINKING_S: float = 8.0
+const SINKING_S: float = 12.0
 const LINE_INTERVAL_S: float = 2.0
 const LINE_FADE_IN_S: float = 0.5
 const LAST_LINE_HOLD_S: float = 3.0

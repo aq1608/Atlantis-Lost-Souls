@@ -11,7 +11,7 @@ signal finished(skipped: bool)
 
 const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/sinking_shot.tscn")
 const VIEWPORT_SCENE: PackedScene = preload("res://addons/ps1_resurrect/nodes/ps1_viewport.tscn")
-const FOG_COLOR: Color = Color(0.02, 0.05, 0.12)
+const FOG_COLOR: Color = Color(0.01, 0.03, 0.08)
 const LINE_FONT_SIZE: int = 20
 
 var _open: bool = false
