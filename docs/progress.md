@@ -241,6 +241,7 @@
 - gh-pages republished from affbd23 (second republish). Pushed per task 2.4 of web-audio-bus-layout as normal pushes (gh-pages and feature/web-audio-bus-layout), no force.
 - Claude's scratch Web export check (Chromium, not a real-browser check): no loop, output peak about 0.5 instead of 0.0, ambience and stalker steps play, ambience still playing at 94 s.
 - Risk to remember: the Web audio graph risk applies to any future runtime-created bus. Define buses in the layout.
+- Process note: this fix landed directly on main without a PR (the branch was created from origin/main and tracked it; the exact push path is not confirmed); AGENTS.md requires PRs. The fix stays; from now on feature/* branches are pushed with an explicit refspec and the user opens and merges the PR.
 #### Not verified
 - Audio in real Chrome and Firefox.
 #### Next
