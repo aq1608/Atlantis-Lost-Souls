@@ -26,6 +26,7 @@ func _spawn_scene() -> Control:
 	var scene: Control = auto_free(packed.instantiate()) as Control
 	scene.set("auto_restart", false)
 	scene.set("show_controls_card", false)
+	scene.set("show_prologue", false)
 	add_child(scene)
 	await get_tree().process_frame
 	await get_tree().process_frame
