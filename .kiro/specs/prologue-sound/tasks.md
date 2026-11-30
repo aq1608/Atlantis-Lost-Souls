@@ -90,7 +90,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `feat(prologue-sound): the five processed prologue sounds`. Stage the five `.ogg` files and the script if changed.
     - _Requirements: 1.2, 1.3, 1.9, 1.10, 1.11, 6.8_
 
-- [ ] 3. Import and loop flags (Req 2)
+- [x] 3. Import and loop flags (Req 2)
   - [x] 3.1 Import the five files and set the loop flags
     - Run the import recipe twice. Confirm a `.ogg.import` file now exists next to each new `.ogg`, and that `git status` shows no existing `.import` changed.
     - Edit only `prologue_waves.ogg.import`, `prologue_rain.ogg.import` and `prologue_underwater.ogg.import`: in `[params]` set `loop=true`, keeping every other line. `prologue_thunder.ogg.import` and `prologue_horn.ogg.import` keep `loop=false`. UTF-8 without BOM.
@@ -101,13 +101,13 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 2.1, 2.2_
 
 - [ ] 4. Lightning and rain, pure functions (Req 8.4, 9)
-  - [-] 4.1 Add `lightning`, `rain_strength` and their constants to `SinkingMath`
+  - [x] 4.1 Add `lightning`, `rain_strength` and their constants to `SinkingMath`
     - Edit `game/lost_souls/level/sinking_math.gd`. Add the constants `LIGHTNING_S` (equal to `FAST_ROLL_START_S`), `LIGHTNING_MAIN_S` 0.1, `LIGHTNING_DECAY_S` 0.1, `LIGHTNING_GAP_S` 0.1, `LIGHTNING_SECOND_S` 0.1, `LIGHTNING_SECOND_PEAK` 0.4, `LIGHTNING_TOTAL_S` 0.4 and `RAIN_FADE_IN_S` 0.5, and the two static functions exactly as in the design.
     - Place them next to `deck_light`. `lightning` must not mention `deck`, and `deck_light` must not mention `lightning` (Group B checks the source text). Do not change any existing constant, key or function.
     - Lint: formatter then linter on the file. Run: `test_sinking_math.gd` (the existing suite stays green).
     - Commit: `feat(prologue-sound): SinkingMath.lightning and rain_strength`.
     - _Requirements: 8.4, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.9_
-  - [~] 4.2 Write Group B: `game/tests/test_sinking_lightning.gd`
+  - [-] 4.2 Write Group B: `game/tests/test_sinking_lightning.gd`
     - Create the suite extending `GdUnitTestSuite`, constants `FUZZER_SEED := 42` and `FUZZER_ITERATIONS := 500`, mirroring `test_sinking_math.gd`. Ten tests: `test_lightning_is_bounded_and_zero_outside_its_window` (Property 8), `test_at_most_two_flashes_in_any_one_second` (Property 9, window start from a fuzzer in [0, 28], 1/240 s sampling), `test_rain_strength_shape` (Property 10), `test_one_main_peak_at_the_fast_roll`, `test_one_smaller_second_flicker`, `test_total_duration_is_at_most_half_a_second`, `test_exactly_two_rising_edges_in_the_whole_run`, `test_flash_starts_with_the_fast_roll`, `test_lightning_and_deck_light_do_not_read_each_other` (read `res://lost_souls/level/sinking_math.gd`, cut each function body at the next `static func`), `test_lightning_and_rain_are_pure_and_repeatable`.
     - Tag each property `# Feature: prologue-sound, Property N: <text>`. Count a rising edge as a sample at or below 0.05 followed by one above 0.05. Assert relations, never the formula.
     - Lint: formatter then linter. Run: this suite (10 tests, 0 failures, 0 orphans) and `test_sinking_math.gd`.
@@ -115,7 +115,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 8.4, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.9, 11.2, 11.3_
 
 - [ ] 5. The pure sound timeline (Req 3)
-  - [-] 5.1 Create `game/lost_souls/audio/prologue_sound.gd`
+  - [x] 5.1 Create `game/lost_souls/audio/prologue_sound.gd`
     - Create the script exactly as the design interface: `class_name PrologueSound`, `extends RefCounted`, the six cue names, `LOOP_CUES`, `ONE_SHOT_CUES`, every constant, and the five static functions `levels`, `one_shot_start`, `one_shot_due`, `end_time`, `to_db`.
     - `levels(t)` clamps `t` to 0.0 .. `PrologueInfo.TOTAL_S`, then follows the level table of the design. Use `clampf` for the fades. `one_shot_due(cue, p, t)` is `p < start and start <= t`. `to_db(level)` is `maxf(linear_to_db(clampf(level, 0.0, 1.0)), SILENT_DB)` with `SILENT_DB` when the level is 0.0 or below.
     - Every cue time and level number is written here and nowhere else. No `Tween`, no scene, no autoload.
