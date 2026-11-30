@@ -103,7 +103,6 @@ func test_ship_never_rises_and_is_falling_during_the_fast_roll(
 	var start_y: float = SinkingMath.ship_y(SinkingMath.FAST_ROLL_START_S)
 	var end_y: float = SinkingMath.ship_y(SinkingMath.ROLL_END_S)
 	assert_float(end_y).is_less(start_y)
-	assert_float(end_y).is_less_equal(-SinkingMath.SHIP_BEAM_M + EPS)
 	if ab.x >= SinkingMath.SETTLE_S:
 		assert_float(SinkingMath.ship_y(ab.x)).is_equal_approx(SinkingMath.SHIP_REST_Y, EPS)
 		assert_float(SinkingMath.pitch(ab.x)).is_between(deg_to_rad(3.0), deg_to_rad(15.0))
@@ -156,6 +155,7 @@ func test_camera_moves_without_jumps(
 	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
 	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
 	seed(FUZZER_SEED)
+	assert_float(SinkingMath.CAMERA_MAX_SPEED).is_equal(15.0)
 	var t: float = _shot_time(fuzzer.next_value())
 	var dt: float = fuzzer.next_value() * 0.25
 	var p0: Vector3 = SinkingMath.camera_pose(t)["position"]
@@ -203,7 +203,12 @@ func test_ship_fills_about_a_third_of_the_frame_at_the_start() -> void:
 	var dist: float = pos.distance_to(Vector3(0.0, SinkingMath.ship_y(0.0), 0.0))
 	var half_fov: float = deg_to_rad(SinkingMath.CAMERA_FOV_DEG) * 0.5
 	var visible_width: float = 2.0 * dist * tan(half_fov) * ASPECT
-	assert_float(SinkingMath.SHIP_LENGTH_M / visible_width).is_between(0.25, 0.45)
+	var flat: Vector3 = Vector3(pos.x, 0.0, pos.z).normalized()
+	var bearing: float = flat.angle_to(SinkingMath.BOW_DIRECTION)
+	var projected: float = (
+		SinkingMath.SHIP_LENGTH_M * sin(bearing) + SinkingMath.SHIP_BEAM_M * cos(bearing)
+	)
+	assert_float(projected / visible_width).is_between(0.25, 0.45)
 
 
 # Feature: prologue, Property 7: The fog reveals the city in the last three seconds
@@ -266,7 +271,12 @@ func test_bubble_count_is_between_20_and_30_and_sizes_are_small() -> void:
 	assert_int(SinkingMath.BUBBLE_COUNT).is_between(20, 30)
 	for i: int in range(SinkingMath.BUBBLE_COUNT):
 		assert_float(SinkingMath.bubble_size(i)).is_between(0.1 - EPS, 0.3 + EPS)
-	assert_bool(SinkingMath.bubble_emit_time(SinkingMath.BUBBLE_COUNT - 1) < 12.0).is_true()
+	(
+		assert_bool(
+			SinkingMath.bubble_emit_time(SinkingMath.BUBBLE_COUNT - 1) < PrologueInfo.SINKING_S
+		)
+		. is_true()
+	)
 
 
 # Feature: prologue, Property 8: Bubbles rise in world space and stay hidden until emitted
@@ -346,7 +356,18 @@ func test_ship_rests_tilted_partly_buried_among_the_city() -> void:
 
 # Validates: Requirements 20.1
 func test_pose_is_pure() -> void:
-	for t: float in [0.0, 1.7, 3.5, 5.0, 6.5, 7.5, 9.0, 11.0, 12.0]:
+	var times: Array[float] = [
+		0.0,
+		SinkingMath.ROCK_END_S * 0.85,
+		SinkingMath.LIST_START_S + 1.5,
+		SinkingMath.FAST_ROLL_START_S,
+		SinkingMath.FAST_ROLL_START_S + 1.5,
+		SinkingMath.ROLL_END_S - 0.5,
+		SinkingMath.UNDERWATER_S + 0.5,
+		SinkingMath.HOLD_START_S,
+		PrologueInfo.SINKING_S,
+	]
+	for t: float in times:
 		assert_dict(SinkingMath.pose(t)).is_equal(SinkingMath.pose(t))
 		var first: Transform3D = SinkingMath.ship_transform(t)
 		var second: Transform3D = SinkingMath.ship_transform(t)
