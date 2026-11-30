@@ -302,6 +302,11 @@
         "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796064234872
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064626516
       }
     ],
     "9.4 Write Group E: `game/tests/test_prologue_sound_flow.gd`": [
@@ -309,6 +314,11 @@
         "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796061031016
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064627568
       }
     ],
     "10. Checkpoint - wiring green": [
@@ -316,6 +326,11 @@
         "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796061031175
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064628392
       }
     ],
     "11.1 Update `CREDITS.md` and the README": [
@@ -323,6 +338,11 @@
         "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796061031294
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064629072
       }
     ],
     "11.2 Write Group F and the three credits tests": [
@@ -407,6 +427,13 @@
         "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796063822072
+      }
+    ],
+    "9. Wire the prologue and the Day 1 scene (Req 5, 6, 7, 9)": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064627729
       }
     ]
   }

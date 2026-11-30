@@ -180,7 +180,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue-sound): rain and sky flash in the shot (Group C)`.
     - _Requirements: 8.1, 8.2, 8.5, 8.6, 8.7, 9.7, 9.9, 9.10, 11.6_
 
-- [ ] 9. Wire the prologue and the Day 1 scene (Req 5, 6, 7, 9)
+- [x] 9. Wire the prologue and the Day 1 scene (Req 5, 6, 7, 9)
   - [x] 9.1 Edit `prologue.gd` and update the groan test
     - Edit `game/lost_souls/ui/prologue.gd` as the design lists: create the `PrologueAudio` child in `_ready()`; add `audio()`; `open()` calls `_audio.stop_all()`; `begin()` calls `_audio.begin()` before entering SINKING and before `began.emit()`; `advance()` calls `_audio.update(_elapsed)` where `_play_groan_once()` was; `_finish()` calls `_audio.stop_all()` right after `_open = false`; `_apply_fog()` uses `FOG_COLOR.lerp(FLASH_FOG_COLOR, SinkingMath.lightning(_elapsed))` with the new `FLASH_FOG_COLOR` const (0.16, 0.20, 0.28). Remove `_groan_played`, `_play_groan_once()` and the `AudioManager.play_hull_groan()` call. Update the file's top comment (the audio no longer starts from `began`).
     - Edit `game/tests/test_prologue_flow_view.gd`: `test_hull_groan_requested_once_during_the_roll` reads `_prologue_of(scene).audio().play_count(&"groan")` instead of `AudioManager.play_count(GROAN_SLOT)`; the three expected counts (0, 1, 1) stay. Remove the `GROAN_SLOT` const from `prologue_flow_base.gd` only if no test uses it any more (`Select-String`).
@@ -194,14 +194,14 @@ Repo gotchas carried from the prior specs:
     - Lint: formatter then linter on every edited file. Run: the same six prologue suites, plus `test_day1_smoke.gd`, `test_audio_smoke.gd`, `test_stalker_smoke.gd` and `test_stalker_door_smoke.gd`.
     - Commit: `feat(prologue-sound): Day 1 audio starts at the corridor reveal`.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 11.4_
-  - [-] 9.3 Run the whole suite and fix every other test that assumed the old start order
+  - [x] 9.3 Run the whole suite and fix every other test that assumed the old start order
     - Run the whole suite and read the log in full. Expect B + 43 tests. For each failure not already in the "Existing tests that change" table of the design: read the test, confirm the cause is the new start order (Day 1 audio now starts at the corridor reveal, the groan now comes from `PrologueAudio`), fix the test by moving the assertion to the reveal or by reading the new source, never by loosening it, and add a row to the table in `design.md` with the file, test and reason.
     - If a failure has any other cause, stop and report it instead of changing the test.
     - Run `git diff origin/main --name-only -- game/lost_souls game/tests`; confirm only the files named in the design appear.
     - Lint: formatter then linter on every edited test file. Run: the whole suite until green.
     - Commit: `test(prologue-sound): update tests that assumed the title-click audio start` (only if a file changed; otherwise commit nothing).
     - _Requirements: 6.8, 11.4, 11.8_
-  - [~] 9.4 Write Group E: `game/tests/test_prologue_sound_flow.gd`
+  - [x] 9.4 Write Group E: `game/tests/test_prologue_sound_flow.gd`
     - Create the suite extending `res://tests/prologue_flow_base.gd`. Thirteen tests as in the design table, using `_spawn_manual`, `_begin`, `_begin_and_run_to`, `_advance`, `_send`, `_cancel_event` and `_click` from the base.
     - `test_day1_audio_stays_idle_through_title_shot_and_text` advances in `STEP_S` steps from the click to 27.75 s and asserts `AudioManager.is_running()` is false at every step.
     - `test_prologue_stops_its_sounds_before_it_emits_finished` builds a standalone `Prologue` from `res://lost_souls/ui/prologue.tscn` (`auto_free`), calls `bind(PS1Settings.new())`, `open()`, `begin()`, `advance(6.0)`, connects a handler to `finished` that records `audio().playing_count()`, then calls `skip()`; the record is 0. Add the scene to the tree first so `_ready` runs.
@@ -211,14 +211,14 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue-sound): the sound flow in the prologue (Group E)`.
     - _Requirements: 5.1, 5.2, 5.4, 6.1 to 6.7, 7.1, 7.2, 8.5, 11.4_
 
-- [~] 10. Checkpoint - wiring green
+- [x] 10. Checkpoint - wiring green
   - Run the whole suite. Expect B + 56 tests, 0 failures, 0 orphans. Delete the log and `game/reports/`.
   - Run the `Select-String` scan of `game/lost_souls` for the twelve forbidden names (`test_prologue_forbidden_names.gd` also runs in the suite); expect none.
   - Run `git diff origin/main --name-only -- game/addons game/lost_souls/audio/audio_manager.gd game/lost_souls/audio/audio_logic.gd game/default_bus_layout.tres`; expect empty.
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 11. Credits and the file tests (Req 10, 2.1, 2.2, 11)
-  - [~] 11.1 Update `CREDITS.md` and the README
+  - [-] 11.1 Update `CREDITS.md` and the README
     - Edit `game/lost_souls/audio/CREDITS.md`. Replace the sentence "All sources are CC0 (public domain), so attribution is not required, but it is given here for disclosure." with: every source is CC0 except the thunder source, which is CC-BY 3.0 and needs the attribution below; the other credits are given for disclosure. Add four table rows under the existing columns (File, Author, Source URL, Licence, Modifications):
       - `prologue_waves.ogg`: RandomMind; https://opengameart.org/content/sea-and-river-wave-sounds (VistulaShort.mp3); CC0; a 12 s steady window, mono, 1.0 s equal-power crossfade into a 10.0 s seamless loop, normalised to the RMS of the Day 1 bed.
       - `prologue_rain.ogg, prologue_thunder.ogg`: InspectorJ; https://opengameart.org/content/thunder-very-close-rain-01 (thunder_very_close_rain_01.wav); CC-BY 3.0; Modifications cell starts with exactly `"Thunder, Very Close, Rain, 01" by InspectorJ (www.jshaven.com), CC-BY 3.0, https://creativecommons.org/licenses/by/3.0/, edited (trimmed, looped, mono)` followed by a full stop and the details: rain is the rain-only tail looped 3.0 s with a 0.5 s crossfade; thunder is 6.0 s with the crack 1.0 s in and a 1.0 s fade-out.
