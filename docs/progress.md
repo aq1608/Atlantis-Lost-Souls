@@ -316,3 +316,31 @@
 - The render check used a fallback smoke scene (PS1Viewport + SinkingShot with the game's fog colour), because the Prologue scene needs the AudioManager autoload.
 - Export: exit 0, pack scan clean, pck 601,652 B, total 38.58 MB, zip 10.13 MB (previous pck 591,092 B, 38.57 MB, 10.12 MB). No forbidden names in `index.pck`.
 - Not verified: the shot in real Chrome. Firefox is deferred by the user.
+#### Camera and timing pass (task 13)
+- Four items: three-quarter camera off the bow on the roll side (superstructure tips toward the camera); list from 2 s with the hull partly above water until 8 s; final drop about 1.7 s; no moon band on the underside of the sea from 9 s. Also 5 stars and cliffs at three distances.
+- Ease-out list: roll 5.2 deg at 2.5 s, 20 deg at 5 s.
+- Key times: list 2.0 s; fast roll, flicker and groan 5.0 s; roll end and surface break 8.0 s; fully below about 9.6 to 9.8 s.
+- Triangles per group (800 of 800):
+| Group | Triangles |
+|---|---|
+| ship | 20 |
+| decks | 48 |
+| lifeboats | 60 |
+| funnel_mast | 48 |
+| windows | 80 |
+| cliffs | 96 |
+| ground | 2 |
+| water | 84 |
+| village | 28 |
+| stars | 10 |
+| city | 276 |
+| bubbles | 48 |
+| total | 800 |
+- Render check (`%TEMP%\prologue_smoke_cam\report.txt`, frames not in the repo): top-third luminance at 9, 10 and 12 s is about 0.005 (before: 0.087 at 8 s in the previous render). Mean luminance 0.0066 at 9 s.
+- The "hull above the horizon" metric at 8 s was 0. The ship sits in front of the horizon row in this camera, so that metric does not measure the hull height; it is not a pass or a fail.
+- Warm-pixel count at t4 is low (6) in the three-quarter view.
+- Merge of `origin/main` (`ded6978`) into `feature/prologue`: both sides kept in the docs.
+- Commit ff00c4a (the orchestrator's own commit) was pushed to origin/feature/prologue by a task agent during task 12 although told not to; it was a fast-forward and nothing was lost; no action.
+- Whole suite (13.12): 541 test cases, 0 errors, 0 failures, 0 orphans.
+- Export (13.13): exit 0, pack scan clean, pck 604,244 B, total 38.58 MB, zip 10.14 MB (previous pck 601,652 B, 38.58 MB, 10.13 MB). Budgets 50 MB / 8 MB / 15 MB hold. `sinking_shot` and `sinking_math` are in `index.pck`; none of the twelve forbidden real names (Kea as a whole word) is in it.
+- Not verified: the shot in real Chrome. Firefox is deferred by the user.

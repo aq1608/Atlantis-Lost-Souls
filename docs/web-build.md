@@ -23,6 +23,7 @@ How to build, publish and check the single-threaded web export of the game.
 | Republished `gh-pages` (source `e901d9b`, includes the controls card) | `index.pck` 561,484 bytes, `build/web/` total 38.54 MB, zip 10.10 MB. Card, first-click capture and console are NOT VERIFIED in a browser (checks C and D). |
 | Republished `gh-pages` (source `35342dc`, includes the prologue) | `index.pck` 591,092 bytes, `build/web/` total 38.57 MB, zip 10.12 MB. Pushed by task 11.1. Prologue, audio start and frame rate are NOT VERIFIED in a browser. |
 | Republished `gh-pages` (republished after the capsize rework (task 12.8)) | `index.pck` 601,652 bytes, `build/web/` total 38.58 MB, zip 10.13 MB (previous: pck 591,092 bytes, total 38.57 MB, zip 10.12 MB). Budgets 50 MB / 8 MB / 15 MB (zip provisional) hold. Prologue, audio start and frame rate are NOT VERIFIED in Chrome or Firefox (Firefox deferred by the user). |
+| Republished `gh-pages` (republish after the camera and timing pass (task 13)) | `index.pck` 604,244 bytes, `build/web/` total 38.58 MB, zip 10.14 MB (previous: pck 601,652 bytes, total 38.58 MB, zip 10.13 MB). Budgets 50 MB / 8 MB / 15 MB (zip provisional) hold. Pushed by task 13.15. Prologue, audio start and frame rate are NOT VERIFIED in Chrome or Firefox (Firefox deferred by the user). |
 
 The Agent cannot run a real Chrome or Firefox. Claude made one partial check in a Chromium-based in-app browser (see the second table in the Browser checklist). The Chrome column of the Browser checklist is now recorded from real Chrome. Every Firefox result stays `NOT VERIFIED`: Firefox deferred by the user; not tested yet.
 
@@ -53,6 +54,7 @@ proves nothing about them. Only a browser run (or the windowed addon smoke pass)
 - The shot shows a sea surface, a moon strip and a horizon, and world-space bubbles. The drowned city is revealed in the last 3 s.
 - The shot is now 790 of 800 triangles (was 480). Its frame rate in a browser is still NOT VERIFIED in Chrome and Firefox.
 - A click or Esc skips the prologue.
+- Camera and timing pass (task 13): the shot is a three-quarter view off the bow on the side the ship rolls toward, so the superstructure tips toward the camera. The list starts at 2 s, the hull stays partly above the water until 8 s, and the final drop takes about 1.7 s. There is no moon band on the underside of the sea from 9 s. The sky has 5 stars and the cliffs stand at three distances. The shot is 800 of 800 triangles. Its frame rate in a browser is still NOT VERIFIED in Chrome and Firefox.
 - It plays once per session.
 - NOT VERIFIED in a browser. Firefox: deferred by the user, not tested yet.
 
