@@ -20,6 +20,9 @@ How to build, publish and check the single-threaded web export of the game.
 | Pointer lock, Tab focus, audio start, 3D panning, 60 fps, shader compile in a browser | Chrome: OK. Firefox: NOT VERIFIED |
 | Audio in real Chrome | OK (user hears it; Claude measured output peak 0.52) |
 | Audio in real Firefox | NOT VERIFIED |
+| Republished `gh-pages` (source `e901d9b`, includes the controls card) | `index.pck` 561,484 bytes, `build/web/` total 38.54 MB, zip 10.10 MB. Card, first-click capture and console are NOT VERIFIED in a browser (checks C and D). |
+| Republished `gh-pages` (source `35342dc`, includes the prologue) | `index.pck` 591,092 bytes, `build/web/` total 38.57 MB, zip 10.12 MB. Pushed by task 11.1. Prologue, audio start and frame rate are NOT VERIFIED in a browser. |
+| Republished `gh-pages` (republished after the capsize rework (task 12.8)) | `index.pck` 601,652 bytes, `build/web/` total 38.58 MB, zip 10.13 MB (previous: pck 591,092 bytes, total 38.57 MB, zip 10.12 MB). Budgets 50 MB / 8 MB / 15 MB (zip provisional) hold. Prologue, audio start and frame rate are NOT VERIFIED in Chrome or Firefox (Firefox deferred by the user). |
 
 The Agent cannot run a real Chrome or Firefox. Claude made one partial check in a Chromium-based in-app browser (see the second table in the Browser checklist). The Chrome column of the Browser checklist is now recorded from real Chrome. Every Firefox result stays `NOT VERIFIED`: Firefox deferred by the user; not tested yet.
 
