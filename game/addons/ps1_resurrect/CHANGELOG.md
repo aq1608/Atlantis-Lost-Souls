@@ -3,6 +3,11 @@
 All notable changes to PS1 Resurrect are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- Fixed: each PS1Viewport now gets its own PostRect material, so two viewports no longer share one source texture.
+
 ## [1.0.0] - 2026-11-29
 
 ### Added

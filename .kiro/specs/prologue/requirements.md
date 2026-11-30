@@ -672,6 +672,55 @@ they name a time, a sink depth or a camera position; every other criterion of Re
     audio file or `.gdshader` file, and SHALL leave the title, the five text lines, the skip rules and the
     once-per-session rule unchanged.
 
+### Requirement 22: Fixes from the live Chrome check
+
+**User Story:** As a player, I want the corridor to be visible after the prologue and the story told one line at a
+time in the style of the "DAY 1" label, so that the game is playable after the intro and the text is easy to read.
+
+A live check in Chrome found two defects. First, after the prologue the corridor view stayed frozen on a
+zoomed-in wall until the user pressed key 4 (post pass off). The PostRect `ShaderMaterial` in
+`ps1_viewport.tscn` is a `sub_resource` without `resource_local_to_scene`, so every PS1Viewport instance shares one
+material. The prologue's PS1Viewport set `source_tex` to its own SubViewportA texture and overwrote the corridor
+viewport's binding; the prologue viewport was then freed and the corridor's PostRect kept sampling a dead texture.
+Key 4 bypasses SubViewportB, which is why the corridor came back. Second, the text stage showed all five lines
+stacked, which the user wants replaced by one line at a time. Requirement 22 replaces criteria 6.2 to 6.5 and 6.7
+where they name stacked lines or the old timing, and replaces the rule in criteria 16.1, 20.34 and 21.21 that no
+addon file changes: only `ps1_viewport.gd` and `CHANGELOG.md` in the addon may differ from `origin/main`. Every
+other criterion stands.
+
+#### Acceptance Criteria
+
+1. WHEN a PS1Viewport becomes ready, THE PS1Viewport SHALL assign its PostRect a duplicate of the scene's
+   `ShaderMaterial` and SHALL set `source_tex` on that duplicate to its own SubViewportA texture.
+2. WHEN two PS1Viewport instances are ready at the same time, THE PS1Viewport SHALL give them PostRect materials
+   that are different objects, and each instance's `source_tex` SHALL be its own SubViewportA texture.
+3. WHEN the prologue finishes by reaching the end of the text stage, THE Day1Scene SHALL keep the corridor
+   PS1Viewport's `source_tex` equal to the corridor's own SubViewportA texture.
+4. WHEN the prologue finishes by a skip, THE Day1Scene SHALL keep the corridor PS1Viewport's `source_tex` equal to
+   the corridor's own SubViewportA texture.
+5. THE PS1Viewport SHALL depend on no game code, and the diff of `game/addons` against `origin/main` SHALL list only
+   `ps1_viewport.gd` and `CHANGELOG.md`.
+6. THE addon `CHANGELOG.md` SHALL record the material fix as a line under an `Unreleased` heading, and SHALL leave
+   the `1.0.0` entry unchanged.
+7. WHEN the stage is TEXT, THE Prologue SHALL show one line at a time in a single label, centred in the same
+   position, font, colour and alignment as the `DayLabel`, and SHALL show no other text line at the same time.
+8. THE PrologueInfo SHALL define `LINE_SLOT_S` as 3.0, `LAST_LINE_SLOT_S` as 4.0 and `LINE_FADE_S` as 0.5.
+9. THE PrologueInfo SHALL define `DAY_START_S` as 4 times `LINE_SLOT_S` plus `LAST_LINE_SLOT_S` (16.0), `TEXT_S` as
+   `DAY_START_S` plus `DAY_FADE_S` (17.0) and `TOTAL_S` as `SINKING_S` plus `TEXT_S` (29.0).
+10. THE PrologueInfo SHALL provide the pure function `line_alpha(index, text_t)` that returns 0.0 before the line's
+    slot, rises from 0.0 to 1.0 over `LINE_FADE_S`, holds at 1.0, falls from 1.0 to 0.0 over the last `LINE_FADE_S`
+    of the slot, and returns 0.0 after the slot, where slot `i` starts at `i` times `LINE_SLOT_S` and lasts
+    `LINE_SLOT_S` for lines 1 to 4 and `LAST_LINE_SLOT_S` for line 5.
+11. THE PrologueInfo SHALL return, for every text time from 0.0 to `TEXT_S`, a `line_alpha` above 0.0 for at most
+    one line index.
+12. THE PrologueInfo SHALL return a `line_alpha` of 1.0 for each line at every time during that line's hold: 2.0 s
+    for lines 1 to 4 and 3.0 s for line 5.
+13. THE PrologueInfo SHALL keep the order and the exact characters of the five `TEXT_LINES` strings unchanged.
+14. WHEN the text time reaches `DAY_START_S`, THE Prologue SHALL start the "DAY 1" fade as before.
+15. WHEN the user clicks or presses Esc during the text stage, THE Prologue SHALL skip as before.
+16. THE Prologue layout SHALL fit the line label inside the window with at least 24 px to each window edge and
+    centred within 2 px, at 1152x648 and at 1024x600, for the longest of the five lines.
+
 ## Out of Scope
 
 - Any real name, place, date, death toll, victim, photograph or logo in the game (Requirement 12).

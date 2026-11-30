@@ -1025,6 +1025,177 @@ Repo gotchas carried from the prior specs:
     - Lint: none. Run: none.
     - _Requirements: 17.4, 17.5, 17.6, 17.7, 18.3_
 
+- [x] 14. Fixes from the live Chrome check (Req 22)
+  - Scope: two fixes found in a live Chrome check. (1) BUG, blocks the merge: after the prologue the corridor view
+    stays frozen on a zoomed-in wall until key 4 (post pass off) is pressed. The cause is the shared PostRect
+    `ShaderMaterial` in `ps1_viewport.tscn` (a `sub_resource` without `resource_local_to_scene`): the prologue's
+    PS1Viewport overwrote the corridor viewport's `source_tex`, then its viewport was freed. (2) The text stage shows
+    one line at a time in the `DayLabel` position and style. Tasks 1 to 13 stay checked and are not renumbered. No
+    sub-task has a `*` marker. Branch `feature/prologue`; never `main`.
+  - Allowed files, and no others: `game/addons/ps1_resurrect/nodes/ps1_viewport.gd`,
+    `game/addons/ps1_resurrect/CHANGELOG.md`, `game/lost_souls/ui/prologue_info.gd`, `prologue.gd` and `prologue.tscn`,
+    the test files named below (and every test file the grep in 14.5 finds), `docs/web-build.md`, `docs/progress.md`,
+    `.kiro/specs/prologue/` and the `.uid` files of new scripts. After every commit run
+    `git diff --name-only HEAD~1 HEAD`; any other path is a stop. The addon check of earlier tasks
+    (`git diff origin/main -- game/addons` is empty) is replaced by: `git diff origin/main --name-only -- game/addons`
+    lists only `game/addons/ps1_resurrect/nodes/ps1_viewport.gd` and `game/addons/ps1_resurrect/CHANGELOG.md`. The
+    addon must still depend on no game code (`test_addon_boundary.gd`).
+  - Nothing is pushed before 14.8. The `v1.0.0` tag is the user's; do not create or move any tag.
+  - [x] 14.1 Fix the shared PostRect material in the addon and add the CHANGELOG line
+    - Run `git status --porcelain` (expect empty) and `git branch --show-current` (expect `feature/prologue`). Run
+      the whole suite once and record the baseline total B14 in the commit body (expect the total recorded in
+      task 13.12). Read `ps1_viewport.gd` and `ps1_viewport.tscn` first.
+    - `game/addons/ps1_resurrect/nodes/ps1_viewport.gd`, in `_ready()`: when `_post_rect.material` is a
+      `ShaderMaterial`, assign `_post_rect.material = mat.duplicate()` (typed `ShaderMaterial`) and call
+      `set_shader_parameter("source_tex", _sub_a.get_texture())` on the copy. Keep the warning branch for a missing
+      material. Change nothing else in the file and do not edit `ps1_viewport.tscn` (an editor save could lose a
+      scene flag; the code fix is the one that counts). Add no reference to game code.
+    - `game/addons/ps1_resurrect/CHANGELOG.md`: add an `Unreleased` heading above the `1.0.0` entry with one fixed
+      line: each PS1Viewport now uses its own copy of the post-pass material, so two viewports no longer share one
+      `source_tex`. Leave the `1.0.0` entry as it is. Read `test_addon_release_files.gd` first; if it checks the
+      CHANGELOG, keep the format it expects.
+    - Run `git diff origin/main --name-only -- game/addons`; expect exactly the two files above.
+    - Run the Import recipe twice.
+    - Lint: formatter then linter on `game/addons/ps1_resurrect/nodes/ps1_viewport.gd`.
+    - Run: `-a res://tests/test_addon_boundary.gd` and `-a res://tests/test_addon_release_files.gd`; 0 failures,
+      0 orphans.
+    - Commit: `fix(addon): each PS1Viewport owns its post-pass material`.
+    - _Requirements: 22.1, 22.5, 22.6_
+  - [x] 14.2 Write `test_ps1_viewport_material.gd` (addon side)
+    - Create `game/tests/test_ps1_viewport_material.gd` (`extends GdUnitTestSuite`, tag `# Feature: prologue`) with
+      two tests: `test_two_viewports_have_different_post_materials` and `test_each_viewport_binds_its_own_texture`.
+      Instance `res://addons/ps1_resurrect/nodes/ps1_viewport.tscn` twice (`auto_free`, `add_child`), await two
+      process frames, then read each instance's PostRect material through `content_root()`'s sibling
+      `SubViewportB/PostRect`. Assert the two materials are different objects, and each `source_tex` shader parameter
+      equals that instance's own `content_root()` texture (`(content_root() as SubViewport).get_texture()`), and that
+      the two textures differ. The test uses no game script.
+    - Lint: formatter then linter on `game/tests/test_ps1_viewport_material.gd`.
+    - Run the Import recipe twice and commit the `.uid`.
+    - Run: `-a res://tests/test_ps1_viewport_material.gd`; expect 2 tests, 0 failures, 0 orphans.
+    - Commit: `test(addon): PS1Viewport instances do not share a post-pass material`.
+    - _Requirements: 22.1, 22.2_
+  - [x] 14.3 Write `test_prologue_post_binding.gd` (real flow) and prove it guards
+    - Create `game/tests/test_prologue_post_binding.gd` (`extends "res://tests/stalker_smoke_base.gd"`) with the
+      same `before_test` and `after_test` as `test_prologue_flow.gd` (reset prologue and controls seen, release
+      every pressed action). Spawn `Day1Scene` with `_spawn_manual(false, true)`, so the real prologue opens. Do not
+      use a stand-in scene or a hand-built second viewport.
+    - Two tests: `test_corridor_binding_survives_the_natural_finish` (title click, then `Prologue.advance` in steps
+      through SINKING, TEXT and DAY 1 until `stage()` is DONE, then await two process frames) and
+      `test_corridor_binding_survives_a_skip` (title click, advance into SINKING, then a click skip; then a second
+      scene for an Esc skip in the same test). After each finish assert the corridor `PS1Viewport`'s PostRect material
+      `source_tex` equals the corridor's own `content_root()` texture, that the material is not the Prologue's
+      viewport material (freed by then), and that the texture is a live `ViewportTexture` of an existing viewport.
+    - **Guard proof.** Temporarily revert the fix: in `ps1_viewport.gd` replace the duplicate with the shared
+      material (bind `source_tex` on `_post_rect.material` directly). Run `-a res://tests/test_prologue_post_binding.gd`
+      and `-a res://tests/test_ps1_viewport_material.gd`; confirm they FAIL, and copy the failing assertion lines into
+      the commit body. Restore the `duplicate()` line exactly (`git diff --stat -- game/addons` must then be empty
+      against `HEAD`), run both suites again and confirm they pass. Never commit the reverted state.
+    - Lint: formatter then linter on `game/tests/test_prologue_post_binding.gd`.
+    - Run the Import recipe twice and commit the `.uid`.
+    - Run: `-a res://tests/test_prologue_post_binding.gd`; expect 2 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): corridor post binding survives the real prologue flow`.
+    - _Requirements: 22.3, 22.4_
+  - [x] 14.4 Change the `PrologueInfo` timing and the `Prologue` text stage
+    - `game/lost_souls/ui/prologue_info.gd`: add `LINE_SLOT_S = 3.0`, `LAST_LINE_SLOT_S = 4.0`, `LINE_FADE_S = 0.5`;
+      set `DAY_START_S = 4.0 * LINE_SLOT_S + LAST_LINE_SLOT_S` (16.0), `TEXT_S = DAY_START_S + DAY_FADE_S` (17.0);
+      `TOTAL_S = SINKING_S + TEXT_S` (29.0). Remove `LINE_INTERVAL_S`, `LAST_LINE_HOLD_S`, `LINE_FADE_IN_S`,
+      `LINES_FADE_OUT_S` and `LAST_LINE_START_S`. Rewrite `line_alpha(index, text_t)` as in the design (in over
+      `LINE_FADE_S`, hold, out over `LINE_FADE_S`, 0.0 after its slot) and `lines_alpha(text_t)` as the maximum over
+      the five lines. Change no string, no order, no other constant.
+    - `game/lost_souls/ui/prologue.tscn` and `prologue.gd`: replace `LinesBox` and the five `Line0` to `Line4` labels
+      with one `LineLabel` in `TextScreen`, in the same container type, position, font, colour and alignment as
+      `DayLabel`, with `AUTOWRAP_WORD_SMART` and a width cap of 90 percent of the window. Use the `DayLabel` font size
+      if the longest line fits at 1024x600 with 24 px margins; otherwise the largest smaller size that fits, and
+      record it in the commit body. `_update_visuals()` sets the text to `TEXT_LINES[i]` for the line whose
+      `line_alpha` is above 0.0 and sets the label alpha from `line_alpha(i, t)`. Remove the `_lines_box` reference
+      and the code that built five labels. The DAY 1 fade, the black background, the skip rules, `reveal_started` at
+      `DAY_START_S` and `_finish()` are unchanged. No `Tween`.
+    - Grep `game/lost_souls` for `LINE_INTERVAL_S`, `LAST_LINE_HOLD_S`, `LINE_FADE_IN_S`, `LINES_FADE_OUT_S`,
+      `LAST_LINE_START_S` and `_lines_box`; expect no hit. Do not write a forbidden real name.
+    - Run the Import recipe twice and commit any `.uid`.
+    - Lint: formatter then linter on `prologue_info.gd` and `prologue.gd`.
+    - Run: none (the tests change in 14.5; the suite is red between 14.4 and 14.5).
+    - Commit: `feat(prologue): one text line at a time, 3 s slots, 29 s total`.
+    - _Requirements: 22.7, 22.8, 22.9, 22.10, 22.13, 22.14, 22.15_
+  - [x] 14.5 Update the timing, layout, flow, gating and property tests
+    - `game/tests/test_prologue_info.gd`: edit `test_timing_constants_and_text_total` (`LINE_SLOT_S` 3.0,
+      `LAST_LINE_SLOT_S` 4.0, `LINE_FADE_S` 0.5, `DAY_START_S` 16.0, `TEXT_S` 17.0, `TOTAL_S` 29.0) and
+      `test_stage_at_boundaries_and_negative_time` (boundaries 11.999, 12.0, 28.999, 29.0). Rewrite
+      `test_line_alpha_fades_in_one_at_a_time` as Property 9, "One line at a time": `seed(42)`, 500 iterations, for
+      any text time from 0.0 to `TEXT_S` at most one `line_alpha(0..4, t)` is above 0.0 and each is in 0.0 .. 1.0.
+      Rewrite `test_last_line_holds_three_seconds_before_the_day_one_fade` so that each line reaches 1.0 during its
+      hold (2.0 s for lines 1 to 4, 3.0 s for line 5, sampled inside the hold) and the line order is unchanged. Edit
+      `test_fade_alphas_stay_in_range_and_black_never_returns` to drop any `lines_alpha` monotonic claim. Keep
+      `test_text_lines_match_the_exact_strings` unchanged. The file stays at 10 tests.
+    - `game/tests/test_prologue_layout.gd`: replace the two text-line tests with one-label versions at 1152x648 and
+      1024x600 (same test names): one visible `LineLabel`, centred in the `DayLabel` position and style, the longest
+      of the five lines inside the window with at least 24 px to each edge and centred within 2 px, and no other line
+      label visible. The file stays at 7 tests. Edit nothing else.
+    - Run `Select-String` over `game/tests` for `LINE_INTERVAL_S`, `LAST_LINE_HOLD_S`, `LINE_FADE_IN_S`,
+      `LINES_FADE_OUT_S`, `LAST_LINE_START_S`, `_lines_box`, `Line0`, `TEXT_S`, `DAY_START_S`, `TOTAL_S`, `SINKING_S`
+      and a hard-coded `12.0`, `8.0`, `19.` and `20.0`. Known users: `prologue_flow_base.gd`, `test_prologue_flow.gd`,
+      `test_prologue_flow_view.gd`, `test_prologue_gating.gd`, `test_prologue_gating_view.gd`,
+      `test_prologue_properties.gd`, `test_day_line.gd`. Replace a hard-coded time by the constant, and check that
+      no click or advance sits at a time that is now in another stage (the text stage runs from 12.0 to 29.0 and the
+      DAY 1 fade from 28.0). Never loosen an assertion.
+    - Run the test for the click skip during the text and during the DAY 1 fade: both still skip at the new times.
+    - Lint: formatter then linter on every edited test file.
+    - Run: each affected suite once: `test_prologue_info.gd` (10 tests), `test_prologue_layout.gd` (7),
+      `test_prologue_flow.gd` (17), `test_prologue_flow_view.gd`, `test_prologue_gating.gd` (19),
+      `test_prologue_gating_view.gd`, `test_prologue_properties.gd` (2), `test_day_line.gd` (5); 0 failures, 0 orphans.
+    - Commit: `test(prologue): one-line text timing, layout and flow times`.
+    - _Requirements: 22.8, 22.9, 22.10, 22.11, 22.12, 22.13, 22.14, 22.15, 22.16_
+  - [x] 14.6 Checkpoint - Ensure all tests pass
+    - Run the whole suite; expect B14 + 4 tests (2 in `test_ps1_viewport_material.gd`, 2 in
+      `test_prologue_post_binding.gd`), 0 failures, 0 orphans. Delete the log and `game/reports/` with a separate
+      command.
+    - Run `git diff origin/main --name-only -- game/addons`; it must list only `ps1_viewport.gd` and `CHANGELOG.md`.
+      Run `git diff origin/main --stat -- .kiro/steering/product.md`; it must be empty. Run
+      `git diff --name-only origin/feature/prologue` and confirm every path is in the allowed list of task 14. Run the
+      `Select-String` scan of `game/lost_souls` for the twelve names again.
+    - Ask the user if questions arise.
+    - _Requirements: 15.3, 22.5_
+  - [x] 14.7 Update the docs, re-export, scan the pack and check the budgets
+    - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2; expect exit 0, no forbidden
+      fragment in the pack scan, every size budget holding (total 50 MB, `index.pck` 8 MB, zip 15 MB) and the same file
+      names in `build/web/`. Search `build/web/index.pck` for `ps1_viewport`, `prologue_info` and `sinking_shot` as in
+      task 9.1; if absent, stop. Record the sizes of `index.pck`, `build/web/` and the zip. Add no file to the export
+      presets.
+    - `docs/web-build.md`, prologue section: add the bug and the fix (the shared PostRect material, the symptom of a
+      corridor frozen on a zoomed-in wall until key 4, the `duplicate()` in `PS1Viewport._ready()`, the new addon
+      CHANGELOG line under `Unreleased`) and the new text stage (one line at a time, 3.0 s per line and 4.0 s for the last,
+      then the DAY 1 fade, 29 s in all). Add a browser recheck row for the user: in Chrome, after the prologue the
+      corridor is visible and moves, then press 4 twice (post pass off, then on) and the corridor stays correct. Mark it
+      NOT VERIFIED until the user reports. Firefox stays deferred. State no Firefox result and no browser frame-rate
+      result, and do not call the fix verified in a browser.
+    - `docs/progress.md`: a sub-entry under the task 13 entry for task 14 with the cause, the fix, the addon diff
+      (two files), the new tests and the guard proof result, the new text timing, the whole-suite total, the pack scan
+      result and the sizes; the status is NOT VERIFIED until the user rechecks in Chrome; the push result is added in
+      14.8.
+    - Match the CRLF endings of both files and check `git diff` shows only the intended lines.
+    - Lint: none (markdown). Run: the export script.
+    - Commit: `docs(prologue): material fix and one-line text stage (web-build, progress, sizes)`.
+    - _Requirements: 17.1, 17.2, 17.3, 18.1, 18.2, 18.3_
+  - [x] 14.8 Publish from a clean tree (the orchestrator) and push
+    - Run `git add -- game/addons game/lost_souls game/tests .kiro` and commit anything staged
+      (`chore(prologue): refresh import state`). Run `git status --porcelain`; it must be empty or stop. Run
+      `tools/publish_web.ps1 -DryRun`.
+    - The orchestrator runs `tools/publish_web.ps1` from that clean tree and confirms one new `gh-pages` commit
+      labelled `Publish web build from <short hash>` with no `-dirty` suffix. Do not run the script yourself and do not
+      edit `gh-pages` by hand.
+    - Run `git fetch origin`. Check `git merge-base --is-ancestor origin/feature/prologue feature/prologue`; if it
+      fails, stop and report both tips (do not merge or reset). If `git merge-base --is-ancestor origin/gh-pages
+      gh-pages` succeeds, run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`; if not, stop and report both
+      tips. Run `git push origin refs/heads/feature/prologue:refs/heads/feature/prologue` and confirm
+      `git rev-parse --abbrev-ref feature/prologue@{upstream}` prints `origin/feature/prologue`. Push no other branch.
+      Never run `git push` without a refspec, never push `main`, use no `--force`, no `--force-with-lease` and no `+`
+      refspec. Open no pull request.
+    - Add the push result (both tips before and after) to the task 14 sub-entry of `docs/progress.md`, commit it
+      (`docs(prologue): material fix push result`) and push `feature/prologue` again with the same explicit refspec.
+    - The publish and the pushes are left to the orchestrator if the sandbox blocks them.
+    - Lint: none. Run: the dry run.
+    - _Requirements: 17.4, 17.5, 17.6, 17.7, 18.3_
+
 ## Notes
 
 - **No optional tasks.** Every test sub-task is required and none is marked with `*`. Task 8 is optional in the
@@ -1053,6 +1224,8 @@ Repo gotchas carried from the prior specs:
   and the user can delete it. The merge in 13.10 is a merge commit of `origin/main` (`ded6978`): no rebase, no force
   push. The three docs-and-export steps (13.11, 13.13, 13.14) and the pushes (13.15) are left to the orchestrator if
   the sandbox blocks them.
+
+- **Fixes from the live Chrome check (task 14).** 14.1 is an addon change (`ps1_viewport.gd` and `CHANGELOG.md` only, under `Unreleased`): `PS1Viewport._ready()` duplicates the PostRect material so each instance binds its own `source_tex`. The old rule that the addon diff is empty is replaced by "only `ps1_viewport.gd` and `CHANGELOG.md` differ". 14.3 proves its test guards by reverting the `duplicate()` line, seeing it fail and restoring it. The suite is red between 14.4 and 14.5. 14.7 records the fix as NOT VERIFIED until the user rechecks in Chrome (corridor after the prologue, then key 4 twice); Firefox stays deferred. The publish and the pushes in 14.8 are left to the orchestrator if the sandbox blocks them.
 
 ## Task Dependency Graph
 
@@ -1104,7 +1277,15 @@ Repo gotchas carried from the prior specs:
     { "id": 42, "tasks": ["13.12"] },
     { "id": 43, "tasks": ["13.13"] },
     { "id": 44, "tasks": ["13.14"] },
-    { "id": 45, "tasks": ["13.15"] }
+    { "id": 45, "tasks": ["13.15"] },
+    { "id": 46, "tasks": ["14.1"] },
+    { "id": 47, "tasks": ["14.2"] },
+    { "id": 48, "tasks": ["14.3"] },
+    { "id": 49, "tasks": ["14.4"] },
+    { "id": 50, "tasks": ["14.5"] },
+    { "id": 51, "tasks": ["14.6"] },
+    { "id": 52, "tasks": ["14.7"] },
+    { "id": 53, "tasks": ["14.8"] }
   ]
 }
 ```

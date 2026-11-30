@@ -344,3 +344,13 @@
 - Whole suite (13.12): 541 test cases, 0 errors, 0 failures, 0 orphans.
 - Export (13.13): exit 0, pack scan clean, pck 604,244 B, total 38.58 MB, zip 10.14 MB (previous pck 601,652 B, 38.58 MB, 10.13 MB). Budgets 50 MB / 8 MB / 15 MB hold. `sinking_shot` and `sinking_math` are in `index.pck`; none of the twelve forbidden real names (Kea as a whole word) is in it.
 - Not verified: the shot in real Chrome. Firefox is deferred by the user.
+#### Fixes from the live Chrome check (task 14)
+- Bug: after the prologue the corridor was frozen on a zoomed-in wall until key 4 was pressed. The user found it in real Chrome.
+- Cause: the PostRect `ShaderMaterial` was shared by every `PS1Viewport`. The prologue's viewport rebound `source_tex` to its own texture and was then freed. Key 4 bypassed the post pass.
+- Fix: `PS1Viewport._ready()` duplicates the material (addon `ps1_viewport.gd`, plus one line under `Unreleased` in the addon CHANGELOG).
+- The stand-in renders used one viewport, so they could not catch it.
+- Tests: `test_ps1_viewport_material.gd` and `test_prologue_post_binding.gd` (the real prologue flow).
+- Text stage: one centred line at a time, 3 s slots and 4 s for the last, then the DAY 1 fade. Text stage 17 s, prologue 29 s.
+- Whole suite: 546 test cases.
+- Export (14.7): exit 0, pack scan clean, pck 603,956 B, total 38.58 MB (40,453,333 B), zip 10.14 MB (10,628,921 B) (previous pck 604,244 B, 38.58 MB, 10.14 MB). Budgets 50 MB / 8 MB / 15 MB hold. `ps1_viewport`, `prologue_info` and `sinking_shot` are in `index.pck`; none of the twelve forbidden names appears (Kea checked as a whole word).
+- Not verified: the user's recheck in Chrome (corridor after the prologue, pressing 4 twice). Firefox deferred by the user.

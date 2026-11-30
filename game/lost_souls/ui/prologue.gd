@@ -12,7 +12,7 @@ signal finished(skipped: bool)
 const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/sinking_shot.tscn")
 const VIEWPORT_SCENE: PackedScene = preload("res://addons/ps1_resurrect/nodes/ps1_viewport.tscn")
 const FOG_COLOR: Color = Color(0.01, 0.03, 0.08)
-const LINE_FONT_SIZE: int = 20
+const LINE_WIDTH_RATIO: float = 0.9  # wrap width as a share of the window
 
 var _open: bool = false
 var _stage: int = PrologueInfo.Stage.DONE
@@ -23,7 +23,6 @@ var _original: PS1Settings
 var _settings: PS1Settings
 var _viewport: PS1Viewport
 var _shot: SinkingShot
-var _lines: Array[Label] = []
 
 @onready var _root: Control = $Root
 @onready var _background: ColorRect = $Root/Background
@@ -31,7 +30,7 @@ var _lines: Array[Label] = []
 @onready var _title_label: Label = $Root/TitleScreen/TitleBox/TitleLabel
 @onready var _prompt_label: Label = $Root/TitleScreen/TitleBox/PromptLabel
 @onready var _text_screen: Control = $Root/TextScreen
-@onready var _lines_box: VBoxContainer = $Root/TextScreen/LinesBox
+@onready var _line_label: Label = $Root/TextScreen/LineLabel
 @onready var _day_screen: Control = $Root/DayScreen
 @onready var _day_label: Label = $Root/DayScreen/DayLabel
 
@@ -40,7 +39,7 @@ func _ready() -> void:
 	_title_label.text = PrologueInfo.TITLE_TEXT
 	_prompt_label.text = PrologueInfo.PROMPT_TEXT
 	_day_label.text = PrologueInfo.DAY_TEXT
-	_build_lines()
+	_line_label.modulate.a = 0.0
 
 
 ## Keeps the game's settings and a duplicate: the shot's fog never touches the real settings.
@@ -108,19 +107,6 @@ func is_open() -> bool:
 	return _open
 
 
-func _build_lines() -> void:
-	for text: String in PrologueInfo.TEXT_LINES:
-		var line: Label = Label.new()
-		line.text = text
-		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		line.add_theme_font_size_override("font_size", LINE_FONT_SIZE)
-		line.modulate.a = 0.0
-		line.name = "Line%d" % _lines.size()
-		_lines_box.add_child(line)
-		_lines.append(line)
-
-
 func _build_viewport() -> void:
 	_viewport = VIEWPORT_SCENE.instantiate() as PS1Viewport
 	_viewport.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -174,15 +160,26 @@ func _update_visuals() -> void:
 
 
 func _update_text(t: float) -> void:
-	var fade: float = PrologueInfo.lines_alpha(t)
-	for i: int in range(_lines.size()):
-		_lines[i].modulate.a = PrologueInfo.line_alpha(i, t) * fade
+	_update_line(t)
 	var in_day: bool = t >= PrologueInfo.DAY_START_S
 	_day_screen.visible = in_day
 	_day_label.modulate.a = PrologueInfo.day_alpha(t)
 	_background.modulate.a = PrologueInfo.black_alpha(t)
 	if in_day:
 		_emit_reveal()
+
+
+## One centred label; shows the line whose alpha is above 0.0 and wraps inside the window.
+func _update_line(t: float) -> void:
+	_line_label.custom_minimum_size.x = _root.size.x * LINE_WIDTH_RATIO
+	var alpha: float = 0.0
+	for i: int in range(PrologueInfo.TEXT_LINES.size()):
+		var a: float = PrologueInfo.line_alpha(i, t)
+		if a > 0.0:
+			_line_label.text = PrologueInfo.TEXT_LINES[i]
+			alpha = a
+			break
+	_line_label.modulate.a = alpha
 
 
 func _emit_reveal() -> void:
