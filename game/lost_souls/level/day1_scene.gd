@@ -159,6 +159,14 @@ func _open_card_or_hint() -> void:
 	if show_controls_card and not _controls_seen:
 		_controls_card.open()
 	else:
+		_start_hud_line()
+
+
+## The Day line precedes the Tab hint when the prologue played; otherwise the hint starts now.
+func _start_hud_line() -> void:
+	if _prologue_played:
+		_hud_node.show_day_line()
+	else:
 		_hud_node.show_hint()
 
 
@@ -331,7 +339,7 @@ func _on_controls_card_opened() -> void:
 func _on_controls_card_closed() -> void:
 	_restore_actors()
 	_controls_seen = true
-	_hud_node.show_hint()  # the 5 s hint starts now, not at scene start
+	_start_hud_line()  # the Day line (if the prologue played) then the 5 s hint start now
 
 
 func _on_volume_changed(value: float) -> void:
