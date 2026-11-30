@@ -43,19 +43,17 @@ func test_stage_enum_order() -> void:
 # Feature: prologue, Req 1.2, 1.3
 func test_timing_constants_and_text_total() -> void:
 	assert_float(PrologueInfo.SINKING_S).is_equal(12.0)
-	assert_float(PrologueInfo.LINE_INTERVAL_S).is_equal(2.0)
-	assert_float(PrologueInfo.LINE_FADE_IN_S).is_equal(0.5)
-	assert_float(PrologueInfo.LAST_LINE_HOLD_S).is_equal(3.0)
-	assert_float(PrologueInfo.LINES_FADE_OUT_S).is_equal(0.5)
+	assert_float(PrologueInfo.LINE_SLOT_S).is_equal(3.0)
+	assert_float(PrologueInfo.LAST_LINE_SLOT_S).is_equal(4.0)
+	assert_float(PrologueInfo.LINE_FADE_S).is_equal(0.5)
 	assert_float(PrologueInfo.DAY_FADE_S).is_equal(1.0)
 	assert_float(PrologueInfo.CARD_GUARD_S).is_equal_approx(0.4, EPS)
-	assert_float(PrologueInfo.TEXT_S).is_equal(12.0)
-	assert_float(PrologueInfo.LAST_LINE_START_S).is_equal(8.0)
-	assert_float(PrologueInfo.DAY_START_S).is_equal(11.0)
-	assert_float(PrologueInfo.TOTAL_S).is_equal(24.0)
-	var sum: float = 4.0 * PrologueInfo.LINE_INTERVAL_S
-	sum += PrologueInfo.LAST_LINE_HOLD_S + PrologueInfo.DAY_FADE_S
-	assert_float(PrologueInfo.TEXT_S).is_equal(sum)
+	assert_float(PrologueInfo.DAY_START_S).is_equal(16.0)
+	assert_float(PrologueInfo.TEXT_S).is_equal(17.0)
+	assert_float(PrologueInfo.TOTAL_S).is_equal(29.0)
+	var day_start: float = 4.0 * PrologueInfo.LINE_SLOT_S + PrologueInfo.LAST_LINE_SLOT_S
+	assert_float(PrologueInfo.DAY_START_S).is_equal(day_start)
+	assert_float(PrologueInfo.TEXT_S).is_equal(day_start + PrologueInfo.DAY_FADE_S)
 	assert_float(PrologueInfo.TOTAL_S).is_equal(PrologueInfo.SINKING_S + PrologueInfo.TEXT_S)
 
 
@@ -65,8 +63,8 @@ func test_stage_at_boundaries_and_negative_time() -> void:
 	assert_int(PrologueInfo.stage_at(0.0)).is_equal(PrologueInfo.Stage.SINKING)
 	assert_int(PrologueInfo.stage_at(11.999)).is_equal(PrologueInfo.Stage.SINKING)
 	assert_int(PrologueInfo.stage_at(12.0)).is_equal(PrologueInfo.Stage.TEXT)
-	assert_int(PrologueInfo.stage_at(23.999)).is_equal(PrologueInfo.Stage.TEXT)
-	assert_int(PrologueInfo.stage_at(24.0)).is_equal(PrologueInfo.Stage.DONE)
+	assert_int(PrologueInfo.stage_at(28.999)).is_equal(PrologueInfo.Stage.TEXT)
+	assert_int(PrologueInfo.stage_at(29.0)).is_equal(PrologueInfo.Stage.DONE)
 	assert_int(PrologueInfo.stage_at(1000.0)).is_equal(PrologueInfo.Stage.DONE)
 	assert_float(PrologueInfo.text_time(3.0)).is_equal(0.0)
 	assert_float(PrologueInfo.text_time(14.0)).is_equal(2.0)
@@ -115,8 +113,8 @@ func test_title_prompt_and_day_strings() -> void:
 	assert_str(PrologueInfo.DAY_LINE_TEXT).is_equal("DAY 1 - 7 DAYS REMAIN")
 
 
-# Feature: prologue, Property 9: The lines appear one at a time and stay
-# Validates: Requirements 6.3, 6.4
+# Feature: prologue, Property 9: One line at a time
+# Validates: Requirements 22.10, 22.11
 func test_line_alpha_fades_in_one_at_a_time(
 	fuzzer := FloatFuzzer.new(0.0, 1.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
@@ -124,23 +122,14 @@ func test_line_alpha_fades_in_one_at_a_time(
 ) -> void:
 	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
 	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
-	var index: int = mini(int(fuzzer.next_value() * 5.0), 4)
-	var a: float = fuzzer.next_value() * PrologueInfo.TEXT_S
-	var b: float = fuzzer.next_value() * PrologueInfo.TEXT_S
-	var lo: float = minf(a, b)
-	var hi: float = maxf(a, b)
-	var start: float = float(index) * PrologueInfo.LINE_INTERVAL_S
-	var alpha_lo: float = PrologueInfo.line_alpha(index, lo)
-	var alpha_hi: float = PrologueInfo.line_alpha(index, hi)
-	assert_float(alpha_lo).is_between(0.0, 1.0)
-	assert_float(alpha_hi).is_between(0.0, 1.0)
-	assert_bool(alpha_lo <= alpha_hi).is_true()
-	if lo <= start:
-		assert_float(alpha_lo).is_equal(0.0)
-	if lo >= start + PrologueInfo.LINE_FADE_IN_S:
-		assert_float(alpha_lo).is_equal(1.0)
-	if alpha_lo > 0.0:
-		assert_bool(lo > start).is_true()
+	var t: float = fuzzer.next_value() * PrologueInfo.TEXT_S
+	var visible_count: int = 0
+	for i: int in range(PrologueInfo.TEXT_LINES.size()):
+		var alpha: float = PrologueInfo.line_alpha(i, t)
+		assert_float(alpha).is_between(0.0, 1.0)
+		if alpha > 0.0:
+			visible_count += 1
+	assert_int(visible_count).is_less_equal(1)
 
 
 # Feature: prologue, Property 10: The DAY 1 fade values stay in range and the black never returns
@@ -161,26 +150,30 @@ func test_fade_alphas_stay_in_range_and_black_never_returns(
 		assert_float(PrologueInfo.day_alpha(t)).is_between(0.0, 1.0)
 		assert_float(PrologueInfo.black_alpha(t)).is_between(0.0, 1.0)
 	assert_bool(PrologueInfo.black_alpha(hi) <= PrologueInfo.black_alpha(lo)).is_true()
-	assert_bool(PrologueInfo.lines_alpha(hi) <= PrologueInfo.lines_alpha(lo)).is_true()
 	if lo <= PrologueInfo.DAY_START_S:
 		assert_float(PrologueInfo.day_alpha(lo)).is_equal(0.0)
 	if lo >= PrologueInfo.DAY_START_S + PrologueInfo.DAY_FADE_S:
 		assert_float(PrologueInfo.day_alpha(lo)).is_equal(0.0)
 
 
-# Feature: prologue, Req 6.5
-func test_last_line_holds_three_seconds_before_the_day_one_fade() -> void:
-	var start: float = PrologueInfo.LAST_LINE_START_S
-	assert_float(PrologueInfo.DAY_START_S - start).is_equal(PrologueInfo.LAST_LINE_HOLD_S)
-	assert_float(PrologueInfo.line_alpha(4, start)).is_equal(0.0)
-	var t: float = start + PrologueInfo.LINE_FADE_IN_S
-	while t <= PrologueInfo.DAY_START_S:
-		assert_float(PrologueInfo.line_alpha(4, t)).is_equal(1.0)
-		assert_float(PrologueInfo.lines_alpha(t)).is_equal(1.0)
-		assert_float(PrologueInfo.black_alpha(t)).is_equal(1.0)
-		t += 0.25
-	var gone: float = PrologueInfo.DAY_START_S + PrologueInfo.LINES_FADE_OUT_S
-	assert_float(PrologueInfo.lines_alpha(gone)).is_equal(0.0)
+# Feature: prologue, Req 22.10, 22.12
+func test_each_line_reaches_one_during_its_hold_and_order_is_unchanged() -> void:
+	var last: int = PrologueInfo.TEXT_LINES.size() - 1
+	for i: int in range(PrologueInfo.TEXT_LINES.size()):
+		var start: float = float(i) * PrologueInfo.LINE_SLOT_S
+		var slot: float = PrologueInfo.LAST_LINE_SLOT_S if i == last else PrologueInfo.LINE_SLOT_S
+		assert_float(PrologueInfo.line_alpha(i, start)).is_equal(0.0)
+		assert_float(PrologueInfo.line_alpha(i, start + slot)).is_equal(0.0)
+		assert_float(PrologueInfo.line_alpha(i, start + 0.25)).is_equal_approx(0.5, EPS)
+		var t: float = start + PrologueInfo.LINE_FADE_S
+		while t <= start + slot - PrologueInfo.LINE_FADE_S:
+			assert_float(PrologueInfo.line_alpha(i, t)).is_equal(1.0)
+			assert_float(PrologueInfo.black_alpha(t)).is_equal(1.0)
+			t += 0.25
+		assert_str(PrologueInfo.TEXT_LINES[i]).is_equal(EXPECTED_LINES[i])
+	assert_float(PrologueInfo.DAY_START_S).is_equal(
+		float(last) * PrologueInfo.LINE_SLOT_S + PrologueInfo.LAST_LINE_SLOT_S
+	)
 	assert_float(PrologueInfo.black_alpha(PrologueInfo.TEXT_S)).is_equal(0.0)
 
 
