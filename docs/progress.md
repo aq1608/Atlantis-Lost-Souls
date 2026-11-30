@@ -263,3 +263,28 @@
 - Firefox: deferred by the user, not tested yet.
 #### Next
 - User checks the card, the first-click capture and the console in real Chrome. Firefox later.
+### Spec: prologue (BUILT; real-browser check NOT VERIFIED)
+- New files: `PrologueInfo` (texts and timings), `SinkingMath` (pure functions), `SinkingShot` (the 3D shot), `Prologue` (the overlay).
+- Stages: title -> sinking shot -> text -> controls card.
+- Sinking shot: 8 s, 480 triangles, 5 cliffs, drowned city complete. It runs in a second `PS1Viewport` with its own world.
+- Text: five exact lines. The last line is held 3 s, then a DAY 1 fade.
+- Skip with a click or Esc from every stage.
+- Plays once per session (static flag). Never after a catch restart.
+- While it runs, actors and timers are frozen and Tab and 1-6 are ignored.
+- `AudioManager.play_hull_groan()` added.
+- Audio starts on the title click (Web audio unlock).
+- Optional DAY 1 - 7 DAYS REMAIN line (4 s) built. Tests are in `test_day_line.gd`.
+- Forbidden real-names test runs over `game/lost_souls`.
+- `docs/prologue-references.md` lists references as inspiration only.
+- Test seam: `show_prologue`.
+- Tests: suite was 507 at checkpoint 7. `test_day_line.gd` adds 8, so 515 expected. The real final count is confirmed in task 11.1.
+- gh-pages republished from 35342dc. pck 591,092 B, total 38.57 MB, zip 10.12 MB.
+- Pushed the feature branch and gh-pages by explicit refspec. Never main.
+#### Known
+- The day line keeps counting while the Tab panel is open (same as the hint timer).
+#### Not verified
+- Prologue in real Chrome and Firefox. Firefox is deferred by the user, not tested yet.
+- Frame rate during the sinking shot.
+#### Next
+- User checks the prologue, the audio unlock and the frame rate in real Chrome. Firefox later.
+- Deadline: merged by the evening of 1 Dec, otherwise v1.0.0 ships without it.
