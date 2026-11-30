@@ -3,15 +3,19 @@ extends RefCounted
 ## Pure motion of the capsize shot (Requirement 20). pose(t) is the whole animation. Values are
 ## the starting values; the tests assert relations (monotone, bounded, continuous), not literals.
 
-const LIST_START_S: float = 3.0
-const ROCK_END_S: float = 4.0
-const FLICKER_START_S: float = 5.5
-const LIGHTS_OUT_S: float = 6.0
-const FAST_ROLL_START_S: float = 6.0
+const LIST_START_S: float = 2.0
+const ROCK_END_S: float = 2.0
+const FAST_ROLL_START_S: float = 5.0
+const FLICKER_START_S: float = FAST_ROLL_START_S
+const LIGHTS_OUT_S: float = FLICKER_START_S + 0.5
 const ROLL_END_S: float = 8.0
-const FOAM_END_S: float = 8.5
-const UNDERWATER_S: float = 7.5
-const FOG_REVEAL_START_S: float = 9.0
+## The hull is still partly above the water here; the final drop begins (Requirement 21.5).
+const SURFACE_BREAK_S: float = 8.0
+## The hull is fully below the surface from here (Requirement 21.6).
+const SUBMERGED_S: float = 9.8
+const FOAM_END_S: float = 9.5
+const UNDERWATER_S: float = 8.5
+const FOG_REVEAL_START_S: float = PrologueInfo.SINKING_S - 3.0
 const SETTLE_S: float = 11.0
 const HOLD_START_S: float = 11.0
 ## The hull groan plays when the fast roll starts (Requirement 20.14).
@@ -21,6 +25,13 @@ const SURFACE_Y: float = 0.0
 const SEABED_Y: float = -26.0
 const SHIP_LENGTH_M: float = 28.0
 const SHIP_BEAM_M: float = 4.0
+const SHIP_HALF_LENGTH_M: float = 14.0
+## Lowest point of the ship's bounding box in the ship's own frame.
+const SHIP_KEEL_Y_M: float = -1.3
+## Frame: the bow points along +X, the beam is Z, a positive roll tips the up axis to +Z.
+const BOW_DIRECTION: Vector3 = Vector3.RIGHT
+const BEAM_AXIS: Vector3 = Vector3.BACK
+const ROLL_TOWARD_SIGN: float = 1.0
 ## Highest point of the superstructure in the ship's own frame.
 const SHIP_EXTENT_M: float = 6.0
 ## How far the lowest point of the ship is below the seabed at rest.
@@ -34,8 +45,8 @@ const ROLL_FINAL_RAD: float = PI * 100.0 / 180.0
 const PITCH_REST_RAD: float = PI * 10.0 / 180.0
 const ROCK_AMPLITUDE_RAD: float = PI * 1.5 / 180.0
 const ROCK_PERIOD_S: float = 2.5
-## Height lost during the fast roll; at least SHIP_BEAM_M.
-const ROLL_SINK_M: float = 4.0
+## Height lost during the fast roll; small, so the hull stays partly above the water.
+const ROLL_SINK_M: float = 0.5
 
 ## Metres per second, the continuity bound for the camera.
 const CAMERA_MAX_SPEED: float = 15.0
@@ -53,19 +64,22 @@ const MAX_TRIANGLES: int = 800
 const FLICKER_RATE: float = 16.0
 
 ## Camera keyframes: time, position, look-at target. Between keys: smootherstep of the segment.
+## Three-quarter view off the bow (+X) on the roll-toward side (+Z). From ROLL_END_S the target
+## is the ship itself (see camera_pose), so the targets of the later keys are not used.
 const CAMERA_KEYS: Array[Dictionary] = [
-	{"t": 0.0, "pos": Vector3(8.0, 4.0, 36.0), "target": Vector3(0.0, 2.0, 0.0)},
-	{"t": 6.0, "pos": Vector3(8.0, 3.5, 34.0), "target": Vector3(0.0, 1.0, 0.0)},
-	{"t": 8.0, "pos": Vector3(8.0, -2.0, 30.0), "target": Vector3(0.0, -3.0, 0.0)},
-	{"t": 11.0, "pos": Vector3(6.0, -19.0, 24.0), "target": Vector3(0.0, -22.5, 0.0)},
-	{"t": 12.0, "pos": Vector3(6.0, -19.0, 24.0), "target": Vector3(0.0, -22.5, 0.0)},
+	{"t": 0.0, "pos": Vector3(25.0, 4.0, 25.0), "target": Vector3(0.0, 2.0, 0.0)},
+	{"t": 6.0, "pos": Vector3(25.0, 3.5, 24.0), "target": Vector3(0.0, 1.0, 0.0)},
+	{"t": 8.0, "pos": Vector3(24.0, 3.0, 23.0), "target": Vector3(0.0, -0.5, 0.0)},
+	{"t": 9.0, "pos": Vector3(22.0, -3.0, 21.0), "target": Vector3(0.0, -0.5, 0.0)},
+	{"t": 11.0, "pos": Vector3(18.0, -16.0, 18.0), "target": Vector3(0.0, -22.5, 0.0)},
+	{"t": 12.0, "pos": Vector3(18.0, -16.0, 18.0), "target": Vector3(0.0, -22.5, 0.0)},
 ]
 
 ## Fog keyframes: time, near, far. Night haze, murk under the water, then the last-3-s reveal.
 const FOG_KEYS: Array[Dictionary] = [
 	{"t": 0.0, "near": 30.0, "far": 160.0},
-	{"t": 6.0, "near": 30.0, "far": 160.0},
-	{"t": 7.5, "near": 3.0, "far": 32.0},
+	{"t": 8.0, "near": 30.0, "far": 160.0},
+	{"t": 8.5, "near": 3.0, "far": 32.0},
 	{"t": 9.0, "near": 3.0, "far": 32.0},
 	{"t": 12.0, "near": 4.0, "far": 80.0},
 ]
@@ -80,11 +94,10 @@ static func smoother(x: float) -> float:
 	return u * u * u * (u * (u * 6.0 - 15.0) + 10.0)
 
 
-## Rock about the long axis, radians: fades out between LIST_START_S and ROCK_END_S.
-## Requirements 20.2, 20.3.
+## Rock about the long axis, radians: 0.0 from ROCK_END_S. Requirements 20.2, 20.3, 21.4.
 static func rock(t: float) -> float:
 	var c: float = clamp_time(t)
-	var fade: float = 1.0 - smoother(c - LIST_START_S)
+	var fade: float = 1.0 - smoother(c - 1.0)
 	return ROCK_AMPLITUDE_RAD * sin(TAU * c / ROCK_PERIOD_S) * fade
 
 
@@ -109,15 +122,27 @@ static func pitch(t: float) -> float:
 	return PITCH_REST_RAD * smoother((c - ROLL_END_S) / (SETTLE_S - ROLL_END_S))
 
 
-## Ship height: 0 to FAST_ROLL_START_S, down ROLL_SINK_M by ROLL_END_S, down to SHIP_REST_Y by
-## SETTLE_S, never rising (Req 20.6, 20.7, 20.9).
+## Ship height: 0 to FAST_ROLL_START_S, down ROLL_SINK_M by ROLL_END_S, then the slow-then-fast
+## drop smoother(u)^4 to SHIP_REST_Y at SETTLE_S, never rising (Req 20.6, 20.7, 20.9, 21.5, 21.6).
 static func ship_y(t: float) -> float:
 	var c: float = clamp_time(t)
 	var roll_part: float = smoother((c - FAST_ROLL_START_S) / (ROLL_END_S - FAST_ROLL_START_S))
-	var settle_part: float = smoother((c - ROLL_END_S) / (SETTLE_S - ROLL_END_S))
-	return (
-		SURFACE_Y - ROLL_SINK_M * roll_part + (SHIP_REST_Y + ROLL_SINK_M - SURFACE_Y) * settle_part
-	)
+	var u: float = smoother((c - ROLL_END_S) / (SETTLE_S - ROLL_END_S))
+	var drop: float = u * u * u * u
+	return SURFACE_Y - ROLL_SINK_M * roll_part + (SHIP_REST_Y + ROLL_SINK_M - SURFACE_Y) * drop
+
+
+## Highest world height of the eight corners of the ship's bounding box under ship_transform(t).
+## Conservative on purpose: "partly above the water" is never reported too late (Req 21.5, 21.6).
+static func hull_top_y(t: float) -> float:
+	var xf: Transform3D = ship_transform(t)
+	var top: float = -INF
+	for sx: float in [-1.0, 1.0]:
+		for y: float in [SHIP_KEEL_Y_M, SHIP_EXTENT_M]:
+			for sz: float in [-1.0, 1.0]:
+				var corner: Vector3 = Vector3(sx * SHIP_HALF_LENGTH_M, y, sz * SHIP_BEAM_M * 0.5)
+				top = maxf(top, (xf * corner).y)
+	return top
 
 
 ## Ship transform: roll plus rock about X, minus pitch about Z, origin (0, ship_y, 0) (Req 20.1).
@@ -163,8 +188,8 @@ static func lights_on(t: float) -> bool:
 	return t < FLICKER_START_S
 
 
-## {position, target} of the camera at t: eased between keys, held after the last key.
-## Requirements 20.15 to 20.17.
+## {position, target} of the camera at t: eased between keys, held after the last key. From
+## ROLL_END_S the target is exactly (0, ship_y(t), 0). Requirements 20.15 to 20.17, 21.1 to 21.3.
 static func camera_pose(t: float) -> Dictionary:
 	var seg: Dictionary = _segment(CAMERA_KEYS, clamp_time(t))
 	var a: Dictionary = CAMERA_KEYS[seg["index"]]
@@ -174,7 +199,10 @@ static func camera_pose(t: float) -> Dictionary:
 	var to: Vector3 = b["pos"]
 	var from_target: Vector3 = a["target"]
 	var to_target: Vector3 = b["target"]
-	return {"position": from.lerp(to, k), "target": from_target.lerp(to_target, k)}
+	var target: Vector3 = from_target.lerp(to_target, k)
+	if clamp_time(t) >= ROLL_END_S:
+		target = Vector3(0.0, ship_y(t), 0.0)
+	return {"position": from.lerp(to, k), "target": target}
 
 
 ## Fog near distance at t (Req 20.18).
