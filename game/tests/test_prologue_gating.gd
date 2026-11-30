@@ -140,9 +140,16 @@ func test_hint_timer_does_not_run_during_the_prologue() -> void:
 	assert_bool(_hint_label(scene).visible).is_false()
 	assert_float(hud.get("_hint_elapsed") as float).is_equal(0.0)
 	assert_bool(hud.get("_hint_active") as bool).is_false()
+	assert_bool(hud.is_day_line_visible()).is_false()
+	assert_float(hud.get("_day_line_elapsed") as float).is_equal(0.0)
 	_send(scene, _cancel_event())
-	assert_bool(_hint_label(scene).visible).is_true()
+	# The day line shows first; the Tab hint starts once it has run its course.
+	assert_bool(hud.is_day_line_visible()).is_true()
+	assert_bool(_hint_label(scene).visible).is_false()
 	assert_float(hud.get("_hint_elapsed") as float).is_equal(0.0)
+	hud.advance_hint(PrologueInfo.DAY_LINE_DURATION_S)
+	assert_bool(hud.is_day_line_visible()).is_false()
+	assert_bool(_hint_label(scene).visible).is_true()
 
 
 # ==================================================================================================
