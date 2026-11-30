@@ -458,7 +458,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue): Day 1 HUD line`.
     - _Requirements: 19.1, 19.2, 19.3, 19.4_
 
-- [ ] 9. Re-export and republish the web build (Req 17)
+- [x] 9. Re-export and republish the web build (Req 17)
   - [x] 9.1 Re-export and scan the pack
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2 (see `docs/web-build.md`);
       expect exit 0, no forbidden fragment in the pack scan, every size budget holding (total 50 MB,
@@ -469,7 +469,7 @@ Repo gotchas carried from the prior specs:
       is absent, stop and report; do not publish.
     - Run: `tools/export_web.ps1`.
     - _Requirements: 17.1, 17.2_
-  - [-] 9.2 Commit, clear the import noise and republish `gh-pages`
+  - [x] 9.2 Commit, clear the import noise and republish `gh-pages`
     - Run `git add -- game/addons game/lost_souls game/tests .kiro` to clear the `.import` stat noise, then
       commit anything staged (`chore(prologue): refresh import state` if needed). Run `git status --porcelain`;
       it must be empty. If it is not, stop and report.
