@@ -153,7 +153,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue): forbidden real-world names stay out of the game`.
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6_
 
-- [ ] 2. Build the sinking shot (Req 3, 4, 11)
+- [x] 2. Build the sinking shot (Req 3, 4, 11)
   - [x] 2.1 Create `sinking_math.gd`
     - Create `game/lost_souls/level/sinking_math.gd` as in the design: `class_name SinkingMath`, the timing
       and layout constants (`HEEL_START_S`, `ROLL_END_S`, `SETTLE_S`, `HOLD_START_S`, `GROAN_S`,
@@ -210,7 +210,7 @@ Repo gotchas carried from the prior specs:
     - Run: the Import recipe (the Run recipe comes with 2.4).
     - Commit: `feat(prologue): SinkingShot scene`.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 4.11, 11.5_
-  - [-] 2.4 Write `test_sinking_shot.gd`
+  - [x] 2.4 Write `test_sinking_shot.gd`
     - Create `game/tests/test_sinking_shot.gd` (`extends GdUnitTestSuite`) with the eleven Group D tests:
       `test_total_triangles_within_the_cap`, `test_group_triangles_within_the_table`,
       `test_counter_counts_each_primitive_exactly`, `test_counter_is_additive_over_multimesh_instances`
@@ -228,8 +228,8 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue): sinking shot triangle guard and content`.
     - _Requirements: 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 4.11_
 
-- [ ] 3. Add `AudioManager.play_hull_groan()` (Req 5)
-  - [~] 3.1 Edit `audio_manager.gd`
+- [x] 3. Add `AudioManager.play_hull_groan()` (Req 5)
+  - [x] 3.1 Edit `audio_manager.gd`
     - Add the public method `play_hull_groan() -> bool` exactly as in the design, placed after
       `play_door_bang`. Change nothing else in the file: no new cue slot, no change to `CUES`, `start()`,
       `reset()` or the timers.
@@ -240,7 +240,7 @@ Repo gotchas carried from the prior specs:
       meaning).
     - Commit together with 3.2.
     - _Requirements: 5.1, 5.2, 5.6, 16.4_
-  - [~] 3.2 Write `test_audio_hull_groan.gd`
+  - [x] 3.2 Write `test_audio_hull_groan.gd`
     - Create `game/tests/test_audio_hull_groan.gd` (`extends GdUnitTestSuite`; `before_test` and `after_test`
       call `AudioManager.reset()`) with the four Group I tests:
       `test_idle_manager_plays_nothing_and_returns_false`, `test_running_manager_plays_and_counts_once`,
@@ -253,8 +253,8 @@ Repo gotchas carried from the prior specs:
     - Commit: `feat(prologue): AudioManager.play_hull_groan and tests` (3.1 and 3.2).
     - _Requirements: 5.1, 5.2_
 
-- [ ] 4. Build the `Prologue` overlay (Req 2, 6, 8, 11, 14)
-  - [~] 4.1 Create `prologue.gd` and `.tscn`
+- [x] 4. Build the `Prologue` overlay (Req 2, 6, 8, 11, 14)
+  - [x] 4.1 Create `prologue.gd` and `.tscn`
     - Create `game/lost_souls/ui/prologue.tscn` with the container tree from the design (`Prologue`
       `CanvasLayer` layer 30, `visible = false`; `Root` full-rect `Control`; `Background` black `ColorRect`;
       `TitleScreen` > `TitleBox` > `TitleLabel` (size 32) and `PromptLabel` (size 16, grey 0.6); `TextScreen`
@@ -280,7 +280,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `feat(prologue): Prologue overlay and stage machine`.
     - _Requirements: 2.2, 2.3, 2.7, 4.11, 5.3, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 8.4, 8.5, 8.8, 11.1, 11.2,
       11.3, 11.4, 14.4, 14.5_
-  - [~] 4.2 Write `test_prologue_layout.gd` and extend the name test
+  - [x] 4.2 Write `test_prologue_layout.gd` and extend the name test
     - Create `game/tests/test_prologue_layout.gd` (`extends GdUnitTestSuite`) modelled on
       `test_controls_card_layout.gd`: `before_test` builds a 1152x648 `SubViewport`, adds the `Prologue`, calls
       `bind(PS1Settings.new())` and `open()`, awaits two process frames; `after_test` frees the viewport.
@@ -303,7 +303,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 2.2, 12.1, 14.1, 14.2, 14.3, 14.4_
 
 - [ ] 5. Wire `day1_scene.gd` and update the spawn helpers (Req 2, 7 to 11, 15)
-  - [~] 5.1 Edit `day1_scene.gd`
+  - [x] 5.1 Edit `day1_scene.gd`
     - Add `PROLOGUE_SCENE`, `static var _prologue_seen`, `static func reset_prologue_seen()`,
       `var show_prologue: bool = true`, `_prologue`, `_audio_started`, `_corridor_hidden`,
       `_corridor_mode_before`, `_prologue_played` and `_card_guard_s`, in gdlint order.
@@ -325,7 +325,7 @@ Repo gotchas carried from the prior specs:
     - Commit together with 5.2 (the suite is red between them).
     - _Requirements: 2.1, 2.4, 2.5, 2.6, 7.1, 7.2, 7.3, 7.5, 7.6, 7.7, 8.1, 8.2, 8.3, 8.6, 8.7, 9.1, 9.2, 9.3,
       9.4, 9.5, 9.6, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 11.6, 15.1, 15.2_
-  - [~] 5.2 Update the existing spawn helpers
+  - [x] 5.2 Update the existing spawn helpers
     - `game/tests/stalker_smoke_base.gd`: `_spawn_day1(with_card: bool = false, with_prologue: bool = false)`
       sets `scene.set("show_prologue", with_prologue)` next to `show_controls_card` and before `add_child`;
       `_spawn_manual(with_card: bool = false, with_prologue: bool = false)` and
@@ -342,7 +342,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `feat(prologue): open the prologue once per session; audio starts on the title click` (5.1 and
       5.2).
     - _Requirements: 15.2, 15.3, 15.4, 15.5, 15.6_
-  - [~] 5.3 Write `test_prologue_flow.gd`
+  - [x] 5.3 Write `test_prologue_flow.gd`
     - Create `game/tests/test_prologue_flow.gd` (`extends "res://tests/stalker_smoke_base.gd"`). In `before_test`
       and `after_test` call `super` and then `reset_prologue_seen` and `reset_controls_seen` through the
       `GDScript` resource (`(load("res://lost_souls/level/day1_scene.gd") as GDScript).call(...)`); release
@@ -372,7 +372,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue): stage order, skips, once per session, restart`.
     - _Requirements: 2.1, 2.4, 6.7, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 8.1, 8.2, 8.3, 8.5, 9.1, 9.2, 9.3, 9.4,
       15.2_
-  - [~] 5.4 Write `test_prologue_gating.gd`
+  - [-] 5.4 Write `test_prologue_gating.gd`
     - Create `game/tests/test_prologue_gating.gd` (`extends "res://tests/stalker_smoke_base.gd"`) with the same
       `before_test` and `after_test` as 5.3.
     - Add the nineteen Group G tests with the names in the design:

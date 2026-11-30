@@ -130,6 +130,11 @@
         "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795986855549
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795987013244
       }
     ],
     "3.1 Edit `audio_manager.gd`": [
@@ -137,6 +142,16 @@
         "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795985944644
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795987013991
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795987087640
       }
     ],
     "3.2 Write `test_audio_hull_groan.gd`": [
@@ -144,6 +159,16 @@
         "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795985944799
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795987088405
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795987174444
       }
     ],
     "4.1 Create `prologue.gd` and `.tscn`": [
@@ -151,6 +176,16 @@
         "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795985944952
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795987175183
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796020710445
       }
     ],
     "4.2 Write `test_prologue_layout.gd` and extend the name test": [
@@ -158,6 +193,16 @@
         "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795985945100
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796020711293
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796020846653
       }
     ],
     "5.1 Edit `day1_scene.gd`": [
@@ -165,6 +210,16 @@
         "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795985945248
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796020847340
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796021005723
       }
     ],
     "5.2 Update the existing spawn helpers": [
@@ -172,6 +227,16 @@
         "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795985945395
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796021006591
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796021157480
       }
     ],
     "5.3 Write `test_prologue_flow.gd`": [
@@ -179,6 +244,16 @@
         "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795985945552
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796021158380
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796021596620
       }
     ],
     "5.4 Write `test_prologue_gating.gd`": [
@@ -186,6 +261,21 @@
         "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795985945703
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796021597593
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796022005237
+      },
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796022010692
       }
     ],
     "6.1 Write `test_prologue_properties.gd`": [
@@ -263,6 +353,27 @@
         "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1795986239913
+      }
+    ],
+    "2. Build the sinking shot (Req 3, 4, 11)": [
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795987013416
+      }
+    ],
+    "3. Add `AudioManager.play_hull_groan()` (Req 5)": [
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1795987174733
+      }
+    ],
+    "4. Build the `Prologue` overlay (Req 2, 6, 8, 11, 14)": [
+      {
+        "executionId": "1cefc7f0-e60b-480a-bda6-1406de356831",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796020846805
       }
     ]
   }
