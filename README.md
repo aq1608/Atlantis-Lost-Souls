@@ -66,7 +66,7 @@ The export is single-threaded, so it runs on a plain static host without special
 ## Credits and third-party disclosure
 
 - **Textures:** CC0 textures from Screaming Brain Studios (Tiny Texture Pack 2), downscaled and recoloured. Per-file sources and processing are in `game/lost_souls/textures/CREDITS.md`.
-- **Audio:** CC0 sounds from OpenGameArt authors (gmason, Independent.nu, AntumDeluge, rubberduck, Thimras). Authors, source URLs and processing are in `game/lost_souls/audio/CREDITS.md`.
+- **Audio:** CC0 sounds from OpenGameArt and Freesound authors (gmason, Independent.nu, AntumDeluge, rubberduck, Thimras, RandomMind, bretbernhoft, Kinoton). All audio is CC0 except the thunder and rain files, which are CC-BY 3.0: "Thunder, Very Close, Rain, 01" by InspectorJ (www.jshaven.com), CC-BY 3.0, https://creativecommons.org/licenses/by/3.0/, edited (trimmed, looped, mono). Authors, source URLs and processing are in `game/lost_souls/audio/CREDITS.md`.
 - **gdUnit4** 6.2.3 by Mike Schulze, MIT licence. Used for unit and property-based tests, and kept in `game/addons/gdUnit4/`. It is not part of the addon release or the web build.
 - **Godot MCP server** (`@coding-solo/godot-mcp`, pinned at 0.1.1). A development tool used while building. It is not part of the game.
 - **Claude** had a supporting role: review, occasional fixes, the PS1 surface shader and `ps1_math.gd`, and the processing of some audio and texture files. Kiro was the main builder. The details are in `docs/kiro-usage.md`.
