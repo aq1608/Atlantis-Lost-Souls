@@ -1341,6 +1341,130 @@ the count of one mesh; for any set of nodes, the count of their common parent is
 
 **Validates: Requirements 3.11, 20.32**
 
+## Fixes from the live Chrome check (Requirement 22)
+
+A live check in Chrome found a blocking bug and one text-stage change.
+
+### The shared PostRect material
+
+`ps1_viewport.tscn` declares the PostRect `ShaderMaterial` as a `sub_resource` without `resource_local_to_scene`.
+Every PS1Viewport instance therefore shares one material object. The sequence that failed:
+
+1. The corridor PS1Viewport is ready and binds `source_tex` to its SubViewportA texture.
+2. The prologue opens, and its PS1Viewport `_ready()` sets `source_tex` on the same shared material to the
+   shot viewport's SubViewportA texture. The corridor's binding is overwritten.
+3. The prologue ends and frees the shot viewport. The corridor's PostRect still samples the dead texture and shows
+   the last frame it had, a zoomed-in wall.
+4. Key 4 turns the post pass off. The PS1Viewport then bypasses SubViewportB and shows SubViewportA directly, so the
+   corridor comes back.
+
+Earlier prologue renders used a stand-in with one viewport, so two PS1Viewport instances never shared the
+material in them. That setup could not catch this bug. The new tests use two instances, and the real flow.
+
+**Fix (code, not the scene).** An editor save can rewrite a `.tscn` and drop a scene flag, so the fix lives in
+`PS1Viewport._ready()` in `game/addons/ps1_resurrect/nodes/ps1_viewport.gd`:
+
+```gdscript
+func _ready() -> void:
+	var mat := _post_rect.material as ShaderMaterial
+	if mat != null:
+		var own_mat: ShaderMaterial = mat.duplicate() as ShaderMaterial
+		_post_rect.material = own_mat
+		own_mat.set_shader_parameter("source_tex", _sub_a.get_texture())
+	else:
+		push_warning("PS1Viewport: PostRect has no ShaderMaterial; post pass inactive.")
+	# the rest of _ready() is unchanged
+```
+
+`duplicate()` copies the shader reference and every parameter; the copy is a different object, so each instance
+binds only its own texture. The addon still depends on no game code. This is an addon change, so the addon
+check changes from "`git diff origin/main -- game/addons` is empty" to "`git diff origin/main --name-only --
+game/addons` lists only `game/addons/ps1_resurrect/nodes/ps1_viewport.gd` and
+`game/addons/ps1_resurrect/CHANGELOG.md`". `CHANGELOG.md` gets a line under a new `Unreleased` heading, for
+example "Fixed: each PS1Viewport now uses its own copy of the post-pass material, so two viewports no longer share
+one `source_tex`". The `1.0.0` entry is not edited, because the `v1.0.0` tag is the user's.
+
+### Tests for the fix
+
+| File | Test | What it checks |
+| --- | --- | --- |
+| `game/tests/test_ps1_viewport_material.gd` (addon side) | `test_two_viewports_have_different_post_materials` | Two PS1Viewport instances ready together: the PostRect materials are different objects |
+| same | `test_each_viewport_binds_its_own_texture` | Each `source_tex` equals that instance's own SubViewportA texture, and they differ from each other |
+| `game/tests/test_prologue_post_binding.gd` | `test_corridor_binding_survives_the_natural_finish` | `Day1Scene` spawned with `with_prologue = true`, driven through `Prologue.advance` to DONE: the corridor viewport's `source_tex` is its own SubViewportA texture |
+| same | `test_corridor_binding_survives_a_skip` | Same, finished by a click skip and by Esc |
+
+The scene test uses the real flow: `_spawn_manual(false, true)`, a title click, `Prologue.advance` through
+the stages and the input events, not a stand-in. **Guard proof:** the task removes the `duplicate()` line
+temporarily (binding on the shared material), runs `test_prologue_post_binding.gd` and `test_ps1_viewport_material.gd`,
+confirms they FAIL, then restores the line and confirms they pass. The proof is recorded in the commit body.
+
+### One line at a time
+
+The text stage shows one label, `LineLabel`, in `TextScreen`, replacing `LinesBox` and `Line0` to `Line4`. It sits in
+the same container type, position, font, colour and alignment as `DayLabel`, so the five lines appear exactly where
+"DAY 1" appears. It uses autowrap (`AUTOWRAP_WORD_SMART`) with a width cap of 90 percent of the window, so the
+longest line, "Before your soul gets trapped in the Atlantis forever...", wraps instead of overflowing. It uses the
+`DayLabel` font size when the longest line fits at 1024x600 with 24 px margins; if it does not, the task uses the
+largest size at or below that which fits and records it. `Prologue._update_visuals()` sets the label text
+to `TEXT_LINES[i]` for the index `i` whose `line_alpha` is above 0.0 and sets the label's alpha from
+`line_alpha(i, t)`; when no line is visible, the alpha is 0.0.
+
+Timeline of the text stage (text time `t`, seconds):
+
+| Line | Slot start | Fade in | Hold (alpha 1.0) | Fade out | Slot end |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0.0 | 0.0 to 0.5 | 0.5 to 2.5 | 2.5 to 3.0 | 3.0 |
+| 2 | 3.0 | 3.0 to 3.5 | 3.5 to 5.5 | 5.5 to 6.0 | 6.0 |
+| 3 | 6.0 | 6.0 to 6.5 | 6.5 to 8.5 | 8.5 to 9.0 | 9.0 |
+| 4 | 9.0 | 9.0 to 9.5 | 9.5 to 11.5 | 11.5 to 12.0 | 12.0 |
+| 5 | 12.0 | 12.0 to 12.5 | 12.5 to 15.5 | 15.5 to 16.0 | 16.0 |
+| DAY 1 | 16.0 | fade as before | | | 17.0 |
+
+Constants in `PrologueInfo` (the old `LINE_INTERVAL_S`, `LAST_LINE_HOLD_S`, `LINE_FADE_IN_S`, `LINES_FADE_OUT_S` and
+`LAST_LINE_START_S` are removed; grep the code and the tests for each):
+
+```gdscript
+const LINE_SLOT_S: float = 3.0
+const LAST_LINE_SLOT_S: float = 4.0
+const LINE_FADE_S: float = 0.5
+const DAY_START_S: float = 4.0 * LINE_SLOT_S + LAST_LINE_SLOT_S  # 16.0
+const TEXT_S: float = DAY_START_S + DAY_FADE_S  # 17.0
+const TOTAL_S: float = SINKING_S + TEXT_S  # 29.0
+
+## Alpha of line `index` at text time `text_t`: in over LINE_FADE_S, hold, out over LINE_FADE_S, then 0.0.
+static func line_alpha(index: int, text_t: float) -> float:
+	var start: float = float(index) * LINE_SLOT_S
+	var slot: float = LAST_LINE_SLOT_S if index == 4 else LINE_SLOT_S
+	var u: float = text_t - start
+	if u <= 0.0 or u >= slot:
+		return 0.0
+	return clampf(minf(u, slot - u) / LINE_FADE_S, 0.0, 1.0)
+```
+
+`lines_alpha(t)` becomes the largest `line_alpha(i, t)` over the five lines (it is no longer monotonic).
+`day_alpha` and `black_alpha` keep their formulas and read the new `DAY_START_S`. The black background stays 1.0
+until `DAY_START_S`. Skips are unchanged.
+
+### Properties and tests that change
+
+- **Property 9** becomes "One line at a time": for any text time `t` from 0.0 to `TEXT_S`, at most one of
+  `line_alpha(0..4, t)` is above 0.0; each `line_alpha` is in 0.0 .. 1.0; and for each line, `line_alpha` is 1.0 for
+  every time inside its hold. **Validates: Requirements 22.10, 22.11, 22.12.** Seed 42, 500 iterations.
+- **Property 10** keeps `day_alpha` and `black_alpha` in range, `black_alpha` non-increasing, and `day_alpha`
+  0.0 outside the DAY 1 fade; the `lines_alpha` monotonic claim is dropped. **Validates: Requirements 22.14.**
+- **Group A** (`test_prologue_info.gd`): `test_timing_constants_and_text_total` (22.8, 22.9),
+  `test_stage_at_boundaries_and_negative_time` (boundaries 11.999, 12.0, 28.999, 29.0),
+  `test_line_alpha_fades_in_one_at_a_time` becomes the one-line property, and
+  `test_last_line_holds_three_seconds_before_the_day_one_fade` becomes a test of each line's hold (2.0 s, and 3.0 s
+  for line 5) and of line order. `test_text_lines_match_the_exact_strings` is unchanged (22.13).
+- **Group E** (`test_prologue_layout.gd`): the two text-line tests become one-label tests: one centred `LineLabel` in
+  the `DayLabel` position and style, the longest line fits at 1152x648 and 1024x600 with 24 px margins and centred
+  within 2 px, and no other line label is visible.
+- **Groups F, G, H and the other users of the old constants** (`prologue_flow_base.gd`, `test_prologue_flow.gd`,
+  `test_prologue_gating.gd`, `test_prologue_properties.gd`, `test_day_line.gd` and the view suites) read
+  `TEXT_S`, `TOTAL_S` or `DAY_START_S`; a grep finds each hard-coded time and each use of the removed constants.
+  Assertions are never loosened.
+
 ## Error Handling
 
 - **Double finish or double skip.** `_finish()` returns when `_open` is false; `skip()` and `begin()` check the
@@ -1609,3 +1733,4 @@ browser checklist and stay NOT VERIFIED until the user reports.
 | 19 (optional Day_Line) | task 8, Group J |
 | 20 (capsize shot) | "Capsize rework", task 12, Properties 3 to 8, 12 to 15 |
 | 21 (camera and timing pass) | "Camera and timing pass", task 13, Properties 16, 17 |
+| 22 (Chrome check fixes) | "Fixes from the live Chrome check", task 14, Properties 9, 10 |
