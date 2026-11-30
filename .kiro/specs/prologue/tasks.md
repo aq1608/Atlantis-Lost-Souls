@@ -779,7 +779,7 @@ Repo gotchas carried from the prior specs:
   - The suite is red between 13.1 and 13.2 (the constants change before the tests that read literals). Run only the
     single suites named in each task until 13.7. Nothing is pushed until 13.15.
   - Render files stay outside the repo: no PNG and no script from `%TEMP%` is added to git.
-  - [ ] 13.1 Change the key times, the ship height and the camera in `SinkingMath`
+  - [x] 13.1 Change the key times, the ship height and the camera in `SinkingMath`
     - Run `git status --porcelain` (expect empty) and `git branch --show-current` (expect `feature/prologue`). Run
       the whole suite once and record the baseline total B13 (expect 522) in the commit body.
     - `game/lost_souls/level/sinking_math.gd` only. Set `LIST_START_S` 2.0, `ROCK_END_S` 2.0, `FAST_ROLL_START_S`
@@ -805,7 +805,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `feat(prologue): three-quarter camera, earlier list and slower final drop`.
     - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.9, 21.10, 21.11, 21.12, 21.13, 21.14,
       21.15_
-  - [ ] 13.2 Adjust the times in `test_sinking_math.gd`
+  - [x] 13.2 Adjust the times in `test_sinking_math.gd`
     - `game/tests/test_sinking_math.gd` only; it stays at exactly 20 public tests. Edit only lines that name a time, a
       sink depth or a camera framing: drop the `<= -SHIP_BEAM_M` assertion from
       `test_ship_never_rises_and_is_falling_during_the_fast_roll` (keep "never rises" and "`ship_y(ROLL_END_S)` below
@@ -822,7 +822,7 @@ Repo gotchas carried from the prior specs:
     - Run: `-a res://tests/test_sinking_math.gd`; expect 20 tests, 0 failures, 0 orphans.
     - Commit: `test(prologue): sinking math follows the new key times and camera`.
     - _Requirements: 21.5, 21.8, 21.9, 21.10, 21.13, 21.14, 21.15_
-  - [ ] 13.3 Write `test_sinking_camera_timing.gd`
+  - [x] 13.3 Write `test_sinking_camera_timing.gd`
     - Create `game/tests/test_sinking_camera_timing.gd` (`extends GdUnitTestSuite`, tag `# Feature: prologue`) with
       the seven tests of the design table: `test_frame_constants_state_bow_and_roll_sign`,
       `test_camera_is_three_quarter_off_the_bow`, `test_camera_is_on_the_roll_toward_side` (Property 16: for every
@@ -841,7 +841,7 @@ Repo gotchas carried from the prior specs:
     - Run: `-a res://tests/test_sinking_camera_timing.gd`; expect 7 tests, 0 failures, 0 orphans.
     - Commit: `test(prologue): three-quarter camera side relation, partly above water and slow final drop`.
     - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.10, 21.11, 21.12, 21.13_
-  - [ ] 13.4 Drop the moon band on the underside of the sea
+  - [x] 13.4 Drop the moon band on the underside of the sea
     - `game/lost_souls/level/sinking_shot.gd` only. In `SEA_SHADER_CODE` add the uniform `back_face_dim` (default
       0.25) and branch on `FRONT_FACING` in `fragment()`: on the back face the moon band is 0.0 and the albedo is
       multiplied by `back_face_dim`; the front face is unchanged (design "The sea underside"). Add the constant
@@ -853,7 +853,7 @@ Repo gotchas carried from the prior specs:
       unchanged).
     - Commit: `fix(prologue): no bright moon band on the underside of the sea`.
     - _Requirements: 21.16, 21.20, 21.21_
-  - [ ] 13.5 Write `test_sinking_sea_underside.gd`
+  - [x] 13.5 Write `test_sinking_sea_underside.gd`
     - Create `game/tests/test_sinking_sea_underside.gd` (`extends GdUnitTestSuite`) with three tests:
       `test_sea_shader_has_the_back_face_branch` (the sea shader code contains `FRONT_FACING`, a branch that gives
       the band zero on the back face, and `back_face_dim`), `test_back_face_dim_is_at_most_035`
@@ -865,7 +865,7 @@ Repo gotchas carried from the prior specs:
     - Run: `-a res://tests/test_sinking_sea_underside.gd`; expect 3 tests, 0 failures, 0 orphans.
     - Commit: `test(prologue): sea underside has the back-face branch and a dimmed albedo`.
     - _Requirements: 21.16_
-  - [ ] 13.6 Fix the other tests that name a time
+  - [x] 13.6 Fix the other tests that name a time
     - Run `Select-String` over `game/tests` for `SINKING_S`, `GROAN_S`, `FAST_ROLL_START_S`, `UNDERWATER_S`,
       `ROLL_END_S`, `SinkingMath\.`, and the literals `6\.0`, `7\.5`, `8\.5`, `5\.5`, `3\.0` near a stage or a
       step. Known readers: `test_prologue_flow.gd`, `test_prologue_flow_view.gd`
@@ -879,14 +879,14 @@ Repo gotchas carried from the prior specs:
       commit.
     - Commit (only if a file changed): `test(prologue): follow the new sinking key times`.
     - _Requirements: 21.8, 21.14_
-  - [ ] 13.7 Checkpoint - Ensure all tests pass
+  - [~] 13.7 Checkpoint - Ensure all tests pass
     - Run the whole suite; expect B13 + 10 tests (7 in `test_sinking_camera_timing.gd`, 3 in
       `test_sinking_sea_underside.gd`), 0 failures, 0 orphans. Delete the log and `game/reports/`.
     - Run `git diff origin/main --stat -- game/addons/ps1_resurrect .kiro/steering/product.md`; it must be empty.
       Run `git diff --name-only origin/feature/prologue` and confirm every path is in the allowed list of task 13.
     - Ask the user if questions arise.
     - _Requirements: 21.20, 21.21_
-  - [ ] 13.8 Windowed render check at the key times (opengl3, not `--headless`)
+  - [~] 13.8 Windowed render check at the key times (opengl3, not `--headless`)
     - Write the script to a **new** folder, `$env:TEMP\prologue_smoke_cam\smoke_cam.gd` (outside the repo; the
       previous `$env:TEMP\prologue_smoke` is left untouched and is only read). It extends `SceneTree`, loads
       `res://addons/ps1_resurrect/nodes/ps1_viewport.tscn`, sets `own_world_3d = true` on its `content_root()`, mounts
@@ -921,7 +921,7 @@ Repo gotchas carried from the prior specs:
       whether the frames look good.
     - Run `git status --porcelain`; it must be empty (or only the fix commit's files, committed).
     - _Requirements: 21.3, 21.11, 21.16, 21.17_
-  - [ ] 13.9 OPTIONAL: a few stars and the cliffs at three distances
+  - [~] 13.9 OPTIONAL: a few stars and the cliffs at three distances
     - Optional and only if quick; it is a normal task with no `*` marker and nothing after it depends on it. If time
       is short, the user deletes this sub-task and the pass is complete without it. It sits last before the
       merge, docs and publish. `game/lost_souls/level/sinking_shot.gd` and the test files named here only.
@@ -950,7 +950,7 @@ Repo gotchas carried from the prior specs:
       (expect 20 tests).
     - Commit: `feat(prologue): a few stars and cliffs at three distances`.
     - _Requirements: 21.18, 21.19, 21.20_
-  - [ ] 13.10 Merge `origin/main` into `feature/prologue`
+  - [~] 13.10 Merge `origin/main` into `feature/prologue`
     - Run `git status --porcelain` (expect empty), `git fetch origin`, and `git rev-parse --short origin/main`; it must
       print `ded6978`. If it prints another hash, stop and report it.
     - Run `git merge --no-ff origin/main -m "merge: origin/main (ded6978) into feature/prologue"`. A merge commit
@@ -968,7 +968,7 @@ Repo gotchas carried from the prior specs:
     - Run: the whole suite, as above.
     - Commit: the merge commit above (and `chore(prologue): import state after merge` only if `.uid` files appear).
     - _Requirements: 15.3, 17.5, 18.3_
-  - [ ] 13.11 Update the docs
+  - [~] 13.11 Update the docs
     - `docs/web-build.md`, prologue section: the shot is a three-quarter view off the bow (about 45 degrees from the
       bow direction, 3 to 5 m above the water, on the side the ship rolls toward) and the new timing (rock to 2 s,
       list from 2 s, flicker and groan at 5 s, fast roll 5 to 8 s, hull partly above the water until 8 s, under by
@@ -984,13 +984,13 @@ Repo gotchas carried from the prior specs:
       `docs(prologue): three-quarter camera and timing pass (web-build, progress)`.
     - Lint: none (markdown). Run: none.
     - _Requirements: 18.1, 18.2, 18.3, 21.8_
-  - [ ] 13.12 Run the whole suite
+  - [~] 13.12 Run the whole suite
     - Run the whole suite once more; expect the total recorded in 13.10, 0 failures, 0 orphans. Delete the log and
       `game/reports/`. Run `git diff origin/main --stat -- game/addons/ps1_resurrect .kiro/steering/product.md`; it
       must be empty. Run `git status --porcelain`; it must be empty.
     - Lint: none. Commit: none (a measurement; record the total in 13.13's docs line).
     - _Requirements: 15.7, 21.20_
-  - [ ] 13.13 Re-export, scan the pack and check the budgets
+  - [~] 13.13 Re-export, scan the pack and check the budgets
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2; expect exit 0, no forbidden
       fragment in the pack scan, every size budget holding (total 50 MB, `index.pck` 8 MB, zip 15 MB) and the same
       file names in `build/web/`. Search `build/web/index.pck` for `sinking_shot` and `sinking_math` as in task 9.1; if
@@ -999,7 +999,7 @@ Repo gotchas carried from the prior specs:
       `docs/progress.md` (CRLF, only the intended lines). Commit: `docs(prologue): pass sizes and pack scan`.
     - Lint: none. Run: the export script.
     - _Requirements: 17.1, 17.2, 17.3, 18.3_
-  - [ ] 13.14 Clean tree and publish dry run (the orchestrator publishes)
+  - [~] 13.14 Clean tree and publish dry run (the orchestrator publishes)
     - Run `git add -- game/addons game/lost_souls game/tests .kiro`, commit anything staged
       (`chore(prologue): refresh import state`), and run `git status --porcelain`; it must be empty or stop. Run
       `tools/publish_web.ps1 -DryRun`.
@@ -1010,7 +1010,7 @@ Repo gotchas carried from the prior specs:
       feature tip); otherwise leave it.
     - Lint: none. Run: the dry run.
     - _Requirements: 17.4, 17.5, 17.6, 17.7_
-  - [ ] 13.15 Push `feature/prologue` and `gh-pages` with explicit refspecs
+  - [~] 13.15 Push `feature/prologue` and `gh-pages` with explicit refspecs
     - Run `git fetch origin`. Check `git merge-base --is-ancestor origin/feature/prologue feature/prologue`; if it
       fails, stop and report both tips (do not merge or reset). If `git merge-base --is-ancestor origin/gh-pages
       gh-pages` succeeds, run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`; if not, stop and report both

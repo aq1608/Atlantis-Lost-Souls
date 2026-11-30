@@ -685,6 +685,181 @@
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796031049864
       }
+    ],
+    "13.1 Change the key times, the ship height and the camera in `SinkingMath`": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033032150
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033040186
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033228740
+      }
+    ],
+    "13.2 Adjust the times in `test_sinking_math.gd`": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033032351
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033227611
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033309768
+      }
+    ],
+    "13.3 Write `test_sinking_camera_timing.gd`": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033032524
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033311568
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033446487
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033452462
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033559477
+      }
+    ],
+    "13.4 Drop the moon band on the underside of the sea": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033032689
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033560031
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033667094
+      }
+    ],
+    "13.5 Write `test_sinking_sea_underside.gd`": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033032843
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033664936
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033779868
+      }
+    ],
+    "13.6 Fix the other tests that name a time": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033032979
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033777839
+      },
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796034264135
+      }
+    ],
+    "13.7 Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033033080
+      }
+    ],
+    "13.8 Windowed render check at the key times (opengl3, not `--headless`)": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033033190
+      }
+    ],
+    "13.9 OPTIONAL: a few stars and the cliffs at three distances": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033033302
+      }
+    ],
+    "13.10 Merge `origin/main` into `feature/prologue`": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033033429
+      }
+    ],
+    "13.11 Update the docs": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033033574
+      }
+    ],
+    "13.12 Run the whole suite": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033033706
+      }
+    ],
+    "13.13 Re-export, scan the pack and check the budgets": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033033833
+      }
+    ],
+    "13.14 Clean tree and publish dry run (the orchestrator publishes)": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033033978
+      }
+    ],
+    "13.15 Push `feature/prologue` and `gh-pages` with explicit refspecs": [
+      {
+        "executionId": "36669114-a97a-4bb8-b08f-4c4156ba5ac5",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796033034077
+      }
     ]
   }
 }
