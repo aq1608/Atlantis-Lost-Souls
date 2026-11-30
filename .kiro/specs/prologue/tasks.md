@@ -1041,7 +1041,7 @@ Repo gotchas carried from the prior specs:
     lists only `game/addons/ps1_resurrect/nodes/ps1_viewport.gd` and `game/addons/ps1_resurrect/CHANGELOG.md`. The
     addon must still depend on no game code (`test_addon_boundary.gd`).
   - Nothing is pushed before 14.8. The `v1.0.0` tag is the user's; do not create or move any tag.
-  - [ ] 14.1 Fix the shared PostRect material in the addon and add the CHANGELOG line
+  - [x] 14.1 Fix the shared PostRect material in the addon and add the CHANGELOG line
     - Run `git status --porcelain` (expect empty) and `git branch --show-current` (expect `feature/prologue`). Run
       the whole suite once and record the baseline total B14 in the commit body (expect the total recorded in
       task 13.12). Read `ps1_viewport.gd` and `ps1_viewport.tscn` first.
@@ -1061,7 +1061,7 @@ Repo gotchas carried from the prior specs:
       0 orphans.
     - Commit: `fix(addon): each PS1Viewport owns its post-pass material`.
     - _Requirements: 22.1, 22.5, 22.6_
-  - [ ] 14.2 Write `test_ps1_viewport_material.gd` (addon side)
+  - [x] 14.2 Write `test_ps1_viewport_material.gd` (addon side)
     - Create `game/tests/test_ps1_viewport_material.gd` (`extends GdUnitTestSuite`, tag `# Feature: prologue`) with
       two tests: `test_two_viewports_have_different_post_materials` and `test_each_viewport_binds_its_own_texture`.
       Instance `res://addons/ps1_resurrect/nodes/ps1_viewport.tscn` twice (`auto_free`, `add_child`), await two
@@ -1074,7 +1074,7 @@ Repo gotchas carried from the prior specs:
     - Run: `-a res://tests/test_ps1_viewport_material.gd`; expect 2 tests, 0 failures, 0 orphans.
     - Commit: `test(addon): PS1Viewport instances do not share a post-pass material`.
     - _Requirements: 22.1, 22.2_
-  - [ ] 14.3 Write `test_prologue_post_binding.gd` (real flow) and prove it guards
+  - [x] 14.3 Write `test_prologue_post_binding.gd` (real flow) and prove it guards
     - Create `game/tests/test_prologue_post_binding.gd` (`extends "res://tests/stalker_smoke_base.gd"`) with the
       same `before_test` and `after_test` as `test_prologue_flow.gd` (reset prologue and controls seen, release
       every pressed action). Spawn `Day1Scene` with `_spawn_manual(false, true)`, so the real prologue opens. Do not
@@ -1095,7 +1095,7 @@ Repo gotchas carried from the prior specs:
     - Run: `-a res://tests/test_prologue_post_binding.gd`; expect 2 tests, 0 failures, 0 orphans.
     - Commit: `test(prologue): corridor post binding survives the real prologue flow`.
     - _Requirements: 22.3, 22.4_
-  - [ ] 14.4 Change the `PrologueInfo` timing and the `Prologue` text stage
+  - [-] 14.4 Change the `PrologueInfo` timing and the `Prologue` text stage
     - `game/lost_souls/ui/prologue_info.gd`: add `LINE_SLOT_S = 3.0`, `LAST_LINE_SLOT_S = 4.0`, `LINE_FADE_S = 0.5`;
       set `DAY_START_S = 4.0 * LINE_SLOT_S + LAST_LINE_SLOT_S` (16.0), `TEXT_S = DAY_START_S + DAY_FADE_S` (17.0);
       `TOTAL_S = SINKING_S + TEXT_S` (29.0). Remove `LINE_INTERVAL_S`, `LAST_LINE_HOLD_S`, `LINE_FADE_IN_S`,
@@ -1117,7 +1117,7 @@ Repo gotchas carried from the prior specs:
     - Run: none (the tests change in 14.5; the suite is red between 14.4 and 14.5).
     - Commit: `feat(prologue): one text line at a time, 3 s slots, 29 s total`.
     - _Requirements: 22.7, 22.8, 22.9, 22.10, 22.13, 22.14, 22.15_
-  - [ ] 14.5 Update the timing, layout, flow, gating and property tests
+  - [~] 14.5 Update the timing, layout, flow, gating and property tests
     - `game/tests/test_prologue_info.gd`: edit `test_timing_constants_and_text_total` (`LINE_SLOT_S` 3.0,
       `LAST_LINE_SLOT_S` 4.0, `LINE_FADE_S` 0.5, `DAY_START_S` 16.0, `TEXT_S` 17.0, `TOTAL_S` 29.0) and
       `test_stage_at_boundaries_and_negative_time` (boundaries 11.999, 12.0, 28.999, 29.0). Rewrite
@@ -1145,7 +1145,7 @@ Repo gotchas carried from the prior specs:
       `test_prologue_gating_view.gd`, `test_prologue_properties.gd` (2), `test_day_line.gd` (5); 0 failures, 0 orphans.
     - Commit: `test(prologue): one-line text timing, layout and flow times`.
     - _Requirements: 22.8, 22.9, 22.10, 22.11, 22.12, 22.13, 22.14, 22.15, 22.16_
-  - [ ] 14.6 Checkpoint - Ensure all tests pass
+  - [~] 14.6 Checkpoint - Ensure all tests pass
     - Run the whole suite; expect B14 + 4 tests (2 in `test_ps1_viewport_material.gd`, 2 in
       `test_prologue_post_binding.gd`), 0 failures, 0 orphans. Delete the log and `game/reports/` with a separate
       command.
@@ -1155,7 +1155,7 @@ Repo gotchas carried from the prior specs:
       `Select-String` scan of `game/lost_souls` for the twelve names again.
     - Ask the user if questions arise.
     - _Requirements: 15.3, 22.5_
-  - [ ] 14.7 Update the docs, re-export, scan the pack and check the budgets
+  - [~] 14.7 Update the docs, re-export, scan the pack and check the budgets
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2; expect exit 0, no forbidden
       fragment in the pack scan, every size budget holding (total 50 MB, `index.pck` 8 MB, zip 15 MB) and the same file
       names in `build/web/`. Search `build/web/index.pck` for `ps1_viewport`, `prologue_info` and `sinking_shot` as in
@@ -1176,7 +1176,7 @@ Repo gotchas carried from the prior specs:
     - Lint: none (markdown). Run: the export script.
     - Commit: `docs(prologue): material fix and one-line text stage (web-build, progress, sizes)`.
     - _Requirements: 17.1, 17.2, 17.3, 18.1, 18.2, 18.3_
-  - [ ] 14.8 Publish from a clean tree (the orchestrator) and push
+  - [~] 14.8 Publish from a clean tree (the orchestrator) and push
     - Run `git add -- game/addons game/lost_souls game/tests .kiro` and commit anything staged
       (`chore(prologue): refresh import state`). Run `git status --porcelain`; it must be empty or stop. Run
       `tools/publish_web.ps1 -DryRun`.

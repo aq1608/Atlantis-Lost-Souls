@@ -957,6 +957,97 @@
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796035825591
       }
+    ],
+    "14.1 Fix the shared PostRect material in the addon and add the CHANGELOG line": [
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050256291
+      },
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050266048
+      },
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050357879
+      }
+    ],
+    "14.2 Write `test_ps1_viewport_material.gd` (addon side)": [
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050256695
+      },
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050358626
+      },
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050364726
+      }
+    ],
+    "14.3 Write `test_prologue_post_binding.gd` (real flow) and prove it guards": [
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050256931
+      },
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050365585
+      },
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050487782
+      }
+    ],
+    "14.4 Change the `PrologueInfo` timing and the `Prologue` text stage": [
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050257128
+      },
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050488712
+      }
+    ],
+    "14.5 Update the timing, layout, flow, gating and property tests": [
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050257328
+      }
+    ],
+    "14.6 Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050257540
+      }
+    ],
+    "14.7 Update the docs, re-export, scan the pack and check the budgets": [
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050257763
+      }
+    ],
+    "14.8 Publish from a clean tree (the orchestrator) and push": [
+      {
+        "executionId": "e05495ab-150e-470c-a89f-f045f40ce79d",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796050257979
+      }
     ]
   }
 }
