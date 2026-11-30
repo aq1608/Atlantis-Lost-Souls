@@ -546,7 +546,7 @@ Repo gotchas carried from the prior specs:
   - The suite is red between 12.1 and 12.5 (the constants and the old tests change at different commits, and
     `sinking_shot.gd` does not compile against the new `SinkingMath` until 12.3). Between those commits run only
     the single suites named in each task. Nothing is pushed until 12.8.
-  - [ ] 12.1 Rework `SinkingMath` and the `PrologueInfo` timing
+  - [x] 12.1 Rework `SinkingMath` and the `PrologueInfo` timing
     - Run `git status --porcelain` (expect empty) and `git branch --show-current` (expect `feature/prologue`).
       Run the whole suite once and record the baseline total B (expect 505) in the commit body of 12.1.
     - `game/lost_souls/ui/prologue_info.gd`: `SINKING_S = 12.0`. `TEXT_S`, `LAST_LINE_START_S`, `DAY_START_S` stay;
@@ -571,7 +571,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `feat(prologue): capsize motion, 12 second shot and lights, camera, fog, bubble math`.
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9, 20.10, 20.11, 20.12, 20.13, 20.14,
       20.15, 20.16, 20.17, 20.18, 20.19, 20.21, 20.23, 20.27, 20.28, 20.29, 5.3, 5.4_
-  - [ ] 12.2 Update `test_sinking_math.gd` and `test_prologue_info.gd`
+  - [x] 12.2 Update `test_sinking_math.gd` and `test_prologue_info.gd`
     - `game/tests/test_sinking_math.gd`: replace the twelve first-build tests by the twenty tests of the design
       ("Tests replaced"), by name: `test_roll_never_decreases_and_is_clamped` (Property 3),
       `test_roll_is_zero_before_the_list_and_ends_near_100_degrees`,
@@ -605,7 +605,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue): capsize motion, lights, camera, fog and bubble relations`.
     - _Requirements: 1.2, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9, 20.10, 20.11, 20.12, 20.13, 20.14,
       20.15, 20.16, 20.17, 20.18, 20.19, 20.21, 20.23, 20.27, 20.28, 20.29_
-  - [ ] 12.3 Rebuild `SinkingShot`
+  - [x] 12.3 Rebuild `SinkingShot`
     - `game/lost_souls/level/sinking_shot.gd` (and `sinking_shot.tscn` only if a pivot node is added): rebuild the
       geometry as in the design ("Ship, cliffs and village"). Each `_build_*` function stays under 40 lines, so split
       by group: `_build_ship()`, `_build_decks_and_windows()`, `_build_lifeboats()`, `_build_funnel_and_mast()`,
@@ -641,7 +641,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `feat(prologue): rebuild the sinking shot as a capsize (ship, decks, sea, cliffs, village, foam, bubbles)`.
     - _Requirements: 20.15, 20.20, 20.22, 20.23, 20.24, 20.25, 20.26, 20.27, 20.28, 20.30, 20.31, 20.32, 20.33,
       20.34, 3.2, 3.10, 3.11_
-  - [ ] 12.4 Rewrite `test_sinking_shot.gd`
+  - [x] 12.4 Rewrite `test_sinking_shot.gd`
     - Replace the eleven first-build tests by the twenty tests of the design ("Tests replaced"), by name:
       `test_total_triangles_within_the_cap` (the cap is `SinkingMath.MAX_TRIANGLES`, and the test also asserts it
       equals 800), `test_group_triangles_within_the_table` (each of the eleven groups at most its table value, the
@@ -674,7 +674,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue): capsize shot triangle guard (800), structure, sea and lights`.
     - _Requirements: 3.11, 20.20, 20.22, 20.23, 20.24, 20.25, 20.26, 20.27, 20.28, 20.30, 20.31, 20.32, 20.33,
       20.34_
-  - [ ] 12.5 Fix the other tests affected by the 12 second timing
+  - [x] 12.5 Fix the other tests affected by the 12 second timing
     - Run `Select-String` over `game/tests` for `SINKING_S`, `8\.0`, `7\.9`, `19\.`, `20\.0`, `1\.75`, `GROAN_S`,
       `SinkingMath\.` and `TOTAL_S`. Known users: `test_prologue_flow.gd`, `test_prologue_flow_view.gd`
       (`test_hull_groan_requested_once_during_the_roll`), `test_prologue_gating.gd`, `test_prologue_gating_view.gd`
@@ -691,14 +691,14 @@ Repo gotchas carried from the prior specs:
       0 failures, 0 orphans. If nothing needed editing, record that and make no commit.
     - Commit (only if a file changed): `test(prologue): follow the 12 second sinking shot`.
     - _Requirements: 1.2, 1.4, 5.3, 8.4, 10.1, 15.3, 20.1, 20.14_
-  - [ ] 12.6 Checkpoint - Ensure all tests pass
+  - [x] 12.6 Checkpoint - Ensure all tests pass
     - Run the whole suite; expect B + 17 tests (the baseline B of 12.1, plus 8 in `test_sinking_math.gd` and 9 in
       `test_sinking_shot.gd`), 0 failures, 0 orphans. Delete the log and `game/reports/`.
     - Run `git diff origin/main --stat -- game/addons/ps1_resurrect .kiro/steering/product.md`; it must be empty.
       Run `git diff --name-only origin/feature/prologue` and confirm every path is in the allowed list of task 12.
     - Ask the user if questions arise.
     - _Requirements: 15.3, 20.32, 20.34_
-  - [ ] 12.7 Windowed smoke render (opengl3, not `--headless`)
+  - [-] 12.7 Windowed smoke render (opengl3, not `--headless`)
     - Write the smoke script to `$env:TEMP\prologue_smoke\smoke.gd` (outside the repo; it is never committed). It
       extends `SceneTree`, loads `res://addons/ps1_resurrect/nodes/ps1_viewport.tscn`, sets `own_world_3d = true` on
       its `content_root()`, mounts `res://lost_souls/level/sinking_shot.tscn`, applies a `PS1Settings` duplicate with
@@ -723,7 +723,7 @@ Repo gotchas carried from the prior specs:
       a measurement, not an art review: say nothing about whether the frames look good.
     - Run `git status --porcelain`; it must be empty (or only the fix commit's files, committed).
     - _Requirements: 20.15, 20.20, 20.22, 20.26_
-  - [ ] 12.8 Re-export, republish, update the docs, final suite and push
+  - [~] 12.8 Re-export, republish, update the docs, final suite and push
     - **Export.** Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2; expect exit 0, no
       forbidden fragment in the pack scan, every size budget holding (total 50 MB, `index.pck` 8 MB, zip 15 MB) and
       the same file names in `build/web/`. Search `build/web/index.pck` for `sinking_shot` and `sinking_math` as in

@@ -532,6 +532,127 @@
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796024799177
       }
+    ],
+    "12.1 Rework `SinkingMath` and the `PrologueInfo` timing": [
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028468370
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028478720
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028643460
+      }
+    ],
+    "12.2 Update `test_sinking_math.gd` and `test_prologue_info.gd`": [
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028468673
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028644225
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028868686
+      }
+    ],
+    "12.3 Rebuild `SinkingShot`": [
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028468836
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028870287
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796029134486
+      }
+    ],
+    "12.4 Rewrite `test_sinking_shot.gd`": [
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028468994
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796029135201
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796029331576
+      }
+    ],
+    "12.5 Fix the other tests affected by the 12 second timing": [
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028469138
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796029332363
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796029444073
+      }
+    ],
+    "12.6 Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028469302
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796029444659
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796029445423
+      }
+    ],
+    "12.7 Windowed smoke render (opengl3, not `--headless`)": [
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028469458
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796029446888
+      }
+    ],
+    "12.8 Re-export, republish, update the docs, final suite and push": [
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796028469621
+      }
     ]
   }
 }
