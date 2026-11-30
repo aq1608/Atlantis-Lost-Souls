@@ -100,21 +100,21 @@ Repo gotchas carried from the prior specs:
     - Commit: `feat(prologue-sound): import the prologue sounds with loop flags`. Stage the five `.ogg.import` files.
     - _Requirements: 2.1, 2.2_
 
-- [ ] 4. Lightning and rain, pure functions (Req 8.4, 9)
+- [x] 4. Lightning and rain, pure functions (Req 8.4, 9)
   - [x] 4.1 Add `lightning`, `rain_strength` and their constants to `SinkingMath`
     - Edit `game/lost_souls/level/sinking_math.gd`. Add the constants `LIGHTNING_S` (equal to `FAST_ROLL_START_S`), `LIGHTNING_MAIN_S` 0.1, `LIGHTNING_DECAY_S` 0.1, `LIGHTNING_GAP_S` 0.1, `LIGHTNING_SECOND_S` 0.1, `LIGHTNING_SECOND_PEAK` 0.4, `LIGHTNING_TOTAL_S` 0.4 and `RAIN_FADE_IN_S` 0.5, and the two static functions exactly as in the design.
     - Place them next to `deck_light`. `lightning` must not mention `deck`, and `deck_light` must not mention `lightning` (Group B checks the source text). Do not change any existing constant, key or function.
     - Lint: formatter then linter on the file. Run: `test_sinking_math.gd` (the existing suite stays green).
     - Commit: `feat(prologue-sound): SinkingMath.lightning and rain_strength`.
     - _Requirements: 8.4, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.9_
-  - [-] 4.2 Write Group B: `game/tests/test_sinking_lightning.gd`
+  - [x] 4.2 Write Group B: `game/tests/test_sinking_lightning.gd`
     - Create the suite extending `GdUnitTestSuite`, constants `FUZZER_SEED := 42` and `FUZZER_ITERATIONS := 500`, mirroring `test_sinking_math.gd`. Ten tests: `test_lightning_is_bounded_and_zero_outside_its_window` (Property 8), `test_at_most_two_flashes_in_any_one_second` (Property 9, window start from a fuzzer in [0, 28], 1/240 s sampling), `test_rain_strength_shape` (Property 10), `test_one_main_peak_at_the_fast_roll`, `test_one_smaller_second_flicker`, `test_total_duration_is_at_most_half_a_second`, `test_exactly_two_rising_edges_in_the_whole_run`, `test_flash_starts_with_the_fast_roll`, `test_lightning_and_deck_light_do_not_read_each_other` (read `res://lost_souls/level/sinking_math.gd`, cut each function body at the next `static func`), `test_lightning_and_rain_are_pure_and_repeatable`.
     - Tag each property `# Feature: prologue-sound, Property N: <text>`. Count a rising edge as a sample at or below 0.05 followed by one above 0.05. Assert relations, never the formula.
     - Lint: formatter then linter. Run: this suite (10 tests, 0 failures, 0 orphans) and `test_sinking_math.gd`.
     - Commit: `test(prologue-sound): lightning and rain properties (Group B)`.
     - _Requirements: 8.4, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.9, 11.2, 11.3_
 
-- [ ] 5. The pure sound timeline (Req 3)
+- [x] 5. The pure sound timeline (Req 3)
   - [x] 5.1 Create `game/lost_souls/audio/prologue_sound.gd`
     - Create the script exactly as the design interface: `class_name PrologueSound`, `extends RefCounted`, the six cue names, `LOOP_CUES`, `ONE_SHOT_CUES`, every constant, and the five static functions `levels`, `one_shot_start`, `one_shot_due`, `end_time`, `to_db`.
     - `levels(t)` clamps `t` to 0.0 .. `PrologueInfo.TOTAL_S`, then follows the level table of the design. Use `clampf` for the fades. `one_shot_due(cue, p, t)` is `p < start and start <= t`. `to_db(level)` is `maxf(linear_to_db(clampf(level, 0.0, 1.0)), SILENT_DB)` with `SILENT_DB` when the level is 0.0 or below.
@@ -123,7 +123,7 @@ Repo gotchas carried from the prior specs:
     - Lint: formatter then linter. Run: `test_sinking_math.gd` and `test_prologue_info.gd`.
     - Commit: `feat(prologue-sound): PrologueSound timeline`. Stage the script and its `.uid`.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12_
-  - [~] 5.2 Write Group A: `game/tests/test_prologue_sound.gd`
+  - [x] 5.2 Write Group A: `game/tests/test_prologue_sound.gd`
     - Create the suite with `FUZZER_SEED := 42` and `FUZZER_ITERATIONS := 500`. Thirteen tests as in the design table: Properties 1 to 7 (one test each, tagged `# Feature: prologue-sound, Property N: <text>`) and `test_horn_starts_at_0_3_and_ends_before_the_fast_roll`, `test_thunder_starts_so_the_crack_lands_on_the_flash`, `test_groan_start_equals_groan_s`, `test_drone_is_lower_under_the_text`, `test_timeline_constants_follow_the_prologue_timeline`, `test_unknown_cue_has_no_start_and_is_never_due`.
     - Property 5: build a strictly increasing sequence from fuzzer deltas starting at -1.0 and ending past `PrologueInfo.SINKING_S`; count the due pairs per cue; expect 1.
     - Assert relations and the constants' relations to `SinkingMath` and `PrologueInfo`, never recomputed formulas.
@@ -131,13 +131,13 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue-sound): the sound timeline (Group A)`.
     - _Requirements: 3.1 to 3.12, 4.3, 11.2, 11.3_
 
-- [~] 6. Checkpoint - pure suites green
+- [x] 6. Checkpoint - pure suites green
   - Run the whole suite. Expect B + 23 tests, 0 failures, 0 orphans. Delete the log and `game/reports/`.
   - Run `git diff origin/main --name-only -- game/addons game/lost_souls/audio/audio_manager.gd game/lost_souls/audio/audio_logic.gd game/default_bus_layout.tres`; it must be empty.
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 7. The PrologueAudio node (Req 2.3 to 2.5, 4, 5, 7)
-  - [~] 7.1 Create `game/lost_souls/audio/prologue_audio.gd`
+  - [-] 7.1 Create `game/lost_souls/audio/prologue_audio.gd`
     - Create the script as in the design: `class_name PrologueAudio`, `extends Node`, `CUE_TABLE`, and `begin`, `update`, `stop_all`, `is_active`, `play_count`, `is_playing`, `playing_count`, `player_of`, `set_cue_path`.
     - `begin()` is idempotent while active. It creates the six `AudioStreamPlayer` children once (names `Waves`, `Rain`, `Horn`, `Thunder`, `Groan`, `Drone`), loads each stream only after `ResourceLoader.exists(path)` (the groan through `AudioManager.resolve_stream(&"hull_groan")`), sets the bus, sets `volume_db` to `PrologueSound.SILENT_DB`, sets `loop` on the stream when it has the property (backup to the import flag), starts the three loops, clears the counts and sets `_previous_t = -1.0`. A missing file leaves the stream null, plays nothing and warns once.
     - `update(t)` returns at once when not active. It plays each due one-shot once (counting it), sets every volume to `base_db + PrologueSound.to_db(level)` (`base_db` is `AudioManager.GROAN_VOLUME_DB` for the groan only), stops each player whose `PrologueSound.end_time` is at or before `t`, then stores `t`.
@@ -157,7 +157,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 2.3, 2.4, 2.5, 4.1 to 4.9, 5.3, 5.5, 7.1, 11.2_
 
 - [ ] 8. Rain and the sky flash in the shot (Req 8, 9)
-  - [~] 8.1 Create `game/lost_souls/level/rain_layer.gd`
+  - [-] 8.1 Create `game/lost_souls/level/rain_layer.gd`
     - Create `class_name RainLayer`, `extends CanvasLayer`, with the inline `RAIN_SHADER_CODE` string from the design (canvas_item, uniforms `strength`, `elapsed`, `grid`, `slant`, `rain_color`; no `TIME`), a `ColorRect` named `Rain` with `PRESET_FULL_RECT` anchors and `mouse_filter` ignore, built in `_ready()`. Add `set_strength(strength)` (sets the uniform and `visible = strength > 0.0`), `set_elapsed(t)` and `strength()`. `layer` is 1.
     - The rect draws flat colour with one alpha and hard edges, so the PS1 post pass dithers it. Initial state: strength 0.0, hidden.
     - Run the import recipe twice for the `.uid`.
