@@ -921,7 +921,7 @@ Repo gotchas carried from the prior specs:
       whether the frames look good.
     - Run `git status --porcelain`; it must be empty (or only the fix commit's files, committed).
     - _Requirements: 21.3, 21.11, 21.16, 21.17_
-  - [~] 13.9 OPTIONAL: a few stars and the cliffs at three distances
+  - [-] 13.9 OPTIONAL: a few stars and the cliffs at three distances
     - Optional and only if quick; it is a normal task with no `*` marker and nothing after it depends on it. If time
       is short, the user deletes this sub-task and the pass is complete without it. It sits last before the
       merge, docs and publish. `game/lost_souls/level/sinking_shot.gd` and the test files named here only.
