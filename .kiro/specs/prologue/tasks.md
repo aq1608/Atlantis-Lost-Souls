@@ -879,14 +879,14 @@ Repo gotchas carried from the prior specs:
       commit.
     - Commit (only if a file changed): `test(prologue): follow the new sinking key times`.
     - _Requirements: 21.8, 21.14_
-  - [~] 13.7 Checkpoint - Ensure all tests pass
+  - [x] 13.7 Checkpoint - Ensure all tests pass
     - Run the whole suite; expect B13 + 10 tests (7 in `test_sinking_camera_timing.gd`, 3 in
       `test_sinking_sea_underside.gd`), 0 failures, 0 orphans. Delete the log and `game/reports/`.
     - Run `git diff origin/main --stat -- game/addons/ps1_resurrect .kiro/steering/product.md`; it must be empty.
       Run `git diff --name-only origin/feature/prologue` and confirm every path is in the allowed list of task 13.
     - Ask the user if questions arise.
     - _Requirements: 21.20, 21.21_
-  - [~] 13.8 Windowed render check at the key times (opengl3, not `--headless`)
+  - [x] 13.8 Windowed render check at the key times (opengl3, not `--headless`)
     - Write the script to a **new** folder, `$env:TEMP\prologue_smoke_cam\smoke_cam.gd` (outside the repo; the
       previous `$env:TEMP\prologue_smoke` is left untouched and is only read). It extends `SceneTree`, loads
       `res://addons/ps1_resurrect/nodes/ps1_viewport.tscn`, sets `own_world_3d = true` on its `content_root()`, mounts
