@@ -217,8 +217,8 @@ Repo gotchas carried from the prior specs:
   - Run `git diff origin/main --name-only -- game/addons game/lost_souls/audio/audio_manager.gd game/lost_souls/audio/audio_logic.gd game/default_bus_layout.tres`; expect empty.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 11. Credits and the file tests (Req 10, 2.1, 2.2, 11)
-  - [-] 11.1 Update `CREDITS.md` and the README
+- [x] 11. Credits and the file tests (Req 10, 2.1, 2.2, 11)
+  - [x] 11.1 Update `CREDITS.md` and the README
     - Edit `game/lost_souls/audio/CREDITS.md`. Replace the sentence "All sources are CC0 (public domain), so attribution is not required, but it is given here for disclosure." with: every source is CC0 except the thunder source, which is CC-BY 3.0 and needs the attribution below; the other credits are given for disclosure. Add four table rows under the existing columns (File, Author, Source URL, Licence, Modifications):
       - `prologue_waves.ogg`: RandomMind; https://opengameart.org/content/sea-and-river-wave-sounds (VistulaShort.mp3); CC0; a 12 s steady window, mono, 1.0 s equal-power crossfade into a 10.0 s seamless loop, normalised to the RMS of the Day 1 bed.
       - `prologue_rain.ogg, prologue_thunder.ogg`: InspectorJ; https://opengameart.org/content/thunder-very-close-rain-01 (thunder_very_close_rain_01.wav); CC-BY 3.0; Modifications cell starts with exactly `"Thunder, Very Close, Rain, 01" by InspectorJ (www.jshaven.com), CC-BY 3.0, https://creativecommons.org/licenses/by/3.0/, edited (trimmed, looped, mono)` followed by a full stop and the details: rain is the rain-only tail looped 3.0 s with a 0.5 s crossfade; thunder is 6.0 s with the crack 1.0 s in and a 1.0 s fade-out.
@@ -230,21 +230,21 @@ Repo gotchas carried from the prior specs:
     - Lint: none (markdown). Run: `test_credits_coverage.gd` (the five new names must now be found).
     - Commit: `docs(prologue-sound): credits for the five prologue sounds`.
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6_
-  - [~] 11.2 Write Group F and the three credits tests
+  - [x] 11.2 Write Group F and the three credits tests
     - Create `game/tests/test_prologue_files.gd` with the nine tests of the design table. Put the Vorbis header parser in the suite as `static func vorbis_channels(bytes: PackedByteArray) -> int`: find the bytes `0x01 "vorbis"`, then the channel count is the byte 11 after the marker start (version 4 bytes, then channels); return 0 when the marker is missing. Read each file with `FileAccess.open("res://...", FileAccess.READ)` (read-only), and each `.import` with `ConfigFile`.
     - Edit `game/tests/test_credits_coverage.gd`: add `test_prologue_files_are_listed_and_credited`, `test_thunder_row_has_the_exact_attribution_text` (the exact string is a constant in the test) and `test_readme_credits_the_prologue_authors`. Leave the existing tests unchanged.
     - Lint: formatter then linter on both files. Run: `test_prologue_files.gd` (9), `test_credits_coverage.gd` (existing plus 3), 0 failures, 0 orphans.
     - Commit: `test(prologue-sound): the sound files and credits (Group F)`.
     - _Requirements: 1.3, 2.1, 2.2, 10.1, 10.2, 10.5, 10.7, 11.2_
 
-- [~] 12. Checkpoint - whole suite and scope
+- [x] 12. Checkpoint - whole suite and scope
   - Run the whole suite. Expect B + 68 tests, 0 failures, 0 orphans. Record the total. Delete the log and `game/reports/`.
   - Run `git diff origin/main --name-only` and confirm every path is in this list: `.gitignore`, `tools/audio/*`, `game/lost_souls/audio/` (`prologue_*` files and their `.import` and `.uid`, `CREDITS.md`), `game/lost_souls/level/` (`sinking_math.gd`, `sinking_shot.gd`, `rain_layer.gd`, `day1_scene.gd` and `.uid` files), `game/lost_souls/ui/prologue.gd`, `game/tests/`, `README.md`, `.kiro/specs/prologue-sound/`. Anything else: stop and report.
   - Run `git diff origin/main --stat -- game/addons game/lost_souls/audio/audio_manager.gd game/lost_souls/audio/audio_logic.gd game/default_bus_layout.tres .kiro/steering`; expect empty.
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 13. Export, size budget, docs, publish and push (Req 12, 13)
-  - [~] 13.1 Export, scan the pack and check the budgets
+  - [x] 13.1 Export, scan the pack and check the budgets
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2 (see `docs/web-build.md`). Expect exit 0, no forbidden fragment in the pack scan and every size budget holding (total 50 MB, `index.pck` 8 MB, zip 15 MB provisional).
     - Search `build/web/index.pck` for the five names `prologue_waves`, `prologue_rain`, `prologue_thunder`, `prologue_horn` and `prologue_underwater` and for `prologue_audio`, `prologue_sound` and `rain_layer`. If any is absent, stop and report.
     - Record the sizes of `index.pck`, `build/web/` and the zip, and the growth against the previous publication (pck 603,956 B, total 40,453,333 B, zip 10,628,921 B) in bytes and percent. Record the sizes of the five `.ogg` files and their sum.
