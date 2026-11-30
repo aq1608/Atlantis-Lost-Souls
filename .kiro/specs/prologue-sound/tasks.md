@@ -61,7 +61,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `chore(prologue-sound): ignore audio_src`. Stage `.gitignore` only.
     - _Requirements: 1.1, 1.14_
 
-- [ ] 2. Offline audio processing script (Req 1)
+- [x] 2. Offline audio processing script (Req 1)
   - [x] 2.1 Create `tools/audio/requirements.txt` and the pure helpers with `--selftest`
     - Create `tools/audio/requirements.txt` with `numpy==2.1.1`, `scipy==1.14.1`, `soundfile==0.13.1` (pinned, no "latest").
     - Create `tools/audio/process_prologue_audio.py` with a module docstring that says: the four sources live in `audio_src/prologue/` and are never committed; outputs go to `game/lost_souls/audio/`; no secret; usage. Add `argparse` with `--src` (default `audio_src/prologue`), `--out` (default `game/lost_souls/audio`), `--check` and `--selftest`.
@@ -80,7 +80,7 @@ Repo gotchas carried from the prior specs:
     - Lint: `python -m py_compile`. Run: `--selftest` again (exit 0).
     - Commit: `feat(prologue-sound): the five sound recipes, report and check`.
     - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11_
-  - [~] 2.3 Run the script on the local sources, check the output and commit the five files
+  - [x] 2.3 Run the script on the local sources, check the output and commit the five files
     - Run `python tools/audio/process_prologue_audio.py` from the repo root. Expect exit 0 and five new files in `game/lost_souls/audio/`: `prologue_waves.ogg`, `prologue_rain.ogg`, `prologue_thunder.ogg`, `prologue_horn.ogg`, `prologue_underwater.ogg`. Copy the full report text for the docs.
     - Run `python tools/audio/process_prologue_audio.py --check`; expect exit 0. If a loudness or duration check fails, fix the recipe in the script (not the tolerance), re-run, and commit the script change in this same task.
     - Read each file back with `soundfile` and print channels (1), sample rate (44100) and frames; read `prologue_thunder.ogg` and confirm the loudest sample lies within 20 ms of 1.0 s.
@@ -91,7 +91,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 1.2, 1.3, 1.9, 1.10, 1.11, 6.8_
 
 - [ ] 3. Import and loop flags (Req 2)
-  - [~] 3.1 Import the five files and set the loop flags
+  - [x] 3.1 Import the five files and set the loop flags
     - Run the import recipe twice. Confirm a `.ogg.import` file now exists next to each new `.ogg`, and that `git status` shows no existing `.import` changed.
     - Edit only `prologue_waves.ogg.import`, `prologue_rain.ogg.import` and `prologue_underwater.ogg.import`: in `[params]` set `loop=true`, keeping every other line. `prologue_thunder.ogg.import` and `prologue_horn.ogg.import` keep `loop=false`. UTF-8 without BOM.
     - Run the import recipe again and confirm the three `loop=true` lines survived and the other two still say `loop=false`.
@@ -101,7 +101,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 2.1, 2.2_
 
 - [ ] 4. Lightning and rain, pure functions (Req 8.4, 9)
-  - [~] 4.1 Add `lightning`, `rain_strength` and their constants to `SinkingMath`
+  - [-] 4.1 Add `lightning`, `rain_strength` and their constants to `SinkingMath`
     - Edit `game/lost_souls/level/sinking_math.gd`. Add the constants `LIGHTNING_S` (equal to `FAST_ROLL_START_S`), `LIGHTNING_MAIN_S` 0.1, `LIGHTNING_DECAY_S` 0.1, `LIGHTNING_GAP_S` 0.1, `LIGHTNING_SECOND_S` 0.1, `LIGHTNING_SECOND_PEAK` 0.4, `LIGHTNING_TOTAL_S` 0.4 and `RAIN_FADE_IN_S` 0.5, and the two static functions exactly as in the design.
     - Place them next to `deck_light`. `lightning` must not mention `deck`, and `deck_light` must not mention `lightning` (Group B checks the source text). Do not change any existing constant, key or function.
     - Lint: formatter then linter on the file. Run: `test_sinking_math.gd` (the existing suite stays green).
@@ -115,7 +115,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 8.4, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.9, 11.2, 11.3_
 
 - [ ] 5. The pure sound timeline (Req 3)
-  - [~] 5.1 Create `game/lost_souls/audio/prologue_sound.gd`
+  - [-] 5.1 Create `game/lost_souls/audio/prologue_sound.gd`
     - Create the script exactly as the design interface: `class_name PrologueSound`, `extends RefCounted`, the six cue names, `LOOP_CUES`, `ONE_SHOT_CUES`, every constant, and the five static functions `levels`, `one_shot_start`, `one_shot_due`, `end_time`, `to_db`.
     - `levels(t)` clamps `t` to 0.0 .. `PrologueInfo.TOTAL_S`, then follows the level table of the design. Use `clampf` for the fades. `one_shot_due(cue, p, t)` is `p < start and start <= t`. `to_db(level)` is `maxf(linear_to_db(clampf(level, 0.0, 1.0)), SILENT_DB)` with `SILENT_DB` when the level is 0.0 or below.
     - Every cue time and level number is written here and nowhere else. No `Tween`, no scene, no autoload.
