@@ -63,6 +63,17 @@ const MAX_TRIANGLES: int = 800
 ## Light flicker rate while a deck is going out, in steps per second.
 const FLICKER_RATE: float = 16.0
 
+## Lightning: one main flash at the fast roll, then one smaller flicker. Sky and fog only.
+const LIGHTNING_S: float = FAST_ROLL_START_S
+const LIGHTNING_MAIN_S: float = 0.1
+const LIGHTNING_DECAY_S: float = 0.1
+const LIGHTNING_GAP_S: float = 0.1
+const LIGHTNING_SECOND_S: float = 0.1
+const LIGHTNING_SECOND_PEAK: float = 0.4
+const LIGHTNING_TOTAL_S: float = 0.4
+## Rain fades in with the waves and stops at the dive.
+const RAIN_FADE_IN_S: float = 0.5
+
 ## Camera keyframes: time, position, look-at target. Between keys: smootherstep of the segment.
 ## Three-quarter view off the bow (+X) on the roll-toward side (+Z). From ROLL_END_S the target
 ## is the ship itself (see camera_pose), so the targets of the later keys are not used.
@@ -191,6 +202,28 @@ static func deck_light(deck: int, t: float) -> float:
 ## True while the ship lights have not begun to flicker (Req 20.12).
 static func lights_on(t: float) -> bool:
 	return t < FLICKER_START_S
+
+
+## Brightness factor 0.0 .. 1.0. 1.0 for 0.1 s from LIGHTNING_S, a 0.1 s decay to 0.0, a 0.1 s
+## gap, then LIGHTNING_SECOND_PEAK for 0.1 s, then 0.0. Two rising edges in all.
+static func lightning(t: float) -> float:
+	var local: float = t - LIGHTNING_S
+	if local < 0.0 or local >= LIGHTNING_TOTAL_S:
+		return 0.0
+	if local < LIGHTNING_MAIN_S:
+		return 1.0
+	if local < LIGHTNING_MAIN_S + LIGHTNING_DECAY_S:
+		return 1.0 - (local - LIGHTNING_MAIN_S) / LIGHTNING_DECAY_S
+	if local < LIGHTNING_MAIN_S + LIGHTNING_DECAY_S + LIGHTNING_GAP_S:
+		return 0.0
+	return LIGHTNING_SECOND_PEAK
+
+
+## Rain strength 0.0 .. 1.0: fades in over RAIN_FADE_IN_S, holds, and is 0.0 from UNDERWATER_S on.
+static func rain_strength(t: float) -> float:
+	if t < 0.0 or t >= UNDERWATER_S:
+		return 0.0
+	return clampf(t / RAIN_FADE_IN_S, 0.0, 1.0)
 
 
 ## {position, target} of the camera at t: eased between keys, held after the last key. From
