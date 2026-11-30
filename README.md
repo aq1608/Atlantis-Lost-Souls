@@ -9,9 +9,9 @@ Built for Kiroween 2026 (Resurrection category). The repository holds two things
 
 ## Play
 
-PLAY_LINK_PLACEHOLDER
+**[Play in the browser](https://aq1608.github.io/Atlantis-Lost-Souls/)** (GitHub Pages, single-threaded Web build)
 
-Planned address once published: `https://aq1608.github.io/Atlantis-Lost-Souls/`. This address is live only after the repository owner has pushed the `gh-pages` branch and enabled GitHub Pages. Until then there is no hosted build.
+The build is published from the `gh-pages` branch. It has been checked in Chrome; Firefox has not been tested yet.
 
 ## What it is
 
