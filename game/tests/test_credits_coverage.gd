@@ -5,6 +5,17 @@ extends GdUnitTestSuite
 const AUDIO_DIR: String = "res://lost_souls/audio/"
 const TEXTURE_DIR: String = "res://lost_souls/textures/"
 const CREDITS_NAME: String = "CREDITS.md"
+const PROLOGUE_FILES: PackedStringArray = [
+	"prologue_waves.ogg",
+	"prologue_rain.ogg",
+	"prologue_thunder.ogg",
+	"prologue_horn.ogg",
+	"prologue_underwater.ogg",
+]
+const RAIN_ATTRIBUTION: String = (
+	'"Thunder, Very Close, Rain, 01" by InspectorJ (www.jshaven.com), CC-BY 3.0, '
+	+ "https://creativecommons.org/licenses/by/3.0/, edited (trimmed, looped, mono)."
+)
 
 
 ## Pure. Returns the file names in files that do not appear in credits_text.
@@ -92,3 +103,29 @@ func test_root_readme_names_tools_and_claude_role() -> void:
 	_check_mentions(readme, "Godot MCP")
 	_check_mentions(readme, "Claude")
 	_check_mentions(readme, "supporting role")
+
+
+func test_prologue_files_are_listed_and_credited() -> void:
+	var listed: PackedStringArray = list_files(AUDIO_DIR, "ogg")
+	var credits: String = read_text(AUDIO_DIR + CREDITS_NAME)
+	for file_name: String in PROLOGUE_FILES:
+		assert_bool(listed.has(file_name)).is_true()
+		assert_bool(credits.contains(file_name)).is_true()
+
+
+func test_thunder_row_has_the_exact_attribution_text() -> void:
+	var credits: String = read_text(AUDIO_DIR + CREDITS_NAME)
+	assert_bool(credits.contains(RAIN_ATTRIBUTION)).is_true()
+	var rows: int = 0
+	for line: String in credits.split("\n"):
+		if line.contains("prologue_rain.ogg") and line.contains("prologue_thunder.ogg"):
+			rows += 1
+	assert_int(rows).is_equal(1)
+
+
+func test_readme_credits_the_prologue_authors() -> void:
+	var readme: String = read_text(root_readme_path())
+	_check_mentions(readme, "RandomMind")
+	_check_mentions(readme, "bretbernhoft")
+	_check_mentions(readme, "Kinoton")
+	_check_mentions(readme, RAIN_ATTRIBUTION)
