@@ -968,7 +968,7 @@ Repo gotchas carried from the prior specs:
     - Run: the whole suite, as above.
     - Commit: the merge commit above (and `chore(prologue): import state after merge` only if `.uid` files appear).
     - _Requirements: 15.3, 17.5, 18.3_
-  - [-] 13.11 Update the docs
+  - [x] 13.11 Update the docs
     - `docs/web-build.md`, prologue section: the shot is a three-quarter view off the bow (about 45 degrees from the
       bow direction, 3 to 5 m above the water, on the side the ship rolls toward) and the new timing (rock to 2 s,
       list from 2 s, flicker and groan at 5 s, fast roll 5 to 8 s, hull partly above the water until 8 s, under by
@@ -984,13 +984,13 @@ Repo gotchas carried from the prior specs:
       `docs(prologue): three-quarter camera and timing pass (web-build, progress)`.
     - Lint: none (markdown). Run: none.
     - _Requirements: 18.1, 18.2, 18.3, 21.8_
-  - [~] 13.12 Run the whole suite
+  - [x] 13.12 Run the whole suite
     - Run the whole suite once more; expect the total recorded in 13.10, 0 failures, 0 orphans. Delete the log and
       `game/reports/`. Run `git diff origin/main --stat -- game/addons/ps1_resurrect .kiro/steering/product.md`; it
       must be empty. Run `git status --porcelain`; it must be empty.
     - Lint: none. Commit: none (a measurement; record the total in 13.13's docs line).
     - _Requirements: 15.7, 21.20_
-  - [~] 13.13 Re-export, scan the pack and check the budgets
+  - [x] 13.13 Re-export, scan the pack and check the budgets
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2; expect exit 0, no forbidden
       fragment in the pack scan, every size budget holding (total 50 MB, `index.pck` 8 MB, zip 15 MB) and the same
       file names in `build/web/`. Search `build/web/index.pck` for `sinking_shot` and `sinking_math` as in task 9.1; if
@@ -999,7 +999,7 @@ Repo gotchas carried from the prior specs:
       `docs/progress.md` (CRLF, only the intended lines). Commit: `docs(prologue): pass sizes and pack scan`.
     - Lint: none. Run: the export script.
     - _Requirements: 17.1, 17.2, 17.3, 18.3_
-  - [~] 13.14 Clean tree and publish dry run (the orchestrator publishes)
+  - [-] 13.14 Clean tree and publish dry run (the orchestrator publishes)
     - Run `git add -- game/addons game/lost_souls game/tests .kiro`, commit anything staged
       (`chore(prologue): refresh import state`), and run `git status --porcelain`; it must be empty or stop. Run
       `tools/publish_web.ps1 -DryRun`.
