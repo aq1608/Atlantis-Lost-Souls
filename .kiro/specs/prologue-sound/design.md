@@ -344,11 +344,13 @@ Pure helpers (all numpy, tested by `--selftest` on synthetic signals): `to_mono`
 
 | Output | Recipe |
 |---|---|
-| waves | Mono downmix; pick a 12 s window from the middle of the 300 s file where the 0.25 s short-term RMS stays within plus or minus 3 dB; `crossfade_loop(x, sr, 10.0, 1.0)` (take 11 s, equal-power fade the last 1.0 s into the first 1.0 s); gain to the reference RMS |
-| rain | Mono; the tail from 8.6 s to 12.3 s; fail if the 0.25 s short-term RMS varies more than 3 dB (thunder still present); `crossfade_loop(x, sr, 3.0, 0.5)` takes 3.5 s; gain to the reference RMS |
-| thunder | Mono; find the peak time `p` (expected 1.0 to 1.5 s); start at `p - 1.0 s` (left-pad with zeros if `p` is under 1.0 s); keep 6.0 s; `fade_out` 1.0 s; 5 ms fade-in; gain to the reference peak |
+| waves | Mono downmix; pick a 12 s window from the middle of the 300 s file where the 1 s short-term RMS stays within plus or minus 3 dB (surf swells too much for 0.25 s windows); `crossfade_loop(x, sr, 10.0, 1.0)` (take 11 s, equal-power fade the last 1.0 s into the first 1.0 s); gain to the reference RMS |
+| rain | Mono; the tail from 8.6 s to 12.3 s; fail if the 0.5 s short-term RMS spread exceeds 6 dB, i.e. plus or minus 3 dB (thunder still present); `crossfade_loop(x, sr, 3.0, 0.5)` takes 3.5 s; gain to the reference RMS |
+| thunder | Mono; find the crack onset `p` (first sample at 90 percent of the peak, because the source crack has a flat top); start at `p - 1.0 s` (left-pad with zeros if `p` is under 1.0 s); keep 6.0 s; exponential decay from 1.0 s with a 0.5 s time constant so the loudest sample is the crack; `fade_out` 1.0 s; 5 ms fade-in; gain to the reference peak |
 | horn | Mono; resample 48 to 44.1 kHz; first blast: the 4.5 s from the first sample above -40 dBFS; `fade_out` 0.5 s; 5 ms fade-in; gain to the reference peak |
-| underwater | Mono; a 12 s window where the short-term RMS is steady; 4th-order Butterworth low-pass at 400 Hz; `crossfade_loop(x, sr, 10.0, 1.0)`; gain to the reference RMS; a peak limit at -1 dBFS (the report names it if it applied) |
+| underwater | Mono; a 12 s window where the 1 s short-term RMS is steady (within plus or minus 3 dB); 4th-order Butterworth low-pass at 400 Hz; `crossfade_loop(x, sr, 10.0, 1.0)`; gain to the reference RMS; a peak limit at -1 dBFS (the report names it if it applied) |
+
+Loop seam rule: a loop passes when the jump from its last to its first sample is at most 3 times the 99th percentile of the absolute differences of adjacent samples of the same signal (a fixed 0.02 limit only suits tonal signals, not waves or rain). One-shots are written, decoded, and trimmed once so the decoded peak hits the reference (Vorbis overshoots by about 1 dB).
 
 Reference levels come from `ambience_deep_water.ogg` (RMS of the mono downmix) and `hull_groan_01.ogg` (peak), measured at run time. The report line per file: `name  duration  rms_db  peak_db  bytes  seam_jump` plus the two reference values.
 

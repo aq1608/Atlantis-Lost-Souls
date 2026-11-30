@@ -46,15 +46,15 @@ Repo gotchas carried from the prior specs:
 
 ## Tasks
 
-- [ ] 1. Housekeeping (Req 1.14, 11.8, 14)
-  - [-] 1.1 Confirm the branch, fetch, and record the baseline test count
+- [x] 1. Housekeeping (Req 1.14, 11.8, 14)
+  - [x] 1.1 Confirm the branch, fetch, and record the baseline test count
     - Run `git fetch origin`, `git branch --show-current` (expect `feature/prologue-sound`) and `git merge-base --is-ancestor 1fe9f14 HEAD`; both must succeed or stop and report.
     - Run `git status --porcelain`; the only entry may be the untracked `audio_src/`. Anything else: stop and report.
     - Run the whole suite once with the run recipe. Record the total B, 0 failures, 0 orphans. Delete the log and `game/reports/`.
     - Run `git diff origin/main --name-only -- game`; it must be empty.
     - Lint: none. Run: the whole suite. Commit: none (nothing changes).
     - _Requirements: 11.8, 14.1_
-  - [-] 1.2 Add `audio_src/` to `.gitignore`
+  - [x] 1.2 Add `audio_src/` to `.gitignore`
     - Append the lines `# Third-party source audio for the prologue (never committed; see tools/audio/)` and `audio_src/` to `.gitignore`. Match the CRLF endings of the file.
     - Run `git check-ignore -v audio_src/prologue/drone53.wav`; it must print the new rule. Run `git status --porcelain`; `audio_src/` must no longer appear.
     - Lint: none. Run: the two git commands.
@@ -62,7 +62,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 1.1, 1.14_
 
 - [ ] 2. Offline audio processing script (Req 1)
-  - [~] 2.1 Create `tools/audio/requirements.txt` and the pure helpers with `--selftest`
+  - [x] 2.1 Create `tools/audio/requirements.txt` and the pure helpers with `--selftest`
     - Create `tools/audio/requirements.txt` with `numpy==2.1.1`, `scipy==1.14.1`, `soundfile==0.13.1` (pinned, no "latest").
     - Create `tools/audio/process_prologue_audio.py` with a module docstring that says: the four sources live in `audio_src/prologue/` and are never committed; outputs go to `game/lost_souls/audio/`; no secret; usage. Add `argparse` with `--src` (default `audio_src/prologue`), `--out` (default `game/lost_souls/audio`), `--check` and `--selftest`.
     - Write the pure numpy helpers from the design: `to_mono`, `resample_to`, `crossfade_loop(x, sr, loop_s, xfade_s)` (take `loop_s + xfade_s`, equal-power fade the last `xfade_s` into the first `xfade_s`, return exactly `loop_s`), `fade_in`, `fade_out`, `rms_db`, `peak_db`, `gain_to_rms`, `gain_to_peak`, `find_peak_time`, `short_term_rms_db(x, sr, window_s)`, `steady_window(x, sr, length_s, tolerance_db)`, `lowpass(x, sr, hz)` (4th-order Butterworth, `sosfiltfilt`) and `seam_jump(x)` (absolute difference between the last and the first sample).
@@ -70,7 +70,7 @@ Repo gotchas carried from the prior specs:
     - Lint: `python -m py_compile tools/audio/process_prologue_audio.py`. Run: `python tools/audio/process_prologue_audio.py --selftest` (expect exit 0).
     - Commit: `feat(prologue-sound): audio processing helpers and self-test`. Stage the two new files.
     - _Requirements: 1.1, 1.12, 1.13_
-  - [~] 2.2 Add the five recipes, the loudness reference, the report and `--check`
+  - [x] 2.2 Add the five recipes, the loudness reference, the report and `--check`
     - Edit the same file. Add `measure_reference(out_dir)`: read `ambience_deep_water.ogg` and `hull_groan_01.ogg`, return the RMS (dBFS) of the mono downmix of the first and the peak (dBFS) of the second. Print both values.
     - Add one function per output, following the recipe table of the design exactly: `make_waves`, `make_rain`, `make_thunder`, `make_horn`, `make_underwater`. `make_rain` fails with exit 2 and a message if the short-term RMS of the chosen tail varies by more than 3 dB. `make_thunder` finds the crack with `find_peak_time`, starts the output 1.0 s before it (left-padding with zeros when the crack is earlier than 1.0 s), keeps 6.0 s and prints the measured crack time. `make_horn` takes the 4.5 s from the first sample above -40 dBFS, resamples 48 kHz to 44.1 kHz first. `make_underwater` low-passes at 400 Hz and applies a peak limit at -1 dBFS only if needed, printing when it did.
     - Write each output as mono, 44100 Hz, `soundfile.write(path, data, 44100, format="OGG", subtype="VORBIS")` to a temporary name, then replace the target. Exit 2 with the missing path when a source file is absent.

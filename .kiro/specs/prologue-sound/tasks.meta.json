@@ -11,6 +11,11 @@
         "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796061040808
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061145754
       }
     ],
     "1.2 Add `audio_src/` to `.gitignore`": [
@@ -23,6 +28,11 @@
         "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796061041173
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061146537
       }
     ],
     "2.1 Create `tools/audio/requirements.txt` and the pure helpers with `--selftest`": [
@@ -30,6 +40,16 @@
         "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796061028976
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061147239
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061265839
       }
     ],
     "2.2 Add the five recipes, the loudness reference, the report and `--check`": [
@@ -37,6 +57,16 @@
         "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796061029097
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061266685
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061565883
       }
     ],
     "2.3 Run the script on the local sources, check the output and commit the five files": [
@@ -198,6 +228,13 @@
         "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796061031910
+      }
+    ],
+    "1. Housekeeping (Req 1.14, 11.8, 14)": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061146665
       }
     ]
   }
