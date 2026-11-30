@@ -1155,7 +1155,7 @@ Repo gotchas carried from the prior specs:
       `Select-String` scan of `game/lost_souls` for the twelve names again.
     - Ask the user if questions arise.
     - _Requirements: 15.3, 22.5_
-  - [-] 14.7 Update the docs, re-export, scan the pack and check the budgets
+  - [x] 14.7 Update the docs, re-export, scan the pack and check the budgets
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2; expect exit 0, no forbidden
       fragment in the pack scan, every size budget holding (total 50 MB, `index.pck` 8 MB, zip 15 MB) and the same file
       names in `build/web/`. Search `build/web/index.pck` for `ps1_viewport`, `prologue_info` and `sinking_shot` as in
@@ -1176,7 +1176,7 @@ Repo gotchas carried from the prior specs:
     - Lint: none (markdown). Run: the export script.
     - Commit: `docs(prologue): material fix and one-line text stage (web-build, progress, sizes)`.
     - _Requirements: 17.1, 17.2, 17.3, 18.1, 18.2, 18.3_
-  - [~] 14.8 Publish from a clean tree (the orchestrator) and push
+  - [-] 14.8 Publish from a clean tree (the orchestrator) and push
     - Run `git add -- game/addons game/lost_souls game/tests .kiro` and commit anything staged
       (`chore(prologue): refresh import state`). Run `git status --porcelain`; it must be empty or stop. Run
       `tools/publish_web.ps1 -DryRun`.
