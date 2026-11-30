@@ -137,7 +137,7 @@ Repo gotchas carried from the prior specs:
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 7. The PrologueAudio node (Req 2.3 to 2.5, 4, 5, 7)
-  - [-] 7.1 Create `game/lost_souls/audio/prologue_audio.gd`
+  - [x] 7.1 Create `game/lost_souls/audio/prologue_audio.gd`
     - Create the script as in the design: `class_name PrologueAudio`, `extends Node`, `CUE_TABLE`, and `begin`, `update`, `stop_all`, `is_active`, `play_count`, `is_playing`, `playing_count`, `player_of`, `set_cue_path`.
     - `begin()` is idempotent while active. It creates the six `AudioStreamPlayer` children once (names `Waves`, `Rain`, `Horn`, `Thunder`, `Groan`, `Drone`), loads each stream only after `ResourceLoader.exists(path)` (the groan through `AudioManager.resolve_stream(&"hull_groan")`), sets the bus, sets `volume_db` to `PrologueSound.SILENT_DB`, sets `loop` on the stream when it has the property (backup to the import flag), starts the three loops, clears the counts and sets `_previous_t = -1.0`. A missing file leaves the stream null, plays nothing and warns once.
     - `update(t)` returns at once when not active. It plays each due one-shot once (counting it), sets every volume to `base_db + PrologueSound.to_db(level)` (`base_db` is `AudioManager.GROAN_VOLUME_DB` for the groan only), stops each player whose `PrologueSound.end_time` is at or before `t`, then stores `t`.
@@ -147,7 +147,7 @@ Repo gotchas carried from the prior specs:
     - Lint: formatter then linter. Run: `test_audio_smoke.gd` and `test_audio_hull_groan.gd` (unchanged and green).
     - Commit: `feat(prologue-sound): PrologueAudio node`. Stage the script and its `.uid`.
     - _Requirements: 2.3, 2.4, 2.5, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 5.3, 5.5, 7.1_
-  - [~] 7.2 Write Group D: `game/tests/test_prologue_audio.gd`
+  - [-] 7.2 Write Group D: `game/tests/test_prologue_audio.gd`
     - Create the suite extending `GdUnitTestSuite`; `before_test` and `after_test` call `AudioManager.reset()`. Instantiate `PrologueAudio.new()` with `auto_free` and `add_child` it. Twelve tests as in the design table. Step the clock by 0.05 s where the table says so.
     - `test_buses_and_effects_are_unchanged` records `AudioServer.bus_count`, each bus volume, mute state and effect count before `begin()` and compares after `update(30.0)` and `stop_all()`; it also checks every player's bus is `Ambience` or `SFX`.
     - `test_sources_use_no_tween_timer_or_bus_write` reads `prologue_audio.gd` and `prologue_sound.gd` with `FileAccess` read-only and asserts none of the forbidden calls appears (the forbidden words are written in the test file, which is outside `game/lost_souls`).
@@ -157,7 +157,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 2.3, 2.4, 2.5, 4.1 to 4.9, 5.3, 5.5, 7.1, 11.2_
 
 - [ ] 8. Rain and the sky flash in the shot (Req 8, 9)
-  - [-] 8.1 Create `game/lost_souls/level/rain_layer.gd`
+  - [x] 8.1 Create `game/lost_souls/level/rain_layer.gd`
     - Create `class_name RainLayer`, `extends CanvasLayer`, with the inline `RAIN_SHADER_CODE` string from the design (canvas_item, uniforms `strength`, `elapsed`, `grid`, `slant`, `rain_color`; no `TIME`), a `ColorRect` named `Rain` with `PRESET_FULL_RECT` anchors and `mouse_filter` ignore, built in `_ready()`. Add `set_strength(strength)` (sets the uniform and `visible = strength > 0.0`), `set_elapsed(t)` and `strength()`. `layer` is 1.
     - The rect draws flat colour with one alpha and hard edges, so the PS1 post pass dithers it. Initial state: strength 0.0, hidden.
     - Run the import recipe twice for the `.uid`.
