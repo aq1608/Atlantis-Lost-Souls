@@ -42,7 +42,7 @@ func test_stage_enum_order() -> void:
 
 # Feature: prologue, Req 1.2, 1.3
 func test_timing_constants_and_text_total() -> void:
-	assert_float(PrologueInfo.SINKING_S).is_equal(8.0)
+	assert_float(PrologueInfo.SINKING_S).is_equal(12.0)
 	assert_float(PrologueInfo.LINE_INTERVAL_S).is_equal(2.0)
 	assert_float(PrologueInfo.LINE_FADE_IN_S).is_equal(0.5)
 	assert_float(PrologueInfo.LAST_LINE_HOLD_S).is_equal(3.0)
@@ -52,7 +52,7 @@ func test_timing_constants_and_text_total() -> void:
 	assert_float(PrologueInfo.TEXT_S).is_equal(12.0)
 	assert_float(PrologueInfo.LAST_LINE_START_S).is_equal(8.0)
 	assert_float(PrologueInfo.DAY_START_S).is_equal(11.0)
-	assert_float(PrologueInfo.TOTAL_S).is_equal(20.0)
+	assert_float(PrologueInfo.TOTAL_S).is_equal(24.0)
 	var sum: float = 4.0 * PrologueInfo.LINE_INTERVAL_S
 	sum += PrologueInfo.LAST_LINE_HOLD_S + PrologueInfo.DAY_FADE_S
 	assert_float(PrologueInfo.TEXT_S).is_equal(sum)
@@ -63,13 +63,13 @@ func test_timing_constants_and_text_total() -> void:
 func test_stage_at_boundaries_and_negative_time() -> void:
 	assert_int(PrologueInfo.stage_at(-5.0)).is_equal(PrologueInfo.Stage.SINKING)
 	assert_int(PrologueInfo.stage_at(0.0)).is_equal(PrologueInfo.Stage.SINKING)
-	assert_int(PrologueInfo.stage_at(7.999)).is_equal(PrologueInfo.Stage.SINKING)
-	assert_int(PrologueInfo.stage_at(8.0)).is_equal(PrologueInfo.Stage.TEXT)
-	assert_int(PrologueInfo.stage_at(19.999)).is_equal(PrologueInfo.Stage.TEXT)
-	assert_int(PrologueInfo.stage_at(20.0)).is_equal(PrologueInfo.Stage.DONE)
+	assert_int(PrologueInfo.stage_at(11.999)).is_equal(PrologueInfo.Stage.SINKING)
+	assert_int(PrologueInfo.stage_at(12.0)).is_equal(PrologueInfo.Stage.TEXT)
+	assert_int(PrologueInfo.stage_at(23.999)).is_equal(PrologueInfo.Stage.TEXT)
+	assert_int(PrologueInfo.stage_at(24.0)).is_equal(PrologueInfo.Stage.DONE)
 	assert_int(PrologueInfo.stage_at(1000.0)).is_equal(PrologueInfo.Stage.DONE)
 	assert_float(PrologueInfo.text_time(3.0)).is_equal(0.0)
-	assert_float(PrologueInfo.text_time(10.0)).is_equal(2.0)
+	assert_float(PrologueInfo.text_time(14.0)).is_equal(2.0)
 	assert_float(PrologueInfo.text_time(500.0)).is_equal(PrologueInfo.TEXT_S)
 
 
