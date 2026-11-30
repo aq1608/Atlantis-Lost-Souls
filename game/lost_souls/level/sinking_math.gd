@@ -101,13 +101,18 @@ static func rock(t: float) -> float:
 	return ROCK_AMPLITUDE_RAD * sin(TAU * c / ROCK_PERIOD_S) * fade
 
 
+## Ease-out 0..1 over the list: starts moving at once (visible from about 2 s) and arrives at
+## FAST_ROLL_START_S with zero slope, so it joins the fast roll without a kink.
+static func list_ease(t: float) -> float:
+	var u: float = clampf((t - LIST_START_S) / (FAST_ROLL_START_S - LIST_START_S), 0.0, 1.0)
+	return sin(u * PI * 0.5)
+
+
 ## Roll without the rock, radians, never decreasing: the list to 20 degrees at FAST_ROLL_START_S,
 ## then the fast roll to about 100 degrees at ROLL_END_S (Req 20.2, 20.4, 20.5, 20.8).
 static func roll(t: float) -> float:
 	var c: float = clamp_time(t)
-	var list: float = (
-		LIST_MAX_RAD * smoother((c - LIST_START_S) / (FAST_ROLL_START_S - LIST_START_S))
-	)
+	var list: float = LIST_MAX_RAD * list_ease(c)
 	var fast: float = (
 		(ROLL_FINAL_RAD - LIST_MAX_RAD)
 		* smoother((c - FAST_ROLL_START_S) / (ROLL_END_S - FAST_ROLL_START_S))
