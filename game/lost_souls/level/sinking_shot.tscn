@@ -4,7 +4,7 @@
 
 [sub_resource type="Environment" id="Environment_shot"]
 background_mode = 1
-background_color = Color(0.015, 0.02, 0.04, 1)
+background_color = Color(0.008, 0.01, 0.022, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.1, 0.14, 0.24, 1)
 ambient_light_energy = 0.6
@@ -19,7 +19,7 @@ near = 0.1
 far = 200.0
 
 [node name="Moon" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.6428, -0.766, 0, 0.766, 0.6428, 0, 20, 0)
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 20, 0)
 light_color = Color(0.7, 0.8, 1, 1)
 light_energy = 0.8
 

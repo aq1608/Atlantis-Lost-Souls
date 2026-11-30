@@ -17,27 +17,29 @@ const SEA_SUBDIVIDE: int = 5
 const CAMERA_FAR_M: float = 500.0
 
 ## Night colours: desaturated, every channel at most 0.85, no bright red or yellow.
-const HULL_COLOR: Color = Color(0.05, 0.08, 0.18)
+const HULL_COLOR: Color = Color(0.09, 0.14, 0.32)
 const DECK_COLOR: Color = Color(0.62, 0.64, 0.68)
 const BOAT_COLOR: Color = Color(0.62, 0.30, 0.10)
 const FUNNEL_COLOR: Color = Color(0.10, 0.12, 0.20)
-const WINDOW_LIT_COLOR: Color = Color(0.70, 0.52, 0.24)
+const WINDOW_LIT_COLOR: Color = Color(0.84, 0.60, 0.30)
 const WINDOW_OUT_COLOR: Color = Color(0.03, 0.03, 0.04)
 const FOAM_COLOR: Color = Color(0.80, 0.84, 0.88)
-const CLIFF_BASE_COLOR: Color = Color(0.04, 0.05, 0.07)
-const CLIFF_TOP_COLOR: Color = Color(0.12, 0.14, 0.18)
+const CLIFF_BASE_COLOR: Color = Color(0.10, 0.12, 0.16)
+const CLIFF_TOP_COLOR: Color = Color(0.20, 0.23, 0.28)
 const VILLAGE_COLOR: Color = Color(0.70, 0.50, 0.22)
-const STONE_COLOR: Color = Color(0.30, 0.32, 0.35)
-const SEABED_COLOR: Color = Color(0.10, 0.12, 0.11)
-const HORIZON_COLOR: Color = Color(0.20, 0.26, 0.34)
+const STONE_COLOR: Color = Color(0.50, 0.53, 0.57)
+const SEABED_COLOR: Color = Color(0.16, 0.18, 0.20)
+const HORIZON_COLOR: Color = Color(0.62, 0.68, 0.74)
 const BUBBLE_COLOR: Color = Color(0.45, 0.58, 0.70)
 
-## Hull box 24 x 2.6 x 4 plus a 4 m bow prism: 28 m long, 4 m wide, bow at +X.
-const HULL_SIZE: Vector3 = Vector3(24.0, 2.6, 4.0)
+## Hull box 24 x 3.6 x 4 plus a 4 m bow prism: 28 m long, 4 m wide, bow at +X. The hull centre
+## sits above the waterline so about 2.4 m of navy shows above the sea.
+const HULL_SIZE: Vector3 = Vector3(24.0, 3.6, 4.0)
+const HULL_CENTRE_Y: float = 0.6
 const HULL_CENTRE_X: float = -2.0
-const DECK_LENGTHS: Array[float] = [18.0, 15.0, 12.0, 8.0]
-const DECK_WIDTHS: Array[float] = [3.6, 3.2, 2.8, 2.4]
-const DECK_HEIGHT: float = 0.9
+const DECK_LENGTHS: Array[float] = [20.0, 18.0, 16.0, 14.0]
+const DECK_WIDTHS: Array[float] = [3.6, 3.4, 3.2, 3.0]
+const DECK_HEIGHT: float = 0.7
 const DECK_CENTRE_X: float = -3.0
 const BOAT_X: Array[float] = [-9.0, -6.0, -3.0, 0.0, 3.0]
 
@@ -73,9 +75,9 @@ global uniform float ps1_fog_far;
 uniform float elapsed = 0.0;
 uniform float wave_amp = 0.4;
 uniform float fog_mix = 1.0;
-uniform vec4 albedo_color : source_color = vec4(0.30, 0.38, 0.46, 1.0);
-uniform vec4 moon_color : source_color = vec4(0.62, 0.70, 0.78, 1.0);
-uniform vec2 moon_dir = vec2(-0.5, -0.85);
+uniform vec4 albedo_color : source_color = vec4(0.22, 0.30, 0.40, 1.0);
+uniform vec4 moon_color : source_color = vec4(0.80, 0.88, 0.95, 1.0);
+uniform vec2 moon_dir = vec2(-0.7, -0.7);
 varying float fog_amount;
 varying vec2 world_xz;
 
@@ -99,9 +101,9 @@ void fragment() {
 	vec2 dir = world_xz / max(length(world_xz), 1.0);
 	vec2 moon = normalize(moon_dir);
 	vec2 perp = vec2(-moon.y, moon.x);
-	float band = smoothstep(0.3, 0.0, abs(dot(dir, perp))) * step(0.0, dot(dir, moon));
+	float band = (1.0 - smoothstep(0.0, 0.3, abs(dot(dir, perp)))) * step(0.0, dot(dir, moon));
 	ALBEDO = mix(albedo_color.rgb, moon_color.rgb, band) * (1.0 - fog_amount);
-	EMISSION = ps1_fog_color.rgb * fog_amount + moon_color.rgb * band * 0.2 * (1.0 - fog_amount);
+	EMISSION = ps1_fog_color.rgb * fog_amount + moon_color.rgb * band * 0.35 * (1.0 - fog_amount);
 	ROUGHNESS = 1.0;
 }
 """
@@ -159,6 +161,9 @@ func set_time(t: float) -> void:
 		_window_materials[d].set_shader_parameter(
 			"albedo_color", WINDOW_OUT_COLOR.lerp(WINDOW_LIT_COLOR, lit)
 		)
+	# The cliffs and village stand above the sea: from underwater they read as dark slabs.
+	_cliffs.visible = t < SinkingMath.UNDERWATER_S
+	_village.visible = t < SinkingMath.UNDERWATER_S
 	_place_foam(t)
 	_place_bubbles(t)
 
@@ -323,17 +328,21 @@ func _build_ship() -> void:
 	_lifeboats = _container(_ship, "Lifeboats")
 	_funnel_mast = _container(_ship, "FunnelMast")
 	_windows = _container(_ship, "Windows")
-	var hull_pos: Vector3 = Vector3(HULL_CENTRE_X, 0.0, 0.0)
+	var hull_pos: Vector3 = Vector3(HULL_CENTRE_X, HULL_CENTRE_Y, 0.0)
 	_add_box(_hull, "HullBox", HULL_SIZE, HULL_COLOR, Transform3D(Basis.IDENTITY, hull_pos))
 	var bow: PrismMesh = PrismMesh.new()
 	bow.size = Vector3(HULL_SIZE.y, 4.0, HULL_SIZE.z)
 	var bow_basis: Basis = Basis(Vector3.BACK, -PI * 0.5)
-	var bow_pos: Vector3 = Vector3(HULL_CENTRE_X + HULL_SIZE.x * 0.5 + 2.0, 0.0, 0.0)
+	var bow_pos: Vector3 = Vector3(HULL_CENTRE_X + HULL_SIZE.x * 0.5 + 2.0, HULL_CENTRE_Y, 0.0)
 	_add_mesh(_hull, "Bow", bow, HULL_COLOR, Transform3D(bow_basis, bow_pos))
 
 
+func _hull_top() -> float:
+	return HULL_CENTRE_Y + HULL_SIZE.y * 0.5
+
+
 func _deck_y(deck: int) -> float:
-	return HULL_SIZE.y * 0.5 + DECK_HEIGHT * (0.5 + float(deck))
+	return _hull_top() + DECK_HEIGHT * (0.5 + float(deck))
 
 
 func _build_decks_and_windows() -> void:
@@ -369,7 +378,7 @@ func _build_lifeboats() -> void:
 	)
 	for i: int in range(BOAT_X.size()):
 		var side: float = 1.0 if i % 2 == 0 else -1.0
-		var pos: Vector3 = Vector3(BOAT_X[i], HULL_SIZE.y * 0.5 + 0.3, side * 1.95)
+		var pos: Vector3 = Vector3(BOAT_X[i], _hull_top() + 0.3, side * 1.95)
 		multi.set_instance_transform(i, Transform3D(Basis.IDENTITY, pos))
 
 
@@ -449,18 +458,18 @@ func _build_water() -> void:
 	sea.size = Vector2(SEA_SIZE_M, SEA_SIZE_M)
 	sea.subdivide_width = SEA_SUBDIVIDE
 	sea.subdivide_depth = SEA_SUBDIVIDE
-	sea.material = _new_sea_material(1.0, 0.4)
+	sea.material = _new_sea_material(0.35, 0.4)
 	var sea_node: MeshInstance3D = MeshInstance3D.new()
 	sea_node.name = "Sea"
 	sea_node.mesh = sea
 	_water.add_child(sea_node)
-	var horizon: QuadMesh = _quad(SEA_SIZE_M, 1.2)
-	horizon.material = _new_sea_material(0.4, 0.0)
+	var horizon: QuadMesh = _quad(SEA_SIZE_M, 2.0)
+	horizon.material = _new_sea_material(0.0, 0.0)
 	(horizon.material as ShaderMaterial).set_shader_parameter("albedo_color", HORIZON_COLOR)
 	var horizon_node: MeshInstance3D = MeshInstance3D.new()
 	horizon_node.name = "Horizon"
 	horizon_node.mesh = horizon
-	horizon_node.position = Vector3(0.0, 0.6, -SEA_SIZE_M * 0.5)
+	horizon_node.position = Vector3(0.0, 1.0, -SEA_SIZE_M * 0.5)
 	_water.add_child(horizon_node)
 
 
