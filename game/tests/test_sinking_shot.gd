@@ -1,7 +1,7 @@
 # Feature: prologue -- capsize shot triangle guard and content (Task 12.4, Req 3.11 and 20).
 # Triangles come from the real mesh arrays at runtime, MultiMesh instances included.
 # Measured: ship 20, decks 48, lifeboats 60, funnel_mast 48, windows 80, cliffs 96, ground 2,
-# water 84, village 28, city 276, bubbles 48 = 790 of the 800 cap.
+# water 84, village 28, stars 10, city 276, bubbles 48 = 800 of the 800 cap.
 extends GdUnitTestSuite
 
 ## Fixed fuzzer seed so every property run is reproducible.
@@ -13,7 +13,7 @@ const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/sinking_shot.tsc
 const SURFACE_SHADER_PATH: String = "res://addons/ps1_resurrect/shaders/ps1_surface.gdshader"
 const SHOT_SCRIPT_PATH: String = "res://lost_souls/level/sinking_shot.gd"
 
-## Measured group counts (the design table). Their sum is 790.
+## Measured group counts (the design table). Their sum is 800.
 const GROUP_COUNTS: Dictionary = {
 	"ship": 20,
 	"decks": 48,
@@ -24,10 +24,11 @@ const GROUP_COUNTS: Dictionary = {
 	"ground": 2,
 	"water": 84,
 	"village": 28,
+	"stars": 10,
 	"city": 276,
 	"bubbles": 48,
 }
-const GROUP_SUM: int = 790
+const GROUP_SUM: int = 800
 const POSE_TIMES: Array[float] = [0.0, 3.5, 5.0, 7.0]
 ## Seconds after a bubble's emit time at which the tests sample it.
 const BUBBLE_MARGIN_S: float = 0.5
@@ -147,7 +148,7 @@ func test_total_triangles_within_the_cap() -> void:
 	assert_bool(_within_cap(shot)).is_true()
 
 
-# Requirements 20.20, 20.30: the eleven groups as measured.
+# Requirements 20.20, 20.30: the twelve groups as measured.
 func test_group_triangles_within_the_table() -> void:
 	var shot: SinkingShot = _make_shot()
 	var counts: Dictionary = shot.triangle_counts()
@@ -464,6 +465,14 @@ func test_cliffs_are_irregular_and_graded() -> void:
 		var up: MeshInstance3D = cliffs.get_node("CliffUp%d" % i) as MeshInstance3D
 		assert_float(_luma(_albedo(low.mesh))).is_less(_luma(_albedo(up.mesh)))
 		assert_float(low.position.y).is_less(up.position.y)
+	# Stars: five quads, night colour, hidden underwater.
+	var stars: MultiMesh = _multi_of(shot, "Stars/StarQuads")
+	assert_int(stars.instance_count).is_equal(SinkingShot.STAR_COUNT)
+	assert_float(SinkingShot.STAR_COLOR.get_luminance()).is_less_equal(0.85)
+	assert_float(SinkingShot.STAR_COLOR.r).is_less_equal(0.8501)
+	assert_bool((shot.get_node("Stars") as Node3D).visible).is_true()
+	shot.set_time(SinkingMath.UNDERWATER_S)
+	assert_bool((shot.get_node("Stars") as Node3D).visible).is_false()
 
 
 # Requirement 20.26: 10 to 20 warm quads on the rim, no point lights.

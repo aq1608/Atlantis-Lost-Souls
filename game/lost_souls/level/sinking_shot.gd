@@ -10,7 +10,6 @@ const FOAM_COUNT: int = SinkingMath.FOAM_COUNT
 const VILLAGE_COUNT: int = 14
 const WINDOWS_PER_SIDE: int = 5
 const CLIFF_COUNT: int = 8
-const CLIFF_RADIUS_M: float = 50.0
 const GROUND_SIZE_M: float = 240.0
 const SEA_SIZE_M: float = 400.0
 const SEA_SUBDIVIDE: int = 5
@@ -45,11 +44,51 @@ const BOAT_X: Array[float] = [-9.0, -6.0, -3.0, 0.0, 3.0]
 
 ## One stack of two boxes per entry: arc angle, yaw wobble of each box, heights, width.
 const CLIFF_STACKS: Array[Dictionary] = [
-	{"angle": 145.0, "yaw_low": 6.0, "yaw_up": -9.0, "low_h": 22.0, "up_h": 14.0, "w": 30.0},
-	{"angle": 168.0, "yaw_low": -8.0, "yaw_up": 11.0, "low_h": 24.0, "up_h": 12.0, "w": 34.0},
-	{"angle": 192.0, "yaw_low": 10.0, "yaw_up": -5.0, "low_h": 21.0, "up_h": 16.0, "w": 32.0},
-	{"angle": 215.0, "yaw_low": -5.0, "yaw_up": 12.0, "low_h": 23.0, "up_h": 13.0, "w": 30.0},
+	{
+		"angle": 190.0,
+		"r": 80.0,
+		"yaw_low": 6.0,
+		"yaw_up": -9.0,
+		"low_h": 22.0,
+		"up_h": 14.0,
+		"w": 30.0
+	},
+	{
+		"angle": 205.0,
+		"r": 55.0,
+		"yaw_low": -8.0,
+		"yaw_up": 11.0,
+		"low_h": 24.0,
+		"up_h": 12.0,
+		"w": 34.0
+	},
+	{
+		"angle": 225.0,
+		"r": 110.0,
+		"yaw_low": 10.0,
+		"yaw_up": -5.0,
+		"low_h": 21.0,
+		"up_h": 16.0,
+		"w": 32.0
+	},
+	{
+		"angle": 245.0,
+		"r": 80.0,
+		"yaw_low": -5.0,
+		"yaw_up": 12.0,
+		"low_h": 23.0,
+		"up_h": 13.0,
+		"w": 30.0
+	},
 ]
+
+## Stars: arc angle (same convention as the cliffs) and elevation from the camera at 0.0 s.
+## They sit STAR_RADIUS_M from the ship axis, above every cliff top, and face the camera.
+const STAR_COUNT: int = 5
+const STAR_RADIUS_M: float = 45.0
+const STAR_COLOR: Color = Color(0.85, 0.85, 0.80)
+const STAR_ANGLES_DEG: Array[float] = [200.0, 212.0, 225.0, 238.0, 250.0]
+const STAR_ELEVATIONS_DEG: Array[float] = [14.0, 10.0, 17.0, 12.0, 9.0]
 const VILLAGE_PER_STACK: Array[int] = [4, 4, 3, 3]
 
 ## Column placement on the seabed (x, z). Heights are set in _build_city().
@@ -124,6 +163,7 @@ var _lifeboats: Node3D
 var _funnel_mast: Node3D
 var _windows: Node3D
 var _village: Node3D
+var _stars: Node3D
 var _water: Node3D
 var _foam_multimesh: MultiMesh
 var _bubble_multimesh: MultiMesh
@@ -145,6 +185,7 @@ func _ready() -> void:
 	_build_funnel_and_mast()
 	_build_cliffs()
 	_build_village()
+	_build_stars()
 	_build_ground()
 	_build_water()
 	_build_foam()
@@ -170,11 +211,12 @@ func set_time(t: float) -> void:
 	# The cliffs and village stand above the sea: from underwater they read as dark slabs.
 	_cliffs.visible = t < SinkingMath.UNDERWATER_S
 	_village.visible = t < SinkingMath.UNDERWATER_S
+	_stars.visible = t < SinkingMath.UNDERWATER_S
 	_place_foam(t)
 	_place_bubbles(t)
 
 
-## Triangles per group, the eleven groups of the design table.
+## Triangles per group, the twelve groups of the design table.
 func triangle_counts() -> Dictionary:
 	return {
 		"ship": count_triangles(_hull),
@@ -186,6 +228,7 @@ func triangle_counts() -> Dictionary:
 		"ground": count_triangles(_ground),
 		"water": count_triangles(_water),
 		"village": count_triangles(_village),
+		"stars": count_triangles(_stars),
 		"city": count_triangles(_city),
 		"bubbles": count_triangles(_bubbles),
 	}
@@ -249,10 +292,9 @@ static func _upper_transform(i: int) -> Transform3D:
 	var angle: float = deg_to_rad(float(stack["angle"]))
 	var low_h: float = stack["low_h"]
 	var up_h: float = stack["up_h"]
+	var radius: float = stack["r"]
 	var pos: Vector3 = Vector3(
-		sin(angle) * CLIFF_RADIUS_M,
-		SinkingMath.SEABED_Y + low_h + up_h * 0.5,
-		cos(angle) * CLIFF_RADIUS_M
+		sin(angle) * radius, SinkingMath.SEABED_Y + low_h + up_h * 0.5, cos(angle) * radius
 	)
 	return Transform3D(Basis(Vector3.UP, _stack_yaw(stack, "yaw_up")), pos)
 
@@ -414,10 +456,9 @@ func _build_cliffs() -> void:
 		var angle: float = deg_to_rad(float(stack["angle"]))
 		var low_h: float = stack["low_h"]
 		var w: float = stack["w"]
+		var radius: float = stack["r"]
 		var low_pos: Vector3 = Vector3(
-			sin(angle) * CLIFF_RADIUS_M,
-			SinkingMath.SEABED_Y + low_h * 0.5,
-			cos(angle) * CLIFF_RADIUS_M
+			sin(angle) * radius, SinkingMath.SEABED_Y + low_h * 0.5, cos(angle) * radius
 		)
 		var low_basis: Basis = Basis(Vector3.UP, _stack_yaw(stack, "yaw_low"))
 		var low_size: Vector3 = Vector3(w, low_h, 14.0)
@@ -446,6 +487,30 @@ func _build_village() -> void:
 			var facing: Basis = box.basis * Basis(Vector3.UP, PI)
 			multi.set_instance_transform(index, Transform3D(facing, box * local))
 			index += 1
+
+
+## World position of star i: fixed arc angle at STAR_RADIUS_M, height from the camera elevation
+## at 0.0 s. No randomness.
+static func star_position(i: int) -> Vector3:
+	var angle: float = deg_to_rad(STAR_ANGLES_DEG[i])
+	var cam: Vector3 = SinkingMath.camera_pose(0.0)["position"]
+	var x: float = sin(angle) * STAR_RADIUS_M
+	var z: float = cos(angle) * STAR_RADIUS_M
+	var run: float = Vector2(x - cam.x, z - cam.z).length()
+	return Vector3(x, cam.y + run * tan(deg_to_rad(STAR_ELEVATIONS_DEG[i])), z)
+
+
+## A few small quads high in the sky, turned toward the camera at 0.0 s. Hidden underwater.
+func _build_stars() -> void:
+	_stars = _container(self, "Stars")
+	var multi: MultiMesh = _add_multi(
+		_stars, "StarQuads", _quad(1.0, 1.0), STAR_COUNT, _material(STAR_COLOR)
+	)
+	var cam: Vector3 = SinkingMath.camera_pose(0.0)["position"]
+	for i: int in range(STAR_COUNT):
+		var pos: Vector3 = star_position(i)
+		var facing: Basis = Basis.looking_at(pos - cam, Vector3.UP)
+		multi.set_instance_transform(i, Transform3D(facing, pos))
 
 
 func _build_ground() -> void:
