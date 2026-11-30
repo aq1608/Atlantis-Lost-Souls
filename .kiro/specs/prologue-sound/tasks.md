@@ -181,20 +181,20 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 8.1, 8.2, 8.5, 8.6, 8.7, 9.7, 9.9, 9.10, 11.6_
 
 - [ ] 9. Wire the prologue and the Day 1 scene (Req 5, 6, 7, 9)
-  - [-] 9.1 Edit `prologue.gd` and update the groan test
+  - [x] 9.1 Edit `prologue.gd` and update the groan test
     - Edit `game/lost_souls/ui/prologue.gd` as the design lists: create the `PrologueAudio` child in `_ready()`; add `audio()`; `open()` calls `_audio.stop_all()`; `begin()` calls `_audio.begin()` before entering SINKING and before `began.emit()`; `advance()` calls `_audio.update(_elapsed)` where `_play_groan_once()` was; `_finish()` calls `_audio.stop_all()` right after `_open = false`; `_apply_fog()` uses `FOG_COLOR.lerp(FLASH_FOG_COLOR, SinkingMath.lightning(_elapsed))` with the new `FLASH_FOG_COLOR` const (0.16, 0.20, 0.28). Remove `_groan_played`, `_play_groan_once()` and the `AudioManager.play_hull_groan()` call. Update the file's top comment (the audio no longer starts from `began`).
     - Edit `game/tests/test_prologue_flow_view.gd`: `test_hull_groan_requested_once_during_the_roll` reads `_prologue_of(scene).audio().play_count(&"groan")` instead of `AudioManager.play_count(GROAN_SLOT)`; the three expected counts (0, 1, 1) stay. Remove the `GROAN_SLOT` const from `prologue_flow_base.gd` only if no test uses it any more (`Select-String`).
     - Lint: formatter then linter on every edited file. Run: `test_prologue_flow.gd`, `test_prologue_flow_view.gd`, `test_prologue_gating.gd`, `test_prologue_gating_view.gd`, `test_prologue_properties.gd`, `test_prologue_info.gd` (all green at this point because the Day 1 start is not changed yet).
     - Commit: `feat(prologue-sound): the prologue owns its sounds and the flash fog`.
     - _Requirements: 4.1, 4.2, 5.1, 5.2, 5.4, 7.1, 7.2, 9.8, 9.11_
-  - [~] 9.2 Edit `day1_scene.gd` and update the two title-click tests
+  - [x] 9.2 Edit `day1_scene.gd` and update the two title-click tests
     - Edit `game/lost_souls/level/day1_scene.gd`: delete `_prologue.began.connect(_ensure_audio_started)` in `_bind_prologue()`; in `_show_corridor()` add `_ensure_audio_started()` after `settings.apply_to(_viewport)`; delete the `_ensure_audio_started()` line (and its comment) in `_on_prologue_finished()`; update the comments of `_ensure_audio_started()` and `_bind_audio()` to say the audio starts at the corridor reveal. Change nothing else, and keep the gdlint member order.
     - Edit `game/tests/test_prologue_gating_view.gd`: rename `test_title_click_starts_audio` to `test_title_click_starts_the_prologue_sounds_not_day1_audio`; it asserts `AudioManager.is_running()` is false and `_prologue_of(scene).audio().is_playing(&"waves")` is true. Update the `# Audio unlock` heading comment. `test_esc_skip_at_the_title_starts_audio` stays as it is.
     - Edit `game/tests/test_prologue_flow.gd`: in `test_title_click_begins_and_does_not_skip` change line 61 `assert_bool(AudioManager.is_running()).is_true()` to `.is_false()`, and add a short comment why. Do not loosen any other assertion.
     - Lint: formatter then linter on every edited file. Run: the same six prologue suites, plus `test_day1_smoke.gd`, `test_audio_smoke.gd`, `test_stalker_smoke.gd` and `test_stalker_door_smoke.gd`.
     - Commit: `feat(prologue-sound): Day 1 audio starts at the corridor reveal`.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 11.4_
-  - [~] 9.3 Run the whole suite and fix every other test that assumed the old start order
+  - [-] 9.3 Run the whole suite and fix every other test that assumed the old start order
     - Run the whole suite and read the log in full. Expect B + 43 tests. For each failure not already in the "Existing tests that change" table of the design: read the test, confirm the cause is the new start order (Day 1 audio now starts at the corridor reveal, the groan now comes from `PrologueAudio`), fix the test by moving the assertion to the reveal or by reading the new source, never by loosening it, and add a row to the table in `design.md` with the file, test and reason.
     - If a failure has any other cause, stop and report it instead of changing the test.
     - Run `git diff origin/main --name-only -- game/lost_souls game/tests`; confirm only the files named in the design appear.
