@@ -24,6 +24,7 @@ How to build, publish and check the single-threaded web export of the game.
 | Republished `gh-pages` (source `35342dc`, includes the prologue) | `index.pck` 591,092 bytes, `build/web/` total 38.57 MB, zip 10.12 MB. Pushed by task 11.1. Prologue, audio start and frame rate are NOT VERIFIED in a browser. |
 | Republished `gh-pages` (republished after the capsize rework (task 12.8)) | `index.pck` 601,652 bytes, `build/web/` total 38.58 MB, zip 10.13 MB (previous: pck 591,092 bytes, total 38.57 MB, zip 10.12 MB). Budgets 50 MB / 8 MB / 15 MB (zip provisional) hold. Prologue, audio start and frame rate are NOT VERIFIED in Chrome or Firefox (Firefox deferred by the user). |
 | Republished `gh-pages` (republish after the camera and timing pass (task 13)) | `index.pck` 604,244 bytes, `build/web/` total 38.58 MB, zip 10.14 MB (previous: pck 601,652 bytes, total 38.58 MB, zip 10.13 MB). Budgets 50 MB / 8 MB / 15 MB (zip provisional) hold. Pushed by task 13.15. Prologue, audio start and frame rate are NOT VERIFIED in Chrome or Firefox (Firefox deferred by the user). |
+| Republished `gh-pages` (republished after the Chrome-check fixes (task 14)) | `index.pck` 603,956 bytes, `build/web/` total 38.58 MB (40,453,333 bytes), zip 10.14 MB (10,628,921 bytes) (previous: pck 604,244 bytes, total 38.58 MB, zip 10.14 MB). Budgets 50 MB / 8 MB / 15 MB (zip provisional) hold. Pushed by task 14.8. NOT VERIFIED in Chrome or Firefox (Firefox deferred by the user). |
 
 The Agent cannot run a real Chrome or Firefox. Claude made one partial check in a Chromium-based in-app browser (see the second table in the Browser checklist). The Chrome column of the Browser checklist is now recorded from real Chrome. Every Firefox result stays `NOT VERIFIED`: Firefox deferred by the user; not tested yet.
 
@@ -38,6 +39,13 @@ proves nothing about them. Only a browser run (or the windowed addon smoke pass)
 - Claude's scratch check (Chromium-based, scratch Web export, not a real-browser check): no loop, output peak about 0.5 instead of 0.0, ambience and stalker steps play, ambience still playing at 94 s.
 - Real Chrome: the user hears the ambience and Claude measured an output peak of 0.52 (checks 3, 10 and 16, Chrome column: OK). Audio in Firefox stays `NOT VERIFIED`: Firefox deferred by the user; not tested yet.
 - Rule for later work: define every audio bus in the layout. Do not create buses at runtime.
+## Known issue: corridor frozen after the prologue (fixed)
+- Symptom: after the prologue the corridor stayed frozen on a zoomed-in wall. Pressing key 4 (post pass) brought it back.
+- Cause: the PostRect `ShaderMaterial` was shared by every `PS1Viewport`. The prologue's viewport rebound `source_tex` to its own texture on that shared material, and was then freed, so the game's viewport kept pointing at a dead texture. Key 4 bypassed the post pass, which hid the problem.
+- Found by the user in real Chrome.
+- Fix: `PS1Viewport._ready()` duplicates the material, so each instance binds its own `source_tex`.
+- Tests: `test_ps1_viewport_material.gd` and `test_prologue_post_binding.gd` (the second runs the real prologue flow).
+- NOT VERIFIED until the user rechecks in Chrome: the corridor after the prologue, then pressing 4 twice (checklist row F). Firefox: deferred by the user, not tested yet.
 ## Controls card and startup pointer lock
 
 - A controls card now shows on the first start of a session.
@@ -58,6 +66,8 @@ proves nothing about them. Only a browser run (or the windowed addon smoke pass)
 - It plays once per session.
 - NOT VERIFIED in a browser. Firefox: deferred by the user, not tested yet.
 
+- Text stage (task 14): one centred line at a time. Each line has a 3 s slot and the last line has 4 s, then the DAY 1 fade. The text stage is 17 s and the whole prologue is 29 s.
+- Fix for the frozen corridor after the prologue: see "Known issue: corridor frozen after the prologue" above. NOT VERIFIED in a browser until the user rechecks it. Firefox: deferred by the user, not tested yet.
 ## Prerequisites
 
 - Godot 4.7.2 stable (`--version` must start with `4.7.2.stable`).
@@ -216,6 +226,7 @@ address once it is live. Record results in your own words; the Agent copies them
 | C | Controls card shows at start; first click closes it and captures the mouse; no pointer-lock error in the console before that click | NOT VERIFIED | NOT VERIFIED |
 | D | Tab panel shows the Controls line and fits at about 1024 x 600 | NOT VERIFIED | NOT VERIFIED |
 | E | Prologue plays: title, sinking shot, text lines, then the controls card; a click or Esc skips; audio starts after the title click; frame rate during the sinking shot is acceptable | NOT VERIFIED | NOT VERIFIED (deferred by the user, not tested yet) |
+| F | Recheck after the Chrome-check fixes (task 14): after the prologue the corridor is visible and moves, then press 4 twice (post pass off, then on) and the corridor stays correct | NOT VERIFIED (waiting for the user) | NOT VERIFIED (deferred by the user, not tested yet) |
 
 Note on the pointer-lock error: the startup capture attempt logs a pointer-lock error before the first click. This is harmless and expected in a browser without a user gesture. Real Chrome: the first click captures the mouse (check B, OK). Firefox: still to check.
 
