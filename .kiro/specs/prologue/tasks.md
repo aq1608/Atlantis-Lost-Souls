@@ -480,10 +480,10 @@ Repo gotchas carried from the prior specs:
     - Run: `tools/publish_web.ps1`.
     - _Requirements: 17.3, 17.7_
 
-- [ ] 10. Update the docs (Req 18)
+- [x] 10. Update the docs (Req 18)
   - Line endings: `docs/web-build.md` and `docs/progress.md` use CRLF; `docs/kiro-usage.md` is mixed. Match
     the surrounding lines in each file and check `git diff` shows only the intended lines.
-  - [-] 10.1 Update `docs/web-build.md`
+  - [x] 10.1 Update `docs/web-build.md`
     - Add a status row: "Prologue (title, sinking shot, text) before the controls card, audio starts on the
       title click. NOT VERIFIED in a browser." and a row for the republished `gh-pages` source hash with the
       new `index.pck`, `build/web/` and zip sizes from task 9.1.
@@ -496,7 +496,7 @@ Repo gotchas carried from the prior specs:
     - Mark no Firefox cell as checked anywhere. State nowhere that the prologue, the audio unlock or the frame
       rate is verified in a browser.
     - _Requirements: 18.1, 18.2_
-  - [-] 10.2 Update `docs/progress.md`
+  - [x] 10.2 Update `docs/progress.md`
     - Append a session entry: what was built (title, 8 s sinking shot in a second `PS1Viewport` with its own
       world, 12 s text, the hand-off to the card with a 0.4 s card guard, skip rules, once per session by a
       static var, `play_hull_groan()`), the triangle total and cap (480 of 480, and why 480), the decisions
@@ -507,7 +507,7 @@ Repo gotchas carried from the prior specs:
       unlock and the frame rate in real Chrome; Firefox deferred. Not verified: any browser result, 60 fps.
       Deadline note: merged by the evening of 1 December, otherwise v1.0.0 ships without it.
     - _Requirements: 18.3_
-  - [-] 10.3 Update `docs/kiro-usage.md`
+  - [x] 10.3 Update `docs/kiro-usage.md`
     - Add a bullet: "Claude researched the references; the user proposed the prologue design; Kiro built it
       (prologue spec: `PrologueInfo`, `SinkingMath`, `SinkingShot`, `Prologue`, the Day1Scene wiring,
       `AudioManager.play_hull_groan()` and the tests, including properties with seed 42 and 500 iterations)."
@@ -516,7 +516,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 18.4, 18.5_
 
 - [ ] 11. Final check and push
-  - [~] 11.1 Run the whole suite, then push with explicit refspecs
+  - [-] 11.1 Run the whole suite, then push with explicit refspecs
     - Run the whole suite once more; expect 500 tests (505 if task 8 was built), 0 failures, 0 orphans. Delete
       the log and `game/reports/`. Run `git diff origin/main --stat -- .kiro/steering/product.md`; it must be
       empty.
