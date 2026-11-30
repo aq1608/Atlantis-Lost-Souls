@@ -58,7 +58,8 @@ func test_title_click_begins_and_does_not_skip() -> void:
 	assert_bool(_prologue_of(scene).is_open()).is_true()
 	assert_bool(_card_of(scene).is_open()).is_false()
 	assert_int(finished[0]).is_equal(0)
-	assert_bool(AudioManager.is_running()).is_true()
+	# The title click starts the prologue sounds only; Day 1 audio waits for the corridor reveal.
+	assert_bool(AudioManager.is_running()).is_false()
 	assert_bool(scene.get_viewport().is_input_handled()).is_true()
 	assert_bool(_captured(scene)).is_false()
 

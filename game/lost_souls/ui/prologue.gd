@@ -1,7 +1,7 @@
 class_name Prologue
 extends CanvasLayer
 ## Intro overlay: title, sinking shot, text, then done. A stage machine run by advance(delta).
-## Day1Scene decides when to open, begin and skip it. It starts the audio from `began`.
+## Day1Scene decides when to open, begin and skip it. The prologue owns its own sounds.
 
 signal opened
 signal began
@@ -12,13 +12,14 @@ signal finished(skipped: bool)
 const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/sinking_shot.tscn")
 const VIEWPORT_SCENE: PackedScene = preload("res://addons/ps1_resurrect/nodes/ps1_viewport.tscn")
 const FOG_COLOR: Color = Color(0.01, 0.03, 0.08)
+const FLASH_FOG_COLOR: Color = Color(0.16, 0.20, 0.28)
 const LINE_WIDTH_RATIO: float = 0.9  # wrap width as a share of the window
 
 var _open: bool = false
 var _stage: int = PrologueInfo.Stage.DONE
 var _elapsed: float = 0.0
-var _groan_played: bool = false
 var _revealed: bool = false
+var _audio: PrologueAudio
 var _original: PS1Settings
 var _settings: PS1Settings
 var _viewport: PS1Viewport
@@ -36,6 +37,9 @@ var _shot: SinkingShot
 
 
 func _ready() -> void:
+	_audio = PrologueAudio.new()
+	_audio.name = "PrologueAudio"
+	add_child(_audio)
 	_title_label.text = PrologueInfo.TITLE_TEXT
 	_prompt_label.text = PrologueInfo.PROMPT_TEXT
 	_day_label.text = PrologueInfo.DAY_TEXT
@@ -55,8 +59,8 @@ func open() -> void:
 	_open = true
 	_stage = PrologueInfo.Stage.TITLE
 	_elapsed = 0.0
-	_groan_played = false
 	_revealed = false
+	_audio.stop_all()
 	_title_screen.visible = true
 	_text_screen.visible = false
 	_day_screen.visible = false
@@ -71,6 +75,7 @@ func begin() -> void:
 		return
 	if _settings == null:
 		_settings = PS1Settings.new()
+	_audio.begin()  # inside the title click, the browser's user gesture
 	_build_viewport()
 	_title_screen.visible = false
 	_enter(PrologueInfo.Stage.SINKING)
@@ -87,12 +92,16 @@ func advance(delta: float) -> void:
 	if not _open or _stage == PrologueInfo.Stage.TITLE:
 		return  # the title waits for the click, whatever delta arrives
 	_elapsed += maxf(delta, 0.0)
-	_play_groan_once()  # before the stage loop, so one big delta still requests it
+	_audio.update(_elapsed)  # before the stage loop, so one big delta still fires one-shots
 	var target: int = PrologueInfo.stage_at(_elapsed)
 	while _open and _stage < target:
 		_enter(_stage + 1)
 	if _open:
 		_update_visuals()
+
+
+func audio() -> PrologueAudio:
+	return _audio
 
 
 func stage() -> int:
@@ -143,6 +152,7 @@ func _finish(skipped: bool) -> void:
 	if not _open:
 		return
 	_open = false
+	_audio.stop_all()
 	_stage = PrologueInfo.Stage.DONE
 	visible = false
 	_free_shot()
@@ -191,7 +201,7 @@ func _emit_reveal() -> void:
 
 
 func _apply_fog() -> void:
-	_settings.fog_color = FOG_COLOR
+	_settings.fog_color = FOG_COLOR.lerp(FLASH_FOG_COLOR, SinkingMath.lightning(_elapsed))
 	_settings.fog_near = SinkingMath.fog_near(_elapsed)
 	_settings.fog_far = SinkingMath.fog_far(_elapsed)
 	_settings.apply()  # the only place that touches the GPU globals
@@ -201,11 +211,3 @@ func _apply_fog() -> void:
 func _restore_fog() -> void:
 	if _original != null:
 		_original.apply()
-
-
-func _play_groan_once() -> void:
-	if _groan_played or _stage != PrologueInfo.Stage.SINKING:
-		return
-	if _elapsed >= SinkingMath.GROAN_S:
-		_groan_played = true
-		AudioManager.play_hull_groan()
