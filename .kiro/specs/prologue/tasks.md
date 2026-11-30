@@ -426,7 +426,7 @@ Repo gotchas carried from the prior specs:
     scan of `game/lost_souls` for the twelve names again. Delete the log and `game/reports/`. Ask the user if
     questions arise.
 
-- [ ] 8. OPTIONAL, last code task: the "DAY 1 - 7 DAYS REMAIN" HUD line (Req 19)
+- [x] 8. OPTIONAL, last code task: the "DAY 1 - 7 DAYS REMAIN" HUD line (Req 19)
   - Not on the critical path. It is queued after every other code task and before the web build, so the export
     includes it if it is built. No other task depends on it. If time is short, the user removes this task and
     the plan still holds (the totals then stay at 500). It is still a normal task: no `*` marker, and its tests
@@ -446,7 +446,7 @@ Repo gotchas carried from the prior specs:
       seam turns the prologue off).
     - Commit: `feat(prologue): optional Day 1 HUD line`.
     - _Requirements: 19.1, 19.2, 19.3, 19.5_
-  - [-] 8.2 Write `test_day_line.gd`
+  - [x] 8.2 Write `test_day_line.gd`
     - Create `game/tests/test_day_line.gd` (`extends "res://tests/stalker_smoke_base.gd"`) with the five Group J
       tests: `test_day_line_text_comes_from_prologue_info`,
       `test_day_line_shows_after_the_card_when_the_prologue_played`,
@@ -459,7 +459,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 19.1, 19.2, 19.3, 19.4_
 
 - [ ] 9. Re-export and republish the web build (Req 17)
-  - [~] 9.1 Re-export and scan the pack
+  - [x] 9.1 Re-export and scan the pack
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2 (see `docs/web-build.md`);
       expect exit 0, no forbidden fragment in the pack scan, every size budget holding (total 50 MB,
       `index.pck` 8 MB, zip 15 MB, provisional) and the same file names in `build/web/`. Record the sizes of
@@ -469,7 +469,7 @@ Repo gotchas carried from the prior specs:
       is absent, stop and report; do not publish.
     - Run: `tools/export_web.ps1`.
     - _Requirements: 17.1, 17.2_
-  - [~] 9.2 Commit, clear the import noise and republish `gh-pages`
+  - [-] 9.2 Commit, clear the import noise and republish `gh-pages`
     - Run `git add -- game/addons game/lost_souls game/tests .kiro` to clear the `.import` stat noise, then
       commit anything staged (`chore(prologue): refresh import state` if needed). Run `git status --porcelain`;
       it must be empty. If it is not, stop and report.
