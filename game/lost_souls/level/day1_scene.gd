@@ -189,7 +189,6 @@ func _bind_prologue() -> void:
 	add_child(_prologue)
 	_prologue.bind(settings)
 	_prologue.opened.connect(_on_prologue_opened)
-	_prologue.began.connect(_ensure_audio_started)
 	_prologue.reveal_started.connect(_show_corridor)
 	_prologue.finished.connect(_on_prologue_finished)
 
@@ -218,11 +217,11 @@ func _show_corridor() -> void:
 	sub.render_target_update_mode = _corridor_mode_before as SubViewport.UpdateMode
 	_viewport.visible = true
 	settings.apply_to(_viewport)
+	_ensure_audio_started()  # the Day 1 audio starts here and only here (reveal or skip)
 
 
 func _on_prologue_finished(_skipped: bool) -> void:
-	_show_corridor()
-	_ensure_audio_started()  # a skip from the title is the first gesture
+	_show_corridor()  # also starts the Day 1 audio when a skip got here first
 	_restore_actors()
 	_prologue_seen = true
 	_prologue_played = true
@@ -230,7 +229,7 @@ func _on_prologue_finished(_skipped: bool) -> void:
 	_open_card_or_hint()
 
 
-## Idempotent. Runs inside the title click (or skip) input event, the browser's user gesture.
+## Idempotent. Called at the corridor reveal (natural end or skip), or from _bind_audio.
 func _ensure_audio_started() -> void:
 	if _audio_started:
 		return
@@ -425,7 +424,7 @@ func _enable_audio_listener(root: Node) -> void:
 ## Restart-safe audio start (after the level is mounted so the emitters exist) and Atrium trigger.
 func _bind_audio() -> void:
 	if not _prologue_open():
-		_ensure_audio_started()  # with a prologue the title click starts the audio
+		_ensure_audio_started()  # with a prologue the corridor reveal starts the audio
 
 	_atrium_trigger = get_tree().get_first_node_in_group("atrium_trigger") as Area3D
 	if _atrium_trigger != null:
