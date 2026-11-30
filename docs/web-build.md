@@ -20,6 +20,10 @@ How to build, publish and check the single-threaded web export of the game.
 | Pointer lock, Tab focus, audio start, 3D panning, 60 fps, shader compile in a browser | Chrome: OK. Firefox: NOT VERIFIED |
 | Audio in real Chrome | OK (user hears it; Claude measured output peak 0.52) |
 | Audio in real Firefox | NOT VERIFIED |
+| Republished `gh-pages` (source `e901d9b`, includes the controls card) | `index.pck` 561,484 bytes, `build/web/` total 38.54 MB, zip 10.10 MB. Card, first-click capture and console are NOT VERIFIED in a browser (checks C and D). |
+| Republished `gh-pages` (source `35342dc`, includes the prologue) | `index.pck` 591,092 bytes, `build/web/` total 38.57 MB, zip 10.12 MB. Pushed by task 11.1. Prologue, audio start and frame rate are NOT VERIFIED in a browser. |
+| Republished `gh-pages` (republished after the capsize rework (task 12.8)) | `index.pck` 601,652 bytes, `build/web/` total 38.58 MB, zip 10.13 MB (previous: pck 591,092 bytes, total 38.57 MB, zip 10.12 MB). Budgets 50 MB / 8 MB / 15 MB (zip provisional) hold. Prologue, audio start and frame rate are NOT VERIFIED in Chrome or Firefox (Firefox deferred by the user). |
+| Republished `gh-pages` (republish after the camera and timing pass (task 13)) | `index.pck` 604,244 bytes, `build/web/` total 38.58 MB, zip 10.14 MB (previous: pck 601,652 bytes, total 38.58 MB, zip 10.13 MB). Budgets 50 MB / 8 MB / 15 MB (zip provisional) hold. Pushed by task 13.15. Prologue, audio start and frame rate are NOT VERIFIED in Chrome or Firefox (Firefox deferred by the user). |
 
 The Agent cannot run a real Chrome or Firefox. Claude made one partial check in a Chromium-based in-app browser (see the second table in the Browser checklist). The Chrome column of the Browser checklist is now recorded from real Chrome. Every Firefox result stays `NOT VERIFIED`: Firefox deferred by the user; not tested yet.
 
@@ -41,6 +45,18 @@ proves nothing about them. Only a browser run (or the windowed addon smoke pass)
 - The pointer-lock error that appeared in the console before the first click should now be gone, because the startup capture attempt was removed.
 - NOT VERIFIED until the user checks it in real Chrome (checklist rows C and D).
 - Firefox: deferred by the user, not tested yet.
+
+## Prologue
+
+- The game opens with a prologue: title, sinking shot, text lines, then the controls card.
+- The sinking shot is 480 triangles on the PS1 shaders, drawn in a second viewport. This adds a second WebGL viewport, so watch the frame rate during the sinking shot. It is the heaviest 3D moment of the intro and its frame rate is NOT VERIFIED.
+- The sinking shot is now 12 s (was 8 s). The ship capsizes onto its side while sinking, and the lights go out at the fast roll.
+- The shot shows a sea surface, a moon strip and a horizon, and world-space bubbles. The drowned city is revealed in the last 3 s.
+- The shot is now 790 of 800 triangles (was 480). Its frame rate in a browser is still NOT VERIFIED in Chrome and Firefox.
+- A click or Esc skips the prologue.
+- Camera and timing pass (task 13): the shot is a three-quarter view off the bow on the side the ship rolls toward, so the superstructure tips toward the camera. The list starts at 2 s, the hull stays partly above the water until 8 s, and the final drop takes about 1.7 s. There is no moon band on the underside of the sea from 9 s. The sky has 5 stars and the cliffs stand at three distances. The shot is 800 of 800 triangles. Its frame rate in a browser is still NOT VERIFIED in Chrome and Firefox.
+- It plays once per session.
+- NOT VERIFIED in a browser. Firefox: deferred by the user, not tested yet.
 
 ## Prerequisites
 
@@ -199,6 +215,7 @@ address once it is live. Record results in your own words; the Agent copies them
 | 18 | Browser console has no errors or shader messages | OK (Claude, real Chrome console: shader compile, no WebGL errors; confirmed by the user in real Chrome) | NOT VERIFIED |
 | C | Controls card shows at start; first click closes it and captures the mouse; no pointer-lock error in the console before that click | NOT VERIFIED | NOT VERIFIED |
 | D | Tab panel shows the Controls line and fits at about 1024 x 600 | NOT VERIFIED | NOT VERIFIED |
+| E | Prologue plays: title, sinking shot, text lines, then the controls card; a click or Esc skips; audio starts after the title click; frame rate during the sinking shot is acceptable | NOT VERIFIED | NOT VERIFIED (deferred by the user, not tested yet) |
 
 Note on the pointer-lock error: the startup capture attempt logs a pointer-lock error before the first click. This is harmless and expected in a browser without a user gesture. Real Chrome: the first click captures the mouse (check B, OK). Firefox: still to check.
 

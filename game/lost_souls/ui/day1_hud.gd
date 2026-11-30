@@ -23,6 +23,8 @@ const HINT_DURATION_S: float = 5.0
 
 var _hint_elapsed: float = 0.0
 var _hint_active: bool = false
+var _day_line_elapsed: float = 0.0
+var _day_line_active: bool = false
 var _ending_started: bool = false
 var _nudge_tween: Tween
 var _ending_tween: Tween
@@ -37,6 +39,7 @@ var _catch_tween: Tween
 @onready var _ending_label: Label = $EndingScreen/EndingLabel
 @onready var _catch_screen: ColorRect = $CatchScreen
 @onready var _hint_line: Label = $HintLine
+@onready var _day_line: Label = $DayLine
 
 
 func _ready() -> void:
@@ -50,6 +53,7 @@ func _ready() -> void:
 	_ending_screen.visible = false
 	_catch_screen.modulate.a = 0.0
 	_catch_screen.visible = false
+	_day_line.visible = false
 
 
 ## Show or hide the interact prompt. An empty text keeps the "[E] Read note" label text.
@@ -135,6 +139,9 @@ func hide_hint() -> void:
 
 ## Advance the hint timer by delta seconds; hides the hint once HINT_DURATION_S has elapsed.
 func advance_hint(delta: float) -> void:
+	if _day_line_active:
+		_advance_day_line(delta)
+		return
 	if not _hint_active:
 		return
 	_hint_elapsed += delta
@@ -144,3 +151,23 @@ func advance_hint(delta: float) -> void:
 
 func _hide_nudge() -> void:
 	_exit_nudge.visible = false
+
+
+## Show the Day line (text from PrologueInfo) and start its delta-counted timer (no tween).
+func show_day_line() -> void:
+	_day_line.text = PrologueInfo.DAY_LINE_TEXT
+	_day_line.visible = true
+	_day_line_active = true
+	_day_line_elapsed = 0.0
+
+
+func is_day_line_visible() -> bool:
+	return _day_line.visible
+
+
+func _advance_day_line(delta: float) -> void:
+	_day_line_elapsed += delta
+	if _day_line_elapsed >= PrologueInfo.DAY_LINE_DURATION_S:
+		_day_line.visible = false
+		_day_line_active = false
+		show_hint()

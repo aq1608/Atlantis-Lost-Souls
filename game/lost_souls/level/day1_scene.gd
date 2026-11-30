@@ -14,6 +14,7 @@ const PLAYER_SCENE: PackedScene = preload("res://lost_souls/level/day1_player.ts
 const STALKER_SCENE: PackedScene = preload("res://lost_souls/enemy/stalker.tscn")
 const QUIRK_PANEL_SCENE: PackedScene = preload("res://lost_souls/ui/day1_quirk_panel.tscn")
 const CONTROLS_CARD_SCENE: PackedScene = preload("res://lost_souls/ui/day1_controls_card.tscn")
+const PROLOGUE_SCENE: PackedScene = preload("res://lost_souls/ui/prologue.tscn")
 
 ## The six PS1Settings booleans the quirk path may flip (anything else is ignored).
 const QUIRK_KEYS: Array[StringName] = [
@@ -49,6 +50,10 @@ const DOOR_RANGE_M: float = 4.0
 ## reload_current_scene() (the script stays loaded), so a catch restart shows no card.
 static var _controls_seen: bool = false
 
+## True once the Prologue has finished or been skipped in this session. A static var survives
+## reload_current_scene(), so a catch restart shows no prologue.
+static var _prologue_seen: bool = false
+
 ## Interaction range in metres (design value).
 @export var max_range: float = 2.0
 ## Angular tolerance in degrees (design value).
@@ -64,6 +69,16 @@ var auto_restart: bool = true
 ## Set before add_child.
 var show_controls_card: bool = true
 
+## Test seam, like show_controls_card: when false the scene never opens the Prologue.
+## Set before add_child.
+var show_prologue: bool = true
+
+var _prologue: Prologue
+var _audio_started: bool = false
+var _corridor_hidden: bool = false
+var _corridor_mode_before: int = SubViewport.UPDATE_ALWAYS
+var _prologue_played: bool = false
+var _card_guard_s: float = 0.0
 var _controls_card: Day1ControlsCard
 var _capture_requested: bool = false
 var _player: Player
@@ -100,6 +115,10 @@ func _process(delta: float) -> void:
 			get_tree().reload_current_scene()
 		return
 	_hud_node.advance_hint(delta)  # before the panel gate: same timer whether or not it is open
+	_card_guard_s = maxf(_card_guard_s - delta, 0.0)
+	if _prologue_open():
+		_prologue.advance(delta)  # the only clock of the prologue
+		return
 	if _overlay_open():
 		return  # card or panel open: chase countdown, door clock and interact checks are frozen
 	if _door_clock >= 0.0:
@@ -122,10 +141,31 @@ static func reset_controls_seen() -> void:
 	_controls_seen = false
 
 
-## First run: show the card and wait for the click. Otherwise start the hint now.
+## Static test helper: forget that the prologue was seen, so the next scene shows it again.
+static func reset_prologue_seen() -> void:
+	_prologue_seen = false
+
+
+## First run: open the prologue (no card, no hint yet). Otherwise card or hint now.
 func _begin_session() -> void:
+	if show_prologue and not _prologue_seen:
+		_prologue.open()
+	else:
+		_open_card_or_hint()
+
+
+## First run: show the card and wait for the click. Otherwise start the hint now.
+func _open_card_or_hint() -> void:
 	if show_controls_card and not _controls_seen:
 		_controls_card.open()
+	else:
+		_start_hud_line()
+
+
+## The Day line precedes the Tab hint when the prologue played; otherwise the hint starts now.
+func _start_hud_line() -> void:
+	if _prologue_played:
+		_hud_node.show_day_line()
 	else:
 		_hud_node.show_hint()
 
@@ -134,9 +174,68 @@ func _card_open() -> bool:
 	return _controls_card != null and _controls_card.is_open()
 
 
-## The quirk panel or the controls card is open: gameplay waits.
+func _prologue_open() -> bool:
+	return _prologue != null and is_instance_valid(_prologue) and _prologue.is_open()
+
+
+## The quirk panel, the controls card or the prologue is open: gameplay waits.
 func _overlay_open() -> bool:
-	return (_quirk_panel != null and _quirk_panel.is_open()) or _card_open()
+	return (_quirk_panel != null and _quirk_panel.is_open()) or _card_open() or _prologue_open()
+
+
+## Instance the prologue overlay (closed until _begin_session opens it).
+func _bind_prologue() -> void:
+	_prologue = PROLOGUE_SCENE.instantiate() as Prologue
+	add_child(_prologue)
+	_prologue.bind(settings)
+	_prologue.opened.connect(_on_prologue_opened)
+	_prologue.began.connect(_ensure_audio_started)
+	_prologue.reveal_started.connect(_show_corridor)
+	_prologue.finished.connect(_on_prologue_finished)
+
+
+func _on_prologue_opened() -> void:
+	_release_mouse()
+	_pause_actors()
+	_hide_corridor()
+
+
+## Hide the corridor viewport and stop it rendering while the prologue plays.
+func _hide_corridor() -> void:
+	var sub: SubViewport = _viewport.content_root() as SubViewport
+	_corridor_mode_before = sub.render_target_update_mode
+	sub.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_viewport.visible = false
+	_corridor_hidden = true
+
+
+## At the DAY 1 fade or at a skip, whichever is first: restore the corridor and its shader globals.
+func _show_corridor() -> void:
+	if not _corridor_hidden:
+		return
+	_corridor_hidden = false
+	var sub: SubViewport = _viewport.content_root() as SubViewport
+	sub.render_target_update_mode = _corridor_mode_before as SubViewport.UpdateMode
+	_viewport.visible = true
+	settings.apply_to(_viewport)
+
+
+func _on_prologue_finished(_skipped: bool) -> void:
+	_show_corridor()
+	_ensure_audio_started()  # a skip from the title is the first gesture
+	_restore_actors()
+	_prologue_seen = true
+	_prologue_played = true
+	_card_guard_s = PrologueInfo.CARD_GUARD_S
+	_open_card_or_hint()
+
+
+## Idempotent. Runs inside the title click (or skip) input event, the browser's user gesture.
+func _ensure_audio_started() -> void:
+	if _audio_started:
+		return
+	_audio_started = true
+	_restart_audio()
 
 
 ## True after a capture request and until the next release. Headless Input.mouse_mode does not
@@ -169,6 +268,7 @@ func _resolve_nodes() -> void:
 	_bind_door()
 	_bind_quirk_panel()
 	_bind_controls_card()
+	_bind_prologue()
 
 
 ## Instance the controls card next to the quirk panel (closed until _begin_session opens it).
@@ -193,7 +293,7 @@ func _bind_quirk_panel() -> void:
 
 ## Tab: open the panel (refreshes it) or close it. Callers guard the ended/caught/door states.
 func _toggle_quirk_panel() -> void:
-	if _quirk_panel == null or _card_open():
+	if _quirk_panel == null or _card_open() or _prologue_open():
 		return
 	if _quirk_panel.is_open():
 		_quirk_panel.close()
@@ -239,7 +339,7 @@ func _on_controls_card_opened() -> void:
 func _on_controls_card_closed() -> void:
 	_restore_actors()
 	_controls_seen = true
-	_hud_node.show_hint()  # the 5 s hint starts now, not at scene start
+	_start_hud_line()  # the Day line (if the prologue played) then the 5 s hint start now
 
 
 func _on_volume_changed(value: float) -> void:
@@ -324,7 +424,9 @@ func _enable_audio_listener(root: Node) -> void:
 
 ## Restart-safe audio start (after the level is mounted so the emitters exist) and Atrium trigger.
 func _bind_audio() -> void:
-	_restart_audio()
+	if not _prologue_open():
+		_ensure_audio_started()  # with a prologue the title click starts the audio
+
 	_atrium_trigger = get_tree().get_first_node_in_group("atrium_trigger") as Area3D
 	if _atrium_trigger != null:
 		_atrium_trigger.body_entered.connect(_on_atrium_trigger_body_entered)
@@ -359,7 +461,7 @@ func _place_player(player: Player, spawn: Node3D) -> void:
 
 
 func _capture_mouse() -> void:
-	if _ended or _card_open():
+	if _ended or _card_open() or _prologue_open():
 		return  # the end screen keeps the cursor; the card waits for its click
 	_capture_requested = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -383,6 +485,9 @@ func _notification(what: int) -> void:
 func _input(event: InputEvent) -> void:
 	if _ended or _caught or _door_closed:
 		return
+	if _prologue_open():
+		_handle_prologue_input(event)  # Tab, 1-6, motion and other buttons are all ignored
+		return
 	if _card_open():
 		_handle_card_input(event)  # Tab, 1-6, Esc, motion and other buttons are all ignored
 		return
@@ -401,10 +506,29 @@ func _input(event: InputEvent) -> void:
 		_flip_quirk(event)
 
 
+## Esc skips from every stage. A left click on the title begins; a later click skips.
+func _handle_prologue_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		_prologue.skip()
+		get_viewport().set_input_as_handled()
+		return
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if _prologue.stage() == PrologueInfo.Stage.TITLE:
+		_prologue.begin()
+	else:
+		_prologue.skip()
+	get_viewport().set_input_as_handled()
+
+
 ## Only a left button press closes the card. It is consumed, so nothing else sees the click.
 func _handle_card_input(event: InputEvent) -> void:
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if _card_guard_s > 0.0:
+		get_viewport().set_input_as_handled()  # the skip click's double click: card stays open
 		return
 	_controls_card.close()  # card_closed: restore modes, seen = true, start the hint
 	_capture_mouse()  # same event, so the browser sees a user gesture

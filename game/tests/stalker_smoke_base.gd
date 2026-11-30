@@ -69,12 +69,13 @@ func _reset_globals() -> void:
 
 
 ## Instance the Day 1 scene under the suite with auto_restart off, let it settle, and return it.
-func _spawn_day1(with_card: bool = false) -> Control:
+func _spawn_day1(with_card: bool = false, with_prologue: bool = false) -> Control:
 	var packed: PackedScene = load(SCENE_PATH) as PackedScene
 	assert_object(packed).is_not_null()
 	var scene: Control = auto_free(packed.instantiate()) as Control
 	scene.set("auto_restart", false)
 	scene.set("show_controls_card", with_card)
+	scene.set("show_prologue", with_prologue)
 	add_child(scene)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -83,8 +84,8 @@ func _spawn_day1(with_card: bool = false) -> Control:
 
 ## Spawn the scene and take the real-time loops over: scene, stalker and AudioManager do not
 ## process by themselves, so a test drives every step explicitly. The RNG is fixed.
-func _spawn_manual(with_card: bool = false) -> Control:
-	var scene: Control = await _spawn_day1(with_card)
+func _spawn_manual(with_card: bool = false, with_prologue: bool = false) -> Control:
+	var scene: Control = await _spawn_day1(with_card, with_prologue)
 	scene.set_process(false)
 	var stalker: Stalker = _stalker_of(scene)
 	stalker.set_process(false)
@@ -94,10 +95,12 @@ func _spawn_manual(with_card: bool = false) -> Control:
 
 
 ## Simulate a restart without reload_current_scene(): free the old scene, build a fresh one.
-func _restart_scene(old_scene: Control, with_card: bool = false) -> Control:
+func _restart_scene(
+	old_scene: Control, with_card: bool = false, with_prologue: bool = false
+) -> Control:
 	old_scene.queue_free()
 	await get_tree().process_frame
-	return await _spawn_manual(with_card)
+	return await _spawn_manual(with_card, with_prologue)
 
 
 func _stalker_of(scene: Node) -> Stalker:
