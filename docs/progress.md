@@ -354,3 +354,32 @@
 - Whole suite: 546 test cases.
 - Export (14.7): exit 0, pack scan clean, pck 603,956 B, total 38.58 MB (40,453,333 B), zip 10.14 MB (10,628,921 B) (previous pck 604,244 B, 38.58 MB, 10.14 MB). Budgets 50 MB / 8 MB / 15 MB hold. `ps1_viewport`, `prologue_info` and `sinking_shot` are in `index.pck`; none of the twelve forbidden names appears (Kea checked as a whole word).
 - Not verified: the user's recheck in Chrome (corridor after the prologue, pressing 4 twice). Firefox deferred by the user.
+
+## Session 2026-12-01
+
+### Spec: prologue-sound (BUILT; real-browser check NOT VERIFIED)
+#### Sources and licences
+- Four source recordings chosen by the user, kept in `audio_src/prologue/` (ignored, never committed): three CC0 and one CC-BY 3.0 (the thunder, credited in `CREDITS.md` and `README.md`).
+- Processing script: `tools/audio/process_prologue_audio.py` (numpy, scipy, soundfile, pinned in `tools/audio/requirements.txt`) with `--selftest` and `--check`.
+#### Files and loudness (script report)
+- `prologue_waves.ogg`: 10.00 s loop, -20.2 dBFS RMS, 83,523 B.
+- `prologue_rain.ogg`: 3.00 s loop, -20.2 dBFS RMS, 31,119 B.
+- `prologue_thunder.ogg`: 6.00 s, peak -3.25 dBFS, 43,590 B.
+- `prologue_horn.ogg`: 4.50 s, peak -3.28 dBFS, 42,357 B.
+- `prologue_underwater.ogg`: 10.00 s loop, -20.0 dBFS RMS, 21,274 B.
+- References from Day 1: bed RMS -20.06 dBFS, hull groan peak -3.26 dBFS. The five files total 221,863 B.
+#### Design
+- Timeline: horn at the start, waves and rain loops, thunder at 4.0 s, lightning flash at 5.0 s, hull groan, underwater drone under the text.
+- `PrologueSound` holds the constants and timings, `PrologueAudio` plays them, `RainLayer` draws the rain as a screen-space 2D layer in the shot (no triangles, still 800/800), and the lightning is an envelope on sky and fog only.
+- Day 1 audio now starts at the corridor reveal, not in the title click. The groan moved into `PrologueAudio`. `Environment` is copied per shot. Thunder is positioned by the script.
+- Photosensitivity: one main flash (0.1 s) plus one smaller flicker (0.4 level): 2 rising edges in 0.4 s, below 3 per second. The deck-light flicker (16 steps per second on small window quads) predates this spec and is flagged for the user, unchanged.
+- Stand-in render lesson: render with the fog distances driven per frame. The first weather render without them made the ship look black. That was a setup error, not a bug.
+#### Tests
+- Whole suite: 619 test cases (546 baseline measured in task 1.1 + 73 new), 0 failures.
+#### Export (13.1)
+- Exit 0, pack scan clean. `index.pck` 855,308 B (0.82 MB), total 38.82 MB (40,704,685 B), zip 10.35 MB (10,855,784 B). Previous: pck 603,956 B, total 40,453,333 B, zip 10,628,921 B. Growth: pck +251,352 B (+41.6%), total +0.62%, zip +226,863 B (+2.13%). Budgets 50 MB / 8 MB / 15 MB hold.
+- `index.pck` holds the five `.oggvorbisstr` imports (`prologue_waves`, `prologue_rain`, `prologue_thunder`, `prologue_horn`, `prologue_underwater`) and `prologue_audio`, `prologue_sound`, `rain_layer`. None of the twelve forbidden names appears (Kea as a whole word).
+- Process note: none (no stray commit or push this spec).
+#### Not verified
+- Everything in a real browser: sample looping, the Day 1 audio unlock at the corridor reveal (including after an Esc skip), the rain shader cost and frame rate.
+- Rain repetition (3 s loop) and the loudness balance by ear. Firefox deferred by the user.
