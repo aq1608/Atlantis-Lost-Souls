@@ -47,9 +47,13 @@ func content_root() -> Node:
 func _ready() -> void:
 	# Bind source_tex in code (never serialized in the .tscn): PostRect samples A's
 	# ViewportTexture. PostRect lives in B and samples A, so it never reads its own viewport.
+	# Each instance gets its own material copy: the .tscn sub-resource is shared by
+	# every instance, so binding on it would give all viewports the last source_tex.
 	var mat := _post_rect.material as ShaderMaterial
 	if mat != null:
-		mat.set_shader_parameter("source_tex", _sub_a.get_texture())
+		var own := mat.duplicate() as ShaderMaterial
+		_post_rect.material = own
+		own.set_shader_parameter("source_tex", _sub_a.get_texture())
 	else:
 		push_warning("PS1Viewport: PostRect has no ShaderMaterial; post pass inactive.")
 	_letterbox.color = letterbox_color
