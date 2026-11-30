@@ -156,7 +156,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue-sound): PrologueAudio (Group D)`.
     - _Requirements: 2.3, 2.4, 2.5, 4.1 to 4.9, 5.3, 5.5, 7.1, 11.2_
 
-- [ ] 8. Rain and the sky flash in the shot (Req 8, 9)
+- [x] 8. Rain and the sky flash in the shot (Req 8, 9)
   - [x] 8.1 Create `game/lost_souls/level/rain_layer.gd`
     - Create `class_name RainLayer`, `extends CanvasLayer`, with the inline `RAIN_SHADER_CODE` string from the design (canvas_item, uniforms `strength`, `elapsed`, `grid`, `slant`, `rain_color`; no `TIME`), a `ColorRect` named `Rain` with `PRESET_FULL_RECT` anchors and `mouse_filter` ignore, built in `_ready()`. Add `set_strength(strength)` (sets the uniform and `visible = strength > 0.0`), `set_elapsed(t)` and `strength()`. `layer` is 1.
     - The rect draws flat colour with one alpha and hard edges, so the PS1 post pass dithers it. Initial state: strength 0.0, hidden.
@@ -171,7 +171,7 @@ Repo gotchas carried from the prior specs:
     - Lint: formatter then linter. Run: `test_sinking_shot.gd` and `test_sinking_camera_timing.gd` (green; triangle total still 800 or less; if either suite counts the shot's children, fix the test to ignore the `RainLayer` and record it in the design table).
     - Commit: `feat(prologue-sound): rain and sky flash in the sinking shot`.
     - _Requirements: 8.1, 8.2, 8.5, 8.6, 8.7, 9.7, 9.9, 9.10_
-  - [~] 8.3 Write Group C: `game/tests/test_sinking_shot_weather.gd`
+  - [x] 8.3 Write Group C: `game/tests/test_sinking_shot_weather.gd`
     - Create the suite; instantiate `res://lost_souls/level/sinking_shot.tscn` inside a `SubViewport` with `auto_free`, as `test_sinking_shot.gd` does. Eight tests as in the design table.
     - `test_rain_layer_is_a_canvas_layer_with_a_shader_rect` reads `RainLayer.RAIN_SHADER_CODE` and asserts it has `uniform float strength` and `uniform float elapsed` and no `TIME`.
     - `test_window_colours_ignore_the_flash` compares `window_color(d)` at 5.05 with the colour the deck formula gives (`WINDOW_OUT_COLOR.lerp(WINDOW_LIT_COLOR, SinkingMath.deck_light(d, 5.05))`).
@@ -181,7 +181,7 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 8.1, 8.2, 8.5, 8.6, 8.7, 9.7, 9.9, 9.10, 11.6_
 
 - [ ] 9. Wire the prologue and the Day 1 scene (Req 5, 6, 7, 9)
-  - [~] 9.1 Edit `prologue.gd` and update the groan test
+  - [-] 9.1 Edit `prologue.gd` and update the groan test
     - Edit `game/lost_souls/ui/prologue.gd` as the design lists: create the `PrologueAudio` child in `_ready()`; add `audio()`; `open()` calls `_audio.stop_all()`; `begin()` calls `_audio.begin()` before entering SINKING and before `began.emit()`; `advance()` calls `_audio.update(_elapsed)` where `_play_groan_once()` was; `_finish()` calls `_audio.stop_all()` right after `_open = false`; `_apply_fog()` uses `FOG_COLOR.lerp(FLASH_FOG_COLOR, SinkingMath.lightning(_elapsed))` with the new `FLASH_FOG_COLOR` const (0.16, 0.20, 0.28). Remove `_groan_played`, `_play_groan_once()` and the `AudioManager.play_hull_groan()` call. Update the file's top comment (the audio no longer starts from `began`).
     - Edit `game/tests/test_prologue_flow_view.gd`: `test_hull_groan_requested_once_during_the_roll` reads `_prologue_of(scene).audio().play_count(&"groan")` instead of `AudioManager.play_count(GROAN_SLOT)`; the three expected counts (0, 1, 1) stay. Remove the `GROAN_SLOT` const from `prologue_flow_base.gd` only if no test uses it any more (`Select-String`).
     - Lint: formatter then linter on every edited file. Run: `test_prologue_flow.gd`, `test_prologue_flow_view.gd`, `test_prologue_gating.gd`, `test_prologue_gating_view.gd`, `test_prologue_properties.gd`, `test_prologue_info.gd` (all green at this point because the Day 1 start is not changed yet).
