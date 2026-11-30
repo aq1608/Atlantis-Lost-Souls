@@ -515,8 +515,8 @@ Repo gotchas carried from the prior specs:
     - Commit the three docs as one commit: `docs(prologue): web-build, progress, kiro-usage`.
     - _Requirements: 18.4, 18.5_
 
-- [ ] 11. Final check and push
-  - [-] 11.1 Run the whole suite, then push with explicit refspecs
+- [x] 11. Final check and push
+  - [x] 11.1 Run the whole suite, then push with explicit refspecs
     - Run the whole suite once more; expect 500 tests (505 if task 8 was built), 0 failures, 0 orphans. Delete
       the log and `game/reports/`. Run `git diff origin/main --stat -- .kiro/steering/product.md`; it must be
       empty.
@@ -533,6 +533,231 @@ Repo gotchas carried from the prior specs:
     - If task 9.2 was left to the orchestrator, leave this task to the orchestrator as well.
     - _Requirements: 15.7, 17.4, 17.5, 17.6, 17.7, 18.3_
 
+- [ ] 12. Change request: realistic capsize shot (Req 20)
+  - Scope: the sinking shot only. The title, the five text lines, the skip rules, the Day_Line and the
+    once-per-session rules do not change. Tasks 1 to 11 stay checked and are not renumbered. The branch is
+    `feature/prologue`; never `main`. Primitive meshes and the PS1 look stay; no new model, texture, audio file or
+    `.gdshader` file (the sea shader is an inline string in `sinking_shot.gd`, design "The Sea_Material").
+  - Allowed files, and no others: `game/lost_souls/ui/prologue_info.gd`, `game/lost_souls/ui/prologue.gd` (the
+    `FOG_COLOR` constant only), `game/lost_souls/level/sinking_math.gd`, `sinking_shot.gd` and `sinking_shot.tscn`
+    (and their `.uid`), the test files named below, `docs/web-build.md`, `docs/progress.md` and
+    `.kiro/specs/prologue/`. After every commit run `git diff --name-only HEAD~1 HEAD`; any other path is a stop.
+    `git diff --stat origin/main -- game/addons/ps1_resurrect` must stay empty.
+  - The suite is red between 12.1 and 12.5 (the constants and the old tests change at different commits, and
+    `sinking_shot.gd` does not compile against the new `SinkingMath` until 12.3). Between those commits run only
+    the single suites named in each task. Nothing is pushed until 12.8.
+  - [ ] 12.1 Rework `SinkingMath` and the `PrologueInfo` timing
+    - Run `git status --porcelain` (expect empty) and `git branch --show-current` (expect `feature/prologue`).
+      Run the whole suite once and record the baseline total B (expect 505) in the commit body of 12.1.
+    - `game/lost_souls/ui/prologue_info.gd`: `SINKING_S = 12.0`. `TEXT_S`, `LAST_LINE_START_S`, `DAY_START_S` stay;
+      `TOTAL_S` follows (24.0). Change no string and no other constant.
+    - `game/lost_souls/level/sinking_math.gd`: replace the constants with the design table "Timeline constants"
+      (`LIST_START_S`, `ROCK_END_S`, `FLICKER_START_S`, `LIGHTS_OUT_S`, `FAST_ROLL_START_S`, `ROLL_END_S`,
+      `FOAM_END_S`, `UNDERWATER_S` 7.5, `FOG_REVEAL_START_S`, `SETTLE_S`, `HOLD_START_S`, `GROAN_S = FAST_ROLL_START_S`,
+      `SHIP_LENGTH_M`, `SHIP_BEAM_M`, `SHIP_EXTENT_M`, `SHIP_BURY_M`, `SHIP_REST_Y`, `CAMERA_MAX_SPEED = 15.0`,
+      `CAMERA_FOV_DEG`, `BUBBLE_COUNT = 24`, `FOAM_COUNT`, `WAVE_AMPLITUDE_M`, `MAX_TRIANGLES = 800`, `DECK_COUNT = 4`).
+    - Rewrite `roll`, `ship_y` and `pose`, and add `rock`, `pitch`, `ship_transform`, `deck_light`, `deck_out_time`,
+      `lights_on`, the new `CAMERA_KEYS` and `FOG_KEYS` (the last-3-s reveal), `camera_pose`, `fog_near`, `fog_far`,
+      `bubble_emit_time`, `bubble_origin`, `bubble_world`, `bubble_size`, `bubble_scale(i, t)`, `foam_scale`,
+      `foam_position` and `wave_height`, as in the design. Remove `bubble_height` and the old one-argument
+      `bubble_scale`. `pose(t)` returns the keys `roll`, `rock`, `pitch`, `ship_y`, `camera_position`,
+      `camera_target`. No `Tween`, no node, no randomness: a fixed formula per bubble index.
+    - Keep every function under 40 lines, typed, with a doc comment naming the requirement.
+    - `game/lost_souls/ui/prologue.gd`: change `FOG_COLOR` only, to `Color(0.01, 0.03, 0.08)`.
+    - Run the Import recipe twice (parse errors in `sinking_shot.gd` are expected until 12.3; report them, do not
+      fix them here). Commit the `.uid` files if any.
+    - Lint: formatter then linter on `prologue_info.gd`, `prologue.gd` and `sinking_math.gd`.
+    - Run: none (the test file is rewritten in 12.2).
+    - Commit: `feat(prologue): capsize motion, 12 second shot and lights, camera, fog, bubble math`.
+    - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9, 20.10, 20.11, 20.12, 20.13, 20.14,
+      20.15, 20.16, 20.17, 20.18, 20.19, 20.21, 20.23, 20.27, 20.28, 20.29, 5.3, 5.4_
+  - [ ] 12.2 Update `test_sinking_math.gd` and `test_prologue_info.gd`
+    - `game/tests/test_sinking_math.gd`: replace the twelve first-build tests by the twenty tests of the design
+      ("Tests replaced"), by name: `test_roll_never_decreases_and_is_clamped` (Property 3),
+      `test_roll_is_zero_before_the_list_and_ends_near_100_degrees`,
+      `test_list_reaches_about_20_degrees_before_the_fast_roll`, `test_rocking_stays_within_2_degrees_and_stops`,
+      `test_ship_never_rises_and_is_falling_during_the_fast_roll` (Property 4: `ship_y` never rises, and
+      `ship_y(ROLL_END_S)` is strictly below `ship_y(FAST_ROLL_START_S)`), `test_pose_holds_for_the_last_second`
+      (Property 5), `test_duration_is_twelve_seconds`, `test_camera_moves_without_jumps` (Property 6, bound
+      `CAMERA_MAX_SPEED` 15 m/s), `test_camera_starts_above_and_ends_below_the_water` (3 to 5 m high, 30 to 40 m from
+      the ship), `test_camera_follows_the_ship_and_keeps_it_in_frame` (target within 4 m of `(0, ship_y, 0)` from
+      `ROLL_END_S`, and the look direction within half the vertical field of view of the ship),
+      `test_ship_fills_about_a_third_of_the_frame_at_the_start` (`SHIP_LENGTH_M` over the visible width at the camera
+      distance is between 0.25 and 0.45), `test_fog_reveals_the_city_in_the_last_three_seconds` (Property 7),
+      `test_lights_are_on_before_and_off_after_the_flicker`, `test_lights_go_out_deck_by_deck_within_half_a_second`
+      (Property 13), `test_bubble_count_is_between_20_and_30_and_sizes_are_small`,
+      `test_bubbles_are_world_space_and_rise` (Property 8), `test_foam_only_during_the_roll` (Property 14),
+      `test_wave_is_bounded_and_pure` (Property 15), `test_groan_starts_the_fast_roll`,
+      `test_ship_rests_tilted_partly_buried_among_the_city` (`SEABED_Y < SHIP_REST_Y < SEABED_Y + SHIP_EXTENT_M`,
+      pitch between 3 and 15 degrees, roll between 90 and 110 degrees, rest within `CITY_RADIUS_M` of
+      `CITY_CENTRE`) and `test_pose_is_pure`. The file has exactly 20 public tests (the gdlint maximum).
+    - Assert relations, not tuned literals. Properties use `seed(42)`, fuzzers, 500 iterations and the tag format
+      of task 1.3. If a relation fails because a value in `sinking_math.gd` is wrong, fix the value in
+      `sinking_math.gd`, not the test, and report it.
+    - `game/tests/test_prologue_info.gd`: edit `test_timing_constants_and_text_total` (`SINKING_S` 12.0, `TOTAL_S`
+      24.0; `TEXT_S` 12.0, `LAST_LINE_START_S` 8.0 and `DAY_START_S` 11.0 stay) and
+      `test_stage_at_boundaries_and_negative_time` (7.999, 8.0, 19.999, 20.0 become 11.999, 12.0, 23.999, 24.0).
+      The ten tests keep their names and every other assertion.
+    - Lint: formatter then linter on both files.
+    - Run: `-a res://tests/test_sinking_math.gd` (expect 20 tests) and `-a res://tests/test_prologue_info.gd`
+      (expect 10 tests); 0 failures, 0 orphans. If either runner fails to load because `sinking_shot.gd` does not
+      parse, report that and run the two suites again after 12.3.
+    - Commit: `test(prologue): capsize motion, lights, camera, fog and bubble relations`.
+    - _Requirements: 1.2, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9, 20.10, 20.11, 20.12, 20.13, 20.14,
+      20.15, 20.16, 20.17, 20.18, 20.19, 20.21, 20.23, 20.27, 20.28, 20.29_
+  - [ ] 12.3 Rebuild `SinkingShot`
+    - `game/lost_souls/level/sinking_shot.gd` (and `sinking_shot.tscn` only if a pivot node is added): rebuild the
+      geometry as in the design ("Ship, cliffs and village"). Each `_build_*` function stays under 40 lines, so split
+      by group: `_build_ship()`, `_build_decks_and_windows()`, `_build_lifeboats()`, `_build_funnel_and_mast()`,
+      `_build_cliffs()`, `_build_village()`, `_build_ground()`, `_build_water()`, `_build_foam()`, `_build_city()`
+      and `_build_bubbles()`.
+    - Ship: length 28 m, beam 4 m, dark navy hull box and bow prism, four white deck boxes, one window
+      `MultiMeshInstance3D` per deck with its own `ShaderMaterial` (5 quads per side, both sides), five orange
+      lifeboat boxes, one funnel cylinder (6 segments, `rings = 1`) and one mast box. Night colours: no channel above
+      0.85, no bright red, no bright yellow (design colour list).
+    - Cliffs: eight boxes in four stacks of two at different yaws and heights, lower box darker, upper lighter.
+      Village: 14 warm quads along the top edge of the upper boxes. No `OmniLight3D` or `SpotLight3D`; the only
+      `Light3D` stays the Moon.
+    - Water: a 400 m `PlaneMesh` with `subdivide_width = 5` and `subdivide_depth = 5`, an inline `Shader` created from
+      `SEA_SHADER_CODE` with `cull_disabled`, an `elapsed` uniform, the vertex wave, the addon's snap and fog lines,
+      a lighter blue-grey albedo than the sky colour and a brighter moon band. One thin horizon quad. Five foam
+      quads placed by `foam_position` and scaled by `foam_scale`. The seabed plane stays.
+    - Bubbles: `SinkingMath.BUBBLE_COUNT` quads, positioned by `bubble_world`, sized by `bubble_size`, scaled by
+      `bubble_scale`, in world space (the shot's `Bubbles` node has no camera parent).
+    - `set_time(t)`: `_ship.transform = SinkingMath.ship_transform(t)`, camera transform from `camera_pose`, the
+      sea `elapsed` uniform, each deck's window colour from `deck_light(d, t)`, the foam and bubble transforms. Set
+      the camera `fov` to `SinkingMath.CAMERA_FOV_DEG`. Keep `triangle_counts()`, `triangle_total()`,
+      `mesh_triangles()` and `count_triangles()`; `triangle_counts()` returns the eleven groups of the design table
+      (ship, decks, lifeboats, funnel_mast, windows, cliffs, ground, water, village, city, bubbles).
+    - Measure the real total from the mesh arrays in a scratch run (not committed). The design table says 790. If a
+      group differs, correct the table in `design.md` in this commit. If the total is above 800, cut in the
+      design order (cliffs, water subdivision, village, bubbles) and correct the table; never touch the ship or the city.
+    - Load no model, texture or audio. Use no `Tween`, `AnimationPlayer`, `OmniLight3D` or `SpotLight3D`. Do not
+      write a forbidden real name. Do not edit anything under `game/addons/ps1_resurrect/`.
+    - Run the Import recipe twice and commit the `.uid` files.
+    - Lint: formatter then linter on `game/lost_souls/level/sinking_shot.gd`.
+    - Run: `-a res://tests/test_sinking_math.gd`, `-a res://tests/test_prologue_info.gd` and
+      `-a res://tests/test_prologue_forbidden_names.gd`; expect 0 failures, 0 orphans.
+    - Commit: `feat(prologue): rebuild the sinking shot as a capsize (ship, decks, sea, cliffs, village, foam, bubbles)`.
+    - _Requirements: 20.15, 20.20, 20.22, 20.23, 20.24, 20.25, 20.26, 20.27, 20.28, 20.30, 20.31, 20.32, 20.33,
+      20.34, 3.2, 3.10, 3.11_
+  - [ ] 12.4 Rewrite `test_sinking_shot.gd`
+    - Replace the eleven first-build tests by the twenty tests of the design ("Tests replaced"), by name:
+      `test_total_triangles_within_the_cap` (the cap is `SinkingMath.MAX_TRIANGLES`, and the test also asserts it
+      equals 800), `test_group_triangles_within_the_table` (each of the eleven groups at most its table value, the
+      city exactly 276), `test_counter_counts_each_primitive_exactly`,
+      `test_counter_is_additive_over_multimesh_instances` (Property 12),
+      `test_only_primitive_meshes_and_no_imported_assets`,
+      `test_every_material_uses_the_ps1_surface_shader_except_the_sea` (every material but the sea uses the addon
+      shader; the sea material is the only exception and its shader code contains `ps1_snap_enabled`),
+      `test_water_plane_is_double_sided_with_a_wave_shader` (`cull_disabled` in the sea shader code, 6 by 6 cells,
+      `elapsed` uniform), `test_sea_shader_uses_the_elapsed_uniform_and_the_snap` (code has `elapsed`, no `TIME`, and
+      the snap line), `test_set_time_applies_the_pose` (ship `rotation.x` equals `roll + rock`, `rotation.z` equals
+      `-pitch`, `position.y` equals `ship_y`, camera origin equals `camera_position`, at four times),
+      `test_shot_has_its_own_camera_light_and_environment` (exactly one `Light3D`, no `OmniLight3D`, no
+      `SpotLight3D`), `test_drowned_city_is_complete` (five cylinders, eight boxes),
+      `test_ship_has_four_decks_and_windows_on_every_deck` (four deck boxes, four window multimeshes of 10
+      instances), `test_ship_is_long_and_narrow_with_funnel_mast_and_lifeboats` (length over beam between 6.5 and
+      7.5, five lifeboat instances, one funnel, one mast, every colour channel at most 0.85, no bright red or
+      yellow), `test_lights_go_out_per_deck` (a deck's window colour is lit before its out time and dark after, and
+      the other decks are unchanged), `test_foam_quads_only_during_the_roll` (five instances, scale 0 outside
+      `FAST_ROLL_START_S .. FOAM_END_S`, above 0 in the middle), `test_bubbles_in_world_space` (24 instances, sizes
+      0.1 to 0.3, positions equal `bubble_world`, and the move of an emitted bubble between two times is far smaller
+      than the camera's move), `test_cliffs_are_irregular_and_graded` (eight boxes, four stacks, at least three
+      distinct yaws and three distinct heights, lower box darker than the upper), `test_village_lights_on_the_rim_without_omni_lights`
+      (14 quads, between 10 and 20, each at the cliff top height within 1 m), `test_no_animation_nodes_and_no_tween_in_the_script`
+      and `test_ps1_surface_shader_global_is_unchanged` (the addon shader keeps `cull_back` and the seven `ps1_*`
+      global uniforms, read only). The file has exactly 20 public tests.
+    - Counting reads mesh arrays with every `MultiMesh` instance, with the same rule as before.
+    - Lint: formatter then linter on `game/tests/test_sinking_shot.gd`.
+    - Run: `-a res://tests/test_sinking_shot.gd`; expect 20 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): capsize shot triangle guard (800), structure, sea and lights`.
+    - _Requirements: 3.11, 20.20, 20.22, 20.23, 20.24, 20.25, 20.26, 20.27, 20.28, 20.30, 20.31, 20.32, 20.33,
+      20.34_
+  - [ ] 12.5 Fix the other tests affected by the 12 second timing
+    - Run `Select-String` over `game/tests` for `SINKING_S`, `8\.0`, `7\.9`, `19\.`, `20\.0`, `1\.75`, `GROAN_S`,
+      `SinkingMath\.` and `TOTAL_S`. Known users: `test_prologue_flow.gd`, `test_prologue_flow_view.gd`
+      (`test_hull_groan_requested_once_during_the_roll`), `test_prologue_gating.gd`, `test_prologue_gating_view.gd`
+      (it reads `SinkingMath.fog_near(2.0)`), `test_prologue_layout.gd`, `test_prologue_properties.gd`,
+      `test_day_line.gd` and `prologue_flow_base.gd`. They read the constants and should pass unchanged. Fix only a
+      hard-coded time, by replacing it with the constant, and never loosen an assertion. `test_controls_card_scene.gd`
+      (1.75 s of a 2 s countdown) is unrelated and stays.
+    - Check that no test places a click or an advance at a fixed time that is now in another stage (for example a
+      "click during the sinking shot" at 2.0 s is still SINKING; one at 9.0 s is too, and the text stage now starts
+      at 12.0).
+    - Lint: formatter then linter on every edited test file.
+    - Run: each affected suite once (`test_prologue_flow.gd`, `test_prologue_flow_view.gd`, `test_prologue_gating.gd`,
+      `test_prologue_gating_view.gd`, `test_prologue_layout.gd`, `test_prologue_properties.gd`, `test_day_line.gd`);
+      0 failures, 0 orphans. If nothing needed editing, record that and make no commit.
+    - Commit (only if a file changed): `test(prologue): follow the 12 second sinking shot`.
+    - _Requirements: 1.2, 1.4, 5.3, 8.4, 10.1, 15.3, 20.1, 20.14_
+  - [ ] 12.6 Checkpoint - Ensure all tests pass
+    - Run the whole suite; expect B + 17 tests (the baseline B of 12.1, plus 8 in `test_sinking_math.gd` and 9 in
+      `test_sinking_shot.gd`), 0 failures, 0 orphans. Delete the log and `game/reports/`.
+    - Run `git diff origin/main --stat -- game/addons/ps1_resurrect .kiro/steering/product.md`; it must be empty.
+      Run `git diff --name-only origin/feature/prologue` and confirm every path is in the allowed list of task 12.
+    - Ask the user if questions arise.
+    - _Requirements: 15.3, 20.32, 20.34_
+  - [ ] 12.7 Windowed smoke render (opengl3, not `--headless`)
+    - Write the smoke script to `$env:TEMP\prologue_smoke\smoke.gd` (outside the repo; it is never committed). It
+      extends `SceneTree`, loads `res://addons/ps1_resurrect/nodes/ps1_viewport.tscn`, sets `own_world_3d = true` on
+      its `content_root()`, mounts `res://lost_souls/level/sinking_shot.tscn`, applies a `PS1Settings` duplicate with
+      `Prologue.FOG_COLOR`, and for each `t` in 0, 2, 4, 5, 6, 8, 10 and 12 calls `shot.set_time(t)`, awaits three
+      process frames, and saves `get_root().get_texture().get_image()` with `save_png` to
+      `$env:TEMP\prologue_smoke\frame_<t>.png`. It computes and prints, and writes to
+      `$env:TEMP\prologue_smoke\report.txt`: the mean luminance (0.2126 R + 0.7152 G + 0.0722 B) of each frame; for
+      frame 0 the mean luminance of the top half, of the bottom half, and their absolute difference; for frame 4 and
+      frame 6 the count of warm window pixels (R above 0.45, R above B by 0.15 or more, G above 0.3) and the mean
+      luminance difference between the two frames.
+    - Run from the repo root with the console Godot (`GODOT_BIN`), a visible window and the real renderer:
+      `& $env:GODOT_BIN --path game --rendering-driver opengl3 --resolution 640x480 --script "$env:TEMP\prologue_smoke\smoke.gd"`
+      Never pass `--headless`. Do not run it while any other Godot instance runs. Redirect the output to a log in
+      `cmd` and read it with the file reader.
+    - Expected relations, reported as measured values and not asserted by a test: frame 0 top and bottom half
+      differ by at least 0.03 (sea unlike sky), and frame 4 has more warm window pixels than frame 6 (lights on
+      against out). If a relation fails, adjust only colour constants in `sinking_shot.gd` (one fix commit,
+      `fix(prologue): sea and sky contrast` or `fix(prologue): window light contrast`, with lint and the 12.4 suite
+      rerun), then render again once and report both runs.
+    - Do not copy any PNG into the repo and do not `git add` anything from `%TEMP%`. Leave the folder in place and
+      report its full path and the eight file names so the orchestrator can show the frames to the user. This is
+      a measurement, not an art review: say nothing about whether the frames look good.
+    - Run `git status --porcelain`; it must be empty (or only the fix commit's files, committed).
+    - _Requirements: 20.15, 20.20, 20.22, 20.26_
+  - [ ] 12.8 Re-export, republish, update the docs, final suite and push
+    - **Export.** Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2; expect exit 0, no
+      forbidden fragment in the pack scan, every size budget holding (total 50 MB, `index.pck` 8 MB, zip 15 MB) and
+      the same file names in `build/web/`. Search `build/web/index.pck` for `sinking_shot` and `sinking_math` as in
+      task 9.1; if absent, stop. Record the sizes of `index.pck`, `build/web/` and the zip. Add no file to the export
+      presets.
+    - **Clean tree, then publish.** Run `git add -- game/addons game/lost_souls game/tests .kiro`, commit anything
+      staged (`chore(prologue): refresh import state`), and run `git status --porcelain`; it must be empty or stop.
+      Run `tools/publish_web.ps1 -DryRun`. The orchestrator runs `tools/publish_web.ps1` from that clean tree and
+      confirms one new `gh-pages` commit labelled `Publish web build from <short hash>` with no `-dirty` suffix. Do
+      not run the script yourself and do not edit `gh-pages` by hand. Reset the local `gh-pages` branch only if its
+      newest commit is not on `origin/gh-pages` (`git log origin/gh-pages..gh-pages`) and its label is wrong
+      (dirty, or a hash that is not the feature tip); otherwise leave it.
+    - **Docs.** `docs/web-build.md` (prologue section): the sinking shot is 12 seconds and a capsize (rock, list,
+      fast roll, sinking on its side, rest on the seabed), the new `index.pck`, `build/web/` and zip sizes, the new
+      published source hash, the browser rows still NOT VERIFIED. State no Firefox result and no browser
+      frame-rate result. `docs/progress.md`: a new entry for the change request with the per-group triangle
+      table as measured in task 12.3 (ship 20, decks 48, lifeboats 60, funnel and mast 48, windows 80, cliffs 96,
+      ground 2, water plane and foam 84, village lights 28, city 276, bubbles 48; total 790 of cap 800, or the
+      measured numbers), the cut order, the five problems and their fixes, the new test total, the pack scan result,
+      the sizes, the published hash, the smoke-render folder path (frames are not in the repo) and the push result.
+      Match the CRLF endings of both files and check `git diff` shows only the intended lines. Commit:
+      `docs(prologue): capsize shot (web-build, progress)`.
+    - **Final suite.** Run the whole suite once more; expect B + 17 tests, 0 failures, 0 orphans; delete the log and
+      `game/reports/`. Run `git diff origin/main --stat -- game/addons/ps1_resurrect .kiro/steering/product.md`; it
+      must be empty.
+    - **Push (explicit refspecs only).** Run `git fetch origin`. If `git merge-base --is-ancestor origin/gh-pages gh-pages`
+      succeeds, run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`; if not, stop and report both tips.
+      Run `git push origin refs/heads/feature/prologue:refs/heads/feature/prologue`, and confirm
+      `git rev-parse --abbrev-ref feature/prologue@{upstream}` prints `origin/feature/prologue`. Never run
+      `git push` without a refspec, never push `main`, use no `--force`, no `--force-with-lease`, no `+` refspec.
+      Open no pull request. Add the push result to the `docs/progress.md` entry, commit it, and push the feature
+      branch again with the same refspec.
+    - The publish and the two pushes are left to the orchestrator if the sandbox blocks them.
+    - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 18.1, 18.2, 18.3, 20.32, 20.34_
 ## Notes
 
 - **No optional tasks.** Every test sub-task is required and none is marked with `*`. Task 8 is optional in the
@@ -550,6 +775,10 @@ Repo gotchas carried from the prior specs:
   in a real browser. They are the user's checks and stay NOT VERIFIED.
 - **Fiction check.** The twelve names appear only in `docs/prologue-references.md`, `.kiro/specs/prologue/` and
   `game/tests/test_prologue_forbidden_names.gd`.
+
+- **Capsize rework (task 12).** Group 12 replaces the first build's shot motion and geometry. The suite is red
+  between 12.1 and 12.3 by design; every task in the group runs only its own suites until 12.6. The sea shader is an
+  inline string, so no new file is added. Tasks 1 to 11 stay as they were.
 
 ## Task Dependency Graph
 
@@ -578,7 +807,15 @@ Repo gotchas carried from the prior specs:
     { "id": 19, "tasks": ["9.1"] },
     { "id": 20, "tasks": ["9.2"] },
     { "id": 21, "tasks": ["10.1", "10.2", "10.3"] },
-    { "id": 22, "tasks": ["11.1"] }
+    { "id": 22, "tasks": ["11.1"] },
+    { "id": 23, "tasks": ["12.1"] },
+    { "id": 24, "tasks": ["12.2"] },
+    { "id": 25, "tasks": ["12.3"] },
+    { "id": 26, "tasks": ["12.4"] },
+    { "id": 27, "tasks": ["12.5"] },
+    { "id": 28, "tasks": ["12.6"] },
+    { "id": 29, "tasks": ["12.7"] },
+    { "id": 30, "tasks": ["12.8"] }
   ]
 }
 ```

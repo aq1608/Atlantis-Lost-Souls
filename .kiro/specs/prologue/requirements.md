@@ -6,8 +6,8 @@ The `prologue` feature tells the story of *Atlantis: Lost Souls* before the firs
 from `.kiro/steering/product.md`, which this spec does not change: the cruise ship Atlantis overturned and
 sank, the player was one of the crew, the player wakes as a soul, and the soul has 7 days. Today a judge who
 opens the web build sees the corridor and the controls card with no context. With this spec the first run
-shows, in order: a title screen ("Click to begin"), an 8 second 3D shot of the ship rolling over and sinking
-into a drowned city, a 12 second text screen with five lines, and then the existing controls card. A click or
+shows, in order: a title screen ("Click to begin"), a 12 second 3D shot of the ship capsizing and sinking
+into a drowned city (reworked by Requirement 20), a 12 second text screen with five lines, and then the existing controls card. A click or
 Esc skips. The prologue plays once per session and never after a catch restart.
 
 The sinking shot links the story to the clue note that is already in the game. The note says "Whatever
@@ -76,7 +76,12 @@ depends on the prologue, and the `show_prologue` seam keeps every existing test 
   Stalker.
 - **Triangle_Count**: The number of triangles of the SinkingShot, counted from the mesh arrays at run time. A
   `MultiMeshInstance3D` counts the triangles of its mesh times its `instance_count`.
-- **Triangle_Cap**: `SinkingMath.MAX_TRIANGLES`, the value 480.
+- **Triangle_Cap**: `SinkingMath.MAX_TRIANGLES`, the value 800 (480 before Requirement 20).
+- **Capsize**: The reworked motion of Requirement 20: rocking at anchor, a slow list to about 20 degrees, a fast
+  roll to about 100 degrees onto the side while the ship sinks, a sink on its side and a rest on the seabed.
+- **Fast_Roll**: The span of `SinkingMath.FAST_ROLL_START_S` (6.0) to `SinkingMath.ROLL_END_S` (8.0).
+- **Sea_Material**: The one material of the SinkingShot that does not use `ps1_surface.gdshader`: the water
+  plane's inline wave shader, which reads the same PS1 global uniforms and has no cull.
 - **Prologue_Seen**: The static variable `Day1Scene._prologue_seen`. True once the Prologue has finished, by
   playing out or by a skip, in this session.
 - **Show_Prologue**: The public variable `Day1Scene.show_prologue` (default true). A test seam in the style of
@@ -103,7 +108,7 @@ that the scene, the Day1Scene and the tests cannot disagree.
 #### Acceptance Criteria
 
 1. THE PrologueInfo SHALL define the Stage enum with the values TITLE, SINKING, TEXT and DONE, in that order.
-2. THE PrologueInfo SHALL define `SINKING_S` as 8.0, `LINE_INTERVAL_S` as 2.0, `LINE_FADE_IN_S` as 0.5,
+2. THE PrologueInfo SHALL define `SINKING_S` as 12.0 (8.0 before Requirement 20), `LINE_INTERVAL_S` as 2.0, `LINE_FADE_IN_S` as 0.5,
    `LAST_LINE_HOLD_S` as 3.0, `DAY_FADE_S` as 1.0, `TEXT_S` as 12.0 and `CARD_GUARD_S` as 0.4.
 3. THE PrologueInfo SHALL define `TEXT_S` as four times `LINE_INTERVAL_S` plus `LAST_LINE_HOLD_S` plus
    `DAY_FADE_S`.
@@ -141,6 +146,9 @@ understand what happened before I walk the corridor.
 
 #### Acceptance Criteria
 
+Requirement 20 replaces criteria 3.3, 3.4, 3.6, 3.7, 3.8 and 3.9 (parts, counts, cap 800, the Sea_Material
+exception); the others stand.
+
 1. THE SinkingShot SHALL be one separate scene, `res://lost_souls/level/sinking_shot.tscn`, mounted under the
    `content_root()` of the Prologue_Viewport and nowhere else.
 2. THE SinkingShot SHALL build all of its geometry from `BoxMesh`, `PrismMesh`, `CylinderMesh`, `QuadMesh` and
@@ -166,6 +174,9 @@ understand what happened before I walk the corridor.
 disaster reads as one slow, heavy movement.
 
 #### Acceptance Criteria
+
+Requirement 20 replaces criteria 4.2 to 4.8 and 4.10 (the 180 degree flip, the 8 second timeline, the camera
+path, the fog keys and the camera-space bubbles); criteria 4.1, 4.9 and 4.11 stand.
 
 1. THE SinkingMath SHALL compute the whole motion as a pure function `pose(t)` of the elapsed time `t`, and the
    SinkingShot and the Prologue SHALL use no `Tween` and no `AnimationPlayer` for it.
@@ -199,9 +210,10 @@ disaster reads as one slow, heavy movement.
    cue on the existing groan player and returns true, only while the manager is running and not ending, and
    that otherwise plays nothing and returns false.
 2. WHEN `play_hull_groan()` plays the cue, THE AudioManager SHALL raise `play_count(&"hull_groan")` by one.
-3. WHEN Prologue_Elapsed first reaches `SinkingMath.GROAN_S` (1.5), THE Prologue SHALL call
+3. WHEN Prologue_Elapsed first reaches `SinkingMath.GROAN_S` (6.0, the start of the Fast_Roll), THE Prologue SHALL call
    `AudioManager.play_hull_groan()` exactly once.
-4. THE value `GROAN_S` SHALL lie between `HEEL_START_S` and `ROLL_END_S`, so the groan is heard during the roll.
+4. THE value `GROAN_S` SHALL equal `FAST_ROLL_START_S` and lie before `ROLL_END_S`, so the groan is heard as the
+   fast roll begins.
 5. WHILE the stage is SINKING, THE existing ambience loop, started by the Title_Click, SHALL keep playing as the
    underwater ambience.
 6. THE implementation SHALL add no audio file and SHALL change no cue slot of the AudioManager.
@@ -500,6 +512,88 @@ other task depends on it.
    the window and centred within 2 px.
 5. THE implementation SHALL keep every existing `Day1Hud` behaviour unchanged.
 
+### Requirement 20: Change request: a realistic capsize shot
+
+**User Story:** As a player, I want the ship to rock at anchor, list, roll onto its side and sink while the sea
+closes over it, so that the opening shot looks like a real ship going down and not like a toy turning over.
+
+The user found five problems in rendered frames of the first build: the 180 degree flip, a sea that looked like
+the sky, a ship too small and too tall with one row of windows, camera-bound bubbles and a camera that did not
+follow the ship, and a flat cliff ring. This requirement reworks the shot only. The title, the five text lines,
+the skip rules, the Day_Line and the once-per-session rules are unchanged.
+
+#### Acceptance Criteria
+
+1. THE PrologueInfo SHALL define `SINKING_S` as 12.0, so `TOTAL_S` is 24.0, and SHALL leave `TEXT_S`,
+   `LAST_LINE_START_S` and `DAY_START_S` unchanged.
+2. WHILE `t` is below `LIST_START_S` (3.0), THE SinkingMath SHALL return a roll of 0.0, a ship height of 0.0 and
+   a rock whose absolute value never exceeds 2 degrees and reaches at least 1 degree.
+3. WHEN `t` is at least `ROCK_END_S` (4.0), THE SinkingMath SHALL return a rock of 0.0.
+4. WHILE `t` is from `LIST_START_S` (3.0) to `FAST_ROLL_START_S` (6.0), THE SinkingMath SHALL return a roll that
+   never decreases and that is 20 degrees, within 2 degrees, at `FAST_ROLL_START_S`.
+5. WHILE `t` is from `FAST_ROLL_START_S` to `ROLL_END_S` (8.0), THE SinkingMath SHALL return a roll that never
+   decreases, that rises faster than during the list, and that is between 90 and 110 degrees at `ROLL_END_S`.
+6. WHILE `t` is from `FAST_ROLL_START_S` to `ROLL_END_S`, THE SinkingMath SHALL return a ship height that is
+   strictly lower at `ROLL_END_S` than at `FAST_ROLL_START_S` and at most the negative of `SHIP_BEAM_M` at
+   `ROLL_END_S`, so the waterline covers the hull during the roll.
+7. THE SinkingMath SHALL return a ship height that never increases from 0.0 to `SINKING_S`.
+8. THE SinkingMath SHALL return a roll between 0.0 and 110 degrees at every `t`, so the ship is never upside
+   down.
+9. WHILE `t` is from `ROLL_END_S` to `SETTLE_S` (11.0), THE SinkingMath SHALL return a ship height that sinks the
+   ship on its side to `SHIP_REST_Y`, with `SEABED_Y` below `SHIP_REST_Y` and `SHIP_REST_Y` below `SEABED_Y` plus
+   `SHIP_EXTENT_M`, so the hull rests on the seabed partly buried.
+10. WHEN `t` is at least `SETTLE_S`, THE SinkingMath SHALL return a pitch between 3 and 15 degrees, so the ship
+    rests tilted.
+11. WHEN `t` is from `HOLD_START_S` (11.0) to `SINKING_S`, THE SinkingMath SHALL return the same Pose as at
+    `HOLD_START_S`.
+12. WHEN `t` is below `FLICKER_START_S` (5.5), THE SinkingMath SHALL return a light level of 1.0 for every deck.
+13. WHEN `t` is at least `LIGHTS_OUT_S` (6.0), THE SinkingMath SHALL return a light level of 0.0 for every deck,
+    and every deck SHALL go out at a different time between `FLICKER_START_S` and `LIGHTS_OUT_S`, lowest
+    deck first.
+14. THE value `GROAN_S` SHALL equal `FAST_ROLL_START_S`.
+15. THE SinkingMath SHALL return a camera that starts between 3 and 5 metres above `SURFACE_Y` and between 30 and
+    40 metres from the ship, so the ship fills between 25 and 45 percent of the frame width.
+16. THE SinkingMath SHALL return a camera position that moves by at most `CAMERA_MAX_SPEED` (15 metres per
+    second) times the time step, and that ends below `SURFACE_Y`.
+17. WHILE `t` is from `ROLL_END_S` to `SINKING_S`, THE SinkingMath SHALL return a camera target within 4 metres
+    of the ship position, so the ship stays in frame while it sinks past.
+18. THE SinkingMath SHALL return a fog near distance below the fog far distance at every `t`.
+19. WHILE `t` is from `FOG_REVEAL_START_S` (9.0) to `SINKING_S`, THE SinkingMath SHALL return a fog far distance
+    that never decreases, that is below the camera distance to the farthest point of the drowned city at
+    `FOG_REVEAL_START_S` and above it at `SINKING_S`.
+20. THE SinkingShot SHALL contain one water plane, lighter than the sky colour of its own `WorldEnvironment`,
+    subdivided into 6 by 6 cells, whose Sea_Material displaces the vertices by a wave computed from an
+    `elapsed` uniform that `set_time()` sets, applies the PS1 vertex snap, and disables face culling.
+21. THE SinkingMath SHALL provide the pure function `wave_height(x, z, elapsed)` that mirrors the Sea_Material
+    wave, with an absolute value of at most `WAVE_AMPLITUDE_M` (0.4).
+22. THE Sea_Material SHALL show a brighter band in its albedo in the direction of the Moon light, and THE
+    SinkingShot SHALL contain one thin horizon quad where the sea meets the sky.
+23. THE SinkingShot SHALL contain `FOAM_COUNT` (5) white foam quads at the waterline of the ship, and THE
+    SinkingMath SHALL return a foam scale above 0.0 only from `FAST_ROLL_START_S` to `FOAM_END_S` (8.5).
+24. THE SinkingShot SHALL contain a ship whose length is between 6.5 and 7.5 times its beam, with a dark navy hull
+    box and bow wedge, four white deck boxes above the hull, a strip of window quads on every deck, five orange
+    lifeboat boxes, one funnel cylinder and one mast box.
+25. THE SinkingShot SHALL give every material a night colour with no channel above 0.85 and no bright red
+    (red above 0.7 with green and blue below 0.4) and no bright yellow (red and green above 0.6, blue below
+    0.3).
+26. WHEN `t` passes a deck's light-out time, THE SinkingShot SHALL darken the window quads of that deck and of no
+    other deck.
+27. THE SinkingMath SHALL define `BUBBLE_COUNT` as 24, and THE SinkingShot SHALL hold that many bubble quads
+    whose side lengths are between 0.1 and 0.3 metres.
+28. THE SinkingMath SHALL return bubble world positions that start at a point of the hull or the funnel at the
+    emission time of the bubble, rise with time, and do not depend on the camera.
+29. WHILE `t` is before the emission time of a bubble, THE SinkingMath SHALL return a bubble scale of 0.0.
+30. THE SinkingShot SHALL contain eight cliff boxes in four stacks of two, at different yaw angles and heights,
+    each lower box darker than the box above it.
+31. THE SinkingShot SHALL contain `VILLAGE_COUNT` (14) small warm light quads along the top of the cliff rim, and
+    no `OmniLight3D` and no `SpotLight3D`.
+32. THE SinkingShot SHALL have a Triangle_Count of at most the Triangle_Cap (800), counted from the mesh arrays
+    with every `MultiMesh` instance, and SHALL keep the drowned city complete (five columns and eight blocks).
+33. IF the Triangle_Count exceeds the Triangle_Cap, THEN THE implementation SHALL cut the cliff boxes first, then
+    the water subdivision, the village lights and the bubbles, and SHALL leave the ship and the city unchanged.
+34. THE implementation SHALL change no file under `game/addons/ps1_resurrect/`, SHALL add no model, no texture,
+    no audio file and no `.gdshader` file, and SHALL name no real ship, place or event.
+
 ## Out of Scope
 
 - Any real name, place, date, death toll, victim, photograph or logo in the game (Requirement 12).
@@ -518,8 +612,9 @@ other task depends on it.
 None block the build. Two choices were made without asking, and the design records both so the user can
 change them:
 
-1. **Triangle cap 480, not 400.** The listed parts measure 480 triangles. Cutting the cliffs to five boxes
-   was not enough to reach 400 without touching the drowned city. The cap is 480 (the user allowed up to 800).
+1. **Triangle cap 480, not 400 (raised to 800 by Requirement 20).** The first build measured 480 triangles.
+   The capsize rework needs more parts (four decks, windows on every deck, lifeboats, eight cliff boxes, a
+   subdivided sea, foam and village lights), and the user allowed 800. The cap is now 800.
 2. **The Day_Line precedes the Tab hint.** If the user prefers it to replace the hint, task 8.1 changes by one
    line.
 

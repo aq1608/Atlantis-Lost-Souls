@@ -2,8 +2,8 @@
 
 ## Overview
 
-`prologue` adds an intro before the Day 1 corridor: a title screen, an 8 second 3D shot of the ship rolling
-over and sinking into a drowned city, a 12 second text screen, then the existing controls card. It adds four
+`prologue` adds an intro before the Day 1 corridor: a title screen, a 12 second 3D shot of the ship capsizing
+and sinking into a drowned city (reworked by Requirement 20; see "Capsize rework" below), a 12 second text screen, then the existing controls card. It adds four
 scripts, two scenes and one doc, makes one small edit to `audio_manager.gd`, edits `day1_scene.gd`, and
 changes three test helpers. The addon, the Player, the flashlight, the stalker, the controls card, the Tab
 panel and `project.godot` are not touched.
@@ -51,7 +51,8 @@ addon rule "every shader formula also exists as a pure function" has nothing new
   itself is unchanged.
 - **Prologue_Seen is a `static var`,** the same pattern as `_controls_seen`. It survives
   `reload_current_scene()`, so a catch restart shows neither the Prologue nor the card.
-- **Triangle cap 480.** The parts total 480 (measured from the built mesh arrays). The user's target was about 400 and allowed up to 800.
+- **Triangle cap 800.** The first build measured 480. The capsize rework raises the cap to the user's allowance
+  of 800; the per-group table in "Capsize rework" totals 790.
 
 ### Checked facts
 
@@ -98,9 +99,9 @@ stateDiagram-v2
     [*] --> TITLE : Day1Scene opens it
     TITLE --> SINKING : Title_Click begin
     TITLE --> DONE : Esc skip
-    SINKING --> TEXT : elapsed 8.0 s
+    SINKING --> TEXT : elapsed 12.0 s
     SINKING --> DONE : click or Esc skip
-    TEXT --> DONE : elapsed 20.0 s
+    TEXT --> DONE : elapsed 24.0 s
     TEXT --> DONE : click or Esc skip
     DONE --> [*] : finished emitted once
 ```
@@ -110,19 +111,20 @@ stateDiagram-v2
 | Time since the Title_Click | What happens |
 | --- | --- |
 | 0.0 | Stage SINKING. The shot is created. Audio has just started on the click. |
-| 0.0 to 1.0 | Night. The ship rides at anchor inside the ring of cliffs. |
-| 1.0 to 3.5 | The ship heels and rolls to 180 degrees (upside down). |
-| 1.5 | `AudioManager.play_hull_groan()` once. |
-| 3.5 to 6.5 | The ship slides under to `SHIP_REST_Y`. The camera dives with it. |
-| 4.5 | Underwater: bubbles start, fog turns to dark blue murk. |
-| 5.5 to 7.0 | The fog thins just enough to show the drowned city. |
-| 7.0 to 8.0 | Hold: the hull rests among the columns and blocks. Nothing moves. |
-| 8.0 | Stage TEXT. The shot is freed. |
-| 8.0, 10.0, 12.0, 14.0, 16.0 | Lines 1 to 5 begin fading in (0.5 s each). |
-| 16.0 to 19.0 | The last line is held for 3.0 s (from its start). |
-| 19.0 to 20.0 | DAY 1 fade: lines fade out (0.5 s), "DAY 1" fades in and out, the black fades to clear, the corridor viewport is shown behind. |
-| 20.0 | Stage DONE. The Controls_Card opens (or the hint starts). |
-
+| 0.0 to 3.0 | Night. The ship rides at anchor and rocks 1 to 2 degrees. |
+| 3.0 to 6.0 | The ship lists slowly to about 20 degrees. The rock fades out by 4.0. |
+| 5.5 to 6.0 | The window lights flicker and go out deck by deck, lowest deck first. |
+| 6.0 | `AudioManager.play_hull_groan()` once, at the start of the fast roll. |
+| 6.0 to 8.0 | Fast roll from 20 to about 100 degrees. The ship also sinks (to about 4 m below the surface), foam sprays at the waterline (until 8.5). |
+| 7.5 | Underwater: bubbles start, fog turns to dark blue murk, the camera follows the ship down. |
+| 8.0 to 11.0 | The ship sinks on its side to `SHIP_REST_Y` and pitches to its resting tilt. |
+| 9.0 to 12.0 | The fog thins and the ship and the drowned city appear from the murk. |
+| 11.0 to 12.0 | Hold: the hull rests, tilted and partly buried, among the columns and blocks. |
+| 12.0 | Stage TEXT. The shot is freed. |
+| 12.0, 14.0, 16.0, 18.0, 20.0 | Lines 1 to 5 begin fading in (0.5 s each). |
+| 20.0 to 23.0 | The last line is held for 3.0 s (from its start). |
+| 23.0 to 24.0 | DAY 1 fade: lines fade out (0.5 s), "DAY 1" fades in and out, the black fades to clear, the corridor viewport is shown behind. |
+| 24.0 | Stage DONE. The Controls_Card opens (or the hint starts). |
 ### Input order in `_input`
 
 ```mermaid
@@ -167,7 +169,7 @@ const TEXT_LINES: Array[String] = [
 	"Before your soul gets trapped in the Atlantis forever...",
 ]
 
-const SINKING_S: float = 8.0
+const SINKING_S: float = 12.0  # 8.0 before the capsize rework (Requirement 20)
 const LINE_INTERVAL_S: float = 2.0
 const LINE_FADE_IN_S: float = 0.5
 const LAST_LINE_HOLD_S: float = 3.0
@@ -223,6 +225,10 @@ static func black_alpha(t: float) -> float:
 The visible alpha of line `i` is `line_alpha(i, t) * lines_alpha(t)`.
 
 ### `SinkingMath`: `game/lost_souls/level/sinking_math.gd`
+
+> **Superseded by "Capsize rework" below** for every motion, camera, fog, bubble and cap value in this block
+> (history of the first build: 180 degree flip, 8 s, cap 480). The names `clamp_time`, `smoother`, `pose`,
+> `camera_pose`, `fog_near` and `fog_far` stay.
 
 ```gdscript
 class_name SinkingMath
@@ -389,6 +395,9 @@ Material helper: `_material(color: Color) -> ShaderMaterial` creates one `Shader
 funnel, window (bright warm), cliff, stone, seabed, sea, bubble.
 
 ### Triangle budget (one source: `SinkingMath` constants and this table)
+
+> **Superseded by the per-group table in "Capsize rework" below** (cap 800, total 790). This table is the first
+> build's 480.
 
 | Group | Mesh and count | Triangles each | Group total |
 | --- | --- | --- | --- |
@@ -761,6 +770,223 @@ death toll or victim. A test (`test_prologue_forbidden_names.gd`) keeps these na
   Atlantis myth.
 ```
 
+## Capsize rework (Requirement 20)
+
+This section replaces the first build's motion, camera, fog, bubble, geometry and budget values. Everything
+else in this design stands. Every value below is a starting value; the tests assert relations, so tuning stays
+free as long as a relation holds. Files touched: `prologue_info.gd` (one constant), `sinking_math.gd`,
+`sinking_shot.gd`, `sinking_shot.tscn` (only if a node is added), and `prologue.gd` (one constant,
+`FOG_COLOR`, darkened to `Color(0.01, 0.03, 0.08)`). No other file under `game/lost_souls/` changes. The addon
+is untouched.
+
+### Timeline constants (`SinkingMath`)
+
+| Constant | Value | Meaning |
+| --- | --- | --- |
+| `LIST_START_S` | 3.0 | The list begins; roll leaves 0.0 |
+| `ROCK_END_S` | 4.0 | The rock has faded to 0.0 |
+| `FLICKER_START_S` | 5.5 | First deck light starts to flicker |
+| `LIGHTS_OUT_S` | 6.0 | Every deck light is out |
+| `FAST_ROLL_START_S` | 6.0 | The list ends (about 20 degrees); the fast roll begins; also `GROAN_S` |
+| `ROLL_END_S` | 8.0 | The roll reaches about 100 degrees |
+| `FOAM_END_S` | 8.5 | The foam is gone |
+| `UNDERWATER_S` | 7.5 | The camera crosses the surface; bubbles begin to emit |
+| `FOG_REVEAL_START_S` | 9.0 | The last three seconds: fog thins |
+| `SETTLE_S` / `HOLD_START_S` | 11.0 | The ship is at rest; the hold begins |
+| `SURFACE_Y` / `SEABED_Y` | 0.0 / -26.0 | Heights in metres |
+| `SHIP_LENGTH_M` / `SHIP_BEAM_M` | 28.0 / 4.0 | Ratio 7 |
+| `SHIP_EXTENT_M` | 6.0 | Highest point of the superstructure in the ship's frame |
+| `SHIP_BURY_M` | 2.5 | How far the lowest point is below the seabed at rest |
+| `SHIP_REST_Y` | `SEABED_Y + SHIP_EXTENT_M - SHIP_BURY_M` (-22.5) | Rest height |
+| `LIST_MAX_RAD` / `ROLL_FINAL_RAD` | `deg_to_rad(20)` / `deg_to_rad(100)` | Roll targets |
+| `PITCH_REST_RAD` | `deg_to_rad(10)` | Resting tilt, bow down |
+| `ROCK_AMPLITUDE_RAD` | `deg_to_rad(1.5)` | Rock amplitude, period 2.5 s |
+| `ROLL_SINK_M` | 4.0 | Height lost during the fast roll (at least `SHIP_BEAM_M`) |
+| `CAMERA_MAX_SPEED` | 15.0 | Metres per second, the restated continuity bound (30.0 before) |
+| `CAMERA_FOV_DEG` | 60.0 | Vertical field of view of the shot camera |
+| `BUBBLE_COUNT` | 24 | 16 from the hull, 8 from the funnel |
+| `FOAM_COUNT`, `VILLAGE_COUNT` | 5, 14 | Quad counts (`VILLAGE_COUNT` lives in `SinkingShot`) |
+| `WAVE_AMPLITUDE_M` | 0.4 | Bound of `wave_height` |
+| `MAX_TRIANGLES` | 800 | The cap |
+
+### `SinkingMath` functions (pure, no node, no `Tween`)
+
+```gdscript
+static func rock(t: float) -> float          # radians; ROCK_AMPLITUDE_RAD * sin(TAU * t / 2.5) * (1 - smoother(t - 3.0)); 0 from ROCK_END_S
+static func roll(t: float) -> float          # monotone: 0 to LIST_START_S, smoother up to LIST_MAX_RAD at FAST_ROLL_START_S,
+                                             # then smoother up to ROLL_FINAL_RAD at ROLL_END_S, held after
+static func pitch(t: float) -> float         # 0 to ROLL_END_S, smoother up to PITCH_REST_RAD at SETTLE_S, held
+static func ship_y(t: float) -> float        # 0 to FAST_ROLL_START_S; smoother to -ROLL_SINK_M at ROLL_END_S;
+                                             # smoother to SHIP_REST_Y at SETTLE_S; held. Never rises.
+static func ship_transform(t: float) -> Transform3D   # basis: roll+rock about X, -pitch about Z; origin (0, ship_y, 0)
+static func deck_light(deck: int, t: float) -> float  # 1.0 before the deck's flicker, a square flicker, 0.0 after
+static func deck_out_time(deck: int) -> float         # FLICKER_START_S + (deck + 1) * 0.5 / DECK_COUNT; deck 0 is the lowest
+static func lights_on(t: float) -> bool               # t < FLICKER_START_S
+static func camera_pose(t: float) -> Dictionary       # {"position", "target"} from CAMERA_KEYS, smoother between keys
+static func fog_near(t: float) -> float
+static func fog_far(t: float) -> float
+static func bubble_emit_time(i: int) -> float         # UNDERWATER_S + 0.15 * i
+static func bubble_origin(i: int) -> Vector3          # ship-local point: i < 16 along the hull, else the funnel top
+static func bubble_world(i: int, t: float) -> Vector3 # ship_transform(emit) * origin + up * BUBBLE_RISE_MPS * (t - emit) + sway
+static func bubble_size(i: int) -> float              # 0.1 .. 0.3
+static func bubble_scale(i: int, t: float) -> float   # 0.0 before emission and above SURFACE_Y; 1.0 otherwise
+static func foam_scale(i: int, t: float) -> float     # 0.0 outside FAST_ROLL_START_S .. FOAM_END_S; a bump inside
+static func foam_position(i: int, t: float) -> Vector3  # on the waterline along the ship length, world space
+static func wave_height(x: float, z: float, elapsed: float) -> float  # mirror of the sea shader wave
+static func pose(t: float) -> Dictionary  # keys: roll, rock, pitch, ship_y, camera_position, camera_target
+```
+
+`roll` has no rock term, so it stays monotone; the shot rotates the ship by `roll + rock`. Bubble positions
+have no camera argument, so they are in world space by construction.
+
+**Camera keys** (time, position, target; ship at the origin, long axis X; the camera is 30 to 40 m away and
+3 to 5 m above the water at the start):
+
+| t | position | target |
+| --- | --- | --- |
+| 0.0 | (8, 4, 36) | (0, 2, 0) |
+| 6.0 | (8, 3.5, 34) | (0, 1, 0) |
+| 8.0 | (8, -2, 30) | (0, -3, 0) |
+| 11.0 | (6, -19, 24) | (0, -22.5, 0) |
+| 12.0 | held | held |
+
+Segment peak speed is below 12 m/s (the segment 8.0 to 11.0 moves about 18 m in 3 s, peak 1.875 times the mean),
+under `CAMERA_MAX_SPEED`. At 37 m with a 60 degree vertical field of view at 16:9, the visible width is about
+77 m, so the 28 m ship fills about 36 percent of the frame width.
+
+**Fog keys** (time, near, far): (0, 30, 160), (6, 30, 160), (7.5, 3, 32), (9, 3, 32), (12, 4, 80). The night
+haze is thin above water, the murk is dark blue under it, and from 9.0 the far distance grows from 32 to 80, past
+the camera distance to the farthest city point (about 40 m), so the ship and the city appear from the murk.
+
+### The Sea_Material (inline shader, no new file)
+
+The water plane cannot use `ps1_surface.gdshader`, which has `cull_back` and no wave. `SinkingShot` holds the
+shader as a `const SEA_SHADER_CODE: String` and creates `Shader.new()` from it in `_build_water()`. It reads the
+same global uniforms as the addon (`ps1_snap_enabled`, `ps1_snap_resolution`, `ps1_fog_*`) and copies the addon's
+snap and fog lines unchanged, so the toggles keep working live. The addon is not edited. This is the one
+exception to Requirement 3.9, and a test pins the exception to the sea material alone.
+
+```glsl
+shader_type spatial;
+render_mode cull_disabled, vertex_lighting, specular_disabled, fog_disabled;
+global uniform bool ps1_snap_enabled; // ... the other five globals, as in ps1_surface.gdshaderinc
+uniform float elapsed = 0.0;          // set by SinkingShot.set_time(); no TIME, so the shot is deterministic
+uniform vec4 albedo_color : source_color = vec4(0.30, 0.38, 0.46, 1.0);   // lighter blue-grey than the sky
+uniform vec4 moon_color : source_color = vec4(0.62, 0.70, 0.78, 1.0);
+uniform vec2 moon_dir = vec2(-0.5, -0.85);   // horizontal direction toward the Moon light
+varying float fog_amount;
+varying vec2 world_xz;
+// vertex(): VERTEX.y += amp * (sin(VERTEX.x * 0.21 + elapsed * 0.9) + sin(VERTEX.z * 0.17 + elapsed * 0.7)) * 0.5;
+//           then the addon's clip-space snap and fog_amount lines.
+// fragment(): moon band = smoothstep over abs(dot(world_xz normalised, perpendicular of moon_dir)) so a bright
+//             strip runs toward the Moon; ALBEDO = mix(albedo_color, moon_color, band) * (1 - fog_amount);
+//             EMISSION = ps1_fog_color.rgb * fog_amount;
+```
+
+`SinkingMath.wave_height` is the same formula in GDScript with `amp = WAVE_AMPLITUDE_M`, so a test can bound it.
+The plane is 400 m square, `subdivide_width = 5` and `subdivide_depth = 5`, which is 6 by 6 cells and 72 triangles.
+Seen from underwater, the double-sided plane is a bright rippling ceiling because the same material has no cull
+and a brighter albedo than the murk.
+
+### Ship, cliffs and village (geometry in `SinkingShot`)
+
+- **Ship** (long axis X, bow at +X, length 28 m, beam 4 m): hull box (24 x 2.6 x 4) in dark navy, bow prism, four
+  white deck boxes stacked above (18, 15, 12 and 8 m long, 0.9 m tall, narrowing), one `MultiMeshInstance3D` of
+  window quads per deck (five per side, both sides, so 10 instances per deck, 4 decks), one `MultiMeshInstance3D`
+  of five orange lifeboat boxes on the lower deck edge, one funnel cylinder (6 segments, rings 1) and one thin mast
+  box. Each deck's window multimesh has its own `ShaderMaterial`, so `set_time()` can set that material's
+  `albedo_color` from `deck_light(d, t)` between warm dim and dark. No per-instance colour is needed.
+- **Colours** (night, desaturated, all channels at most 0.85): hull navy (0.05, 0.08, 0.18), decks (0.62, 0.64,
+  0.68), lifeboats (0.62, 0.30, 0.10), funnel (0.10, 0.12, 0.20), windows lit (0.70, 0.52, 0.24) and out
+  (0.03, 0.03, 0.04), foam (0.80, 0.84, 0.88), cliff base (0.04, 0.05, 0.07) and top (0.12, 0.14, 0.18), village
+  (0.70, 0.50, 0.22), stone, seabed and bubble as before but darker.
+- **Cliffs**: four stacks of two boxes behind the ship along an arc, each with its own yaw and height; the lower box
+  uses the base colour, the upper the lighter top colour.
+- **Village**: 14 small warm quads in one `MultiMeshInstance3D`, placed along the top edge of the upper cliff
+  boxes. They are unshaded-looking bright albedo quads; the shot contains no `OmniLight3D` and no `SpotLight3D`.
+- **Horizon**: one thin quad (about 400 x 1.2 m) at the far edge of the sea plane.
+- **Foam**: five white quads in one `MultiMeshInstance3D`, positioned by `foam_position` and scaled by
+  `foam_scale`, so they show only from 6.0 to 8.5.
+- **Bubbles**: 24 quads in one `MultiMeshInstance3D`, transformed by `bubble_world` and `bubble_size`, billboarded
+  toward the camera by the shot (the position stays in world space).
+
+### Per-group triangle table (cap 800, total 790)
+
+Counting rule, unchanged: BoxMesh 12, PrismMesh 8, QuadMesh 2, PlaneMesh `2 x (sub+1)^2`, CylinderMesh with
+`rings = 1` and 6 radial segments 36 (read from the mesh arrays by the guard test).
+
+| Group | Pieces | Triangles each | Group total |
+| --- | --- | --- | --- |
+| ship | hull box (1), bow prism (1) | 12, 8 | 20 |
+| superstructure / decks | deck boxes (4) | 12 | 48 |
+| lifeboats | boxes (5) | 12 | 60 |
+| funnel / mast | funnel cylinder (1), mast box (1) | 36, 12 | 48 |
+| windows | quads: 4 decks x 5 per side x 2 sides = 40 | 2 | 80 |
+| cliffs | boxes (8) | 12 | 96 |
+| ground | seabed plane (1) | 2 | 2 |
+| water plane + foam | sea plane 6 x 6 cells (72), horizon quad (2), foam quads (5 x 2 = 10) | | 84 |
+| village lights | quads (14) | 2 | 28 |
+| city | column cylinders (5) 180, stone boxes (8) 96 | | 276 |
+| bubbles | quads (24) | 2 | 48 |
+| **Total** | | | **790** |
+
+The cap is `MAX_TRIANGLES = 800`; the margin is 10. If the measured total is above 800, cut in this order and
+stop as soon as it fits: (1) cliff boxes 8 to 5 (saves 36), (2) water subdivision 5 to 3 (saves 40), (3) village
+lights 14 to 10 (saves 8), (4) bubbles 24 to 20 (saves 8). The ship, its decks, windows, lifeboats, funnel and
+mast, and the city (five columns, eight blocks) are not cut. The guard test counts real arrays, so these numbers
+are checked, not assumed, and the table is corrected in task 12.3 if a measured group differs.
+
+### Tests replaced (by file and name; none is weakened)
+
+`test_sinking_math.gd` (12 old tests, 20 new; maximum 20 public methods):
+
+| Old test | Replaced by |
+| --- | --- |
+| `test_roll_never_decreases_and_is_clamped` | same name, new bounds (0 to 110 degrees, 90 to 110 at the end) |
+| `test_roll_is_zero_before_heel_and_pi_after_roll_end` | `test_roll_is_zero_before_the_list_and_ends_near_100_degrees` |
+| `test_ship_never_rises_and_rests_below_the_surface` | `test_ship_never_rises_and_is_falling_during_the_fast_roll` |
+| `test_pose_holds_for_the_last_second` | same name, new keys |
+| `test_duration_is_between_7_5_and_8_5_seconds` | `test_duration_is_twelve_seconds` |
+| `test_camera_moves_without_jumps` | same name, bound 15 m/s |
+| `test_camera_starts_above_and_ends_below_the_water` | same name, plus 3 to 5 m high and 30 to 40 m away |
+| `test_fog_thins_and_near_stays_below_far` | `test_fog_reveals_the_city_in_the_last_three_seconds` |
+| `test_bubbles_rise_and_hide_before_underwater` | `test_bubbles_are_world_space_and_rise` |
+| `test_groan_time_is_inside_the_roll` | `test_groan_starts_the_fast_roll` |
+| `test_ship_rests_among_the_city` | `test_ship_rests_tilted_partly_buried_among_the_city` |
+| `test_pose_is_pure` | same name |
+
+New: `test_list_reaches_about_20_degrees_before_the_fast_roll`, `test_rocking_stays_within_2_degrees_and_stops`,
+`test_camera_follows_the_ship_and_keeps_it_in_frame`, `test_ship_fills_about_a_third_of_the_frame_at_the_start`,
+`test_lights_are_on_before_and_off_after_the_flicker`, `test_lights_go_out_deck_by_deck_within_half_a_second`,
+`test_bubble_count_is_between_20_and_30_and_sizes_are_small`, `test_foam_only_during_the_roll` and
+`test_wave_is_bounded_and_pure`.
+
+`test_sinking_shot.gd` (11 old tests, 20 new):
+
+| Old test | Replaced by |
+| --- | --- |
+| `test_total_triangles_within_the_cap` | same name, cap 800 |
+| `test_group_triangles_within_the_table` | same name, the per-group table above |
+| `test_counter_counts_each_primitive_exactly` | same name |
+| `test_counter_is_additive_over_multimesh_instances` | same name |
+| `test_only_primitive_meshes_and_no_imported_assets` | same name |
+| `test_every_material_uses_the_ps1_surface_shader` | `test_every_material_uses_the_ps1_surface_shader_except_the_sea` |
+| `test_set_time_applies_the_pose` | same name (rotation.x equals roll plus rock, rotation.z equals minus pitch) |
+| `test_shot_has_its_own_camera_light_and_environment` | same name, plus exactly one `Light3D` (the Moon) |
+| `test_drowned_city_is_complete` | same name |
+| `test_cliff_ring_has_five_blocks` | `test_cliffs_are_irregular_and_graded` |
+| `test_no_animation_nodes_and_no_tween_in_the_script` | same name |
+
+New: `test_water_plane_is_double_sided_with_a_wave_shader`, `test_sea_shader_uses_the_elapsed_uniform_and_the_snap`,
+`test_ship_has_four_decks_and_windows_on_every_deck`, `test_ship_is_long_and_narrow_with_funnel_mast_and_lifeboats`,
+`test_lights_go_out_per_deck`, `test_foam_quads_only_during_the_roll`, `test_bubbles_in_world_space`,
+`test_village_lights_on_the_rim_without_omni_lights` and `test_ps1_surface_shader_global_is_unchanged`.
+
+Other tests that change: `test_prologue_info.gd` (`test_timing_constants_and_text_total`,
+`test_stage_at_boundaries_and_negative_time`; literals 8.0, 7.999, 19.999, 20.0 become 12.0, 11.999, 23.999,
+24.0, and `TOTAL_S` 24.0). `test_prologue_flow_view.gd` (`test_hull_groan_requested_once_during_the_roll`, which steps `SinkingMath.GROAN_S`) and the flow, gating and gating_view tests read `SinkingMath` and `PrologueInfo`
+constants, so they pass without edit unless a literal time is found; task 12.5 greps and fixes any literal.
+`test_controls_card_scene.gd` mentions 1.75 s for the controls card countdown, which is unrelated and stays.
 ## Correctness Properties
 
 *A property is a characteristic or behavior that should hold true across all valid executions of a
@@ -790,49 +1016,80 @@ the Prologue enters form a strictly increasing sequence that ends at DONE; `fini
 
 **Validates: Requirements 1.4, 2.3, 8.4, 8.5, 8.8**
 
-### Property 3: The roll never decreases and is clamped
+### Property 3: The roll never decreases, is zero before the list and ends near 100 degrees
 
-For any times `a <= b`, `SinkingMath.roll(a) <= SinkingMath.roll(b)`; for any `t` below `HEEL_START_S` the roll
-is 0.0; for any `t` at or above `ROLL_END_S` the roll is PI; for any `t` outside `0 .. SINKING_S` the roll equals
-the roll at the nearest end.
+For any times `a <= b`, `SinkingMath.roll(a) <= SinkingMath.roll(b)`; for any `t` below `LIST_START_S` the roll
+is 0.0; for any `t` from `ROLL_END_S` on the roll is between 90 and 110 degrees; for any `t` the roll is between
+0.0 and 110 degrees (never upside down); for any `t` outside `0 .. SINKING_S` the roll equals the roll at the
+nearest end. (Replaces the first build's Property 3.)
 
-**Validates: Requirements 4.3, 4.4, 4.9**
+**Validates: Requirements 20.2, 20.4, 20.5, 20.8, 4.9**
 
-### Property 4: The ship never rises and rests below the surface
+### Property 4: The ship never rises and is already falling during the fast roll
 
-For any times `a <= b`, `SinkingMath.ship_y(b) <= SinkingMath.ship_y(a)`; for any `t` at or above `SETTLE_S` the
-ship height is `SHIP_REST_Y`, which is below `SURFACE_Y`.
+For any times `a <= b`, `SinkingMath.ship_y(b) <= SinkingMath.ship_y(a)`; `ship_y(ROLL_END_S)` is strictly lower
+than `ship_y(FAST_ROLL_START_S)` and at most `-SHIP_BEAM_M`; for any `t` from `SETTLE_S` on, `ship_y(t)` is
+`SHIP_REST_Y`, with `SEABED_Y < SHIP_REST_Y < SEABED_Y + SHIP_EXTENT_M` and `pitch(t)` between 3 and 15 degrees.
+(Replaces the first build's Property 4.)
 
-**Validates: Requirements 4.5**
+**Validates: Requirements 20.6, 20.7, 20.9, 20.10**
 
 ### Property 5: The pose holds for the last second
 
 For any `t` from `HOLD_START_S` to `SINKING_S`, `SinkingMath.pose(t)` equals `SinkingMath.pose(HOLD_START_S)` in
 every key.
 
-**Validates: Requirements 4.8, 4.9**
+**Validates: Requirements 20.11, 4.9**
 
-### Property 6: The camera moves without jumps
+### Property 6: The camera moves without jumps and follows the ship down
 
 For any `t` and any step `dt` from 0.0 to 0.25, the distance between `camera_position(t)` and
-`camera_position(t + dt)` is at most `CAMERA_MAX_SPEED * dt`.
+`camera_position(t + dt)` is at most `CAMERA_MAX_SPEED * dt` (15 m/s); for any `t` from `ROLL_END_S` to
+`SINKING_S` the camera target is within 4 m of the ship position `(0, ship_y(t), 0)`, and the angle between the
+camera's look direction and the direction to the ship is below half the vertical field of view.
+(Replaces the first build's Property 6.)
 
-**Validates: Requirements 4.6**
+**Validates: Requirements 20.16, 20.17**
 
-### Property 7: The fog thins and always has a near below its far
+### Property 7: The fog reveals the city in the last three seconds and near stays below far
 
-For any times `a <= b` inside `FOG_THIN_START_S .. FOG_THIN_END_S`, `fog_far(a) <= fog_far(b)`; for any `t`,
-`fog_near(t) < fog_far(t)`.
+For any times `a <= b` inside `FOG_REVEAL_START_S .. SINKING_S`, `fog_far(a) <= fog_far(b)`; for any `t`,
+`fog_near(t) < fog_far(t)`; `fog_far(FOG_REVEAL_START_S)` is below the camera distance to the farthest city
+point at that time and `fog_far(SINKING_S)` is above it. (Replaces the first build's Property 7.)
 
-**Validates: Requirements 4.7**
+**Validates: Requirements 20.18, 20.19**
 
-### Property 8: Bubbles rise and stay hidden until the dive
+### Property 8: Bubbles rise in world space and stay hidden until emitted
 
-For any bubble index `i` from 0 to 11 and any times `a <= b`, `bubble_height(i, a) <= bubble_height(i, b)`; for
-any `t` below `UNDERWATER_S`, `bubble_scale(t)` is 0.0, and from `UNDERWATER_S` on it is 1.0.
+For any bubble index `i` from 0 to `BUBBLE_COUNT - 1` and any times `a <= b` at or after its emission time,
+`bubble_world(i, b).y >= bubble_world(i, a).y`, and the horizontal distance between the two is at most
+`BUBBLE_SWAY_M`; `bubble_world(i, t)` has no camera argument, so two camera paths give the same position;
+for any `t` before `bubble_emit_time(i)`, `bubble_scale(i, t)` is 0.0; `bubble_size(i)` is between 0.1 and 0.3.
+(Replaces the first build's Property 8.)
 
-**Validates: Requirements 4.10**
+**Validates: Requirements 20.27, 20.28, 20.29**
 
+### Property 13: The lights are on before the flicker, off after it, and go out deck by deck
+
+For any `t` below `FLICKER_START_S` every `deck_light(d, t)` is 1.0; for any `t` at or above `LIGHTS_OUT_S`
+every `deck_light(d, t)` is 0.0; every level is in 0.0 .. 1.0; the light-out time of deck `d` is strictly
+increasing in `d` and lies inside `FLICKER_START_S .. LIGHTS_OUT_S`.
+
+**Validates: Requirements 20.12, 20.13, 20.26**
+
+### Property 14: The foam appears only during the roll
+
+For any foam index `i` and any `t`, `foam_scale(i, t)` is 0.0 when `t < FAST_ROLL_START_S` or `t > FOAM_END_S`,
+and is above 0.0 at the middle of `FAST_ROLL_START_S .. ROLL_END_S`.
+
+**Validates: Requirements 20.23**
+
+### Property 15: The wave stays bounded and is a pure function of position and elapsed time
+
+For any `x`, `z` and `elapsed`, `abs(wave_height(x, z, elapsed)) <= WAVE_AMPLITUDE_M`, and two calls with the
+same arguments return the same value.
+
+**Validates: Requirements 20.21**
 ### Property 9: The lines appear one at a time and stay
 
 For any line index `i` from 0 to 4 and any text time `t` from 0.0 to `TEXT_S`: `line_alpha(i, t)` is in
@@ -864,7 +1121,7 @@ For any mesh from the set BoxMesh, PrismMesh, QuadMesh, PlaneMesh and CylinderMe
 and any instance count `n` from 0 to 64, the count of a `MultiMeshInstance3D` of `n` instances equals `n` times
 the count of one mesh; for any set of nodes, the count of their common parent is the sum of their counts.
 
-**Validates: Requirements 3.7, 3.11**
+**Validates: Requirements 3.11, 20.32**
 
 ## Error Handling
 
@@ -884,7 +1141,7 @@ the count of one mesh; for any set of nodes, the count of their common parent is
   open cannot overwrite the viewport mode with a stale value.
 - **Seam off.** `show_prologue == false` skips every prologue path and starts the audio and the card as before.
 - **Scene reload.** `_prologue_seen` survives; the new instance opens no prologue and no card.
-- **Triangle overrun.** A mesh edit that raises the total above 480 fails `test_total_triangles_within_the_cap`.
+- **Triangle overrun.** A mesh edit that raises the total above 800 (480 before the rework) fails `test_total_triangles_within_the_cap`.
 - **Overflow of text.** The Text_Screen wraps at 640 px and is tested at 1024x600 and 1152x648.
 
 ## Testing Strategy
@@ -937,7 +1194,7 @@ Santorini, Giglio, Paros and Bimini as substrings and matches Kea with a `\bkea\
   `res://lost_souls/`, the extensions are exactly `gd`, `tscn` and `tres`, the file list contains
   `prologue_info.gd` and no path starts with `res://tests/`.
 
-### Group C: `test_sinking_math.gd` (pure, 12 tests)
+### Group C: `test_sinking_math.gd` (pure, 12 tests; replaced by the 20 tests of "Capsize rework")
 
 - `test_roll_never_decreases_and_is_clamped` (Property 3)
 - `test_roll_is_zero_before_heel_and_pi_after_roll_end` (Req 4.3, 4.4)
@@ -954,7 +1211,7 @@ Santorini, Giglio, Paros and Bimini as substrings and matches Kea with a `\bkea\
   1 m.
 - `test_pose_is_pure` (Req 4.1): the same `t` gives equal Dictionaries.
 
-### Group D: `test_sinking_shot.gd` (scene, 11 tests)
+### Group D: `test_sinking_shot.gd` (scene, 11 tests; replaced by the 20 tests of "Capsize rework")
 
 The shot is instanced under a plain `Node` (no viewport needed for the counts).
 
