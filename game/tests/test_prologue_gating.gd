@@ -155,7 +155,9 @@ func test_tab_ignored() -> void:
 	_at_every_stage(
 		scene,
 		func(stage: int) -> void:
+			# Check after each event: two toggles in a row would cancel each other out.
 			_send(scene, _tab_event())
+			assert_bool(_panel_of(scene).is_open()).is_false()
 			_send(scene, _action_event(TOGGLE_ACTION))
 			assert_bool(_panel_of(scene).is_open()).is_false()
 			assert_int(_prologue_of(scene).stage()).is_equal(stage)
