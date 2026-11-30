@@ -950,7 +950,7 @@ Repo gotchas carried from the prior specs:
       (expect 20 tests).
     - Commit: `feat(prologue): a few stars and cliffs at three distances`.
     - _Requirements: 21.18, 21.19, 21.20_
-  - [-] 13.10 Merge `origin/main` into `feature/prologue`
+  - [x] 13.10 Merge `origin/main` into `feature/prologue`
     - Run `git status --porcelain` (expect empty), `git fetch origin`, and `git rev-parse --short origin/main`; it must
       print `ded6978`. If it prints another hash, stop and report it.
     - Run `git merge --no-ff origin/main -m "merge: origin/main (ded6978) into feature/prologue"`. A merge commit
@@ -968,7 +968,7 @@ Repo gotchas carried from the prior specs:
     - Run: the whole suite, as above.
     - Commit: the merge commit above (and `chore(prologue): import state after merge` only if `.uid` files appear).
     - _Requirements: 15.3, 17.5, 18.3_
-  - [~] 13.11 Update the docs
+  - [-] 13.11 Update the docs
     - `docs/web-build.md`, prologue section: the shot is a three-quarter view off the bow (about 45 degrees from the
       bow direction, 3 to 5 m above the water, on the side the ship rolls toward) and the new timing (rock to 2 s,
       list from 2 s, flicker and groan at 5 s, fast roll 5 to 8 s, hull partly above the water until 8 s, under by
