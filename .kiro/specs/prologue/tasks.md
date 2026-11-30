@@ -533,7 +533,7 @@ Repo gotchas carried from the prior specs:
     - If task 9.2 was left to the orchestrator, leave this task to the orchestrator as well.
     - _Requirements: 15.7, 17.4, 17.5, 17.6, 17.7, 18.3_
 
-- [ ] 12. Change request: realistic capsize shot (Req 20)
+- [x] 12. Change request: realistic capsize shot (Req 20)
   - Scope: the sinking shot only. The title, the five text lines, the skip rules, the Day_Line and the
     once-per-session rules do not change. Tasks 1 to 11 stay checked and are not renumbered. The branch is
     `feature/prologue`; never `main`. Primitive meshes and the PS1 look stay; no new model, texture, audio file or
@@ -723,7 +723,7 @@ Repo gotchas carried from the prior specs:
       a measurement, not an art review: say nothing about whether the frames look good.
     - Run `git status --porcelain`; it must be empty (or only the fix commit's files, committed).
     - _Requirements: 20.15, 20.20, 20.22, 20.26_
-  - [~] 12.8 Re-export, republish, update the docs, final suite and push
+  - [x] 12.8 Re-export, republish, update the docs, final suite and push
     - **Export.** Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2; expect exit 0, no
       forbidden fragment in the pack scan, every size budget holding (total 50 MB, `index.pck` 8 MB, zip 15 MB) and
       the same file names in `build/web/`. Search `build/web/index.pck` for `sinking_shot` and `sinking_math` as in

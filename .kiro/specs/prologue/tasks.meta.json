@@ -667,6 +667,23 @@
         "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796028469621
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796030869526
+      },
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796031049669
+      }
+    ],
+    "12. Change request: realistic capsize shot (Req 20)": [
+      {
+        "executionId": "51acf7b9-c77b-4a00-b0ae-a1e45423e7d8",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796031049864
       }
     ]
   }
