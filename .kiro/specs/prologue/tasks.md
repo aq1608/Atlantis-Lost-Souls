@@ -759,7 +759,7 @@ Repo gotchas carried from the prior specs:
     - The publish and the two pushes are left to the orchestrator if the sandbox blocks them.
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 18.1, 18.2, 18.3, 20.32, 20.34_
 
-- [ ] 13. Change request: camera and timing pass (Req 21)
+- [x] 13. Change request: camera and timing pass (Req 21)
   - Scope: the sinking shot's camera and timing only, no new geometry. The one exception is the optional task 13.9,
     which may only reposition existing cliff boxes or add star quads inside the 800 triangle cap. The title, the five
     text lines, the skip rules and the once-per-session rules do not change. Tasks 1 to 12 stay checked and are not
@@ -999,7 +999,7 @@ Repo gotchas carried from the prior specs:
       `docs/progress.md` (CRLF, only the intended lines). Commit: `docs(prologue): pass sizes and pack scan`.
     - Lint: none. Run: the export script.
     - _Requirements: 17.1, 17.2, 17.3, 18.3_
-  - [-] 13.14 Clean tree and publish dry run (the orchestrator publishes)
+  - [x] 13.14 Clean tree and publish dry run (the orchestrator publishes)
     - Run `git add -- game/addons game/lost_souls game/tests .kiro`, commit anything staged
       (`chore(prologue): refresh import state`), and run `git status --porcelain`; it must be empty or stop. Run
       `tools/publish_web.ps1 -DryRun`.
@@ -1010,7 +1010,7 @@ Repo gotchas carried from the prior specs:
       feature tip); otherwise leave it.
     - Lint: none. Run: the dry run.
     - _Requirements: 17.4, 17.5, 17.6, 17.7_
-  - [~] 13.15 Push `feature/prologue` and `gh-pages` with explicit refspecs
+  - [x] 13.15 Push `feature/prologue` and `gh-pages` with explicit refspecs
     - Run `git fetch origin`. Check `git merge-base --is-ancestor origin/feature/prologue feature/prologue`; if it
       fails, stop and report both tips (do not merge or reset). If `git merge-base --is-ancestor origin/gh-pages
       gh-pages` succeeds, run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`; if not, stop and report both
