@@ -136,7 +136,7 @@ Repo gotchas carried from the prior specs:
   - Run `git diff origin/main --name-only -- game/addons game/lost_souls/audio/audio_manager.gd game/lost_souls/audio/audio_logic.gd game/default_bus_layout.tres`; it must be empty.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 7. The PrologueAudio node (Req 2.3 to 2.5, 4, 5, 7)
+- [x] 7. The PrologueAudio node (Req 2.3 to 2.5, 4, 5, 7)
   - [x] 7.1 Create `game/lost_souls/audio/prologue_audio.gd`
     - Create the script as in the design: `class_name PrologueAudio`, `extends Node`, `CUE_TABLE`, and `begin`, `update`, `stop_all`, `is_active`, `play_count`, `is_playing`, `playing_count`, `player_of`, `set_cue_path`.
     - `begin()` is idempotent while active. It creates the six `AudioStreamPlayer` children once (names `Waves`, `Rain`, `Horn`, `Thunder`, `Groan`, `Drone`), loads each stream only after `ResourceLoader.exists(path)` (the groan through `AudioManager.resolve_stream(&"hull_groan")`), sets the bus, sets `volume_db` to `PrologueSound.SILENT_DB`, sets `loop` on the stream when it has the property (backup to the import flag), starts the three loops, clears the counts and sets `_previous_t = -1.0`. A missing file leaves the stream null, plays nothing and warns once.
@@ -147,7 +147,7 @@ Repo gotchas carried from the prior specs:
     - Lint: formatter then linter. Run: `test_audio_smoke.gd` and `test_audio_hull_groan.gd` (unchanged and green).
     - Commit: `feat(prologue-sound): PrologueAudio node`. Stage the script and its `.uid`.
     - _Requirements: 2.3, 2.4, 2.5, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 5.3, 5.5, 7.1_
-  - [-] 7.2 Write Group D: `game/tests/test_prologue_audio.gd`
+  - [x] 7.2 Write Group D: `game/tests/test_prologue_audio.gd`
     - Create the suite extending `GdUnitTestSuite`; `before_test` and `after_test` call `AudioManager.reset()`. Instantiate `PrologueAudio.new()` with `auto_free` and `add_child` it. Twelve tests as in the design table. Step the clock by 0.05 s where the table says so.
     - `test_buses_and_effects_are_unchanged` records `AudioServer.bus_count`, each bus volume, mute state and effect count before `begin()` and compares after `update(30.0)` and `stop_all()`; it also checks every player's bus is `Ambience` or `SFX`.
     - `test_sources_use_no_tween_timer_or_bus_write` reads `prologue_audio.gd` and `prologue_sound.gd` with `FileAccess` read-only and asserts none of the forbidden calls appears (the forbidden words are written in the test file, which is outside `game/lost_souls`).
@@ -164,7 +164,7 @@ Repo gotchas carried from the prior specs:
     - Lint: formatter then linter. Run: `test_sinking_shot.gd` (green: the layer is not yet added to the shot).
     - Commit: `feat(prologue-sound): RainLayer`. Stage the script and its `.uid`.
     - _Requirements: 8.1, 8.3, 8.6_
-  - [~] 8.2 Wire rain, the sky flash and the `Environment` copy into `SinkingShot`
+  - [x] 8.2 Wire rain, the sky flash and the `Environment` copy into `SinkingShot`
     - Edit `game/lost_souls/level/sinking_shot.gd`. Add `const SKY_FLASH_COLOR: Color = Color(0.28, 0.34, 0.46)`, the fields `_rain: RainLayer`, `_environment: Environment` and `_sky_base: Color`, and in `_ready()` call `_copy_environment()` (duplicate the `WorldEnvironment`'s resource, assign the copy, keep `_sky_base` from its background colour) and `_build_rain()` (add one `RainLayer` child) before `set_time(0.0)`.
     - Add `_apply_weather(t)` called from `set_time(t)`: `_rain.set_elapsed(t)`, `_rain.set_strength(SinkingMath.rain_strength(t))`, and `_environment.background_color = _sky_base.lerp(SKY_FLASH_COLOR, SinkingMath.lightning(t))`. Add accessors `rain_layer()`, `sky_color()` and `window_color(deck: int)`.
     - Do not touch the deck-light code, `triangle_counts()`, `triangle_total()` or any mesh builder. Keep every function under 40 lines (put the new calls in the helper, not in `set_time`).
