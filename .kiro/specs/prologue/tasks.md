@@ -302,7 +302,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue): title and text layout at 1152x648 and 1024x600`.
     - _Requirements: 2.2, 12.1, 14.1, 14.2, 14.3, 14.4_
 
-- [ ] 5. Wire `day1_scene.gd` and update the spawn helpers (Req 2, 7 to 11, 15)
+- [x] 5. Wire `day1_scene.gd` and update the spawn helpers (Req 2, 7 to 11, 15)
   - [x] 5.1 Edit `day1_scene.gd`
     - Add `PROLOGUE_SCENE`, `static var _prologue_seen`, `static func reset_prologue_seen()`,
       `var show_prologue: bool = true`, `_prologue`, `_audio_started`, `_corridor_hidden`,
@@ -372,7 +372,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue): stage order, skips, once per session, restart`.
     - _Requirements: 2.1, 2.4, 6.7, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 8.1, 8.2, 8.3, 8.5, 9.1, 9.2, 9.3, 9.4,
       15.2_
-  - [-] 5.4 Write `test_prologue_gating.gd`
+  - [x] 5.4 Write `test_prologue_gating.gd`
     - Create `game/tests/test_prologue_gating.gd` (`extends "res://tests/stalker_smoke_base.gd"`) with the same
       `before_test` and `after_test` as 5.3.
     - Add the nineteen Group G tests with the names in the design:
@@ -397,8 +397,8 @@ Repo gotchas carried from the prior specs:
     - _Requirements: 2.5, 2.6, 5.1, 5.3, 5.5, 8.7, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9,
       11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
 
-- [ ] 6. Write the prologue property tests (Req 1, 2, 8, 10)
-  - [~] 6.1 Write `test_prologue_properties.gd`
+- [x] 6. Write the prologue property tests (Req 1, 2, 8, 10)
+  - [x] 6.1 Write `test_prologue_properties.gd`
     - Create `game/tests/test_prologue_properties.gd` (`extends "res://tests/stalker_smoke_base.gd"`) with
       `FUZZER_SEED = 42`, `FUZZER_ITERATIONS = 500` and the two Group H tests.
     - `test_prologue_open_finish_restores_process_mode_exactly` (Property 1): `seed(FUZZER_SEED)`, one scene
@@ -417,7 +417,7 @@ Repo gotchas carried from the prior specs:
     - Commit: `test(prologue): process_mode restore and stage-sequence properties`.
     - _Requirements: 1.4, 2.3, 8.4, 8.5, 8.8, 10.1, 10.2_
 
-- [~] 7. Checkpoint - Ensure all tests pass
+- [x] 7. Checkpoint - Ensure all tests pass
   - Run the whole suite; expect 500 tests, 0 failures, 0 orphans. Run `git diff origin/main --stat` and confirm
     no file under `game/addons/ps1_resurrect/`, no `player.gd`, `flashlight.gd`, `stalker.gd`,
     `stalker_logic.gd`, `day1_controls_card.*`, `controls_info.gd`, `day1_quirk_panel.*`, no `project.godot`
@@ -431,7 +431,7 @@ Repo gotchas carried from the prior specs:
     includes it if it is built. No other task depends on it. If time is short, the user removes this task and
     the plan still holds (the totals then stay at 500). It is still a normal task: no `*` marker, and its tests
     are required if the task is built.
-  - [~] 8.1 Edit `day1_hud.gd`, `day1_hud.tscn` and `day1_scene.gd`
+  - [-] 8.1 Edit `day1_hud.gd`, `day1_hud.tscn` and `day1_scene.gd`
     - Read `day1_hud.tscn` first and place a `Label` named `DayLine` where and how `HintLine` is placed (same
       container and style), hidden at start. In `day1_hud.gd` add `show_day_line()` and
       `is_day_line_visible()`, and extend `advance_hint(delta)`: while the line is active add `delta`; at
