@@ -61,6 +61,9 @@ const COLUMNS: Array[Vector2] = [
 	Vector2(-8.0, -8.0),
 ]
 
+## Albedo multiplier on the underside of the sea (the back face has no moon band).
+const BACK_FACE_DIM: float = 0.25
+
 ## The sea: the addon's snap and fog lines, a vertex wave from `elapsed` (no TIME, so the shot is
 ## deterministic), a Moon strip, double-sided. wave_amp mirrors SinkingMath.wave_height.
 const SEA_SHADER_CODE: String = """
@@ -78,6 +81,7 @@ uniform float fog_mix = 1.0;
 uniform vec4 albedo_color : source_color = vec4(0.22, 0.30, 0.40, 1.0);
 uniform vec4 moon_color : source_color = vec4(0.80, 0.88, 0.95, 1.0);
 uniform vec2 moon_dir = vec2(-0.7, -0.7);
+uniform float back_face_dim : hint_range(0.0, 1.0) = 0.25;
 varying float fog_amount;
 varying vec2 world_xz;
 
@@ -101,8 +105,10 @@ void fragment() {
 	vec2 dir = world_xz / max(length(world_xz), 1.0);
 	vec2 moon = normalize(moon_dir);
 	vec2 perp = vec2(-moon.y, moon.x);
-	float band = (1.0 - smoothstep(0.0, 0.3, abs(dot(dir, perp)))) * step(0.0, dot(dir, moon));
-	ALBEDO = mix(albedo_color.rgb, moon_color.rgb, band) * (1.0 - fog_amount);
+	float moon_band = (1.0 - smoothstep(0.0, 0.3, abs(dot(dir, perp)))) * step(0.0, dot(dir, moon));
+	float band = FRONT_FACING ? moon_band : 0.0;
+	vec3 base = FRONT_FACING ? albedo_color.rgb : albedo_color.rgb * back_face_dim;
+	ALBEDO = mix(base, moon_color.rgb, band) * (1.0 - fog_amount);
 	EMISSION = ps1_fog_color.rgb * fog_amount + moon_color.rgb * band * 0.35 * (1.0 - fog_amount);
 	ROUGHNESS = 1.0;
 }
@@ -478,6 +484,7 @@ func _new_sea_material(fog_mix: float, amp: float) -> ShaderMaterial:
 	mat.shader = _sea_shader
 	mat.set_shader_parameter("fog_mix", fog_mix)
 	mat.set_shader_parameter("wave_amp", amp)
+	mat.set_shader_parameter("back_face_dim", BACK_FACE_DIM)
 	_sea_materials.append(mat)
 	return mat
 
