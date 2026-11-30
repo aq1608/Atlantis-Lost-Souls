@@ -103,6 +103,10 @@ const COLUMNS: Array[Vector2] = [
 ## Albedo multiplier on the underside of the sea (the back face has no moon band).
 const BACK_FACE_DIM: float = 0.25
 
+## Sky and fog colour at the peak of the lightning (weather only; windows never read it).
+const SKY_FLASH_COLOR: Color = Color(0.28, 0.34, 0.46)
+const FOG_FLASH_COLOR: Color = Color(0.80, 0.86, 0.94)
+
 ## The sea: the addon's snap and fog lines, a vertex wave from `elapsed` (no TIME, so the shot is
 ## deterministic), a Moon strip, double-sided. wave_amp mirrors SinkingMath.wave_height.
 const SEA_SHADER_CODE: String = """
@@ -153,6 +157,10 @@ void fragment() {
 }
 """
 
+var _rain: RainLayer
+var _environment: Environment
+var _sky_base: Color
+var _fog_base: Color
 var _materials: Dictionary = {}
 var _sea_shader: Shader
 var _sea_materials: Array[ShaderMaterial] = []
@@ -191,7 +199,50 @@ func _ready() -> void:
 	_build_foam()
 	_build_city()
 	_build_bubbles()
+	_copy_environment()
+	_build_rain()
 	set_time(0.0)
+
+
+func rain_layer() -> RainLayer:
+	return _rain
+
+
+func sky_color() -> Color:
+	return _environment.background_color
+
+
+func fog_color() -> Color:
+	return _environment.fog_light_color
+
+
+## The colour the shot's window material of `deck` currently has.
+func window_color(deck: int) -> Color:
+	return _window_materials[deck].get_shader_parameter("albedo_color")
+
+
+## Duplicate the scene's shared Environment so a flash can never leave the resource bright.
+func _copy_environment() -> void:
+	var world: WorldEnvironment = $WorldEnvironment as WorldEnvironment
+	_environment = world.environment.duplicate() as Environment
+	world.environment = _environment
+	_sky_base = _environment.background_color
+	_fog_base = _environment.fog_light_color
+
+
+func _build_rain() -> void:
+	_rain = RainLayer.new()
+	_rain.name = "RainLayer"
+	add_child(_rain)
+
+
+## Rain and lightning: sky and fog only. Deck light (windows) is set separately in set_time.
+func _apply_weather(t: float) -> void:
+	_rain.set_elapsed(t)
+	_rain.set_strength(SinkingMath.rain_strength(t))
+	var flash: float = SinkingMath.lightning(t)
+	_environment.background_color = _sky_base.lerp(SKY_FLASH_COLOR, flash)
+	_environment.fog_light_color = _fog_base.lerp(FOG_FLASH_COLOR, flash)
 
 
 ## Apply SinkingMath at t: ship transform, camera, sea wave, deck lights, foam and bubbles.
@@ -214,6 +265,7 @@ func set_time(t: float) -> void:
 	_stars.visible = t < SinkingMath.UNDERWATER_S
 	_place_foam(t)
 	_place_bubbles(t)
+	_apply_weather(t)
 
 
 ## Triangles per group, the twelve groups of the design table.
