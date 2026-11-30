@@ -758,6 +758,273 @@ Repo gotchas carried from the prior specs:
       branch again with the same refspec.
     - The publish and the two pushes are left to the orchestrator if the sandbox blocks them.
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 18.1, 18.2, 18.3, 20.32, 20.34_
+
+- [ ] 13. Change request: camera and timing pass (Req 21)
+  - Scope: the sinking shot's camera and timing only, no new geometry. The one exception is the optional task 13.9,
+    which may only reposition existing cliff boxes or add star quads inside the 800 triangle cap. The title, the five
+    text lines, the skip rules and the once-per-session rules do not change. Tasks 1 to 12 stay checked and are not
+    renumbered. Every sub-task is a normal task with no `*` marker; 13.9 is optional only in the product sense.
+    Branch `feature/prologue`; never `main`.
+  - The facts every sub-task uses (design "Camera and timing pass"): the **bow points along +X**; the beam axis is
+    +Z; a positive roll tips the ship's up axis toward +Z, so the **roll-toward side is +Z** and the camera sits on
+    +Z (and +X), 45 degrees from the bow direction. `CAMERA_MAX_SPEED` stays **15.0 m/s**. Key times: list start
+    2.0, rock to 2.0, fast roll start 5.0 (flicker and groan also 5.0, lights out 5.5), roll end 8.0, surface break
+    8.0 (hull still partly above the water), fully under by `SUBMERGED_S` 9.8 (never before 9.5, drop at least
+    1.5 s), camera crosses the surface 8.5, fog reveal 9.0 to 12.0.
+  - Allowed files, and no others: `game/lost_souls/level/sinking_math.gd`, `sinking_shot.gd` (and `.uid` files),
+    the test files named below, `docs/web-build.md`, `docs/progress.md` and `.kiro/specs/prologue/`. The merge
+    commit of 13.10 brings the files of `origin/main`. After every commit other than the merge, run
+    `git diff --name-only HEAD~1 HEAD`; any other path is a stop. `git diff --stat origin/main --
+    game/addons/ps1_resurrect .kiro/steering/product.md` must stay empty.
+  - The suite is red between 13.1 and 13.2 (the constants change before the tests that read literals). Run only the
+    single suites named in each task until 13.7. Nothing is pushed until 13.15.
+  - Render files stay outside the repo: no PNG and no script from `%TEMP%` is added to git.
+  - [ ] 13.1 Change the key times, the ship height and the camera in `SinkingMath`
+    - Run `git status --porcelain` (expect empty) and `git branch --show-current` (expect `feature/prologue`). Run
+      the whole suite once and record the baseline total B13 (expect 522) in the commit body.
+    - `game/lost_souls/level/sinking_math.gd` only. Set `LIST_START_S` 2.0, `ROCK_END_S` 2.0, `FAST_ROLL_START_S`
+      5.0, `FLICKER_START_S` = `FAST_ROLL_START_S`, `LIGHTS_OUT_S` = `FLICKER_START_S + 0.5`, `GROAN_S` =
+      `FAST_ROLL_START_S`, `ROLL_END_S` 8.0, `UNDERWATER_S` 8.5, `FOAM_END_S` 9.5, `FOG_REVEAL_START_S` =
+      `PrologueInfo.SINKING_S - 3.0`, `ROLL_SINK_M` 0.5, and add `SURFACE_BREAK_S` 8.0, `SUBMERGED_S` 9.8,
+      `SHIP_HALF_LENGTH_M` 14.0, `SHIP_KEEL_Y_M` -1.3, `BOW_DIRECTION` (`Vector3.RIGHT`), `BEAM_AXIS`
+      (`Vector3.BACK`) and `ROLL_TOWARD_SIGN` 1.0. Leave `CAMERA_MAX_SPEED` at 15.0 and `BUBBLE_COUNT` at 24.
+    - `rock(t)`: the envelope becomes `1 - smoother(t - 1.0)` so it is 0.0 from 2.0. `ship_y(t)`: 0 before
+      `FAST_ROLL_START_S`, smoother to `-ROLL_SINK_M` at `ROLL_END_S`, then `drop(u) = smoother(u) ^ 4` from there to
+      `SHIP_REST_Y` at `SETTLE_S`. Add `hull_top_y(t)` (the highest of the eight bounding-box corners under
+      `ship_transform(t)`, as in the design). Replace `CAMERA_KEYS` by the design table (positions (25,4,25),
+      (25,3.5,24), (24,3,23), (22,-3,21), (18,-16,18); targets (0,2,0), (0,1,0), (0,-0.5,0) for the first three) and
+      make the target `Vector3(0, ship_y(t), 0)` exactly from `ROLL_END_S`. Replace `FOG_KEYS` by (0, 30, 160),
+      (8.0, 30, 160), (8.5, 3, 32), (9.0, 3, 32), (12.0, 4, 80).
+    - Check by a scratch script or the console (not committed) that `hull_top_y(8.0) > 0`, that the first time after
+      8.0 with `hull_top_y <= 0` lies between 9.5 and 9.8, and that the camera step never exceeds 15 m/s times the
+      step. If not, tune `ROLL_SINK_M` or the exponent and report the final values; do not touch a test.
+    - Keep every function under 40 lines, typed, with a doc comment naming the requirement. No `Tween`, no node.
+    - Run the Import recipe twice (the old tests are red; that is expected). Commit `.uid` files if any.
+    - Lint: formatter then linter on `game/lost_souls/level/sinking_math.gd`.
+    - Run: none (the tests change in 13.2).
+    - Commit: `feat(prologue): three-quarter camera, earlier list and slower final drop`.
+    - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.9, 21.10, 21.11, 21.12, 21.13, 21.14,
+      21.15_
+  - [ ] 13.2 Adjust the times in `test_sinking_math.gd`
+    - `game/tests/test_sinking_math.gd` only; it stays at exactly 20 public tests. Edit only lines that name a time, a
+      sink depth or a camera framing: drop the `<= -SHIP_BEAM_M` assertion from
+      `test_ship_never_rises_and_is_falling_during_the_fast_roll` (keep "never rises" and "`ship_y(ROLL_END_S)` below
+      `ship_y(FAST_ROLL_START_S)`"); in `test_ship_fills_about_a_third_of_the_frame_at_the_start` use the projected
+      width `SHIP_LENGTH_M * sin(bearing) + SHIP_BEAM_M * cos(bearing)` with the bearing taken from
+      `camera_pose(0.0)`, band 0.25 to 0.45; keep `test_camera_moves_without_jumps` at the bound
+      `CAMERA_MAX_SPEED` (15 m/s) and add the check that the constant equals 15.0; make the rock, list, lights,
+      groan, fog and bubble tests read the new constants (`LIST_START_S`, `ROCK_END_S`, `FLICKER_START_S`,
+      `LIGHTS_OUT_S`, `GROAN_S`, `FOG_REVEAL_START_S`) and replace any literal time by the constant.
+    - Required relations stay: roll non-decreasing and ending 90 to 110 degrees, `ship_y` never rises and falls
+      during the roll, lights off from `LIGHTS_OUT_S`, `BUBBLE_COUNT` between 20 and 30, camera step bounded. Never
+      loosen an assertion; if a relation fails because a value in `sinking_math.gd` is wrong, fix the value and report.
+    - Lint: formatter then linter on `game/tests/test_sinking_math.gd`.
+    - Run: `-a res://tests/test_sinking_math.gd`; expect 20 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): sinking math follows the new key times and camera`.
+    - _Requirements: 21.5, 21.8, 21.9, 21.10, 21.13, 21.14, 21.15_
+  - [ ] 13.3 Write `test_sinking_camera_timing.gd`
+    - Create `game/tests/test_sinking_camera_timing.gd` (`extends GdUnitTestSuite`, tag `# Feature: prologue`) with
+      the seven tests of the design table: `test_frame_constants_state_bow_and_roll_sign`,
+      `test_camera_is_three_quarter_off_the_bow`, `test_camera_is_on_the_roll_toward_side` (Property 16: for every
+      `t` the sign of the camera's Z offset equals the sign of the Z component of the rolled up axis at
+      `ROLL_END_S` and equals `ROLL_TOWARD_SIGN`; the X offset is positive; the bearing from `BOW_DIRECTION` is
+      between 40 and 50 degrees), `test_key_times_follow_the_request`,
+      `test_hull_is_partly_above_the_water_at_8_seconds` (Property 17),
+      `test_final_drop_takes_at_least_one_and_a_half_seconds` (Property 17, scan in 0.05 s steps) and
+      `test_camera_speed_is_bounded_and_follows_the_ship`.
+    - Properties 16 and 17 use `seed(42)`, fuzzers over `t`, 500 iterations and the tag format of task 1.3
+      (`# Feature: prologue, Property N: <title>` and `# Validates: Requirements ...`). The scans use a step of
+      0.05 s. Read every time from `SinkingMath` constants, with no copy of a literal other than the requested
+      values 2.0, 8.0, 9.5, 1.5 and 15.0 in `test_key_times_follow_the_request`.
+    - Run the Import recipe twice and commit the `.uid`.
+    - Lint: formatter then linter on `game/tests/test_sinking_camera_timing.gd`.
+    - Run: `-a res://tests/test_sinking_camera_timing.gd`; expect 7 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): three-quarter camera side relation, partly above water and slow final drop`.
+    - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.10, 21.11, 21.12, 21.13_
+  - [ ] 13.4 Drop the moon band on the underside of the sea
+    - `game/lost_souls/level/sinking_shot.gd` only. In `SEA_SHADER_CODE` add the uniform `back_face_dim` (default
+      0.25) and branch on `FRONT_FACING` in `fragment()`: on the back face the moon band is 0.0 and the albedo is
+      multiplied by `back_face_dim`; the front face is unchanged (design "The sea underside"). Add the constant
+      `BACK_FACE_DIM: float = 0.25` and set the uniform from it in `_build_water()`. Change no other line, no
+      geometry, no colour of any other material. Keep the shader free of `TIME` and keep `cull_disabled`.
+    - Run the Import recipe twice. Commit the `.uid` files if any.
+    - Lint: formatter then linter on `game/lost_souls/level/sinking_shot.gd`.
+    - Run: `-a res://tests/test_sinking_shot.gd`; expect 20 tests, 0 failures, 0 orphans (the triangle table is
+      unchanged).
+    - Commit: `fix(prologue): no bright moon band on the underside of the sea`.
+    - _Requirements: 21.16, 21.20, 21.21_
+  - [ ] 13.5 Write `test_sinking_sea_underside.gd`
+    - Create `game/tests/test_sinking_sea_underside.gd` (`extends GdUnitTestSuite`) with three tests:
+      `test_sea_shader_has_the_back_face_branch` (the sea shader code contains `FRONT_FACING`, a branch that gives
+      the band zero on the back face, and `back_face_dim`), `test_back_face_dim_is_at_most_035`
+      (`SinkingShot.BACK_FACE_DIM <= 0.35`, and the sea material's `back_face_dim` uniform equals it) and
+      `test_front_face_still_has_the_moon_band` (the front branch still mixes `moon_color`). Instance the shot with
+      `auto_free` and `add_child`; read the shader code from the sea material's `Shader`.
+    - Run the Import recipe twice and commit the `.uid`.
+    - Lint: formatter then linter on `game/tests/test_sinking_sea_underside.gd`.
+    - Run: `-a res://tests/test_sinking_sea_underside.gd`; expect 3 tests, 0 failures, 0 orphans.
+    - Commit: `test(prologue): sea underside has the back-face branch and a dimmed albedo`.
+    - _Requirements: 21.16_
+  - [ ] 13.6 Fix the other tests that name a time
+    - Run `Select-String` over `game/tests` for `SINKING_S`, `GROAN_S`, `FAST_ROLL_START_S`, `UNDERWATER_S`,
+      `ROLL_END_S`, `SinkingMath\.`, and the literals `6\.0`, `7\.5`, `8\.5`, `5\.5`, `3\.0` near a stage or a
+      step. Known readers: `test_prologue_flow.gd`, `test_prologue_flow_view.gd`
+      (`test_hull_groan_requested_once_during_the_roll` steps `GROAN_S`), `test_prologue_gating.gd`,
+      `test_prologue_gating_view.gd` (reads `SinkingMath.fog_near(2.0)`, check that 2.0 is still in the clear-haze
+      segment: fog near 30 until 8.0), `test_prologue_layout.gd`, `test_prologue_properties.gd`, `test_day_line.gd`
+      and `prologue_flow_base.gd`. Fix only a hard-coded time, by replacing it with the constant; never loosen an
+      assertion.
+    - Lint: formatter then linter on every edited test file.
+    - Run: each affected suite once; 0 failures, 0 orphans. If nothing needed editing, record that and make no
+      commit.
+    - Commit (only if a file changed): `test(prologue): follow the new sinking key times`.
+    - _Requirements: 21.8, 21.14_
+  - [ ] 13.7 Checkpoint - Ensure all tests pass
+    - Run the whole suite; expect B13 + 10 tests (7 in `test_sinking_camera_timing.gd`, 3 in
+      `test_sinking_sea_underside.gd`), 0 failures, 0 orphans. Delete the log and `game/reports/`.
+    - Run `git diff origin/main --stat -- game/addons/ps1_resurrect .kiro/steering/product.md`; it must be empty.
+      Run `git diff --name-only origin/feature/prologue` and confirm every path is in the allowed list of task 13.
+    - Ask the user if questions arise.
+    - _Requirements: 21.20, 21.21_
+  - [ ] 13.8 Windowed render check at the key times (opengl3, not `--headless`)
+    - Write the script to a **new** folder, `$env:TEMP\prologue_smoke_cam\smoke_cam.gd` (outside the repo; the
+      previous `$env:TEMP\prologue_smoke` is left untouched and is only read). It extends `SceneTree`, loads
+      `res://addons/ps1_resurrect/nodes/ps1_viewport.tscn`, sets `own_world_3d = true` on its `content_root()`, mounts
+      `res://lost_souls/level/sinking_shot.tscn`, applies a `PS1Settings` duplicate with `Prologue.FOG_COLOR` and,
+      per frame, `SinkingMath.fog_near(t)` and `fog_far(t)`, and for each `t` in 0, 2, 4, 6, 8, 9, 10 and 12 calls
+      `shot.set_time(t)`, awaits three process frames and saves `get_root().get_texture().get_image()` with
+      `save_png` to `$env:TEMP\prologue_smoke_cam\frame_<t>.png`.
+    - It prints and writes `$env:TEMP\prologue_smoke_cam\report.txt` with: the mean luminance (0.2126 R + 0.7152 G
+      + 0.0722 B) of every frame; for frame 0, **the camera side relation**: the camera position, the bearing from
+      the bow direction, the sign of the camera's Z offset against `ROLL_TOWARD_SIGN`, and the column of the bow tip
+      against the ship's centre column (from `unproject_position` of the bow tip `(14, 0, 0)` and of the origin), then
+      a one-sentence description of what the frame shows (bow right and toward the viewer, the ship seen from the
+      side it rolls toward); for frame 8, **the hull above the water**: the horizon row (the `unproject_position` row
+      of a point 1000 m ahead at the camera's height), `hull_top_y(8.0)` and the count of hull-colour pixels above
+      the horizon row (within 0.10 RGB distance of `HULL_COLOR` or the deck colour of `SinkingShot`); for frames 9,
+      10 and 12, **the top-third luminance**: the mean luminance of the top third of the image against
+      `UNDERWATER_TOP_LUMINANCE_MAX` (0.15), and the top-third luminance of the previous render's
+      `$env:TEMP\prologue_smoke\frame_8.png` when that file exists, with the ratio.
+    - Run from the repo root with the console Godot (`GODOT_BIN`), a visible window and the real renderer:
+      `& $env:GODOT_BIN --path game --rendering-driver opengl3 --resolution 640x480 --script "$env:TEMP\prologue_smoke_cam\smoke_cam.gd"`.
+      Never pass `--headless`. Do not run it while any other Godot instance runs. Redirect the output to a log in
+      `cmd` and read it with the file reader.
+    - Expected relations, reported as measured values and not asserted by a test: the camera Z offset has the sign of
+      `ROLL_TOWARD_SIGN` and the bearing is 40 to 50 degrees; the count of hull-colour pixels above the horizon row
+      at 8 s is above 0; the top-third luminance of frames 9, 10 and 12 is at most 0.15. If a relation fails, tune
+      only `ROLL_SINK_M` or the exponent in `sinking_math.gd`, or `BACK_FACE_DIM` in `sinking_shot.gd`, in one fix
+      commit (`fix(prologue): hull above the water at 8 s` or `fix(prologue): darker sea underside`), rerun the
+      affected suites (`test_sinking_camera_timing.gd`, `test_sinking_sea_underside.gd`), render again once and
+      report both runs.
+    - Do not copy any PNG into the repo and do not `git add` anything from `%TEMP%`. Leave the folder in place and
+      report its full path and the eight file names. This is a measurement, not an art review: say nothing about
+      whether the frames look good.
+    - Run `git status --porcelain`; it must be empty (or only the fix commit's files, committed).
+    - _Requirements: 21.3, 21.11, 21.16, 21.17_
+  - [ ] 13.9 OPTIONAL: a few stars and the cliffs at three distances
+    - Optional and only if quick; it is a normal task with no `*` marker and nothing after it depends on it. If time
+      is short, the user deletes this sub-task and the pass is complete without it. It sits last before the
+      merge, docs and publish. `game/lost_souls/level/sinking_shot.gd` and the test files named here only.
+    - Cliffs: reposition the eight existing cliff boxes in their four stacks on the side of the ship away from the
+      camera (centre direction `(-1, 0, -1)`, each stack within 40 degrees of it) at three distances from the ship
+      axis: 55 m, 80 m (two stacks) and 110 m. Add no box, remove no box, keep sizes, yaws, heights and colours. The
+      village quads stay on the upper boxes, so they move with the stacks.
+    - Stars: add `STAR_COUNT = 5` quads (`QuadMesh` 1.0 m, one `MultiMeshInstance3D` named `Stars`, a night colour
+      with every channel at most 0.85, existing `ps1_surface` material) at fixed positions 45 m from the ship axis, within
+      30 degrees of the same away direction, each with an elevation angle from the camera at 0.0 s between 8 and 20
+      degrees and at least 2 degrees above every cliff top, facing the camera. No randomness.
+    - `triangle_counts()` gains the group `stars` (10 triangles); the table in `design.md` gains the row and the
+      total becomes 800 of the cap 800. The cap stays `MAX_TRIANGLES = 800` and the guard test stays as it is. If the
+      measured total is above 800, build 3 stars (total 796) and correct the table. Edit `test_sinking_shot.gd` only
+      to add the `stars` group to `test_group_triangles_within_the_table` (it stays at 20 tests).
+    - Create `game/tests/test_sinking_sky_and_cliffs.gd` with four tests: `test_cliffs_at_three_or_more_distances`,
+      `test_cliffs_in_view_at_the_start`, `test_stars_above_the_cliffs_and_counted` and
+      `test_triangle_table_with_stars`.
+    - Render again with the 13.8 script into a **new** folder `$env:TEMP\prologue_smoke_cam_stars` (frames 0, 6 and
+      8 only) and report the count of pixels brighter than 0.6 luminance in the top fifth of frame 0 (stars) and the
+      distances of the four stacks. Measurement only.
+    - Run the Import recipe twice and commit the `.uid` files. Run the whole suite; expect B13 + 14 tests, 0
+      failures, 0 orphans.
+    - Lint: formatter then linter on `sinking_shot.gd`, `test_sinking_shot.gd` and `test_sinking_sky_and_cliffs.gd`.
+    - Run: `-a res://tests/test_sinking_sky_and_cliffs.gd` (expect 4 tests) and `-a res://tests/test_sinking_shot.gd`
+      (expect 20 tests).
+    - Commit: `feat(prologue): a few stars and cliffs at three distances`.
+    - _Requirements: 21.18, 21.19, 21.20_
+  - [ ] 13.10 Merge `origin/main` into `feature/prologue`
+    - Run `git status --porcelain` (expect empty), `git fetch origin`, and `git rev-parse --short origin/main`; it must
+      print `ded6978`. If it prints another hash, stop and report it.
+    - Run `git merge --no-ff origin/main -m "merge: origin/main (ded6978) into feature/prologue"`. A merge commit
+      only: no rebase, no `git reset`, no force push, no cherry-pick.
+    - Expected conflicts: `docs/progress.md` and `docs/web-build.md` only. Resolve both by keeping both sides' lines:
+      the Chrome results and the rows C and D from `main`, and the prologue rows and sections from this branch. Keep
+      the CRLF endings. Remove every conflict marker and check with `Select-String -Pattern '^(<<<<<<<|=======|>>>>>>>)'
+      docs/progress.md, docs/web-build.md`; the result must be empty. If any other file conflicts, run
+      `git merge --abort` and report the file names.
+    - After the merge: run the Import recipe twice and commit any `.uid` files. Run the whole suite and record the
+      total (expected B13 + 10, or + 14 with 13.9, plus the tests that `main` added); 0 failures, 0 orphans. Delete
+      the log and `game/reports/`. Run `git diff origin/main --stat -- game/addons/ps1_resurrect
+      .kiro/steering/product.md`; it must be empty.
+    - Lint: none (no GDScript edited by hand).
+    - Run: the whole suite, as above.
+    - Commit: the merge commit above (and `chore(prologue): import state after merge` only if `.uid` files appear).
+    - _Requirements: 15.3, 17.5, 18.3_
+  - [ ] 13.11 Update the docs
+    - `docs/web-build.md`, prologue section: the shot is a three-quarter view off the bow (about 45 degrees from the
+      bow direction, 3 to 5 m above the water, on the side the ship rolls toward) and the new timing (rock to 2 s,
+      list from 2 s, flicker and groan at 5 s, fast roll 5 to 8 s, hull partly above the water until 8 s, under by
+      9.8 s, fog lifting over the last 3 s, no bright wedge under the sea). Browser rows stay NOT VERIFIED. State no
+      Firefox result and no browser frame-rate result.
+    - `docs/progress.md`: a sub-entry under the capsize entry for task 13 with the changes, the render report
+      numbers (camera side relation, hull-colour pixels above the horizon at 8 s, top-third luminance at 9, 10 and
+      12 s), the new test total, the render folder path (the frames are not in the repo), and whether 13.9 was built
+      (with its triangle table row if so). Add one line: a task agent pushed commit `ff00c4a` to
+      `origin/feature/prologue` during task 12 although told not to; it is the orchestrator's own commit, a
+      fast-forward, nothing was lost, and no action is needed.
+    - Match the CRLF endings of both files and check `git diff` shows only the intended lines. Commit:
+      `docs(prologue): three-quarter camera and timing pass (web-build, progress)`.
+    - Lint: none (markdown). Run: none.
+    - _Requirements: 18.1, 18.2, 18.3, 21.8_
+  - [ ] 13.12 Run the whole suite
+    - Run the whole suite once more; expect the total recorded in 13.10, 0 failures, 0 orphans. Delete the log and
+      `game/reports/`. Run `git diff origin/main --stat -- game/addons/ps1_resurrect .kiro/steering/product.md`; it
+      must be empty. Run `git status --porcelain`; it must be empty.
+    - Lint: none. Commit: none (a measurement; record the total in 13.13's docs line).
+    - _Requirements: 15.7, 21.20_
+  - [ ] 13.13 Re-export, scan the pack and check the budgets
+    - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2; expect exit 0, no forbidden
+      fragment in the pack scan, every size budget holding (total 50 MB, `index.pck` 8 MB, zip 15 MB) and the same
+      file names in `build/web/`. Search `build/web/index.pck` for `sinking_shot` and `sinking_math` as in task 9.1; if
+      absent, stop. Record the sizes of `index.pck`, `build/web/` and the zip. Add no file to the export presets.
+    - Add the sizes, the pack scan result and the suite total of 13.12 to the task 13 sub-entry of
+      `docs/progress.md` (CRLF, only the intended lines). Commit: `docs(prologue): pass sizes and pack scan`.
+    - Lint: none. Run: the export script.
+    - _Requirements: 17.1, 17.2, 17.3, 18.3_
+  - [ ] 13.14 Clean tree and publish dry run (the orchestrator publishes)
+    - Run `git add -- game/addons game/lost_souls game/tests .kiro`, commit anything staged
+      (`chore(prologue): refresh import state`), and run `git status --porcelain`; it must be empty or stop. Run
+      `tools/publish_web.ps1 -DryRun`.
+    - The orchestrator runs `tools/publish_web.ps1` from that clean tree and confirms one new `gh-pages` commit
+      labelled `Publish web build from <short hash>` with no `-dirty` suffix. Do not run the script yourself and do
+      not edit `gh-pages` by hand. Reset the local `gh-pages` branch only if its newest commit is not on
+      `origin/gh-pages` (`git log origin/gh-pages..gh-pages`) and its label is wrong (dirty, or a hash that is not the
+      feature tip); otherwise leave it.
+    - Lint: none. Run: the dry run.
+    - _Requirements: 17.4, 17.5, 17.6, 17.7_
+  - [ ] 13.15 Push `feature/prologue` and `gh-pages` with explicit refspecs
+    - Run `git fetch origin`. Check `git merge-base --is-ancestor origin/feature/prologue feature/prologue`; if it
+      fails, stop and report both tips (do not merge or reset). If `git merge-base --is-ancestor origin/gh-pages
+      gh-pages` succeeds, run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`; if not, stop and report both
+      tips.
+    - Run `git push origin refs/heads/feature/prologue:refs/heads/feature/prologue` and confirm
+      `git rev-parse --abbrev-ref feature/prologue@{upstream}` prints `origin/feature/prologue`. Push no other branch.
+      Never run `git push` without a refspec, never push `main`, use no `--force`, no `--force-with-lease` and no `+`
+      refspec. Open no pull request.
+    - Add the push result (both tips before and after) to the task 13 sub-entry of `docs/progress.md`, commit it
+      (`docs(prologue): pass push result`) and push `feature/prologue` again with the same explicit refspec.
+    - The publish and the pushes are left to the orchestrator if the sandbox blocks them.
+    - Lint: none. Run: none.
+    - _Requirements: 17.4, 17.5, 17.6, 17.7, 18.3_
+
 ## Notes
 
 - **No optional tasks.** Every test sub-task is required and none is marked with `*`. Task 8 is optional in the
@@ -779,6 +1046,13 @@ Repo gotchas carried from the prior specs:
 - **Capsize rework (task 12).** Group 12 replaces the first build's shot motion and geometry. The suite is red
   between 12.1 and 12.3 by design; every task in the group runs only its own suites until 12.6. The sea shader is an
   inline string, so no new file is added. Tasks 1 to 11 stay as they were.
+
+- **Camera and timing pass (task 13).** Camera and timing only, no new geometry. Bow along +X, roll toward +Z, camera
+  on +Z at about 45 degrees from the bow; `CAMERA_MAX_SPEED` 15 m/s. Task 13.9 (stars and cliffs at three
+  distances) is optional in the product sense only: it is a normal task, last before the merge, docs and publish,
+  and the user can delete it. The merge in 13.10 is a merge commit of `origin/main` (`ded6978`): no rebase, no force
+  push. The three docs-and-export steps (13.11, 13.13, 13.14) and the pushes (13.15) are left to the orchestrator if
+  the sandbox blocks them.
 
 ## Task Dependency Graph
 
@@ -815,7 +1089,22 @@ Repo gotchas carried from the prior specs:
     { "id": 27, "tasks": ["12.5"] },
     { "id": 28, "tasks": ["12.6"] },
     { "id": 29, "tasks": ["12.7"] },
-    { "id": 30, "tasks": ["12.8"] }
+    { "id": 30, "tasks": ["12.8"] },
+    { "id": 31, "tasks": ["13.1"] },
+    { "id": 32, "tasks": ["13.2"] },
+    { "id": 33, "tasks": ["13.3"] },
+    { "id": 34, "tasks": ["13.4"] },
+    { "id": 35, "tasks": ["13.5"] },
+    { "id": 36, "tasks": ["13.6"] },
+    { "id": 37, "tasks": ["13.7"] },
+    { "id": 38, "tasks": ["13.8"] },
+    { "id": 39, "tasks": ["13.9"] },
+    { "id": 40, "tasks": ["13.10"] },
+    { "id": 41, "tasks": ["13.11"] },
+    { "id": 42, "tasks": ["13.12"] },
+    { "id": 43, "tasks": ["13.13"] },
+    { "id": 44, "tasks": ["13.14"] },
+    { "id": 45, "tasks": ["13.15"] }
   ]
 }
 ```

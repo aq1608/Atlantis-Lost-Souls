@@ -79,7 +79,11 @@ depends on the prologue, and the `show_prologue` seam keeps every existing test 
 - **Triangle_Cap**: `SinkingMath.MAX_TRIANGLES`, the value 800 (480 before Requirement 20).
 - **Capsize**: The reworked motion of Requirement 20: rocking at anchor, a slow list to about 20 degrees, a fast
   roll to about 100 degrees onto the side while the ship sinks, a sink on its side and a rest on the seabed.
-- **Fast_Roll**: The span of `SinkingMath.FAST_ROLL_START_S` (6.0) to `SinkingMath.ROLL_END_S` (8.0).
+- **Fast_Roll**: The span of `SinkingMath.FAST_ROLL_START_S` (5.0 after Requirement 21, 6.0 before) to
+  `SinkingMath.ROLL_END_S` (8.0).
+- **Three_Quarter_View**: The camera of Requirement 21: 40 to 50 degrees from the bow direction (+X), on the
+  +Z side the ship rolls toward, 3 to 5 m above the water at the start.
+- **Hull_Top**: `SinkingMath.hull_top_y(t)`, the highest world height of the ship's bounding box corners.
 - **Sea_Material**: The one material of the SinkingShot that does not use `ps1_surface.gdshader`: the water
   plane's inline wave shader, which reads the same PS1 global uniforms and has no cull.
 - **Prologue_Seen**: The static variable `Day1Scene._prologue_seen`. True once the Prologue has finished, by
@@ -210,7 +214,7 @@ path, the fog keys and the camera-space bubbles); criteria 4.1, 4.9 and 4.11 sta
    cue on the existing groan player and returns true, only while the manager is running and not ending, and
    that otherwise plays nothing and returns false.
 2. WHEN `play_hull_groan()` plays the cue, THE AudioManager SHALL raise `play_count(&"hull_groan")` by one.
-3. WHEN Prologue_Elapsed first reaches `SinkingMath.GROAN_S` (6.0, the start of the Fast_Roll), THE Prologue SHALL call
+3. WHEN Prologue_Elapsed first reaches `SinkingMath.GROAN_S` (5.0 after Requirement 21, the start of the Fast_Roll), THE Prologue SHALL call
    `AudioManager.play_hull_groan()` exactly once.
 4. THE value `GROAN_S` SHALL equal `FAST_ROLL_START_S` and lie before `ROLL_END_S`, so the groan is heard as the
    fast roll begins.
@@ -522,6 +526,9 @@ the sky, a ship too small and too tall with one row of windows, camera-bound bub
 follow the ship, and a flat cliff ring. This requirement reworks the shot only. The title, the five text lines,
 the skip rules, the Day_Line and the once-per-session rules are unchanged.
 
+Requirement 21 amends the times, the sink depth and the camera of criteria 20.2 to 20.6, 20.12, 20.13, 20.15 to
+20.17, 20.19 and 20.23.
+
 #### Acceptance Criteria
 
 1. THE PrologueInfo SHALL define `SINKING_S` as 12.0, so `TOTAL_S` is 24.0, and SHALL leave `TEXT_S`,
@@ -593,6 +600,77 @@ the skip rules, the Day_Line and the once-per-session rules are unchanged.
     the water subdivision, the village lights and the bubbles, and SHALL leave the ship and the city unchanged.
 34. THE implementation SHALL change no file under `game/addons/ps1_resurrect/`, SHALL add no model, no texture,
     no audio file and no `.gdshader` file, and SHALL name no real ship, place or event.
+
+### Requirement 21: Change request: camera and timing pass
+
+**User Story:** As a player, I want to watch the capsize from a three-quarter view off the bow, with the ship
+listing sooner, staying partly above the water longer and going under slowly, and with no bright wedge in the
+water once the camera is below the surface, so that the roll reads as the superstructure tipping toward me and
+the sinking is not over in a blink.
+
+This is a final small pass on the sinking shot: camera and timing only, no new geometry, except the optional
+criteria 21.18 to 21.20, which may only reposition existing cliff boxes or add a few quads inside the 800
+triangle cap. Requirement 21 replaces criteria 20.2 to 20.6, 20.12, 20.13, 20.15 to 20.17, 20.19 and 20.23 where
+they name a time, a sink depth or a camera position; every other criterion of Requirement 20 stands.
+
+#### Acceptance Criteria
+
+1. THE SinkingMath SHALL define `BOW_DIRECTION` as the world vector +X, `BEAM_AXIS` as the world vector +Z and
+   `ROLL_TOWARD_SIGN` as +1.0, so the ship's bow points along +X and a positive roll tips the ship's up axis
+   toward +Z.
+2. THE SinkingMath SHALL return, for every `t`, a camera whose horizontal bearing from `BOW_DIRECTION` (the angle
+   between +X and the horizontal vector from the ship's axis to the camera) is between 40 and 50 degrees.
+3. THE SinkingMath SHALL return, for every `t`, a camera position whose offset along `BEAM_AXIS` has the sign of
+   `ROLL_TOWARD_SIGN`, and whose offset along `BOW_DIRECTION` is positive, so the camera is off the bow on the
+   side the ship rolls toward.
+4. WHILE `t` is from 0.0 to `SURFACE_BREAK_S`, THE SinkingMath SHALL return a camera height of 3 to 5 metres
+   above `SURFACE_Y`, and at `t` = 0.0 a distance from the ship of 30 to 40 metres.
+5. THE SinkingMath SHALL keep `CAMERA_MAX_SPEED` at 15.0 metres per second, and SHALL return a camera position
+   that moves by at most `CAMERA_MAX_SPEED` times the time step.
+6. WHILE `t` is from `ROLL_END_S` to `SINKING_S`, THE SinkingMath SHALL return a camera target equal to the
+   ship position `(0, ship_y(t), 0)`, so the camera follows the ship down and frames the resting hull among the
+   columns at the end.
+7. WHEN `t` is at least `UNDERWATER_S` plus 0.5 seconds, THE SinkingMath SHALL return a camera position below
+   `SURFACE_Y`.
+8. THE SinkingMath SHALL define `LIST_START_S` as 2.0, `ROCK_END_S` as 2.0, `FAST_ROLL_START_S` as 5.0,
+   `ROLL_END_S` as 8.0, `SURFACE_BREAK_S` as 8.0, `UNDERWATER_S` as 8.5 and `FOG_REVEAL_START_S` as
+   `PrologueInfo.SINKING_S` minus 3.0 (9.0).
+9. THE SinkingMath SHALL return a rock that never exceeds 2 degrees, reaches at least 1 degree before
+   `ROCK_END_S` and is 0.0 from `ROCK_END_S` on.
+10. WHILE `t` is from `LIST_START_S` to `FAST_ROLL_START_S`, THE SinkingMath SHALL return a roll that never
+    decreases and that is 20 degrees, within 2 degrees, at `FAST_ROLL_START_S`; WHILE `t` is from
+    `FAST_ROLL_START_S` to `ROLL_END_S`, the roll SHALL rise faster than during the list and end between 90
+    and 110 degrees.
+11. THE SinkingMath SHALL provide the pure function `hull_top_y(t)`, the highest world height of the eight
+    corners of the ship's bounding box under `ship_transform(t)`, and SHALL return `hull_top_y(SURFACE_BREAK_S)`
+    above `SURFACE_Y`, so part of the hull is above the water at 8 seconds.
+12. THE SinkingMath SHALL define `SUBMERGED_S` as at least 9.5 and at least `SURFACE_BREAK_S` plus 1.5, SHALL
+    return `hull_top_y(t)` at or below `SURFACE_Y` for every `t` from `SUBMERGED_S` on, and SHALL return a
+    first time after `SURFACE_BREAK_S` at which `hull_top_y(t)` reaches `SURFACE_Y` that is at least
+    `SURFACE_BREAK_S` plus 1.5 seconds, so the final drop below the surface takes at least 1.5 seconds.
+13. THE SinkingMath SHALL return a ship height that never increases and that is strictly lower at `ROLL_END_S`
+    than at `FAST_ROLL_START_S`.
+14. THE SinkingMath SHALL define `FLICKER_START_S` and `GROAN_S` as equal to `FAST_ROLL_START_S`, SHALL return a
+    light level of 0.0 for every deck from `LIGHTS_OUT_S` (`FLICKER_START_S` plus 0.5) on, and SHALL leave
+    `BUBBLE_COUNT` at 24.
+15. WHILE `t` is from `FOG_REVEAL_START_S` to `SINKING_S`, THE SinkingMath SHALL return a fog far distance that
+    never decreases, so the underwater murk lifts over the last 3 seconds of the 12 second shot.
+16. THE Sea_Material SHALL branch on `FRONT_FACING` in its fragment function: on the back face (seen from below
+    the surface) it SHALL drop the moon band and multiply the albedo by `BACK_FACE_DIM`, a value of at most 0.35.
+17. WHILE the camera is below the surface, THE rendered frames at 9, 10 and 12 seconds SHALL have a mean
+    luminance of the top third of the image at or below `UNDERWATER_TOP_LUMINANCE_MAX` (0.15), so no bright
+    wedge remains from 9 seconds on.
+18. WHERE the optional sky item is built, THE SinkingShot SHALL contain `STAR_COUNT` (5) star quads in one
+    `MultiMeshInstance3D`, each above every cliff top as seen from the camera at 0.0 seconds, counted in the
+    triangle table.
+19. WHERE the optional cliff item is built, THE SinkingShot SHALL place the eight existing cliff boxes in four
+    stacks at three or more different distances from the ship, spread over at least 40 metres, on the side of
+    the ship away from the camera, with no box added or removed.
+20. THE SinkingShot SHALL keep a Triangle_Count of at most 800, with the guard test unchanged, and SHALL add no
+    mesh other than the optional star quads of criterion 21.18.
+21. THE implementation SHALL change no file under `game/addons/ps1_resurrect/`, SHALL add no model, texture,
+    audio file or `.gdshader` file, and SHALL leave the title, the five text lines, the skip rules and the
+    once-per-session rule unchanged.
 
 ## Out of Scope
 

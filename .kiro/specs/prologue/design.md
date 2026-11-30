@@ -108,6 +108,11 @@ stateDiagram-v2
 
 ### Timeline
 
+> **Sinking-shot rows amended by "Camera and timing pass" below** (Requirement 21): the list starts at 2.0, the
+> flicker and the groan are at 5.0 (the fast roll start), the fast roll runs 5.0 to 8.0 with the hull partly above
+> the water, the hull is under by 9.8, the camera crosses the surface at 8.5 and the fog lifts from 9.0. The text
+> stage rows (12.0 to 24.0) are unchanged.
+
 | Time since the Title_Click | What happens |
 | --- | --- |
 | 0.0 | Stage SINKING. The shot is created. Audio has just started on the click. |
@@ -987,6 +992,199 @@ Other tests that change: `test_prologue_info.gd` (`test_timing_constants_and_tex
 24.0, and `TOTAL_S` 24.0). `test_prologue_flow_view.gd` (`test_hull_groan_requested_once_during_the_roll`, which steps `SinkingMath.GROAN_S`) and the flow, gating and gating_view tests read `SinkingMath` and `PrologueInfo`
 constants, so they pass without edit unless a literal time is found; task 12.5 greps and fixes any literal.
 `test_controls_card_scene.gd` mentions 1.75 s for the controls card countdown, which is unrelated and stays.
+
+## Camera and timing pass (Requirement 21)
+
+This section amends the "Capsize rework" values for the camera, the times, the sink depth, the sea underside and
+the optional sky and cliffs. Everything not named here stands. No new geometry is added, except the optional
+star quads. Files touched: `sinking_math.gd`, `sinking_shot.gd` (the sea shader string, and the optional star and
+cliff placement), three new test files and edits to the time-sensitive lines of the existing sinking tests. The
+addon, `prologue_info.gd` and `prologue.gd` are not touched.
+
+### Frame of reference (stated once, used by every test)
+
+- The ship's long axis is the world X axis and its **bow points along +X** (`BOW_DIRECTION = Vector3.RIGHT`). The
+  beam axis is the world Z axis (`BEAM_AXIS = Vector3.BACK`). The ship is at the origin.
+- `ship_transform(t)` rotates by `roll + rock` about X. Rotating about +X by a positive angle turns the ship's up
+  axis `(0, 1, 0)` into `(0, cos, sin)`, so the **roll sign is positive and the superstructure tips toward +Z**
+  (`ROLL_TOWARD_SIGN = +1.0`). The keel goes the other way, to -Z, and rises as the roll passes 90 degrees.
+- The camera is therefore on the **+Z side** (the side the ship rolls toward) and on the +X side (off the bow).
+  Seen from the camera looking toward the origin, the bow points to the right and toward the viewer, the stern
+  recedes to the left, and the superstructure leans toward the viewer as it rolls while the keel lifts on the far
+  side.
+
+### Timeline constants (changed values; `SinkingMath`)
+
+| Constant | Before | After | Meaning |
+| --- | --- | --- | --- |
+| `LIST_START_S` | 3.0 | 2.0 | The list begins; the roll leaves 0.0 |
+| `ROCK_END_S` | 4.0 | 2.0 | The rock is 0.0 from here (rock to 2 s) |
+| `FAST_ROLL_START_S` | 6.0 | 5.0 | The list reaches about 20 degrees; the fast roll begins; also `GROAN_S` |
+| `FLICKER_START_S` | 5.5 | 5.0 | Equal to `FAST_ROLL_START_S` |
+| `LIGHTS_OUT_S` | 6.0 | 5.5 | `FLICKER_START_S + 0.5`; `deck_out_time` formula unchanged |
+| `ROLL_END_S` | 8.0 | 8.0 | About 100 degrees |
+| `SURFACE_BREAK_S` | new | 8.0 | The hull is still partly above the water here; the final drop begins |
+| `SUBMERGED_S` | new | 9.8 | The hull is fully below the surface by here (at least 9.5); drop of 1.8 s |
+| `ROLL_SINK_M` | 4.0 | 0.5 | Height lost by the end of the fast roll, so the hull stays partly above water |
+| `UNDERWATER_S` | 7.5 | 8.5 | The camera crosses the surface; murk starts; bubbles begin |
+| `FOAM_END_S` | 8.5 | 9.5 | The foam follows the hull under |
+| `FOG_REVEAL_START_S` | 9.0 | 9.0 | `SINKING_S - 3.0`: the reveal is the last 3 s of the 12 s shot |
+| `SETTLE_S` / `HOLD_START_S` | 11.0 | 11.0 | Unchanged |
+| `CAMERA_MAX_SPEED` | 15.0 | 15.0 | Restated: metres per second, the continuity bound |
+
+`GROAN_S` stays `FAST_ROLL_START_S` (now 5.0). `rock(t)` becomes `ROCK_AMPLITUDE_RAD * sin(TAU * t / 2.5) *
+(1 - smoother(t - 1.0))`, which is 0.0 from 2.0 and reaches 1.5 degrees near 0.6 s. `roll` keeps its shape with the
+new times (smoother to 20 degrees over 2.0 to 5.0, smoother to 100 degrees over 5.0 to 8.0: about 6.7 degrees per
+second against 26.7).
+
+### Ship height and `hull_top_y`
+
+```gdscript
+const SHIP_HALF_LENGTH_M: float = 14.0
+const SHIP_KEEL_Y_M: float = -1.3   # lowest point of the bounding box in the ship's frame
+const BOW_DIRECTION: Vector3 = Vector3.RIGHT
+const BEAM_AXIS: Vector3 = Vector3.BACK
+const ROLL_TOWARD_SIGN: float = 1.0
+
+## Highest world height of the eight corners of the ship's bounding box (x +-SHIP_HALF_LENGTH_M, y
+## SHIP_KEEL_Y_M .. SHIP_EXTENT_M, z +-SHIP_BEAM_M / 2) under ship_transform(t). Conservative: the box is a
+## little larger than the hull, so "partly above the water" is never reported too late.
+static func hull_top_y(t: float) -> float
+```
+
+`ship_y(t)` keeps `0` before `FAST_ROLL_START_S` and a smoother to `-ROLL_SINK_M` at `ROLL_END_S`. From
+`ROLL_END_S` to `SETTLE_S` it falls from `-ROLL_SINK_M` to `SHIP_REST_Y` with `drop(u) = smoother(u) ^ 4`, where
+`u = (t - ROLL_END_S) / (SETTLE_S - ROLL_END_S)`: a slow slide while the hull top is at the surface, then a
+faster fall. Starting values, to be checked by the tests below and tuned if one fails: at 8.0 the roll is 100
+degrees, the rock and the pitch are 0, the bounding box top is about 2.2 m above `ship_y`, so `hull_top_y(8.0)`
+is about +1.7 m (partly above the water). At 9.0 the top is still about +2.2 m (the pitch ramp lifts the stern a
+little, up to `14 * sin(pitch)`, which `hull_top_y` includes). The hull top reaches the surface at about 9.7 s and
+is below it by `SUBMERGED_S` = 9.8, so the drop from `SURFACE_BREAK_S` takes about 1.7 s. The ship's peak sinking
+speed is about 21 m/s near 10.5 s; only the camera position is bounded by `CAMERA_MAX_SPEED`, and the target
+follows the ship exactly. If a relation fails, tune `ROLL_SINK_M` or the exponent, not the test.
+
+### Camera keys (three-quarter view, replaces the table in "Capsize rework")
+
+The camera is 45 degrees from the bow direction: its horizontal offset from the ship axis is `(x, z)` with
+`x = z`. At the start it is 35.4 m away horizontally (35.6 m in 3D) and 4 m above the water.
+
+| t | position | target | Note |
+| --- | --- | --- | --- |
+| 0.0 | (25, 4, 25) | (0, 2, 0) | Bearing 45.0 degrees, 4 m high |
+| 6.0 | (25, 3.5, 24) | (0, 1, 0) | Bearing 43.8 degrees |
+| 8.0 | (24, 3, 23) | (0, -0.5, 0) | Target equals the ship position `(0, ship_y(8), 0)` |
+| 9.0 | (22, -3, 21) | follows the ship | Camera has crossed the surface near 8.5 |
+| 11.0 | (18, -16, 18) | follows the ship | Bearing 45.0 degrees; 6.5 m above the target, 25.5 m away |
+| 12.0 | held | held | |
+
+The position is a smootherstep between keys. From `ROLL_END_S` the target is `Vector3(0, ship_y(t), 0)` exactly
+(not keyed), so the camera follows the sinking ship whatever its speed. The bound `CAMERA_MAX_SPEED = 15.0 m/s`
+holds: the segment lengths are 1.4 m (0 to 6 s), 1.5 m (6 to 8 s), 6.6 m (8 to 9 s, peak 12.4 m/s) and 13.9 m (9 to
+11 s, peak 13.1 m/s), each at most 1.875 times its mean speed. Every key has a bearing between 43.8 and 45.0
+degrees and a positive Z offset, so criteria 21.2 and 21.3 hold at every `t`.
+
+Framing at the start: the ship's width as seen from the camera is `SHIP_LENGTH_M * sin(bearing) + SHIP_BEAM_M *
+cos(bearing)` = 28 * 0.707 + 4 * 0.707 = 22.6 m; at 35.6 m with a 60 degree vertical field of view at 16:9 the
+visible width is 73 m, so the ship fills about 31 percent of the frame width (the existing 0.25 to 0.45 band; the
+test formula is updated to the projected width).
+
+**Fog keys** become (0, 30, 160), (8.0, 30, 160), (8.5, 3, 32), (9.0, 3, 32), (12.0, 4, 80). The murk starts as the
+camera crosses the surface and the far distance grows from 32 to 80 over the last 3 seconds (the reveal), past the
+camera distance to the farthest city point (the camera is 30 to 40 m from it).
+
+### The sea underside (Requirement 21.16)
+
+The Sea_Material is double-sided (`cull_disabled`), so seen from below the surface its back face showed the moon
+band as a bright wedge. The fragment function gains a `FRONT_FACING` branch:
+
+```glsl
+uniform float back_face_dim : hint_range(0.0, 1.0) = 0.25;   // BACK_FACE_DIM, at most 0.35
+// fragment():
+float band = FRONT_FACING ? moon_band : 0.0;                  // no moon band on the underside
+vec3 base = FRONT_FACING ? albedo_color.rgb : albedo_color.rgb * back_face_dim;
+ALBEDO = mix(base, moon_color.rgb, band) * (1.0 - fog_amount);
+EMISSION = ps1_fog_color.rgb * fog_amount;
+```
+
+`SinkingShot` holds the constant `BACK_FACE_DIM: float = 0.25` and writes it into the `back_face_dim` uniform. The
+front face is unchanged. The test reads `SEA_SHADER_CODE` and checks for `FRONT_FACING`, a branch that gives the band
+zero on the back face, and `back_face_dim` (value at most 0.35). The windowed render check measures the result:
+the mean luminance of the top third of the frames at 9, 10 and 12 s must be at most
+`UNDERWATER_TOP_LUMINANCE_MAX = 0.15` (the report also prints the previous render's `frame_8.png` top third, from
+`$env:TEMP\prologue_smoke`, when the file exists, so the drop can be seen as a ratio).
+
+### Optional: stars and cliffs at three distances (Requirement 21.18 to 21.19)
+
+Built only if quick; the task is its own sub-task and can be removed without touching any other.
+
+- **Cliffs.** The eight existing boxes are repositioned only: four stacks on an arc on the side of the ship away
+  from the camera (centre direction `(-1, 0, -1)`, within 40 degrees of it, so they are in view from the camera
+  at 0.0 s). Stack distances from the ship axis: one at 55 m, two at 80 m, one at 110 m (three distances, a spread of
+  55 m). Box sizes, yaws, heights and colours stay as built. The village quads stay on the top edges of the upper
+  boxes, so they move with the stacks (the existing "within 1 m of the cliff top" relation still holds). The
+  farthest stack is 145 m from the camera, inside the above-water fog far (160) and the camera far plane (200).
+- **Stars.** `STAR_COUNT = 5` quads (`QuadMesh`, 1.0 m, material from the existing night colour list, channel at
+  most 0.85) in one `MultiMeshInstance3D` named `Stars`, at a horizontal radius of 45 m from the ship axis, within
+  30 degrees of the same away direction, each with an elevation angle from the camera at 0.0 s that is between 8
+  and 20 degrees and at least 2 degrees above the elevation of every cliff top, facing the camera. Fixed
+  positions, no randomness. Underwater the fog hides them.
+- **Triangle table.** Stars add 5 x 2 = 10 triangles: the per-group table gains the row `stars | quads (5) | 2 | 10`
+  and the total becomes **800** of cap 800 (no margin). If the measured total is above 800, build 3 stars (6
+  triangles, total 796). The cut order of the capsize table does not change.
+
+### Tests for the pass (by file; none is weakened)
+
+`test_sinking_math.gd` (20 tests, the gdlint maximum, no new test): edit only the time and sink-depth lines.
+`test_rocking_stays_within_2_degrees_and_stops` uses `ROCK_END_S` and `LIST_START_S`, so it follows the constants;
+`test_ship_never_rises_and_is_falling_during_the_fast_roll` drops the `<= -SHIP_BEAM_M` assertion (replaced by the
+partly-above-water test below) and keeps "never rises" and "`ship_y(ROLL_END_S)` below `ship_y(FAST_ROLL_START_S)`";
+`test_ship_fills_about_a_third_of_the_frame_at_the_start` uses the projected width of the formula above;
+`test_camera_moves_without_jumps` keeps the bound 15 m/s; `test_lights_...` and `test_groan_starts_the_fast_roll`
+read the constants; `test_bubble_count_is_between_20_and_30_and_sizes_are_small` is unchanged.
+
+New `test_sinking_camera_timing.gd` (7 tests, Properties 16 and 17):
+
+| Test | What it checks |
+| --- | --- |
+| `test_frame_constants_state_bow_and_roll_sign` | `BOW_DIRECTION == +X`, `BEAM_AXIS == +Z`, `ROLL_TOWARD_SIGN == 1.0`, and the up axis of `ship_transform(ROLL_END_S)` has a Z component with the sign of `ROLL_TOWARD_SIGN` |
+| `test_camera_is_three_quarter_off_the_bow` | for every `t` the bearing from `BOW_DIRECTION` is between 40 and 50 degrees; at 0.0 the distance is 30 to 40 m and the height 3 to 5 m; height 3 to 5 m until `SURFACE_BREAK_S` |
+| `test_camera_is_on_the_roll_toward_side` (Property 16) | for every `t` the sign of the camera's Z offset equals the sign of the Z component of the ship's rolled up axis at `ROLL_END_S` and equals `ROLL_TOWARD_SIGN`; the X offset is positive |
+| `test_key_times_follow_the_request` | `LIST_START_S == 2`, `ROCK_END_S == 2`, `FLICKER_START_S == GROAN_S == FAST_ROLL_START_S`, `SURFACE_BREAK_S == 8`, `SUBMERGED_S >= 9.5`, `FOG_REVEAL_START_S == SINKING_S - 3`, roll at `FAST_ROLL_START_S` within 2 degrees of 20, roll at `ROLL_END_S` between 90 and 110 |
+| `test_hull_is_partly_above_the_water_at_8_seconds` (Property 17) | `hull_top_y(SURFACE_BREAK_S) > SURFACE_Y`; `hull_top_y(t) > SURFACE_Y` for every `t` from `FAST_ROLL_START_S` to `SURFACE_BREAK_S` |
+| `test_final_drop_takes_at_least_one_and_a_half_seconds` (Property 17) | scan in 0.05 s steps: the first `t >= SURFACE_BREAK_S` with `hull_top_y(t) <= SURFACE_Y` is at least `SURFACE_BREAK_S + 1.5` and at most `SUBMERGED_S`; `hull_top_y(t) <= SURFACE_Y` for every `t` from `SUBMERGED_S`; `ship_y` falls through the whole drop |
+| `test_camera_speed_is_bounded_and_follows_the_ship` | `CAMERA_MAX_SPEED == 15.0`; the step bound at 0.05 and 0.25 s; the target equals `(0, ship_y(t), 0)` from `ROLL_END_S`; the camera is below `SURFACE_Y` from `UNDERWATER_S + 0.5` |
+
+New `test_sinking_sea_underside.gd` (3 tests, examples): `test_sea_shader_has_the_back_face_branch` (code contains
+`FRONT_FACING`, the band is zero on the back face, `back_face_dim` present), `test_back_face_dim_is_at_most_035`
+(`SinkingShot.BACK_FACE_DIM <= 0.35` and the material uniform equals it) and
+`test_front_face_still_has_the_moon_band` (the front branch keeps `moon_color`).
+
+Optional `test_sinking_sky_and_cliffs.gd` (4 tests): `test_cliffs_at_three_or_more_distances` (eight boxes, four
+stacks, at least three distinct distances, spread at least 40 m, on the away side), `test_cliffs_in_view_at_the_start`
+(each stack within 40 degrees of the look direction at 0.0 s), `test_stars_above_the_cliffs_and_counted` (five quads,
+elevation 8 to 20 degrees and 2 degrees above every cliff top, channels at most 0.85) and
+`test_triangle_table_with_stars` (stars 10, total at most 800). `test_sinking_shot.gd` keeps the cap test unchanged;
+if stars are built, its `test_group_triangles_within_the_table` gains the `stars` group (a one-line table edit) and
+`triangle_counts()` returns twelve groups.
+
+Tests that read `SinkingMath` and `PrologueInfo` constants (`test_prologue_flow*.gd`, `test_prologue_gating*.gd`,
+`test_prologue_properties.gd`, `test_prologue_layout.gd`, `test_day_line.gd`) are grepped for a literal time in
+task 13.5; the groan test steps `GROAN_S`, so it follows the new 5.0.
+
+### Windowed render check (reported, not asserted by a test)
+
+A smoke script outside the repo renders `shot.set_time(t)` for t in 0, 2, 4, 6, 8, 9, 10 and 12 s through the
+addon viewport with the real renderer, into the **new** folder `$env:TEMP\prologue_smoke_cam` (the previous
+`$env:TEMP\prologue_smoke` is left alone; no PNG enters the repo). The report lists, per frame, the mean luminance;
+for frame 0 the bow side (bow pixels sit right of the ship's centre column and nearer the viewer, written as a short
+description of what the frame shows, since this is a measurement and not an art review); for frame 8 the count of
+hull-colour pixels above the horizon row (the horizon row is `camera.unproject_position` of a far point straight
+ahead at the camera's height; hull colour is within 0.10 RGB distance of `HULL_COLOR` or the deck colour); and for
+frames 9, 10 and 12 the top-third mean luminance against `UNDERWATER_TOP_LUMINANCE_MAX` and against the previous
+render's `frame_8.png` top third. Expected: hull-colour pixels above the horizon at 8 s is above 0, and the three
+top-third values are at most 0.15. If one fails, only a constant in `sinking_math.gd` (`ROLL_SINK_M`) or
+`BACK_FACE_DIM` in `sinking_shot.gd` is tuned, in one fix commit, and the render is repeated once.
+
 ## Correctness Properties
 
 *A property is a characteristic or behavior that should hold true across all valid executions of a
@@ -1028,7 +1226,8 @@ nearest end. (Replaces the first build's Property 3.)
 ### Property 4: The ship never rises and is already falling during the fast roll
 
 For any times `a <= b`, `SinkingMath.ship_y(b) <= SinkingMath.ship_y(a)`; `ship_y(ROLL_END_S)` is strictly lower
-than `ship_y(FAST_ROLL_START_S)` and at most `-SHIP_BEAM_M`; for any `t` from `SETTLE_S` on, `ship_y(t)` is
+than `ship_y(FAST_ROLL_START_S)` (the `-SHIP_BEAM_M` bound is dropped by Requirement 21: the hull stays partly above
+the water until `SURFACE_BREAK_S`, see Property 17); for any `t` from `SETTLE_S` on, `ship_y(t)` is
 `SHIP_REST_Y`, with `SEABED_Y < SHIP_REST_Y < SEABED_Y + SHIP_EXTENT_M` and `pitch(t)` between 3 and 15 degrees.
 (Replaces the first build's Property 4.)
 
@@ -1090,6 +1289,25 @@ For any `x`, `z` and `elapsed`, `abs(wave_height(x, z, elapsed)) <= WAVE_AMPLITU
 same arguments return the same value.
 
 **Validates: Requirements 20.21**
+
+### Property 16: The camera is a three-quarter view off the bow on the roll-toward side
+
+For any `t` from 0.0 to `SINKING_S`, the horizontal bearing between `BOW_DIRECTION` (+X) and the vector from the
+ship axis to `camera_pose(t).position` is between 40 and 50 degrees, the camera's offset along `BEAM_AXIS` (+Z)
+has the same sign as `ROLL_TOWARD_SIGN` and as the Z component of the ship's rolled up axis
+`ship_transform(ROLL_END_S).basis * Vector3.UP`, and the camera's offset along `BOW_DIRECTION` is positive.
+
+**Validates: Requirements 21.1, 21.2, 21.3**
+
+### Property 17: The hull stays partly above the water until 8 s and takes at least 1.5 s to go under
+
+For any `t` from `FAST_ROLL_START_S` to `SURFACE_BREAK_S`, `hull_top_y(t)` is above `SURFACE_Y`; the first `t` at or
+after `SURFACE_BREAK_S` with `hull_top_y(t) <= SURFACE_Y` is at least `SURFACE_BREAK_S + 1.5` and at most
+`SUBMERGED_S`; for any `t` from `SUBMERGED_S` to `SINKING_S`, `hull_top_y(t) <= SURFACE_Y`; and `ship_y` never rises
+over the whole interval.
+
+**Validates: Requirements 21.11, 21.12, 21.13**
+
 ### Property 9: The lines appear one at a time and stay
 
 For any line index `i` from 0 to 4 and any text time `t` from 0.0 to `TEXT_S`: `line_alpha(i, t)` is in
@@ -1389,3 +1607,5 @@ browser checklist and stay NOT VERIFIED until the user reports.
 | 17 (web) | tasks 9 and 11 |
 | 18 (docs) | task 10 |
 | 19 (optional Day_Line) | task 8, Group J |
+| 20 (capsize shot) | "Capsize rework", task 12, Properties 3 to 8, 12 to 15 |
+| 21 (camera and timing pass) | "Camera and timing pass", task 13, Properties 16, 17 |
