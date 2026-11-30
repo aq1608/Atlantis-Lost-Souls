@@ -698,7 +698,7 @@ Repo gotchas carried from the prior specs:
       Run `git diff --name-only origin/feature/prologue` and confirm every path is in the allowed list of task 12.
     - Ask the user if questions arise.
     - _Requirements: 15.3, 20.32, 20.34_
-  - [-] 12.7 Windowed smoke render (opengl3, not `--headless`)
+  - [x] 12.7 Windowed smoke render (opengl3, not `--headless`)
     - Write the smoke script to `$env:TEMP\prologue_smoke\smoke.gd` (outside the repo; it is never committed). It
       extends `SceneTree`, loads `res://addons/ps1_resurrect/nodes/ps1_viewport.tscn`, sets `own_world_3d = true` on
       its `content_root()`, mounts `res://lost_souls/level/sinking_shot.tscn`, applies a `PS1Settings` duplicate with
