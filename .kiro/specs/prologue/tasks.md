@@ -431,7 +431,7 @@ Repo gotchas carried from the prior specs:
     includes it if it is built. No other task depends on it. If time is short, the user removes this task and
     the plan still holds (the totals then stay at 500). It is still a normal task: no `*` marker, and its tests
     are required if the task is built.
-  - [-] 8.1 Edit `day1_hud.gd`, `day1_hud.tscn` and `day1_scene.gd`
+  - [x] 8.1 Edit `day1_hud.gd`, `day1_hud.tscn` and `day1_scene.gd`
     - Read `day1_hud.tscn` first and place a `Label` named `DayLine` where and how `HintLine` is placed (same
       container and style), hidden at start. In `day1_hud.gd` add `show_day_line()` and
       `is_day_line_visible()`, and extend `advance_hint(delta)`: while the line is active add `delta`; at
@@ -446,7 +446,7 @@ Repo gotchas carried from the prior specs:
       seam turns the prologue off).
     - Commit: `feat(prologue): optional Day 1 HUD line`.
     - _Requirements: 19.1, 19.2, 19.3, 19.5_
-  - [~] 8.2 Write `test_day_line.gd`
+  - [-] 8.2 Write `test_day_line.gd`
     - Create `game/tests/test_day_line.gd` (`extends "res://tests/stalker_smoke_base.gd"`) with the five Group J
       tests: `test_day_line_text_comes_from_prologue_info`,
       `test_day_line_shows_after_the_card_when_the_prologue_played`,
