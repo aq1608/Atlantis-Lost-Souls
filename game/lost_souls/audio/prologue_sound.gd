@@ -17,9 +17,9 @@ const OUTDOOR_FADE_OUT_S: float = 0.3
 const HORN_START_S: float = 0.3
 const HORN_FILE_S: float = 4.5
 const THUNDER_CRACK_IN_FILE_S: float = 1.0
-## The flash starts with the fast roll; the crack lies 1.0 s into the thunder file.
-const THUNDER_START_S: float = SinkingMath.FAST_ROLL_START_S - THUNDER_CRACK_IN_FILE_S
-const GROAN_START_S: float = SinkingMath.GROAN_S
+## The flash starts with the strike; the crack lies 1.0 s into the thunder file.
+const THUNDER_START_S: float = SinkingMath.STRIKE_S - THUNDER_CRACK_IN_FILE_S
+const GROAN_START_S: float = SinkingMath.SINK_START_S
 const OUTDOOR_END_S: float = SinkingMath.UNDERWATER_S + OUTDOOR_FADE_OUT_S
 const DRONE_FADE_IN_S: float = 1.0
 const DRONE_EASE_START_S: float = 11.0
