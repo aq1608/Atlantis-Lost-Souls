@@ -13,7 +13,7 @@ const EPS: float = 0.0001
 ## ASCII dots. Do not read these from PrologueInfo.
 const EXPECTED_LINES: Array[String] = [
 	"The Atlantis anchored inside the old caldera.",
-	"The night she overturned, all crew were trapped within.",
+	"The night she sank, all crew were trapped within.",
 	"You wake to find yourself a soul.",
 	"Seven days to find out what happened",
 	"Before your soul gets trapped in the Atlantis forever...",
@@ -42,7 +42,7 @@ func test_stage_enum_order() -> void:
 
 # Feature: prologue, Req 1.2, 1.3
 func test_timing_constants_and_text_total() -> void:
-	assert_float(PrologueInfo.SINKING_S).is_equal(12.0)
+	assert_float(PrologueInfo.SINKING_S).is_equal(20.0)
 	assert_float(PrologueInfo.LINE_SLOT_S).is_equal(3.0)
 	assert_float(PrologueInfo.LAST_LINE_SLOT_S).is_equal(4.0)
 	assert_float(PrologueInfo.LINE_FADE_S).is_equal(0.5)
@@ -50,7 +50,7 @@ func test_timing_constants_and_text_total() -> void:
 	assert_float(PrologueInfo.CARD_GUARD_S).is_equal_approx(0.4, EPS)
 	assert_float(PrologueInfo.DAY_START_S).is_equal(16.0)
 	assert_float(PrologueInfo.TEXT_S).is_equal(17.0)
-	assert_float(PrologueInfo.TOTAL_S).is_equal(29.0)
+	assert_float(PrologueInfo.TOTAL_S).is_equal(37.0)
 	var day_start: float = 4.0 * PrologueInfo.LINE_SLOT_S + PrologueInfo.LAST_LINE_SLOT_S
 	assert_float(PrologueInfo.DAY_START_S).is_equal(day_start)
 	assert_float(PrologueInfo.TEXT_S).is_equal(day_start + PrologueInfo.DAY_FADE_S)
@@ -61,13 +61,13 @@ func test_timing_constants_and_text_total() -> void:
 func test_stage_at_boundaries_and_negative_time() -> void:
 	assert_int(PrologueInfo.stage_at(-5.0)).is_equal(PrologueInfo.Stage.SINKING)
 	assert_int(PrologueInfo.stage_at(0.0)).is_equal(PrologueInfo.Stage.SINKING)
-	assert_int(PrologueInfo.stage_at(11.999)).is_equal(PrologueInfo.Stage.SINKING)
-	assert_int(PrologueInfo.stage_at(12.0)).is_equal(PrologueInfo.Stage.TEXT)
-	assert_int(PrologueInfo.stage_at(28.999)).is_equal(PrologueInfo.Stage.TEXT)
-	assert_int(PrologueInfo.stage_at(29.0)).is_equal(PrologueInfo.Stage.DONE)
+	assert_int(PrologueInfo.stage_at(19.999)).is_equal(PrologueInfo.Stage.SINKING)
+	assert_int(PrologueInfo.stage_at(20.0)).is_equal(PrologueInfo.Stage.TEXT)
+	assert_int(PrologueInfo.stage_at(36.999)).is_equal(PrologueInfo.Stage.TEXT)
+	assert_int(PrologueInfo.stage_at(37.0)).is_equal(PrologueInfo.Stage.DONE)
 	assert_int(PrologueInfo.stage_at(1000.0)).is_equal(PrologueInfo.Stage.DONE)
 	assert_float(PrologueInfo.text_time(3.0)).is_equal(0.0)
-	assert_float(PrologueInfo.text_time(14.0)).is_equal(2.0)
+	assert_float(PrologueInfo.text_time(22.0)).is_equal(2.0)
 	assert_float(PrologueInfo.text_time(500.0)).is_equal(PrologueInfo.TEXT_S)
 
 
@@ -175,6 +175,46 @@ func test_each_line_reaches_one_during_its_hold_and_order_is_unchanged() -> void
 		float(last) * PrologueInfo.LINE_SLOT_S + PrologueInfo.LAST_LINE_SLOT_S
 	)
 	assert_float(PrologueInfo.black_alpha(PrologueInfo.TEXT_S)).is_equal(0.0)
+
+
+# Feature: prologue-sound, Property 22: The shot at a time
+# Validates: Requirements 15.3, 15.4
+func test_shot_at_is_deck_before_the_cut_and_exterior_from_it(
+	fuzzer := FloatFuzzer.new(-5.0, 45.0),
+	fuzzer_iterations := FUZZER_ITERATIONS,
+	fuzzer_seed := FUZZER_SEED,
+) -> void:
+	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
+	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
+	var a: float = fuzzer.next_value()
+	var b: float = fuzzer.next_value()
+	var lo: float = minf(a, b)
+	var hi: float = maxf(a, b)
+	for t: float in [lo, hi]:
+		var want: PrologueInfo.Shot = (
+			PrologueInfo.Shot.DECK if t < PrologueInfo.CUT_S else PrologueInfo.Shot.EXTERIOR
+		)
+		assert_int(PrologueInfo.shot_at(t)).is_equal(want)
+	# Over an increasing sequence the shot changes at most once.
+	var changes: int = 0
+	var previous: int = PrologueInfo.shot_at(lo)
+	var t_seq: float = lo
+	for _i: int in range(50):
+		t_seq += (hi - lo) / 50.0 + 0.01
+		var now: int = PrologueInfo.shot_at(t_seq)
+		if now != previous:
+			changes += 1
+		previous = now
+	assert_int(changes).is_less_equal(1)
+	assert_int(PrologueInfo.shot_at(-1.0)).is_equal(PrologueInfo.Shot.DECK)
+	assert_int(PrologueInfo.shot_at(PrologueInfo.CUT_S)).is_equal(PrologueInfo.Shot.EXTERIOR)
+
+
+# Feature: prologue-sound, Req 15.1
+func test_cut_is_before_the_end_of_the_shot() -> void:
+	assert_float(PrologueInfo.CUT_S).is_equal(6.0)
+	assert_bool(PrologueInfo.CUT_S > 0.0).is_true()
+	assert_bool(PrologueInfo.CUT_S < PrologueInfo.SINKING_S).is_true()
 
 
 # Feature: prologue, Req 1.5

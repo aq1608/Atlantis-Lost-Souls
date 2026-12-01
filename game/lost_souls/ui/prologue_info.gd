@@ -2,9 +2,12 @@ class_name PrologueInfo
 extends RefCounted
 ## The one place the prologue timeline and strings are written down.
 ## Prologue, Day1Scene and the tests read it.
+## The opening shot lasts SINKING_S (20 s): a deck shot until CUT_S (6 s), a hard cut, then the
+## exterior shot. shot_at() says which one is on screen.
 ## Nothing real is named here (see docs/prologue-references.md).
 
 enum Stage { TITLE, SINKING, TEXT, DONE }
+enum Shot { DECK, EXTERIOR }
 
 const TITLE_TEXT: String = "ATLANTIS: LOST SOULS"
 const PROMPT_TEXT: String = "Click to begin"
@@ -13,13 +16,15 @@ const DAY_LINE_TEXT: String = "DAY 1 - 7 DAYS REMAIN"  # optional task 8 only
 
 const TEXT_LINES: Array[String] = [
 	"The Atlantis anchored inside the old caldera.",
-	"The night she overturned, all crew were trapped within.",
+	"The night she sank, all crew were trapped within.",
 	"You wake to find yourself a soul.",
 	"Seven days to find out what happened",
 	"Before your soul gets trapped in the Atlantis forever...",
 ]
 
-const SINKING_S: float = 12.0
+const SINKING_S: float = 20.0
+## Clock time of the hard cut from the deck shot to the exterior shot.
+const CUT_S: float = 6.0
 const LINE_SLOT_S: float = 3.0
 const LAST_LINE_SLOT_S: float = 4.0
 const LINE_FADE_S: float = 0.5
@@ -40,6 +45,11 @@ static func stage_at(elapsed: float) -> Stage:
 	if t < TOTAL_S:
 		return Stage.TEXT
 	return Stage.DONE
+
+
+## DECK below CUT_S (negative counts as 0.0), EXTERIOR from CUT_S on.
+static func shot_at(elapsed: float) -> Shot:
+	return Shot.DECK if maxf(elapsed, 0.0) < CUT_S else Shot.EXTERIOR
 
 
 ## Seconds into the text stage, clamped to 0.0 .. TEXT_S.
