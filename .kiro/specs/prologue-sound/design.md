@@ -1109,6 +1109,8 @@ A "replaced" test asserted the roll, the capsize, the 12 s shot or the 5.0 s tim
 | `test_prologue_sound_flow.gd` | `test_groan_is_requested_once_by_the_prologue_audio` (lines 141, 146), `test_thunder_plays_at_4_seconds`, `test_rain_is_visible_in_the_shot_before_the_dive_and_gone_after` (lines 173 to 180) | Updated (`SINK_START_S`); renamed `test_thunder_plays_at_6_5_seconds`; reads the exterior shot's total |
 | `test_prologue_flow.gd`, `test_prologue_gating.gd`, `test_day_line.gd`, `test_prologue_layout.gd` | use `PrologueInfo.SINKING_S` plus an offset | Updated by constants only; run to confirm |
 | `test_prologue_forbidden_names.gd` | scene scan | Also scans `deck_shot.tscn` and `deck_shot.gd` |
+| `test_prologue_gating_view.gd`, `test_prologue_sound_flow.gd` | `test_prologue_nodes_freed_after_finish`, the rain test: `get("_shot")` | Task 14.12 renamed the field: they read `_exterior` / `exterior_shot()`; the freed test also asserts `deck_shot()` is null (added in 14.13) |
+| (code) `sinking_shot.gd` | `camera()` accessor | Added in 14.13: `Prologue._do_cut()` (14.12) calls `_exterior.camera()`, which did not exist, so every flow past 6.0 s failed |
 
 Every other reference found by `Select-String` for `SINKING_S`, `GROAN_S`, `FAST_ROLL_START_S`, `UNDERWATER_S`, `ROLL_END_S`, `SETTLE_S`, `capsiz` and the literals 12.0, 28.0 and 29.0 in `game/tests` is a different identifier (`ROLL_LOW` of the audio logic test, the `PANEL_MARGIN` of 12.0, the stalker `roll`) and does not change.
 
