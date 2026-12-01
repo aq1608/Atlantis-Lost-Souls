@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://lost_souls/level/deck_shot.gd" id="1_script"]
+
+[sub_resource type="Environment" id="Environment_deck"]
+background_mode = 1
+background_color = Color(0.01, 0.03, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.1, 0.14, 0.24, 1)
+ambient_light_energy = 0.6
+
+[node name="DeckShot" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+environment = SubResource("Environment_deck")
+current = true
+fov = 70.0
+near = 0.1
+far = 200.0
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 20, 0)
+light_color = Color(0.7, 0.8, 1, 1)
+light_energy = 0.5
