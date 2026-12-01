@@ -495,6 +495,16 @@
         "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796128724365
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128795091
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796129110393
       }
     ],
     "14.2 `SinkingMath`: the timeline, the upright sinking, no roll": [
@@ -502,6 +512,16 @@
         "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796128724644
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796129113676
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796129296176
       }
     ],
     "14.3 Replace the capsize tests in `test_sinking_math.gd`": [
@@ -509,6 +529,314 @@
         "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796128724910
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796129299206
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796129450338
+      }
+    ],
+    "14.4 Replace the capsize tests in `test_sinking_camera_timing.gd`": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128725187
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796129451145
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796129824439
+      }
+    ],
+    "14.5 Lightning at the strike, bolt points and the removed roll names": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128725530
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796129825210
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796129943253
+      }
+    ],
+    "14.6 Create `DeckMath`": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128725775
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796129943976
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796130029679
+      }
+    ],
+    "14.7 Write Group H: `game/tests/test_deck_math.gd`": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128726020
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796130030367
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796130238643
+      }
+    ],
+    "14.8 Create the `DeckShot` scene and script": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128726205
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796130239390
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796130485557
+      }
+    ],
+    "14.9 Write Group I: `game/tests/test_deck_shot.gd`": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128726360
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796130484762
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796130698074
+      }
+    ],
+    "14.10 `SinkingShot`: the bolt, one cliff box less, no roll": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128726505
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796130698794
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796130924281
+      }
+    ],
+    "14.11 Update the shot tests and add the bolt tests": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128726650
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796130925074
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796131161640
+      }
+    ],
+    "14.12 `Prologue`: two shots, the cut and the fog": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128726800
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796131162193
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796131389301
+      }
+    ],
+    "14.13 Prologue flow tests: the shots, the cut and the changed literals": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128726984
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796131389997
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796131856996
+      }
+    ],
+    "14.14 `PrologueSound`: the new times, levels, duck and bounds": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128727213
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796131857747
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796132012588
+      }
+    ],
+    "14.15 `PrologueAudio`: the thunder gain": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128727420
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796132011822
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796132209198
+      }
+    ],
+    "14.16 Sound tests: cue times, duck, bounds and the thunder gain": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128727561
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796132209992
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796132597463
+      }
+    ],
+    "14.17 Run the whole suite": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128727710
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796132596891
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796132824219
+      }
+    ],
+    "14.18 Contact-sheet render (windowed, outside the repo)": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128727849
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796132824593
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796132988422
+      }
+    ],
+    "14.19 Export, scan the pack and check the budgets": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128727983
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796132988818
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796133369015
+      }
+    ],
+    "14.20 Publish from a clean tree (the Orchestrator)": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128728122
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796133369618
+      }
+    ],
+    "14.21 Docs": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128728255
+      }
+    ],
+    "14.22 Push `feature/prologue-sound` and fast-forward `gh-pages`": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128728391
       }
     ]
   }
