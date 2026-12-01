@@ -27,6 +27,7 @@ const FORBIDDEN_NAMES: PackedStringArray = [
 const WHOLE_WORD_NAME: String = "Kea"
 const PROLOGUE_SCENE_PATH: String = "res://lost_souls/ui/prologue.tscn"
 const SHOT_SCENE_PATH: String = "res://lost_souls/level/sinking_shot.tscn"
+const DECK_SCENE_PATH: String = "res://lost_souls/level/deck_shot.tscn"
 const SCAN_ROOT: String = "res://lost_souls/"
 const SCAN_EXTENSIONS: PackedStringArray = ["gd", "tscn", "tres"]
 
@@ -219,6 +220,7 @@ func test_no_prologue_string_has_a_forbidden_name() -> void:
 		assert_array(_find_forbidden(line)).is_empty()
 	_assert_scene_strings_clean(PROLOGUE_SCENE_PATH)
 	_assert_scene_strings_clean(SHOT_SCENE_PATH)
+	_assert_scene_strings_clean(DECK_SCENE_PATH)
 
 
 ## Instances a scene and checks every node name and every Label text.
@@ -261,6 +263,8 @@ func test_scan_reads_only_game_lost_souls_scripts_scenes_and_resources() -> void
 	assert_array(SCAN_EXTENSIONS).is_equal(["gd", "tscn", "tres"])
 	var files: PackedStringArray = _collect_files(SCAN_ROOT)
 	assert_bool(files.has("res://lost_souls/ui/prologue_info.gd")).is_true()
+	assert_bool(files.has("res://lost_souls/level/deck_shot.gd")).is_true()
+	assert_bool(files.has(DECK_SCENE_PATH)).is_true()
 	for path: String in files:
 		assert_bool(path.begins_with(SCAN_ROOT)).is_true()
 		assert_bool(SCAN_EXTENSIONS.has(path.get_extension())).is_true()

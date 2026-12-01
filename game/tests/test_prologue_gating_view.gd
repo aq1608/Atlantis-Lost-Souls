@@ -95,12 +95,15 @@ func test_underwater_fog_applied_then_restored() -> void:
 	_begin_and_run_to(scene, 2.0)
 	# The GPU globals are not readable outside the editor: what is applied is the duplicate.
 	assert_that(shot_settings.fog_color).is_equal(Prologue.FOG_COLOR)
-	assert_float(shot_settings.fog_near).is_equal(SinkingMath.fog_near(2.0))
-	assert_float(shot_settings.fog_far).is_equal(SinkingMath.fog_far(2.0))
+	assert_float(shot_settings.fog_near).is_equal(DeckMath.fog_near(2.0))
+	assert_float(shot_settings.fog_far).is_equal(DeckMath.fog_far(2.0))
 	assert_bool(shot_settings != settings).is_true()
 	assert_that(settings.fog_color).is_equal(game_fog)
 	assert_bool(_prologue_of(scene).get("_revealed") as bool).is_false()
-	_advance(scene, DAY_FADE_S - 2.0)
+	_advance(scene, 5.0)  # 7.0 s: the exterior shot is on screen
+	assert_float(shot_settings.fog_near).is_equal(SinkingMath.fog_near(7.0))
+	assert_float(shot_settings.fog_far).is_equal(SinkingMath.fog_far(7.0))
+	_advance(scene, DAY_FADE_S - 7.0)
 	assert_bool(_prologue_of(scene).is_open()).is_true()
 	assert_bool(_prologue_of(scene).get("_revealed") as bool).is_true()
 	assert_that(settings.fog_color).is_equal(game_fog)
@@ -115,17 +118,18 @@ func test_prologue_nodes_freed_after_finish() -> void:
 	var scene: Control = await _spawn_manual(false, true)
 	_begin(scene)
 	var viewport: Variant = _prologue_of(scene).get("_viewport")
-	var shot: Variant = _prologue_of(scene).get("_shot")
+	var shot: Variant = _prologue_of(scene).get("_exterior")
 	assert_bool(is_instance_valid(viewport)).is_true()
 	assert_bool(is_instance_valid(shot)).is_true()
-	_advance(scene, PrologueInfo.SINKING_S)  # the text stage frees the shot
+	_advance(scene, PrologueInfo.SINKING_S)  # the text stage frees the shots
 	await get_tree().process_frame
 	assert_bool(is_instance_valid(viewport)).is_false()
 	assert_bool(is_instance_valid(shot)).is_false()
 	assert_object(_prologue_of(scene).get("_viewport")).is_null()
 	_advance(scene, PrologueInfo.TEXT_S)
 	assert_bool(_prologue_of(scene).is_open()).is_false()
-	assert_object(_prologue_of(scene).get("_shot")).is_null()
+	assert_object(_prologue_of(scene).exterior_shot()).is_null()
+	assert_object(_prologue_of(scene).deck_shot()).is_null()
 
 
 func test_quirk_state_unchanged_by_the_prologue() -> void:
