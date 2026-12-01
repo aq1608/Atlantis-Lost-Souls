@@ -1,7 +1,7 @@
-# Feature: prologue -- capsize shot triangle guard and content (Task 12.4, Req 3.11 and 20).
+# Feature: prologue-sound -- exterior shot triangle guard and content (Task 14.11, Req 17, 18, 21).
 # Triangles come from the real mesh arrays at runtime, MultiMesh instances included.
-# Measured: ship 20, decks 48, lifeboats 60, funnel_mast 48, windows 80, cliffs 96, ground 2,
-# water 84, village 28, stars 10, city 276, bubbles 48 = 800 of the 800 cap.
+# Measured: ship 20, decks 48, lifeboats 60, funnel_mast 48, windows 80, cliffs 84, ground 2,
+# water 84, village 28, stars 10, city 276, bubbles 48, bolt 4 = 792 of the 800 cap.
 extends GdUnitTestSuite
 
 ## Fixed fuzzer seed so every property run is reproducible.
@@ -13,23 +13,24 @@ const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/sinking_shot.tsc
 const SURFACE_SHADER_PATH: String = "res://addons/ps1_resurrect/shaders/ps1_surface.gdshader"
 const SHOT_SCRIPT_PATH: String = "res://lost_souls/level/sinking_shot.gd"
 
-## Measured group counts (the design table). Their sum is 800.
+## Measured group counts (the design table). Their sum is 792.
 const GROUP_COUNTS: Dictionary = {
 	"ship": 20,
 	"decks": 48,
 	"lifeboats": 60,
 	"funnel_mast": 48,
 	"windows": 80,
-	"cliffs": 96,
+	"cliffs": 84,
 	"ground": 2,
 	"water": 84,
 	"village": 28,
 	"stars": 10,
 	"city": 276,
 	"bubbles": 48,
+	"bolt": 4,
 }
-const GROUP_SUM: int = 800
-const POSE_TIMES: Array[float] = [0.0, 3.5, 5.0, 7.0]
+const GROUP_SUM: int = 792
+const POSE_TIMES: Array[float] = [0.0, 3.5, 7.5, 8.0, 12.0, 16.0, 20.0]
 ## Seconds after a bubble's emit time at which the tests sample it.
 const BUBBLE_MARGIN_S: float = 0.5
 ## Shorter sample offset that keeps a bubble below the surface.
@@ -148,7 +149,7 @@ func test_total_triangles_within_the_cap() -> void:
 	assert_bool(_within_cap(shot)).is_true()
 
 
-# Requirements 20.20, 20.30: the twelve groups as measured.
+# Requirements 20.20, 20.30: the thirteen groups as measured.
 func test_group_triangles_within_the_table() -> void:
 	var shot: SinkingShot = _make_shot()
 	var counts: Dictionary = shot.triangle_counts()
@@ -261,8 +262,8 @@ func test_sea_shader_uses_the_elapsed_uniform_and_the_snap() -> void:
 	assert_float(float(mat.get_shader_parameter("elapsed"))).is_equal_approx(5.0, 0.0001)
 
 
-# Requirements 4.11, 20.1: set_time applies the pose, and the camera starts 3 to 5 m above the
-# water and 30 to 40 m from the ship (Req 20.15).
+# Requirements 4.11, 17.2, 20.1: set_time applies the pose (pitch only, no roll), and the camera
+# starts 3 to 5 m above the water and 30 to 40 m from the ship (Req 20.15).
 func test_set_time_applies_the_pose() -> void:
 	var shot: SinkingShot = _make_shot()
 	var ship: Node3D = shot.get_node("Ship") as Node3D
@@ -271,12 +272,12 @@ func test_set_time_applies_the_pose() -> void:
 		shot.set_time(t)
 		var pose: Dictionary = SinkingMath.pose(t)
 		var expected: Vector3 = pose["camera_position"]
-		var angle: float = float(pose["roll"]) + float(pose["rock"])
-		assert_float(ship.rotation.x).is_equal_approx(angle, 0.0001)
+		assert_float(ship.rotation.x).is_equal_approx(0.0, 0.0001)
+		assert_bool(pose.has("roll") or pose.has("rock")).is_false()
 		assert_float(ship.rotation.z).is_equal_approx(-float(pose["pitch"]), 0.0001)
 		assert_float(ship.position.y).is_equal_approx(float(pose["ship_y"]), 0.0001)
 		assert_vector(camera.transform.origin).is_equal_approx(expected, Vector3.ONE * 0.0001)
-	for t: float in [9.0, 11.5]:
+	for t: float in [9.0, 12.0]:
 		shot.set_time(t)
 		var want: Transform3D = SinkingMath.ship_transform(t)
 		assert_vector(ship.transform.origin).is_equal_approx(want.origin, Vector3.ONE * 0.0001)
@@ -379,10 +380,13 @@ func _assert_funnel_mast_and_colours(shot: SinkingShot, hull: BoxMesh) -> void:
 		assert_bool(color.r > 0.8 and color.g > 0.8 and color.b < 0.3).is_false()
 
 
-# Requirements 20.12, 20.13: each deck's windows are lit before its out time, dark after.
+# Requirements 17.4, 20.12, 20.13: each deck's windows are lit before its out time, dark after,
+# all inside the strike window 7.5 to 8.0 s.
 func test_lights_go_out_per_deck() -> void:
 	var shot: SinkingShot = _make_shot()
-	shot.set_time(0.0)
+	assert_float(SinkingMath.FLICKER_START_S).is_equal(7.5)
+	assert_float(SinkingMath.LIGHTS_OUT_S).is_equal(8.0)
+	shot.set_time(SinkingMath.FLICKER_START_S - 0.01)
 	for d: int in range(SinkingMath.DECK_COUNT):
 		var lit: Color = _albedo(_multi_of(shot, "Ship/Windows/Windows%d" % d).mesh)
 		_assert_color(lit, SinkingShot.WINDOW_LIT_COLOR)
@@ -399,17 +403,17 @@ func test_lights_go_out_per_deck() -> void:
 		_assert_color(out, SinkingShot.WINDOW_OUT_COLOR)
 
 
-# Requirement 20.23: five foam quads, visible only during the roll.
-func test_foam_quads_only_during_the_roll() -> void:
+# Requirement 20.23: five foam quads, visible only during the sinking (8.0 to 16.0 s).
+func test_foam_quads_only_during_the_sinking() -> void:
 	var shot: SinkingShot = _make_shot()
 	var foam: MultiMesh = _multi_of(shot, "Water/FoamQuads")
 	assert_int(foam.instance_count).is_equal(SinkingMath.FOAM_COUNT)
 	assert_int(foam.instance_count).is_between(4, 6)
-	for t: float in [0.0, 5.0, SinkingMath.FOAM_END_S, 12.0]:
+	for t: float in [0.0, 7.5, SinkingMath.SINK_START_S, SinkingMath.SINK_END_S, 18.0]:
 		shot.set_time(t)
 		for i: int in range(foam.instance_count):
 			assert_float(foam.get_instance_transform(i).basis.get_scale().x).is_less(0.001)
-	shot.set_time((SinkingMath.FAST_ROLL_START_S + SinkingMath.FOAM_END_S) * 0.5)
+	shot.set_time((SinkingMath.SINK_START_S + SinkingMath.SINK_END_S) * 0.5)
 	for i: int in range(foam.instance_count):
 		assert_float(foam.get_instance_transform(i).basis.get_scale().x).is_greater(0.5)
 
@@ -425,8 +429,9 @@ func test_bubbles_in_world_space() -> void:
 	for ancestor: Node in [node.get_parent(), node.get_parent().get_parent()]:
 		assert_bool(ancestor is Camera3D).is_false()
 	assert_object(camera.find_child("Bubbles", true, false)).is_null()
-	# Each of bubbles 0..10 is sampled just after its own emit time, while it is still under water
-	# (a bubble that has risen above the surface is hidden by design, Req 20.29).
+	# From UNDERWATER_S (16.5 s) each of bubbles 0..10 is sampled just after its own emit time,
+	# while it is still under water (a bubble that has risen above the
+	# surface is hidden by design, Req 20.29).
 	for i: int in range(11):
 		var sample_s: float = SinkingMath.bubble_emit_time(i) + BUBBLE_SAMPLE_S
 		assert_float(sample_s).is_less(PrologueInfo.SINKING_S)
@@ -447,12 +452,13 @@ func test_bubbles_in_world_space() -> void:
 	assert_float(bubble_move * 3.0).is_less(camera_move)
 
 
-# Requirement 20.25: eight boxes in four stacks at different yaws and heights, dark below.
+# Requirement 20.25: seven boxes in four stacks (the last stack has one box) at different yaws and
+# heights, dark below and light above in every two-box stack.
 func test_cliffs_are_irregular_and_graded() -> void:
 	var shot: SinkingShot = _make_shot()
 	var cliffs: Node = shot.get_node("Cliffs")
-	assert_int(_count_of(cliffs, "BoxMesh")).is_equal(8)
-	assert_int(_mesh_nodes(cliffs).size()).is_equal(8)
+	assert_int(_count_of(cliffs, "BoxMesh")).is_equal(7)
+	assert_int(_mesh_nodes(cliffs).size()).is_equal(7)
 	var yaws: Dictionary = {}
 	var heights: Dictionary = {}
 	for inst: MeshInstance3D in _mesh_nodes(cliffs):
@@ -460,7 +466,9 @@ func test_cliffs_are_irregular_and_graded() -> void:
 		heights[snappedf((inst.mesh as BoxMesh).size.y, 0.001)] = true
 	assert_int(yaws.size()).is_greater_equal(3)
 	assert_int(heights.size()).is_greater_equal(3)
-	for i: int in range(4):
+	assert_object(cliffs.get_node_or_null("CliffLow3")).is_not_null()
+	assert_object(cliffs.get_node_or_null("CliffUp3")).is_null()
+	for i: int in range(3):
 		var low: MeshInstance3D = cliffs.get_node("CliffLow%d" % i) as MeshInstance3D
 		var up: MeshInstance3D = cliffs.get_node("CliffUp%d" % i) as MeshInstance3D
 		assert_float(_luma(_albedo(low.mesh))).is_less(_luma(_albedo(up.mesh)))
@@ -486,7 +494,9 @@ func test_village_lights_on_the_rim_without_omni_lights() -> void:
 	assert_bool(warm.r > warm.b + 0.2).is_true()
 	var index: int = 0
 	for i: int in range(SinkingShot.CLIFF_STACKS.size()):
-		var up: MeshInstance3D = shot.get_node("Cliffs/CliffUp%d" % i) as MeshInstance3D
+		var last: bool = i == SinkingShot.CLIFF_STACKS.size() - 1
+		var box_name: String = ("CliffLow%d" if last else "CliffUp%d") % i
+		var up: MeshInstance3D = shot.get_node("Cliffs/%s" % box_name) as MeshInstance3D
 		var top: float = up.position.y + (up.mesh as BoxMesh).size.y * 0.5
 		for j: int in range(SinkingShot.VILLAGE_PER_STACK[i]):
 			var y: float = village.get_instance_transform(index).origin.y

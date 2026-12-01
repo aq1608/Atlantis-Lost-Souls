@@ -1,14 +1,14 @@
-# Feature: prologue-sound -- rain and the sky flash in the sinking shot (Group C, Task 8.3).
+# Feature: prologue-sound -- rain, sky flash and bolt in the sinking shot (Group C, 8.3, 14.11).
 # The rain is a 2D CanvasLayer (no triangle); the flash touches a COPY of the Environment, sky and
 # fog only; the window materials follow the deck light only.
 extends GdUnitTestSuite
 
 const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/sinking_shot.tscn")
-const BEFORE_FLASH_S: float = 4.9
-const FLASH_S: float = 5.05
-const AFTER_FLASH_S: float = 5.6
+const BEFORE_FLASH_S: float = 7.4
+const FLASH_S: float = 7.55
+const AFTER_FLASH_S: float = 8.0
 const SAMPLE_STEP_S: float = 0.02
-const SAMPLE_COUNT: int = 601
+const SAMPLE_COUNT: int = 1001
 const ON_EPSILON: float = 0.01
 
 
@@ -22,7 +22,7 @@ func _brightness(c: Color) -> float:
 	return c.r + c.g + c.b
 
 
-## Sky brightness above the unflashed sky, sampled through set_time over 0 to 12 s.
+## Sky brightness above the unflashed sky, sampled through set_time over 0 to 20 s.
 func _flash_samples(shot: SinkingShot) -> Array[float]:
 	shot.set_time(0.0)
 	var base: float = _brightness(shot.sky_color())
@@ -56,7 +56,7 @@ func test_rain_is_visible_before_the_dive_and_hidden_after() -> void:
 	shot.set_time(SinkingMath.UNDERWATER_S - 0.1)
 	assert_bool(shot.rain_layer().visible).is_true()
 	assert_float(shot.rain_layer().strength()).is_greater(0.0)
-	for t: float in [SinkingMath.UNDERWATER_S, SinkingMath.UNDERWATER_S + 0.1, 11.0]:
+	for t: float in [SinkingMath.UNDERWATER_S, SinkingMath.UNDERWATER_S + 0.1, 17.0]:
 		shot.set_time(t)
 		assert_bool(shot.rain_layer().visible).is_false()
 		assert_float(shot.rain_layer().strength()).is_equal(0.0)
@@ -64,11 +64,11 @@ func test_rain_is_visible_before_the_dive_and_hidden_after() -> void:
 
 func test_rain_adds_no_triangle() -> void:
 	var shot: SinkingShot = _make_shot()
-	for t: float in [0.0, 2.0, 9.0]:
+	for t: float in [0.0, 2.0, 7.5, 9.0]:
 		shot.set_time(t)
-		assert_int(shot.triangle_total()).is_equal(800)
+		assert_int(shot.triangle_total()).is_equal(792)
 		assert_int(shot.triangle_total()).is_less_equal(SinkingMath.MAX_TRIANGLES)
-	assert_int(shot.triangle_counts().size()).is_equal(12)
+	assert_int(shot.triangle_counts().size()).is_equal(13)
 
 
 func test_sky_brightens_at_the_flash_and_returns() -> void:
@@ -125,12 +125,17 @@ func test_deck_flicker_does_not_touch_sky_or_fog() -> void:
 	shot.set_time(0.0)
 	var sky: Color = shot.sky_color()
 	var fog: Color = shot.fog_color()
-	# Sample the deck-light run (outside the flash window) and compare sky and fog.
-	for i: int in range(60):
-		var t: float = 6.0 + float(i) * 0.1
+	# The deck flicker (7.5 to 8.0 s) overlaps the flash, so sky and fog must follow the lightning
+	# value alone: with the flash at 0.0 they equal the base colours, at any time of the run.
+	for i: int in range(100):
+		var t: float = 7.0 + float(i) * 0.02
 		shot.set_time(t)
-		assert_bool(shot.sky_color().is_equal_approx(sky)).is_true()
-		assert_bool(shot.fog_color().is_equal_approx(fog)).is_true()
+		if SinkingMath.lightning(t) <= 0.0:
+			assert_bool(shot.sky_color().is_equal_approx(sky)).is_true()
+			assert_bool(shot.fog_color().is_equal_approx(fog)).is_true()
+		else:
+			var flash: Color = sky.lerp(SinkingShot.SKY_FLASH_COLOR, SinkingMath.lightning(t))
+			assert_bool(shot.sky_color().is_equal_approx(flash)).is_true()
 
 
 func test_environment_is_a_copy_per_shot() -> void:
@@ -149,3 +154,41 @@ func test_environment_is_a_copy_per_shot() -> void:
 	second.set_time(BEFORE_FLASH_S)
 	assert_bool(second.sky_color().is_equal_approx(unflashed)).is_true()
 	assert_bool(second.sky_color().is_equal_approx(original_sky)).is_true()
+
+
+# Requirements 17.3, 21.1: the bolt shows only while the flash is at its main peak.
+func test_bolt_is_visible_only_during_the_flash() -> void:
+	var shot: SinkingShot = _make_shot()
+	var bolt: Node3D = shot.get_node("Bolt") as Node3D
+	for t: float in [7.5, 7.55]:
+		shot.set_time(t)
+		assert_bool(bolt.visible).is_true()
+	for t: float in [7.0, 7.7, 8.0]:
+		shot.set_time(t)
+		assert_bool(bolt.visible).is_false()
+
+
+# Requirements 17.3, 21.2: the last strip ends on the funnel top, inside the frame at 7.5 s.
+func test_bolt_ends_on_the_funnel_top() -> void:
+	var shot: SinkingShot = _make_shot()
+	shot.set_time(SinkingMath.STRIKE_S)
+	var bolt: Node3D = shot.get_node("Bolt") as Node3D
+	var points: PackedVector3Array = SinkingMath.bolt_points()
+	var strike: Vector3 = points[points.size() - 1]
+	var funnel: Vector3 = (
+		SinkingMath.ship_transform(SinkingMath.STRIKE_S) * SinkingMath.FUNNEL_TOP_LOCAL
+	)
+	assert_vector(strike).is_equal_approx(funnel, Vector3.ONE * 0.01)
+	var strip: MeshInstance3D = bolt.get_child(bolt.get_child_count() - 1) as MeshInstance3D
+	var quad: QuadMesh = strip.mesh as QuadMesh
+	var end: Vector3 = strip.transform * Vector3(0.0, quad.size.y * 0.5, 0.0)
+	assert_vector(end).is_equal_approx(strike, Vector3.ONE * 0.01)
+	var camera: Camera3D = shot.get_node("Camera3D") as Camera3D
+	assert_bool(camera.is_position_behind(strike)).is_false()
+	var size: Vector2 = Vector2(
+		float(ProjectSettings.get_setting("display/window/size/viewport_width")),
+		float(ProjectSettings.get_setting("display/window/size/viewport_height"))
+	)
+	var screen: Vector2 = camera.unproject_position(strike)
+	assert_float(screen.x).is_between(0.0, size.x)
+	assert_float(screen.y).is_between(0.0, size.y)
