@@ -134,8 +134,11 @@ func set_cue_path(cue: StringName, path: String) -> void:
 
 
 func _base_db(cue: StringName) -> float:
-	if cue == PrologueSound.CUE_GROAN:
-		return AudioManager.GROAN_VOLUME_DB
+	match cue:
+		PrologueSound.CUE_GROAN:
+			return AudioManager.GROAN_VOLUME_DB
+		PrologueSound.CUE_THUNDER:
+			return PrologueSound.THUNDER_GAIN_DB
 	return 0.0
 
 
