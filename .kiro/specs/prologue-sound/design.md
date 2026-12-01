@@ -621,3 +621,540 @@ The look of the rain and the flash, the loudness balance by ear, sample-playback
 | 12 Web | Risks | export script exit codes | 13.1, 13.3 |
 | 13 Docs | Risks | none | 13.2 |
 | 14 Scope | Prologue and Day1Scene edits | `git diff` checks | 1.1, 12, 13.3 |
+
+## Change request (task 14): deck shot, lightning strike and upright sinking
+
+This section supersedes the times, levels and shot rules of the sections above wherever they differ (the 5.0 s flash and groan, the 4.0 s thunder start, the 8.5 s dive, the 12 s shot, the one shot). Everything else stands: the five audio files, `PrologueAudio`, the Day 1 audio start, `RainLayer`, the Environment copy and the credits. The earlier sections stay as history. Every number below is a starting value; the tests assert relations, so tuning stays free as long as a relation holds. Files touched: `prologue_info.gd`, `sinking_math.gd`, `sinking_shot.gd` (+ `.tscn` unchanged), `prologue.gd`, `prologue_sound.gd`, `prologue_audio.gd`; new: `deck_math.gd`, `deck_shot.gd`, `deck_shot.tscn`. Not touched: `game/addons/`, the audio files, `audio_manager.gd`, `default_bus_layout.tres`, `day1_scene.gd`.
+
+### Decisions
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | The deck shot is a separate scene and a separate pure class (`DeckShot`, `DeckMath`), not more code in `SinkingShot` or `SinkingMath` | `SinkingShot` is at 800 triangles and `SinkingMath` already has more than 20 static functions; each shot gets its own budget table |
+| 2 | Both shots are children of the one `SubViewport` of the one `PS1Viewport`. Both are built at `begin()`. The Exterior_Shot is hidden (`visible = false`) until the cut. The Deck_Shot is freed at the cut. | One viewport keeps one post pass and one set of shader globals. Building both at the click moves the build cost off the cut, so the cut does not stall a frame. |
+| 3 | The Deck_Shot has no `WorldEnvironment`. Its `Camera3D.environment` holds its own `Environment`. | Two `WorldEnvironment` nodes in one scene are an engine error. A camera environment overrides the world one while that camera is current. |
+| 4 | The Exterior_Shot camera is not current until the cut. The Prologue calls `make_current()` on it at the cut, then frees the Deck_Shot. | One current camera at a time, no flicker between them. |
+| 5 | `rock` is removed. A slow vertical `heave` (0.12 m) replaces it for the at-anchor motion. | A rock about the long axis is a roll, and the request is no roll at every t. `heave` is 0.0 from `SINK_START_S`, so the sinking stays monotone. |
+| 6 | The bolt is two `QuadMesh` strips (4 triangles) in 3D, shown only while `lightning(t) >= 0.5`. One cliff box is cut (12 triangles) to pay for it. | It sits at the funnel in world space, gets the PS1 snap, and costs nothing when hidden. A 2D line would need a screen position that depends on the camera. |
+| 7 | After the cut the waves and rain beds drop to a low exterior level (0.5 s ramp). | The sum of the file peaks has to stay below 0 dBFS at the crack with the +3.0 dB thunder gain. See "Sound". |
+| 8 | The exterior sea amplitude rises from 0.4 m to 0.8 m (`WAVE_AMPLITUDE_M`) | The deck sea ends at 2.0 m, and a calm sea right after the cut would read as a mistake. |
+| 9 | The deck fog comes from `DeckMath`, the exterior fog from `SinkingMath`, chosen by `PrologueInfo.shot_at` | The two shots need different haze, and a key with a step in `SinkingMath` would break its continuity test. |
+| 10 | `PrologueInfo.CUT_S` and `SINKING_S` are the only clock literals in `PrologueInfo`; `SinkingMath` takes `CUT_S` from it | `SinkingMath` already reads `PrologueInfo`; the reverse would be a cyclic constant reference. |
+
+### Timeline (prologue clock; the Shot_Clock is the same number)
+
+```mermaid
+gantt
+    title Opening shot and sound (seconds since the title click)
+    dateFormat  X
+    axisFormat %s
+    section Picture
+    deck shot (first person)         :0, 6
+    exterior, ship lit               :6, 8
+    lightning strike (0.4 s)         :milestone, 7, 0
+    upright sinking                  :8, 16
+    underwater, city revealed        :16, 20
+    text stage                       :20, 37
+    section Sound
+    waves and rain (rise to the cut) :0, 6
+    waves and rain (exterior bed)    :6, 17
+    horn                             :0, 5
+    thunder (file starts 6.5, crack 7.5) :6, 12
+    duck -3 dB                       :7, 9
+    hull groan                       :8, 20
+    drone                            :16, 36
+```
+
+| Time (s) | Event | Constant |
+|---|---|---|
+| 0.0 | Deck shot starts, rain fades in over 0.5 s, waves start, horn from 0.3 | |
+| 0.0 to 6.0 | Waves and swells rise, sheets spread, sway grows | `DECK_END_S` |
+| 6.0 | Hard cut to the exterior; bed levels ramp down over 0.5 s | `CUT_S` |
+| 6.5 | Thunder file starts (crack 1.0 s into it) | `THUNDER_START_S` |
+| 7.4 to 7.5 | Duck down to minus 3 dB | `DUCK_START_S` |
+| 7.5 | Strike: flash, bolt, thunder crack, window flicker starts | `STRIKE_S` |
+| 8.0 | Window lights out; ship starts to sink; hull groan | `SINK_START_S` |
+| 8.5 to 9.0 | Duck back up | `DUCK_END_S` |
+| about 15.8 | Last of the Hull_Top crosses the surface | `hull_top_y` |
+| 16.0 | Pitch at its 4 degree maximum; sinking phase A ends | `SINK_END_S` |
+| 16.5 | Camera crosses the surface; rain stops; bubbles start; waves and rain fade out over 0.3 s; drone fades in over 1.0 s | `UNDERWATER_S` |
+| 19.0 | Ship at rest on the seabed (4 degrees bow down) | `SETTLE_S` |
+| 17.0 to 20.0 | Fog and city reveal | `FOG_REVEAL_START_S` |
+| 20.0 | Text stage; the drone has eased to its under-text level over 19.0 to 20.0 | `SINKING_S` |
+| 36.0 | DAY 1 fade; reveal; the drone is silent | `DAY_START_S` plus 20.0 |
+| 37.0 | End | `TOTAL_S` |
+
+### `PrologueInfo` changes
+
+```gdscript
+enum Shot { DECK, EXTERIOR }
+const CUT_S: float = 6.0
+const SINKING_S: float = 20.0   # was 12.0
+# TEXT_S stays DAY_START_S + DAY_FADE_S = 17.0; TOTAL_S = 37.0
+
+## DECK below CUT_S (negative counts as 0.0), EXTERIOR from CUT_S on.
+static func shot_at(elapsed: float) -> Shot:
+	return Shot.DECK if maxf(elapsed, 0.0) < CUT_S else Shot.EXTERIOR
+```
+
+Line 2 of `TEXT_LINES` becomes `"The night she sank, all crew were trapped within."`. Line 1, 3, 4 and 5 stay.
+
+### `SinkingMath` after the change
+
+Removed (by name): the functions `rock`, `list_ease`, `roll`; the constants `LIST_START_S`, `ROCK_END_S`, `FAST_ROLL_START_S`, `ROLL_END_S`, `SURFACE_BREAK_S`, `SUBMERGED_S`, `HOLD_START_S`, `GROAN_S`, `ROLL_TOWARD_SIGN`, `LIST_MAX_RAD`, `ROLL_FINAL_RAD`, `PITCH_REST_RAD`, `ROCK_AMPLITUDE_RAD`, `ROCK_PERIOD_S`, `ROLL_SINK_M`; the `"roll"` and `"rock"` keys of `pose`; the roll-side wording of the camera comments. Kept: `clamp_time`, `smoother`, `pitch`, `ship_y`, `hull_top_y`, `ship_transform`, `pose`, `deck_out_time`, `deck_light`, `lights_on`, `lightning`, `rain_strength`, `camera_pose`, `fog_near`, `fog_far`, the bubble, foam and wave functions, `BOW_DIRECTION`, `BEAM_AXIS`, `SHIP_*`, `CITY_*`, `CAMERA_*`, `DECK_COUNT`, `BUBBLE_*`, `FOAM_COUNT`, `MAX_TRIANGLES`, `FLICKER_RATE`.
+
+```gdscript
+## Timeline (Shot_Clock seconds). The only place the shot times are written, next to PrologueInfo.
+const CUT_S: float = PrologueInfo.CUT_S            # 6.0
+const DECK_END_S: float = CUT_S
+const STRIKE_S: float = 7.5
+const SINK_START_S: float = 8.0
+const SINK_END_S: float = 16.0
+const UNDERWATER_S: float = 16.5
+const SETTLE_S: float = 19.0
+const FLICKER_START_S: float = STRIKE_S
+const LIGHTS_OUT_S: float = STRIKE_S + 0.5
+const LIGHTNING_S: float = STRIKE_S
+const FOAM_START_S: float = SINK_START_S
+const FOAM_END_S: float = SINK_END_S
+const FOG_REVEAL_START_S: float = PrologueInfo.SINKING_S - 3.0   # 17.0
+
+## Motion. Frame: the bow points along +X, the beam is Z, pitch is about Z (bow down is positive).
+const PITCH_MAX_RAD: float = PI * 4.0 / 180.0
+const HEAVE_AMPLITUDE_M: float = 0.12
+const HEAVE_PERIOD_S: float = 3.0
+const HEAVE_FADE_S: float = 1.0                # the heave fades to 0.0 over 7.0 s .. SINK_START_S
+const SINK_A_DROP_M: float = 7.3               # drop at SINK_END_S
+const SINK_A_END_SPEED_MPS: float = 2.0 * SINK_A_DROP_M / (SINK_END_S - SINK_START_S)   # 1.825
+const SHIP_BURY_M: float = 0.6                 # the lowest corner at rest is this far below the seabed
+const SHIP_REST_Y: float = -24.3               # was SEABED_Y + SHIP_EXTENT_M - SHIP_BURY_M
+const FOLLOW_OFFSET_Y: float = 2.0
+const FUNNEL_TOP_LOCAL: Vector3 = Vector3(-4.0, 6.0, 0.0)     # funnel centre (-4, 4.5, 0), height 3
+const BOLT_VISIBLE_MIN: float = 0.5
+const BOLT_WIDTH_M: float = 0.6
+const WAVE_AMPLITUDE_M: float = 0.8            # was 0.4
+```
+
+`SHIP_REST_Y` follows from the lowest corner at rest: with 4 degrees of bow-down pitch the bow keel corner `(14, -1.3)` sits `14 sin 4 + 1.3 cos 4 = 2.273` m below the ship origin, so `-26 + 2.273 - 0.6 = -24.33`, rounded to -24.3 (the corner ends 0.57 m below the seabed).
+
+```gdscript
+## Slow vertical motion at anchor, in metres. 0.0 from SINK_START_S on, so the sinking is monotone.
+static func heave(t: float) -> float:
+	var c: float = clamp_time(t)
+	var fade: float = 1.0 - smoother((c - (SINK_START_S - HEAVE_FADE_S)) / HEAVE_FADE_S)
+	return HEAVE_AMPLITUDE_M * sin(TAU * c / HEAVE_PERIOD_S) * fade
+
+## Metres below SURFACE_Y from the sinking, never decreasing.
+## Phase A (SINK_START_S .. SINK_END_S): SINK_A_DROP_M * u^2, u the 0..1 position (constant acceleration;
+## the waterline creeps up the hull). Phase B (SINK_END_S .. SETTLE_S): the cubic
+## f(w) = mu*w + (3 - 2*mu)*w^2 + (mu - 2)*w^3 with mu chosen so the speed is continuous at SINK_END_S and
+## is 0.0 at SETTLE_S. Then SURFACE_Y - SHIP_REST_Y is held.
+static func drop(t: float) -> float:
+	var c: float = clamp_time(t)
+	if c <= SINK_START_S:
+		return 0.0
+	if c < SINK_END_S:
+		var u: float = (c - SINK_START_S) / (SINK_END_S - SINK_START_S)
+		return SINK_A_DROP_M * u * u
+	var rest: float = SURFACE_Y - SHIP_REST_Y - SINK_A_DROP_M          # 17.0
+	var w: float = clampf((c - SINK_END_S) / (SETTLE_S - SINK_END_S), 0.0, 1.0)
+	var mu: float = SINK_A_END_SPEED_MPS * (SETTLE_S - SINK_END_S) / rest   # 0.322
+	var f: float = mu * w + (3.0 - 2.0 * mu) * w * w + (mu - 2.0) * w * w * w
+	return SINK_A_DROP_M + rest * f
+
+static func ship_y(t: float) -> float:
+	return SURFACE_Y + heave(t) - drop(t)
+
+## Bow-down pitch, radians: 0.0 up to SINK_START_S, smoother to PITCH_MAX_RAD at SINK_END_S, then held.
+static func pitch(t: float) -> float:
+	var c: float = clamp_time(t)
+	return PITCH_MAX_RAD * smoother((c - SINK_START_S) / (SINK_END_S - SINK_START_S))
+
+## Pitch about Z only. No rotation about X (the long axis), so the roll is 0.0 at every t.
+static func ship_transform(t: float) -> Transform3D:
+	return Transform3D(Basis.from_euler(Vector3(0.0, 0.0, -pitch(t))), Vector3(0.0, ship_y(t), 0.0))
+
+## {pitch, ship_y, camera_position, camera_target}. There is no "roll" and no "rock" key.
+static func pose(t: float) -> Dictionary
+
+## Three points of the bolt, sky first, strike point last. The strike point is the funnel top at STRIKE_S.
+static func bolt_points() -> PackedVector3Array:
+	var strike: Vector3 = ship_transform(STRIKE_S) * FUNNEL_TOP_LOCAL
+	return PackedVector3Array([
+		strike + Vector3(-4.0, 26.0, -2.0), strike + Vector3(1.5, 11.0, 0.8), strike
+	])
+```
+
+`hull_top_y(t)` keeps its body (the highest of the eight bounding-box corners under `ship_transform(t)`). With the numbers above: `hull_top_y(8.0)` is 6.0; at full pitch the stern top corner is `14 sin 4 + 6 cos 4 = 6.962` m above the origin; `hull_top_y(15.0)` is about +1.4, `hull_top_y(15.8)` about 0.0 and `hull_top_y(16.0)` about -0.34. So the last of the ship goes under at about 15.8 s, and the ship has been under for 0.7 s when the camera crosses the surface at 16.5 s.
+
+| t (s) | `drop` (m) | `ship_y` speed (m/s) | `hull_top_y` (m) |
+|---|---|---|---|
+| 8.0 | 0.0 | 0.0 | 6.0 |
+| 10.0 | 0.46 | 0.46 | 5.6 |
+| 12.0 | 1.83 | 0.91 | 4.7 |
+| 14.0 | 4.11 | 1.37 | 2.8 |
+| 16.0 | 7.30 | 1.83 | -0.3 |
+| 17.0 | 12.5 | 7.6 | |
+| 18.0 | 20.3 | 7.0 | |
+| 19.0 | 24.3 | 0.0 | |
+
+The peak speed of phase B is about 8.1 m/s near 17.4 s, when the ship is already under water and the camera is below the surface in fog.
+
+Lights and lightning: `FLICKER_START_S = STRIKE_S` and `LIGHTS_OUT_S = STRIKE_S + 0.5`, so the window flicker starts with the strike and every deck is dark by 8.0 s, when the ship starts to sink. `lightning` and `rain_strength` keep their bodies; `LIGHTNING_S` is now 7.5. `lightning` and `deck_light` read no common value other than `STRIKE_S`.
+
+Foam: `foam_scale` is 0.0 outside `FOAM_START_S .. FOAM_END_S` (8.0 to 16.0) and a sine bump inside. Bubbles: `bubble_emit_time(i) = UNDERWATER_S + 0.15 i`, so bubble 0 starts at 16.5 s and bubble 23 at 19.95 s, inside the 20 s shot. The bubble functions are otherwise unchanged.
+
+#### Camera keys (exterior; replaces the key table)
+
+Three-quarter view off the bow (+X) on the +Z side, which is now simply the beam side. Between keys: smootherstep of the segment. Before `SINK_START_S` the target is keyed; from `SINK_START_S` the target is `(0, ship_y(t) + FOLLOW_OFFSET_Y, 0)`, which equals the keyed target `(0, 2, 0)` at 8.0 s, so there is no jump.
+
+| t (s) | Position | Keyed target | Note |
+|---|---|---|---|
+| 0.0 | (25, 4, 25) | (0, 2, 0) | held to the cut, so the pose is defined on the whole clock |
+| 6.0 | (25, 4, 25) | (0, 2, 0) | first exterior frame, the old opening view |
+| 8.0 | (24, 3.6, 24) | (0, 2, 0) | slow push-in during the strike |
+| 16.0 | (22, 3, 22) | follows the ship | above the surface; the ship goes under |
+| 17.0 | (20, -3, 20) | follows the ship | the height is 0.0 at 16.5 s (`UNDERWATER_S`) |
+| 19.0 | (16, -15, 16) | follows the ship | resting view among the columns |
+| 20.0 | (16, -15, 16) | follows the ship | held |
+
+Largest segment speeds (smootherstep peaks at 1.875 times the mean): 16 to 17 s: 6.6 m over 1 s, peak 12.4 m/s; 17 to 19 s: 13.4 m over 2 s, peak 12.6 m/s; both below `CAMERA_MAX_SPEED` (15). At 19.0 s the camera is 22.6 m horizontally and 7.3 m above the ship's origin line, 20 to 25 m from the five columns.
+
+#### Fog keys (exterior; replaces the key table)
+
+| t (s) | near | far |
+|---|---|---|
+| 0.0 | 30 | 160 |
+| 16.0 | 30 | 160 |
+| 16.5 | 3 | 32 |
+| 17.0 | 3 | 32 |
+| 20.0 | 4 | 80 |
+
+`FOG_REVEAL_START_S` is 17.0, so the ship and the city are revealed in the last 3 s of the 20 s shot (far 32 to 80 m, never decreasing).
+
+### `DeckMath`: `game/lost_souls/level/deck_math.gd`
+
+`class_name DeckMath`, `extends RefCounted`. Static, typed, pure. Reads `SinkingMath.DECK_END_S` and `smoother`.
+
+```gdscript
+const DURATION_S: float = SinkingMath.DECK_END_S                 # 6.0
+const CAMERA_BASE: Vector3 = Vector3(-9.0, 1.6, 1.8)             # eye height 1.6 m
+const CAMERA_TARGET: Vector3 = Vector3(4.0, 1.0, -2.0)           # along the deck, toward the rail and sea
+const DECK_LENGTH_M: float = 24.0
+const DECK_WIDTH_M: float = 6.0
+const RAIL_Z_M: float = -3.0
+const RAIL_HEIGHT_M: float = 1.0
+const SEA_BELOW_DECK_M: float = 2.4
+const WAVE_AMP_START_M: float = 0.4
+const WAVE_AMP_END_M: float = 2.0
+const SWAY_MIN_RAD: float = PI * 0.6 / 180.0
+const SWAY_MAX_RAD: float = PI * 2.5 / 180.0
+const SWAY_ROLL_PERIOD_S: float = 4.0
+const SWAY_PITCH_PERIOD_S: float = 3.3
+const SWAY_PITCH_RATIO: float = 0.6
+const SHEET_COUNT: int = 4
+const SHEET_START_S: Array[float] = [0.0, 0.8, 1.6, 2.4]
+const SHEET_START_EXTENT_M: Array[float] = [0.6, 0.0, 0.0, 0.0]
+const SHEET_END_EXTENT_M: Array[float] = [2.0, 3.0, 4.0, 5.0]
+const SHEET_LENGTH_M: Array[float] = [10.0, 13.0, 16.0, 19.0]
+const SHEET_DEPTH_MAX_M: float = 0.07
+const SPRAY_COUNT: int = 8
+const SPRAY_PERIOD_S: float = 1.7
+const FOG_NEAR_START: float = 8.0
+const FOG_NEAR_END: float = 5.0
+const FOG_FAR_START: float = 70.0
+const FOG_FAR_END: float = 45.0
+
+static func wave_norm(t: float) -> float          # smoother(t / DURATION_S), 0..1, never decreasing
+static func wave_amplitude(t: float) -> float     # lerp(WAVE_AMP_START_M, WAVE_AMP_END_M, wave_norm)
+static func wave_height(x: float, z: float, t: float) -> float   # mirror of the sea shader with wave_amplitude(t)
+static func sway_amplitude(t: float) -> float     # lerp(SWAY_MIN_RAD, SWAY_MAX_RAD, wave_norm(t))
+static func camera_pose(t: float) -> Dictionary   # {position, target, roll, pitch}: sway about the view axis
+static func sheet_extent(i: int, t: float) -> float   # lerp(start, end, smoother((t - s_i) / (DURATION_S - s_i)))
+static func sheet_coverage(t: float) -> float     # sum(extent_i * length_i) / (SHEET_COUNT * DECK_LENGTH_M * DECK_WIDTH_M)
+static func sheet_depth(t: float) -> float        # SHEET_DEPTH_MAX_M * wave_norm(t)
+static func sheet_tint(t: float) -> float         # wave_norm(t): 0 = wet deck colour, 1 = sea colour (the alpha stand-in)
+static func spray_envelope(t: float) -> float     # wave_norm(t)
+static func spray_scale(i: int, t: float) -> float    # spray_envelope(t) * max(0, sin(TAU * t / SPRAY_PERIOD_S + 0.9 * i))^2
+static func spray_position(i: int, t: float) -> Vector3
+static func fog_near(t: float) -> float           # lerp over 0 .. DURATION_S, FOG_NEAR_START to FOG_NEAR_END
+static func fog_far(t: float) -> float
+```
+
+`camera_pose` returns `roll = sway_amplitude(t) * sin(TAU t / SWAY_ROLL_PERIOD_S)` and `pitch = SWAY_PITCH_RATIO * sway_amplitude(t) * sin(TAU t / SWAY_PITCH_PERIOD_S + 1.0)`. `|roll| <= sway_amplitude(t) <= 2.5` degrees at every t. `sheet_coverage(0)` is 0.0104 and `sheet_coverage(6)` is 0.378. All functions clamp `t` to `0 .. DURATION_S`.
+
+### `DeckShot`: `game/lost_souls/level/deck_shot.gd` and `.tscn`
+
+`class_name DeckShot`, `extends Node3D`. The scene holds `Camera3D` (with its own `Environment`, dark sky `Color(0.01, 0.03, 0.08)`) and one dim `DirectionalLight3D`. The script builds the rest in `_ready()` from primitive meshes and the `ps1_surface` shader, as `SinkingShot` does, and adds a `RainLayer`.
+
+```gdscript
+class_name DeckShot
+extends Node3D
+const MAX_TRIANGLES: int = SinkingMath.MAX_TRIANGLES
+func set_time(t: float) -> void        # camera from DeckMath.camera_pose, sea elapsed and wave_amp, sheets, spray, rain
+func triangle_counts() -> Dictionary   # the seven groups below
+func triangle_total() -> int           # sum, counted with SinkingShot.count_triangles
+func rain_layer() -> RainLayer
+func camera() -> Camera3D
+func sheet_node(i: int) -> MeshInstance3D
+func spray_node(i: int) -> MeshInstance3D
+```
+
+Scene tree: `DeckShot / Camera3D, Moon (DirectionalLight3D), Deck, Rail, Wall, Props, Sheets (4), Spray (8), Sea (Sea + Horizon), RainLayer`. The deck plane lies at y = 0 (x from -12 to 12, z from -3 to 3), the rail at z = -3 (the sea side), the wall at z = +3. The sea plane is 80 m by 70 m at y = `-SEA_BELOW_DECK_M`, centred at z = -38, with `SinkingShot.SEA_SHADER_CODE` and `wave_amp = DeckMath.wave_amplitude(t)`. Water_Sheets are flat quads at y = 0.01 + 0.004 i + `sheet_depth(t)`, z from the rail to `RAIL_Z_M + sheet_extent(i, t)`, a scale of 0.001 at zero extent; each has its own `ShaderMaterial` whose `albedo_color` goes from the wet deck colour to the sea colour with `sheet_tint(t)`. Spray quads face the camera yaw, sit along the rail at x = -9 + 2.6 i and scale with `spray_scale`. The Prologue drives no per-frame code in `DeckShot` except `set_time(t)`.
+
+#### Deck triangle table (cap 800, total 362)
+
+| Group | Pieces | Triangles each | Group total |
+|---|---|---|---|
+| deck | plane 24 m by 6 m, `subdivide_width` 5, `subdivide_depth` 1 (12 cells) | 2 | 24 |
+| rail | top bar box (1), mid bar box (1), post boxes (7) | 12 | 108 |
+| wall | wall quad (1), window quads (3), lamp quads (2) | 2 | 12 |
+| props | bollard cylinder, 6 segments, rings 1 (1) 36; bench boxes (2) 24; life ring torus, 6 by 4 (1) 48; crate box (1) 12 | | 120 |
+| sheets | quads (4) | 2 | 8 |
+| spray | quads (8) | 2 | 16 |
+| sea | sea plane 5 by 5 subdivisions (36 cells) 72; horizon quad (1) 2 | | 74 |
+| **Total** | | | **362** |
+
+The torus count (48) is the expected value; task 14.5 measures it with `count_triangles` and, if it differs, changes the life ring's segments until the total is at most 400. The 438 spare triangles are deliberate: the second viewport content stays cheap on a mid-range laptop.
+
+### `SinkingShot` changes
+
+- Triangle table (cap 800, total 792). The roll was never a geometry cost, so every group of the old table stays, except the cliffs (one box cut) and the new bolt group:
+
+| Group | Pieces | Triangles each | Group total |
+|---|---|---|---|
+| ship | hull box (1), bow prism (1) | 12, 8 | 20 |
+| decks | deck boxes (4) | 12 | 48 |
+| lifeboats | boxes (5) | 12 | 60 |
+| funnel_mast | funnel cylinder (1), mast box (1) | 36, 12 | 48 |
+| windows | quads: 4 decks x 5 per side x 2 sides = 40 | 2 | 80 |
+| cliffs | boxes (7, was 8) | 12 | 84 |
+| ground | seabed plane (1) | 2 | 2 |
+| water | sea plane 6 x 6 cells (72), horizon quad (2), foam quads (5 x 2 = 10) | | 84 |
+| village | quads (14) | 2 | 28 |
+| stars | quads (5) | 2 | 10 |
+| city | column cylinders (5) 180, stone boxes (8) 96 | | 276 |
+| bubbles | quads (24) | 2 | 48 |
+| bolt | quad strips (2) | 2 | 4 |
+| **Total** | | | **792** |
+
+- The cut cliff box is the upper box of the last stack. Its three village lights move to the top of the lower box, so `VILLAGE_PER_STACK` and the 14 lights stay. If the measured total is above 800, cut further in this order: foam quads, then stars, then one lifeboat.
+- A `Bolt` container with two `QuadMesh` nodes (width `BOLT_WIDTH_M`, near-white `ps1_surface` colour). `set_time` places them on the segments of `SinkingMath.bolt_points()` (faced to the camera yaw at the strike) and sets `visible = SinkingMath.lightning(t) >= BOLT_VISIBLE_MIN`. `triangle_counts()` gains `"bolt"`.
+- The sea amplitude literal 0.4 in `_build_water()` becomes `SinkingMath.WAVE_AMPLITUDE_M`.
+- `set_time` no longer applies a roll. Nothing else about the pose code changes.
+
+### `Prologue` changes
+
+- `signal cut` (emitted once). `const DECK_SCENE: PackedScene = preload("res://lost_souls/level/deck_shot.tscn")`.
+- `_build_viewport()` adds both shots to `content_root()`: the Exterior_Shot first with `visible = false` and the Deck_Shot after it.
+- `advance(delta)`: while `PrologueInfo.shot_at(_elapsed)` is DECK, call `_deck.set_time(_elapsed)`. On the first call that returns EXTERIOR: `_exterior.visible = true`, `_exterior.camera().make_current()`, free the Deck_Shot, emit `cut`, then call `_exterior.set_time(_elapsed)` every frame. A large `delta` that jumps over `CUT_S` still cuts once.
+- `_apply_fog()`: DECK uses `DeckMath.fog_near(t)` and `fog_far(t)` and `FOG_COLOR`; EXTERIOR uses `SinkingMath` and the flash fog colour as now. `_restore_fog()` is unchanged.
+- `_enter(TEXT)` and `skip()` free whichever shots exist. The audio update call is unchanged.
+
+### Sound (`PrologueSound`, `PrologueAudio`)
+
+```gdscript
+const THUNDER_START_S: float = SinkingMath.STRIKE_S - THUNDER_CRACK_IN_FILE_S   # 6.5
+const GROAN_START_S: float = SinkingMath.SINK_START_S                            # 8.0
+const OUTDOOR_END_S: float = SinkingMath.UNDERWATER_S + OUTDOOR_FADE_OUT_S       # 16.8
+const THUNDER_GAIN_DB: float = 3.0
+const THUNDER_MAX: float = 0.75              # was 1.0, see the peak bound
+const WAVES_DECK_START: float = 0.8
+const WAVES_DECK_END: float = 0.95
+const WAVES_EXTERIOR: float = 0.15
+const RAIN_MAX: float = 0.6                  # deck level, unchanged
+const RAIN_EXTERIOR: float = 0.12
+const CUT_BED_FADE_S: float = 0.5
+const DUCK_START_S: float = 7.4              # STRIKE_S - 0.1
+const DUCK_DOWN_S: float = 0.1
+const DUCK_END_S: float = 9.0
+const DUCK_UP_S: float = 0.5
+const DUCK_DB: float = -3.0                  # gain 0.7079
+const DRONE_EASE_START_S: float = PrologueInfo.SINKING_S - 1.0                   # 19.0
+const DRONE_FADE_OUT_START_S: float = PrologueInfo.SINKING_S + 13.0              # 33.0
+const DRONE_END_S: float = PrologueInfo.SINKING_S + PrologueInfo.DAY_START_S     # 36.0
+const FILE_PEAK_DBFS: Dictionary = { waves -0.53, rain -4.19, thunder -3.25, horn -3.28, groan -3.26, drone -8.11 }
+const THUNDER_TAIL_PEAK_DBFS: float = -12.22   # thunder file from 1.5 s on
+const FILE_RMS_DBFS: Dictionary = { waves -20.23, rain -20.18, thunder -17.25, horn -14.98, groan -24.74, drone -20.04 }
+const THUNDER_TAIL_RMS_DBFS: float = -25.54
+```
+
+The peak and RMS values were measured on 2026-12-01 on the committed `.ogg` files with numpy (mono downmix); the thunder windows are 0.9 to 1.5 s (crack) and 1.5 to 2.0 s (tail) of the file. They are copied into the constants with a source comment; the Python `--check` already prints them.
+
+| Cue | Level rule (t clamped to 0 .. 37) |
+|---|---|
+| `waves` | (`lerp(WAVES_DECK_START, WAVES_DECK_END, smoother(t / 6))` to `WAVES_EXTERIOR` over 6.0 .. 6.5) x fade-in (0 to 1 over 0.5 s) x fade-out (1 to 0 over 16.5 .. 16.8) x `duck_gain(t)` |
+| `rain` | (`RAIN_MAX` to `RAIN_EXTERIOR` over 6.0 .. 6.5) x the same fades x `duck_gain(t)` |
+| `horn` | `HORN_MAX` (0.7) from 0.3 s up to 4.8 s, else 0.0 |
+| `thunder` | 0.0 before 6.5 s; from 6.5 s `THUNDER_MAX` x the fade-out (0 by 16.8 s) |
+| `groan` | 0.0 before 8.0 s, 1.0 from 8.0 s |
+| `drone` | (`DRONE_SHOT_MAX` to `DRONE_TEXT_MAX` over 19.0 .. 20.0) x fade-in (0 at 16.5 to 1 at 17.5) x fade-out (1 at 33.0 to 0 at 36.0) |
+
+`duck_gain(t)`: 1.0 up to 7.4 s; linear to `db_to_linear(-3.0)` = 0.7079 over 7.4 .. 7.5; held to 8.5 s; linear back to 1.0 over 8.5 .. 9.0 s; 1.0 afterwards. It multiplies the waves and rain levels only, so the thunder, the groan and the horn are untouched.
+
+`PrologueAudio._base_db(cue)` returns `AudioManager.GROAN_VOLUME_DB` for the groan, `PrologueSound.THUNDER_GAIN_DB` for the thunder and 0.0 for the rest. The thunder player therefore runs at `3.0 + to_db(0.75)` = +0.5 dB. The thunder file is not edited.
+
+#### Peak bound and RMS estimate at the crack (7.5 s)
+
+`peak_bound_dbfs(t, bus_db = 0.0)` is 20 log10 of the sum, over every active cue, of `10^((file_peak + base_db + to_db(level) + bus_db) / 20)`. Active means level above 0.0 and, for a one-shot, started and not past its file length. The thunder uses the tail peak from file time 1.5 s (prologue 8.0 s). The bus volumes of `Ambience`, `SFX` and `Master` are 0 dB in `default_bus_layout.tres`; the test reads them from `AudioServer`.
+
+| Cue at 7.5 s | File peak (dBFS) | Base gain (dB) | Level | `to_db` (dB) | Duck (dB) | Peak (dBFS) | Linear |
+|---|---|---|---|---|---|---|---|
+| thunder | -3.25 | +3.0 | 0.75 | -2.50 | | -2.75 | 0.7285 |
+| waves | -0.53 | 0 | 0.15 | -16.48 | -3.0 | -20.01 | 0.0999 |
+| rain | -4.19 | 0 | 0.12 | -18.42 | -3.0 | -25.61 | 0.0525 |
+| horn (ended 4.8 s), groan (starts 8.0 s), drone (starts 16.5 s) | | | 0 | | | silent | 0 |
+| **Sum (worst case, all peaks coincide)** | | | | | | **-1.10** | **0.8809** |
+
+Other instants of the same bound: 7.3 s (before the duck) -0.50 dBFS; 8.0 s (thunder tail -11.72, groan -13.26, ducked waves and rain) -4.04 dBFS; 9.0 s and later at most -3.2 dBFS. Over 6.5 s to 37 s the bound never reaches 0.0 dBFS; its maximum is at 7.3 to 7.4 s.
+
+The realistic estimate adds powers: thunder crack window RMS `-17.25 + 3.0 - 2.50` = -16.75 dBFS, waves -39.71, rain -41.60, total -16.71 dBFS RMS. With the 14 dB crest of the thunder file (peak -3.25 against RMS -17.25) the expected peak is about -2.7 dBFS, which matches the thunder alone.
+
+Why `THUNDER_MAX` is 0.75 and the exterior beds are 0.15 and 0.12: at level 1.0 the +3.0 dB thunder alone peaks at -0.25 dBFS (0.972 linear), which leaves 0.028 for everything else. A master limiter is not allowed and no bus effect may change at runtime, so the mitigation is pure gains. The thunder is 0.5 dB above the old thunder in absolute level and about 13 dB above the ducked beds. The cost is a quiet exterior bed from 6.0 s: the ship scene sounds hushed until the dive, with the thunder and the groan in front. The user tunes this by ear; the bound test keeps any retune below 0 dBFS.
+
+The deck mix is not covered by the asserted bound: at 4.0 s the horn (0.480), waves (0.864) and rain (0.370) give a worst-case sum of +4.7 dBFS, the same kind of figure as the old mix (+5.2 dBFS at 5.0 s: thunder 0.688, waves 0.753, rain 0.370). The realistic RMS estimate at 4.0 s is -15.7 dBFS, and the three file peaks are not expected to coincide (the waves file has a 19.7 dB crest). `rms_estimate_dbfs(t)` is asserted at or below -10 dBFS at every t.
+
+### Correctness Properties (task 14)
+
+Properties 1 to 10 above stand, with these changes: Property 2 is replaced by Property 11 (the waves level now rises over the deck shot, so "equal to their maximum from 0.5 s" no longer holds); Properties 3, 4, 5, 6, 8, 9 and 10 read their times from constants and stay as written, with Property 4's literal 11.0 read as `PrologueSound.DRONE_EASE_START_S`. Each property below is one fuzzed test (seed 42, 500 iterations) tagged `# Feature: prologue-sound, Property N: <text>`.
+
+### Property 11: Waves rise over the deck shot and rain is on
+*For any* two times `a <= b` in [0.5, `CUT_S`], the `waves` Level at `b` is at least the Level at `a`, and *for any* `t` in [`RAIN_FADE_IN_S`, `CUT_S`] the `rain` Level equals `RAIN_MAX` times the fade-in, which is `RAIN_MAX`.
+**Validates: Requirements 19.2, 16.10**
+
+### Property 12: The duck is a bounded multiplier that touches only waves and rain
+*For any* time `t`, `duck_gain(t)` lies in [0.7079, 1.0], is 1.0 for `t` below `DUCK_START_S` and at or above `DUCK_END_S`, equals 0.7079 on [`STRIKE_S`, `DUCK_END_S - DUCK_UP_S`], and the `thunder`, `groan`, `horn` and `drone` Levels do not depend on it.
+**Validates: Requirements 19.5, 19.6**
+
+### Property 13: The peak bound stays below 0 dBFS from the thunder start
+*For any* time `t` in [`THUNDER_START_S`, `TOTAL_S`], `peak_bound_dbfs(t)` is below 0.0, and at `STRIKE_S` it is at most -1.0; *for any* `t` the `rms_estimate_dbfs(t)` is at most -10.0.
+**Validates: Requirements 19.7, 19.8, 19.9**
+
+### Property 14: The ship has no roll at any time
+*For any* `t` in [0.0, `SINKING_S`], the basis of `ship_transform(t)` has `y.z` and `z.y` equal to 0.0 within 1e-6, the angle between the ship's up axis and world up is at most `PITCH_MAX_RAD`, and `pose(t)` has neither a `"roll"` nor a `"rock"` key.
+**Validates: Requirements 17.5, 17.6**
+
+### Property 15: The ship goes down and never rises
+*For any* two times `a <= b` in [`SINK_START_S`, `SINKING_S`], `ship_y(b) <= ship_y(a)` and `pitch(b) >= pitch(a)`; `ship_y` equals `SHIP_REST_Y` for `t` in [`SETTLE_S`, `SINKING_S`]; and *for any* `t` in [`SINK_START_S`, `SINK_END_S`] the speed `(ship_y(t) - ship_y(t + 0.01)) / 0.01` is at most 3.0 m/s.
+**Validates: Requirements 17.6, 17.7, 17.9**
+
+### Property 16: The hull top crosses the surface between 15 s and 16 s
+*For any* `t` at or below `SINK_END_S - 1.0`, `hull_top_y(t)` is above `SURFACE_Y`, and `hull_top_y(SINK_END_S)` is below `SURFACE_Y`.
+**Validates: Requirements 17.8**
+
+### Property 17: The exterior camera is continuous, bounded and on the bow and beam side
+*For any* `t` in [0.0, `SINKING_S`], the camera position has x > 0 and z > 0, the speed between `t` and `t + 1/60` is at most `CAMERA_MAX_SPEED`, the target equals `(0, ship_y(t) + FOLLOW_OFFSET_Y, 0)` from `SINK_START_S`, and the camera height is 0.0 within 0.01 at `UNDERWATER_S`.
+**Validates: Requirements 17.10, 17.11**
+
+### Property 18: Exactly one flash at the strike
+*For any* `t` the lightning is 0.0 outside [`STRIKE_S`, `STRIKE_S + 0.4`), the number of rising edges over the whole shot is at most 2, and *for any* `t` the Bolt is visible exactly when `lightning(t) >= BOLT_VISIBLE_MIN`.
+**Validates: Requirements 17.1, 17.2**
+
+### Property 19: The bolt ends on the funnel
+*For any* instant, `bolt_points()` has 3 points, its last point equals `ship_transform(STRIKE_S) * FUNNEL_TOP_LOCAL`, and its first point is at least 20 m above the last.
+**Validates: Requirements 17.3**
+
+### Property 20: The deck waves, sway, sheets and spray only grow
+*For any* two times `a <= b` in [0.0, `DECK_END_S`], `wave_amplitude`, `sway_amplitude`, `sheet_coverage`, `sheet_depth`, `sheet_tint`, `spray_envelope` and every `sheet_extent(i, ...)` at `b` are at least their values at `a`; `sway_amplitude` is an affine function of `wave_amplitude`; `|camera roll| <= sway_amplitude(t)`; and `0 < sheet_coverage(t) < 0.5`.
+**Validates: Requirements 16.4, 16.6, 16.7, 16.8, 16.9**
+
+### Property 21: The deck wave mirrors the sea shader and stays bounded
+*For any* `x`, `z` and `t`, `|DeckMath.wave_height(x, z, t)| <= wave_amplitude(t)`, and two calls with the same arguments return the same value.
+**Validates: Requirements 16.5, 15.7**
+
+### Property 22: The shot at a time
+*For any* `t` below 0.0 `shot_at(t)` is DECK; *for any* `t` in [0.0, `CUT_S`) it is DECK; *for any* `t` at or above `CUT_S` it is EXTERIOR; and over any increasing sequence of times the number of changes is at most 1.
+**Validates: Requirements 15.3, 15.4**
+
+### Tests replaced and changed (by file and name; none is weakened)
+
+A "replaced" test asserted the roll, the capsize, the 12 s shot or the 5.0 s timing. Its replacement asserts the equivalent relation of the new behaviour. An "updated" test keeps its assertion and reads new constants.
+
+| File | Old test | Disposition |
+|---|---|---|
+| `test_sinking_math.gd` | `test_roll_never_decreases_and_is_clamped` | Replaced by `test_roll_is_zero_at_every_time` (Property 14) |
+| | `test_roll_is_zero_before_the_list_and_ends_near_100_degrees` | Replaced by `test_pitch_is_zero_before_the_sinking_and_ends_at_the_maximum` |
+| | `test_list_reaches_about_20_degrees_before_the_fast_roll` | Replaced by `test_ship_never_lists_beyond_the_pitch_maximum` |
+| | `test_rocking_stays_within_2_degrees_and_stops` | Replaced by `test_heave_is_bounded_and_stops_before_the_sinking` |
+| | `test_ship_never_rises_and_is_falling_during_the_fast_roll` | Replaced by `test_ship_goes_down_and_never_rises_from_8_to_20` (Property 15) |
+| | `test_pose_holds_for_the_last_second` | Updated (holds from `SETTLE_S`) |
+| | `test_duration_is_twelve_seconds` | Replaced by `test_duration_is_twenty_seconds_and_the_times_are_ordered` |
+| | `test_camera_moves_without_jumps`, `test_camera_starts_above_and_ends_below_the_water`, `test_camera_follows_the_ship_and_keeps_it_in_frame`, `test_ship_fills_about_a_third_of_the_frame_at_the_start` (read at `CUT_S`) | Updated |
+| | `test_fog_reveals_the_city_in_the_last_three_seconds`, `test_lights_are_on_before_and_off_after_the_flicker`, `test_lights_go_out_deck_by_deck_within_half_a_second` | Updated (constants) |
+| | `test_bubble_count_is_between_20_and_30_and_sizes_are_small`, `test_bubbles_are_world_space_and_rise` | Updated (emit from `UNDERWATER_S`) |
+| | `test_foam_only_during_the_roll` | Replaced by `test_foam_only_during_the_sinking` |
+| | `test_wave_is_bounded_and_pure` | Updated (0.8 m) |
+| | `test_ship_rests_tilted_partly_buried_among_the_city` | Replaced by `test_ship_rests_upright_on_the_seabed` (lowest corner 0.3 to 1.0 m below the seabed, tilt at most 4 degrees) |
+| | `test_pose_is_pure` | Updated |
+| `test_sinking_camera_timing.gd` | `test_frame_constants_state_bow_and_roll_sign` | Replaced by `test_frame_constants_state_the_bow_and_no_roll_constant_exists` |
+| | `test_camera_is_three_quarter_off_the_bow` | Updated (6.0 to 16.0 s) |
+| | `test_camera_is_on_the_roll_toward_side` | Replaced by `test_camera_stays_on_the_bow_and_beam_side` (Property 17) |
+| | `test_key_times_follow_the_request` | Replaced by `test_key_times_follow_the_new_timeline` (6, 8, 16, 17, 19, 20; strike 7.5; underwater 16.5) |
+| | `test_hull_is_partly_above_the_water_at_8_seconds` | Replaced by `test_hull_top_is_above_the_water_until_15_s_and_under_at_16_s` (Property 16) |
+| | `test_final_drop_takes_at_least_one_and_a_half_seconds` | Replaced by `test_waterline_creeps_up_the_hull_at_most_3_mps` and `test_the_last_drop_ends_at_the_settle_time` |
+| | `test_camera_speed_is_bounded_and_follows_the_ship` | Updated (Property 17) |
+| `test_sinking_shot.gd` | `test_total_triangles_within_the_cap`, `test_group_triangles_within_the_table` | Updated (cliffs 84, bolt 4, sum 792) |
+| | `test_set_time_applies_the_pose`, `test_lights_go_out_per_deck`, `test_bubbles_in_world_space` | Updated (times; no roll) |
+| | `test_foam_quads_only_during_the_roll` | Replaced by `test_foam_quads_only_during_the_sinking` |
+| | `test_cliffs_are_irregular_and_graded` | Updated (7 boxes; still graded dark below, light above) |
+| | New tests | None here: the file already has 19 tests and gdlint allows 20. The two bolt tests go to `test_sinking_shot_weather.gd` (8 + 2 = 10), which holds the flash tests. |
+| `test_sinking_shot_weather.gd` | `test_rain_is_visible_before_the_dive_and_hidden_after`, `test_sky_brightens_at_the_flash_and_returns`, `test_exactly_one_main_flash_and_a_smaller_flicker`, `test_window_colours_ignore_the_flash`, `test_deck_flicker_does_not_touch_sky_or_fog` | Updated (7.5 s, 16.5 s) |
+| `test_sinking_lightning.gd` | `test_flash_starts_with_the_fast_roll`, `test_one_main_peak_at_the_fast_roll` | Replaced by `test_flash_starts_at_the_strike`, `test_one_main_peak_at_the_strike` |
+| | `test_rain_is_one_before_the_dive_and_zero_from_it`, `test_lightning_and_deck_light_do_not_read_each_other` | Updated (16.5 s; share only `STRIKE_S`) |
+| `test_prologue_info.gd` | `EXPECTED_LINES` line 2; lines 45, 53, 65, 67 (12.0, 29.0, stage 12.0, done 29.0) | Updated (the new line 2; 20.0, 37.0) |
+| `test_prologue_sound.gd` | `test_horn_starts_at_0_3_and_ends_before_the_fast_roll`, `test_thunder_starts_so_the_crack_lands_on_the_flash`, `test_groan_start_equals_groan_s`, `test_waves_and_rain_fade_in_without_decreasing`, the literal 29.0 in `test_unknown_cue_has_no_start_and_is_never_due` | Renamed `test_horn_ends_before_the_strike`, `test_thunder_crack_lands_on_the_strike`, `test_groan_starts_with_the_sinking`; replaced by Property 11 `test_waves_rise_over_the_deck_shot_and_rain_is_on`; the literal becomes `TOTAL_S`. `test_drone_follows_the_dive_and_leaves_by_day_start`, `test_drone_is_lower_under_the_text` and `test_timeline_constants_follow_the_prologue_timeline` are updated to the new constants. |
+| `test_prologue_audio.gd` | line 110 `test_groan_plays_once_at_groan_s_while_the_manager_is_idle`, line 130 `audio.update(28.0)` | Updated (8.0 s; 36.0 s) |
+| `test_prologue_flow_view.gd` | `test_hull_groan_requested_once_during_the_roll` (line 11 reads `GROAN_S`) | Renamed `..._at_the_start_of_the_sinking`, reads `SINK_START_S` |
+| `test_prologue_gating_view.gd` | lines 98 and 99 (`fog_near(2.0)` at 2 s) | Updated: at 2.0 s the deck fog is expected (`DeckMath.fog_near(2.0)`); an added assertion for 7.0 s expects `SinkingMath.fog_near(7.0)` |
+| `test_prologue_sound_flow.gd` | `test_groan_is_requested_once_by_the_prologue_audio` (lines 141, 146), `test_thunder_plays_at_4_seconds`, `test_rain_is_visible_in_the_shot_before_the_dive_and_gone_after` (lines 173 to 180) | Updated (`SINK_START_S`); renamed `test_thunder_plays_at_6_5_seconds`; reads the exterior shot's total |
+| `test_prologue_flow.gd`, `test_prologue_gating.gd`, `test_day_line.gd`, `test_prologue_layout.gd` | use `PrologueInfo.SINKING_S` plus an offset | Updated by constants only; run to confirm |
+| `test_prologue_forbidden_names.gd` | scene scan | Also scans `deck_shot.tscn` and `deck_shot.gd` |
+
+Every other reference found by `Select-String` for `SINKING_S`, `GROAN_S`, `FAST_ROLL_START_S`, `UNDERWATER_S`, `ROLL_END_S`, `SETTLE_S`, `capsiz` and the literals 12.0, 28.0 and 29.0 in `game/tests` is a different identifier (`ROLL_LOW` of the audio logic test, the `PANEL_MARGIN` of 12.0, the stalker `roll`) and does not change.
+
+### New test groups (task 14)
+
+| Group | File | Tests |
+|---|---|---|
+| H | `test_deck_math.gd` (pure) | Properties 20, 21; `test_constants_state_the_eye_height_and_the_duration`; `test_fog_thins_over_the_deck_shot`; `test_functions_are_pure_and_clamped` |
+| I | `test_deck_shot.gd` (scene) | `test_deck_shot_is_within_the_cap_and_matches_the_table`; `test_every_mesh_uses_ps1_surface_except_the_sea`; `test_sea_uses_the_sea_shader_and_the_amplitude_rises`; `test_sheets_grow_and_spray_follows_the_envelope`; `test_camera_is_at_eye_height_and_sways`; `test_rain_layer_is_visible_from_the_fade_in_to_the_cut`; `test_no_new_shader_file_and_no_tween`; `test_no_player_and_no_hud_nodes` |
+| J | `test_prologue_shots.gd` (extends `prologue_flow_base.gd`) | `test_deck_shot_shows_from_0_to_6_and_the_exterior_from_6`; `test_the_cut_happens_once`; `test_a_large_step_over_the_cut_cuts_once`; `test_text_starts_at_20_seconds`; `test_rain_is_visible_before_16_5_and_gone_after`; `test_underwater_at_16_5`; `test_skip_during_the_deck_shot_frees_both_shots`; `test_both_shots_are_within_800_triangles`; `test_fog_follows_the_active_shot` |
+| A (extended) | `test_prologue_sound.gd` (13 tests, limit 20) | Properties 11, 12, 13 and the replaced cue-time tests |
+| D (extended) | `test_prologue_audio.gd` | `test_thunder_gain_is_applied_in_base_db` |
+| K | `test_sinking_strike.gd` (pure; `test_sinking_math.gd` has 20 tests, the gdlint limit) | `test_sinking_math_has_no_roll_constants`; Property 19 (bolt points); `test_heave_is_zero_from_the_sinking_start`; `test_drop_is_continuous_in_position_and_speed` |
+| L | `test_prologue_info.gd` (extended) | Property 22 (`shot_at`); the exact new line 2 inside the existing line test |
+
+Property tests use seed 42 and 500 iterations. The `test_sinking_math_has_no_roll_constants` test reads `SinkingMath.new().get_script().get_script_constant_map()` and `get_script_method_list()` and asserts that none of the removed names exists.
+
+### Windowed contact sheet (reported, not asserted)
+
+A script outside the repo, `%TEMP%\prologue_contact\contact.gd` (extends `SceneTree`), uses the same setup as the earlier renders (task 13.8 of the prologue spec): `res://addons/ps1_resurrect/nodes/ps1_viewport.tscn`, `own_world_3d = true` on its `content_root()`, a `PS1Settings` duplicate with `Prologue.FOG_COLOR`, and it drives the fog every frame (the earlier lesson: undriven fog makes the ship black): for the deck shot `DeckMath.fog_near(t)` and `fog_far(t)`, for the exterior `SinkingMath.fog_near(t)` and `fog_far(t)`, with the fog colour lerped to the flash fog colour by `SinkingMath.lightning(t)`. It mounts `deck_shot.tscn` for the deck frames and `sinking_shot.tscn` for the exterior frames, calls `set_time(t)`, awaits three process frames and saves `get_root().get_texture().get_image()`.
+
+Frames (17): deck 0.0, 1.5, 3.0, 4.5, 5.9; exterior 6.0, 7.0, 7.5, 7.55, 8.0, 10.0, 12.0, 14.0, 16.0, 16.5, 18.0, 19.9. Output: `%TEMP%\prologue_contact\frame_<t>.png` and `contact_sheet.png`, a grid of 5 columns with the time as a label on every frame. The sheet is composed with Python 3.12 (`C:\Users\lophiiformes\AppData\Local\Programs\Python\Python312\python.exe`), where Pillow 12.3.0 and numpy 2.1.1 are installed (checked 2026-12-01); if the import fails the script composes the sheet in GDScript with `Image.blit_rect`. The report lists the mean luminance of each frame and the path of the sheet. It says nothing about how the frames look. No PNG is copied into the repo.
+
+### Risks (task 14)
+
+| Risk | Handling |
+|---|---|
+| Both shots live in one world: the hidden Exterior_Shot's lights or sea could show in the deck frames | The exterior root is `visible = false` until the cut; `test_deck_shot_shows_from_0_to_6_and_the_exterior_from_6` and the contact sheet frames 0 to 5.9 check it. Not verified in a browser. |
+| The Exterior_Shot's `RainLayer` is a `CanvasLayer`, which does not inherit the hidden state | Its strength is 0.0 and it is hidden until the first `set_time` at the cut; a test asserts it is hidden before the cut |
+| Flash, bolt and the 8 steps per second window flicker follow each other within 0.6 s | The flash and its flicker are unchanged (at most two rising edges, 0.4 s); the window flicker is the pre-existing 16 steps per second on small quads. No formal photosensitivity analysis was run. Flagged for the user. |
+| The bed drops at the cut from 0.95 to 0.15 (waves) | A deliberate, bounded change that the user can retune; the bound test keeps the crack below 0 dBFS |
+| The deck worst-case peak sum is +4.7 dBFS | Same kind as the old mix; the RMS estimate is asserted; the real peaks rarely coincide. Loudness by ear stays the user's check. |
+| The ship drops 17 m in 3 s after 16.0 s | It is under water and in fog by then; the camera speed is bounded; the contact sheet frames 16.0 to 19.9 are the check |
+| Cutting a cliff box changes the skyline | One box of eight, on the farthest stack; the contact sheet frames 6.0 to 8.0 show it |
+| Affine texture warp is not visible because both shots use flat colours | Same as the exterior today; no texture is added |
+| The thunder is only +0.5 dB louder in absolute terms | Stated above; relative to the ducked beds it is about 13 dB louder |
+| Real browser behaviour (two viewports' worth of nodes, the hitch at the cut, the sound at the strike, the frame rate) | NOT VERIFIED; row G of `docs/web-build.md`. Firefox deferred by the user. |
+
+### Traceability (task 14)
+
+| Requirement | Design section | Tests | Tasks |
+|---|---|---|---|
+| 15 Timeline | Timeline; PrologueInfo; SinkingMath | Properties 14, 15, 22; Group J | 14.1, 14.2, 14.3, 14.10 |
+| 16 Deck shot | DeckMath; DeckShot; Prologue | Properties 11, 20, 21; Groups H, I, J | 14.4, 14.5, 14.6, 14.7 |
+| 17 Exterior | SinkingMath; SinkingShot | Properties 14 to 19; changed tests | 14.2, 14.3, 14.8, 14.9 |
+| 18 Budgets | Both triangle tables | `test_sinking_shot.gd`, Group I, Group J | 14.5, 14.8 |
+| 19 Sound | Sound | Properties 11 to 13; Group A; `test_prologue_audio.gd` | 14.11, 14.12 |
+| 20 Text | PrologueInfo | `test_prologue_info.gd` | 14.1 |
+| 21 Tests, docs, publication | Tests; contact sheet | the whole suite | 14.13 to 14.19 |

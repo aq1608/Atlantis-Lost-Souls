@@ -413,6 +413,11 @@
         "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796065034407
+      },
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128723863
       }
     ],
     "1. Housekeeping (Req 1.14, 11.8, 14)": [
@@ -476,6 +481,34 @@
         "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796064881837
+      }
+    ],
+    "13. Export, size budget, docs, publish and push (Req 12, 13)": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128724007
+      }
+    ],
+    "14.1 Baseline, `PrologueInfo` and the new text line": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128724365
+      }
+    ],
+    "14.2 `SinkingMath`: the timeline, the upright sinking, no roll": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128724644
+      }
+    ],
+    "14.3 Replace the capsize tests in `test_sinking_math.gd`": [
+      {
+        "executionId": "f8cfafbd-9513-4c0b-bda6-c8a14c8f5ebc",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796128724910
       }
     ]
   }
