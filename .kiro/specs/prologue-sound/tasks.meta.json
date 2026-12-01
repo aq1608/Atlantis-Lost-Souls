@@ -1,0 +1,482 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Confirm the branch, fetch, and record the baseline test count": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061028672
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061040808
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061145754
+      }
+    ],
+    "1.2 Add `audio_src/` to `.gitignore`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061028827
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061041173
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061146537
+      }
+    ],
+    "2.1 Create `tools/audio/requirements.txt` and the pure helpers with `--selftest`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061028976
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061147239
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061265839
+      }
+    ],
+    "2.2 Add the five recipes, the loudness reference, the report and `--check`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061029097
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061266685
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061565883
+      }
+    ],
+    "2.3 Run the script on the local sources, check the output and commit the five files": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061029218
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061566696
+      }
+    ],
+    "3.1 Import the five files and set the loop flags": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061029336
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061575355
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796062877112
+      }
+    ],
+    "4.1 Add `lightning`, `rain_strength` and their constants to `SinkingMath`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061029458
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061575815
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796062877843
+      }
+    ],
+    "4.2 Write Group B: `game/tests/test_sinking_lightning.gd`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061029585
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796062885952
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063035367
+      }
+    ],
+    "5.1 Create `game/lost_souls/audio/prologue_sound.gd`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061029705
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061576214
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796062878586
+      }
+    ],
+    "5.2 Write Group A: `game/tests/test_prologue_sound.gd`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061029822
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063036238
+      }
+    ],
+    "6. Checkpoint - pure suites green": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061029935
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063037048
+      }
+    ],
+    "7.1 Create `game/lost_souls/audio/prologue_audio.gd`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061030049
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063037634
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063105169
+      }
+    ],
+    "7.2 Write Group D: `game/tests/test_prologue_audio.gd`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061030170
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063106736
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063232807
+      }
+    ],
+    "8.1 Create `game/lost_souls/level/rain_layer.gd`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061030287
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063044762
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063106000
+      }
+    ],
+    "8.2 Wire rain, the sky flash and the `Environment` copy into `SinkingShot`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061030408
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063233638
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063510252
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063515866
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063820879
+      }
+    ],
+    "8.3 Write Group C: `game/tests/test_sinking_shot_weather.gd`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061030521
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063821637
+      }
+    ],
+    "9.1 Edit `prologue.gd` and update the groan test": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061030643
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063822637
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064233180
+      }
+    ],
+    "9.2 Edit `day1_scene.gd` and update the two title-click tests": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061030787
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064234282
+      }
+    ],
+    "9.3 Run the whole suite and fix every other test that assumed the old start order": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061030903
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064234872
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064626516
+      }
+    ],
+    "9.4 Write Group E: `game/tests/test_prologue_sound_flow.gd`": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061031016
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064627568
+      }
+    ],
+    "10. Checkpoint - wiring green": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061031175
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064628392
+      }
+    ],
+    "11.1 Update `CREDITS.md` and the README": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061031294
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064629072
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064880690
+      }
+    ],
+    "11.2 Write Group F and the three credits tests": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061031416
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064881563
+      }
+    ],
+    "12. Checkpoint - whole suite and scope": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061031539
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064882324
+      }
+    ],
+    "13.1 Export, scan the pack and check the budgets": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061031668
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064883056
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796065032884
+      }
+    ],
+    "13.2 Update the docs": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061031787
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796065033629
+      }
+    ],
+    "13.3 Publish from a clean tree (the Orchestrator) and push the feature branch": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061031910
+      },
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796065034407
+      }
+    ],
+    "1. Housekeeping (Req 1.14, 11.8, 14)": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061146665
+      }
+    ],
+    "2. Offline audio processing script (Req 1)": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796061567059
+      }
+    ],
+    "3. Import and loop flags (Req 2)": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796062877437
+      }
+    ],
+    "4. Lightning and rain, pure functions (Req 8.4, 9)": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063035506
+      }
+    ],
+    "5. The pure sound timeline (Req 3)": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063036368
+      }
+    ],
+    "7. The PrologueAudio node (Req 2.3 to 2.5, 4, 5, 7)": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063232928
+      }
+    ],
+    "8. Rain and the sky flash in the shot (Req 8, 9)": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796063822072
+      }
+    ],
+    "9. Wire the prologue and the Day 1 scene (Req 5, 6, 7, 9)": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064627729
+      }
+    ],
+    "11. Credits and the file tests (Req 10, 2.1, 2.2, 11)": [
+      {
+        "executionId": "86550fbd-b862-4811-b633-ac7771afd7d4",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796064881837
+      }
+    ]
+  }
+}

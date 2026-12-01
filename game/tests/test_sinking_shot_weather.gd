@@ -1,0 +1,151 @@
+# Feature: prologue-sound -- rain and the sky flash in the sinking shot (Group C, Task 8.3).
+# The rain is a 2D CanvasLayer (no triangle); the flash touches a COPY of the Environment, sky and
+# fog only; the window materials follow the deck light only.
+extends GdUnitTestSuite
+
+const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/sinking_shot.tscn")
+const BEFORE_FLASH_S: float = 4.9
+const FLASH_S: float = 5.05
+const AFTER_FLASH_S: float = 5.6
+const SAMPLE_STEP_S: float = 0.02
+const SAMPLE_COUNT: int = 601
+const ON_EPSILON: float = 0.01
+
+
+func _make_shot() -> SinkingShot:
+	var shot: SinkingShot = auto_free(SHOT_SCENE.instantiate()) as SinkingShot
+	add_child(shot)
+	return shot
+
+
+func _brightness(c: Color) -> float:
+	return c.r + c.g + c.b
+
+
+## Sky brightness above the unflashed sky, sampled through set_time over 0 to 12 s.
+func _flash_samples(shot: SinkingShot) -> Array[float]:
+	shot.set_time(0.0)
+	var base: float = _brightness(shot.sky_color())
+	var samples: Array[float] = []
+	for i: int in range(SAMPLE_COUNT):
+		shot.set_time(float(i) * SAMPLE_STEP_S)
+		samples.append(_brightness(shot.sky_color()) - base)
+	return samples
+
+
+func test_rain_layer_is_a_canvas_layer_with_a_shader_rect() -> void:
+	var shot: SinkingShot = _make_shot()
+	var layer: RainLayer = shot.rain_layer()
+	assert_object(layer).is_not_null()
+	assert_bool(layer is CanvasLayer).is_true()
+	assert_bool(layer.get_parent() == shot).is_true()
+	var rect: ColorRect = layer.get_node("Rain") as ColorRect
+	assert_object(rect).is_not_null()
+	assert_bool(rect.material is ShaderMaterial).is_true()
+	var code: String = RainLayer.RAIN_SHADER_CODE
+	assert_bool(code.contains("uniform float strength")).is_true()
+	assert_bool(code.contains("uniform float elapsed")).is_true()
+	assert_bool(code.contains("TIME")).is_false()
+
+
+func test_rain_is_visible_before_the_dive_and_hidden_after() -> void:
+	var shot: SinkingShot = _make_shot()
+	shot.set_time(2.0)
+	assert_bool(shot.rain_layer().visible).is_true()
+	assert_float(shot.rain_layer().strength()).is_greater(0.0)
+	shot.set_time(SinkingMath.UNDERWATER_S - 0.1)
+	assert_bool(shot.rain_layer().visible).is_true()
+	assert_float(shot.rain_layer().strength()).is_greater(0.0)
+	for t: float in [SinkingMath.UNDERWATER_S, SinkingMath.UNDERWATER_S + 0.1, 11.0]:
+		shot.set_time(t)
+		assert_bool(shot.rain_layer().visible).is_false()
+		assert_float(shot.rain_layer().strength()).is_equal(0.0)
+
+
+func test_rain_adds_no_triangle() -> void:
+	var shot: SinkingShot = _make_shot()
+	for t: float in [0.0, 2.0, 9.0]:
+		shot.set_time(t)
+		assert_int(shot.triangle_total()).is_equal(800)
+		assert_int(shot.triangle_total()).is_less_equal(SinkingMath.MAX_TRIANGLES)
+	assert_int(shot.triangle_counts().size()).is_equal(12)
+
+
+func test_sky_brightens_at_the_flash_and_returns() -> void:
+	var shot: SinkingShot = _make_shot()
+	shot.set_time(BEFORE_FLASH_S)
+	var before: Color = shot.sky_color()
+	var fog_before: Color = shot.fog_color()
+	shot.set_time(FLASH_S)
+	assert_float(_brightness(shot.sky_color())).is_greater(_brightness(before))
+	assert_float(_brightness(shot.fog_color())).is_greater(_brightness(fog_before))
+	shot.set_time(AFTER_FLASH_S)
+	assert_bool(shot.sky_color().is_equal_approx(before)).is_true()
+	assert_bool(shot.fog_color().is_equal_approx(fog_before)).is_true()
+
+
+func test_exactly_one_main_flash_and_a_smaller_flicker() -> void:
+	var samples: Array[float] = _flash_samples(_make_shot())
+	var peak: float = samples.max()
+	assert_float(peak).is_greater(ON_EPSILON)
+	var rising: int = 0
+	var main_clusters: int = 0
+	var second_peak: float = 0.0
+	var in_main: bool = false
+	for i: int in range(1, samples.size()):
+		if samples[i] > ON_EPSILON and samples[i - 1] <= ON_EPSILON:
+			rising += 1
+	for value: float in samples:
+		var is_main: bool = value >= peak * 0.9
+		if is_main and not in_main:
+			main_clusters += 1
+		in_main = is_main
+		if not is_main and value > second_peak:
+			second_peak = value
+	assert_int(main_clusters).is_equal(1)
+	assert_int(rising).is_less_equal(2)
+	assert_float(second_peak).is_greater(ON_EPSILON)
+	assert_float(second_peak).is_less(peak)
+
+
+func test_window_colours_ignore_the_flash() -> void:
+	var shot: SinkingShot = _make_shot()
+	shot.set_time(BEFORE_FLASH_S)
+	var sky_before: Color = shot.sky_color()
+	shot.set_time(FLASH_S)
+	assert_bool(shot.sky_color().is_equal_approx(sky_before)).is_false()
+	for d: int in range(SinkingMath.DECK_COUNT):
+		var lit: float = SinkingMath.deck_light(d, FLASH_S)
+		var expected: Color = SinkingShot.WINDOW_OUT_COLOR.lerp(SinkingShot.WINDOW_LIT_COLOR, lit)
+		assert_bool(shot.window_color(d).is_equal_approx(expected)).is_true()
+
+
+func test_deck_flicker_does_not_touch_sky_or_fog() -> void:
+	var shot: SinkingShot = _make_shot()
+	shot.set_time(0.0)
+	var sky: Color = shot.sky_color()
+	var fog: Color = shot.fog_color()
+	# Sample the deck-light run (outside the flash window) and compare sky and fog.
+	for i: int in range(60):
+		var t: float = 6.0 + float(i) * 0.1
+		shot.set_time(t)
+		assert_bool(shot.sky_color().is_equal_approx(sky)).is_true()
+		assert_bool(shot.fog_color().is_equal_approx(fog)).is_true()
+
+
+func test_environment_is_a_copy_per_shot() -> void:
+	var first: SinkingShot = _make_shot()
+	var world: WorldEnvironment = first.get_node("WorldEnvironment") as WorldEnvironment
+	var probe: Node = auto_free(SHOT_SCENE.instantiate()) as Node
+	var original: Environment = (probe.get_node("WorldEnvironment") as WorldEnvironment).environment
+	var original_sky: Color = original.background_color
+	assert_bool(world.environment != original).is_true()
+	first.set_time(BEFORE_FLASH_S)
+	var unflashed: Color = first.sky_color()
+	first.set_time(FLASH_S)
+	assert_bool(original.background_color.is_equal_approx(original_sky)).is_true()
+	first.free()
+	var second: SinkingShot = _make_shot()
+	second.set_time(BEFORE_FLASH_S)
+	assert_bool(second.sky_color().is_equal_approx(unflashed)).is_true()
+	assert_bool(second.sky_color().is_equal_approx(original_sky)).is_true()

@@ -1,0 +1,296 @@
+# Requirements Document
+
+## Introduction
+
+The `prologue-sound` feature gives the prologue of *Atlantis: Lost Souls* its own soundscape, plus rain and one lightning flash in the sinking shot. Today the prologue is silent except for one hull groan, because the Day 1 audio (`AudioManager.start()`) begins on the title click and the Day 1 beds play under the prologue. After this spec the prologue has its own sounds (sea waves, rain, a ship horn, thunder, the hull groan, and an underwater drone), and the Day 1 audio starts only when the corridor appears.
+
+**Builds on (consumed, with the edits listed in the design):** `prologue` (`Prologue`, `PrologueInfo`, `SinkingShot`, `SinkingMath`, the Day1Scene wiring), `audio-atmosphere` (`AudioManager`, `AudioLogic`, `default_bus_layout.tres`, `CREDITS.md`), `stalker-enemy` and `web-export-and-addon-release`. The addon `game/addons/ps1_resurrect/` is not touched.
+
+**Why the Day 1 audio moves (background):** the player is a soul who wakes in the corridor. The Day 1 bed (deep water, drips, groans) belongs to the corridor, so it must not play under the title, the shot or the text. It starts at the corridor reveal, which is the moment the black text screen clears at the DAY 1 fade (prologue clock 28 s), or at a skip.
+
+**Web audio constraint (background):** the single-threaded web export plays audio with Sample playback and does not support audio bus effects. Every effect (low-pass, fades, crossfaded loops) is therefore baked into the `.ogg` files offline. The buses are used for volume only, and this spec changes no bus and adds no bus effect at run time. The first user gesture in the browser is the title click. The prologue players start on that click, so the browser unlock is satisfied.
+
+**Timeline (prologue clock, seconds since the title click; the shot is 0 to 12 s, the text is 12 to 29 s):**
+
+| Time | Event |
+|---|---|
+| 0.0 | Waves and rain loops fade in over 0.5 s |
+| 0.3 | The ship horn plays once (first blast only, about 4.5 s long) |
+| 4.0 | The thunder file starts, so its crack lands at 5.0 s |
+| 5.0 | `FAST_ROLL_START_S`: the lightning flash, the thunder crack, the existing hull groan (`GROAN_S`) and the existing deck-light flicker (`FLICKER_START_S`) |
+| 8.5 | `UNDERWATER_S`: rain visuals stop, waves and rain fade out over 0.3 s, the underwater drone fades in over 1.0 s |
+| 12.0 | The text stage begins; the drone continues at a lower level |
+| 28.0 | `DAY_START_S` in text time (16 s) plus 12 s: the drone is silent; the corridor reveal; `AudioManager.start()` is called here and only here |
+
+**Source files (not committed; they exist locally in `audio_src/prologue/`):**
+
+| Source file | Work and author | Licence | Output |
+|---|---|---|---|
+| `VistulaShort.mp3` | Sea waves, RandomMind, https://opengameart.org/content/sea-and-river-wave-sounds | CC0 | `prologue_waves.ogg` |
+| `thunder_very_close_rain_01.wav` | "Thunder, Very Close, Rain, 01", InspectorJ (www.jshaven.com), https://opengameart.org/content/thunder-very-close-rain-01 | CC-BY 3.0 | `prologue_rain.ogg` and `prologue_thunder.ogg` |
+| `drone53.wav` | Droning sound effects, bretbernhoft, https://opengameart.org/content/droning-sound-effects | CC0 | `prologue_underwater.ogg` |
+| `352374_kinoton_cruise_ship_horn_3x_hq.mp3` | "Cruise Ship Horn, 3x", Kinoton, https://freesound.org/people/Kinoton/sounds/352374/ (Freesound HQ preview) | CC0 | `prologue_horn.ogg` |
+
+**Done when:** the prologue plays its own sounds on the timeline above; rain streaks fall in the shot until `UNDERWATER_S`; one lightning flash (at most two rising edges) lights the sky and fog at 5.0 s; a skip stops every prologue sound at once; `AudioManager` is idle during the title, the shot and the text and starts at the corridor reveal; the five new `.ogg` files are processed reproducibly, credited, imported with the right loop flags and covered by tests; the web build is re-exported and the new browser checks are recorded as NOT VERIFIED until the user runs them.
+
+## Glossary
+
+- **PrologueSound**: The new pure, statically typed GDScript class `game/lost_souls/audio/prologue_sound.gd` (`class_name PrologueSound`, `extends RefCounted`). It holds the cue times and the function `levels(t)`. It reads no scene and plays nothing.
+- **PrologueAudio**: The new `Node` script `game/lost_souls/audio/prologue_audio.gd` (`class_name PrologueAudio`), owned by the Prologue overlay. It owns the prologue `AudioStreamPlayer` nodes and applies `PrologueSound.levels(t)` to them.
+- **Prologue**: The existing overlay `game/lost_souls/ui/prologue.gd` (`class_name Prologue`) that owns the stage machine and the prologue clock.
+- **Prologue_Clock**: The seconds accumulated by `Prologue.advance(delta)` since the title click (`Prologue.elapsed()`).
+- **Title_Click**: The first left click on the title screen, which calls `Prologue.begin()`.
+- **Corridor_Reveal**: The moment `Day1Scene._show_corridor()` shows the corridor viewport again. It runs when the Prologue emits `reveal_started` (Prologue_Clock 28 s) or, on a skip or a finish, from `finished`.
+- **Day1_Audio**: The soundscape of `AudioManager` (ambience bed, drips, groans, stalker steps), started by `AudioManager.start()`.
+- **Cue**: One named prologue sound: `waves`, `rain`, `horn`, `thunder`, `groan`, `drone`.
+- **Level**: A linear gain from 0.0 to 1.0 for one Cue, returned by `PrologueSound.levels(t)` for the Prologue_Clock `t`.
+- **Loop_Cue**: A Cue that plays as a seamless loop: `waves`, `rain`, `drone`.
+- **One_Shot_Cue**: A Cue that plays once when the Prologue_Clock crosses its start time: `horn`, `thunder`, `groan`.
+- **Processing_Script**: The new committed script `tools/audio/process_prologue_audio.py`, which turns the source files into the five `.ogg` files.
+- **Source_Files**: The four files in `audio_src/prologue/`. They are listed in `.gitignore` and never committed.
+- **Prologue_Files**: The five `.ogg` files `prologue_waves.ogg`, `prologue_rain.ogg`, `prologue_thunder.ogg`, `prologue_horn.ogg` and `prologue_underwater.ogg` in `game/lost_souls/audio/`.
+- **Day1_Reference_Level**: The loudness of the existing Day 1 files, measured by the Processing_Script: RMS of the mono downmix of `ambience_deep_water.ogg` (about -20.1 dBFS, peak about -6.4 dBFS) for loops, and peak of `hull_groan_01.ogg` and `drip_01.ogg` (about -3.3 dBFS) for one-shots.
+- **Lightning_Envelope**: The pure function `SinkingMath.lightning(t)`, a brightness factor from 0.0 to 1.0 for the Prologue_Clock `t`.
+- **Flash**: One rising edge of the Lightning_Envelope: a step from 0.0 up to a value above 0.05.
+- **Rain_Layer**: The new `CanvasLayer` script `game/lost_souls/level/rain_layer.gd` (`class_name RainLayer`) with one shader `ColorRect`, a child of the SinkingShot inside the shot's `SubViewport`.
+- **Rain_Strength**: The pure function `SinkingMath.rain_strength(t)` from 0.0 to 1.0.
+- **Deck_Flicker**: The existing `SinkingMath.deck_light(deck, t)` square-wave flicker of the window materials from `FLICKER_START_S`.
+- **SinkingShot**: The existing 3D shot `game/lost_souls/level/sinking_shot.gd` with a cap of 800 triangles.
+- **Triangle_Cap**: `SinkingMath.MAX_TRIANGLES` (800). The shot is full at 800, so rain adds no 3D triangle.
+- **Web_Budget**: Total `build/web/` 50 MB, `index.pck` 8 MB, zip 15 MB (the zip budget is provisional).
+- **Orchestrator**: The agent or person that runs `tools/publish_web.ps1` from a clean tree and owns the `gh-pages` branch.
+
+## Requirements
+
+### Requirement 1: Offline processing of the five sound files
+
+**User Story:** As a developer, I want the five sound files produced by one committed script, so that the audio is reproducible and every effect is baked in for the web build.
+
+#### Acceptance Criteria
+
+1. THE Processing_Script SHALL be committed at `tools/audio/process_prologue_audio.py`, because it contains no secret, and THE Source_Files SHALL NOT be committed.
+2. THE Processing_Script SHALL read the four Source_Files from a folder given by a `--src` argument (default `audio_src/prologue`) and SHALL write the five Prologue_Files into `game/lost_souls/audio/`.
+3. THE Processing_Script SHALL write each Prologue_File as mono, 44100 Hz, Ogg Vorbis (soundfile format `OGG`, subtype `VORBIS`).
+4. THE Processing_Script SHALL produce `prologue_waves.ogg` as a seamless loop of 10.0 s from `VistulaShort.mp3`, with an equal-power crossfade at the loop point.
+5. THE Processing_Script SHALL produce `prologue_rain.ogg` as a seamless loop of 3.0 s from the rain-only tail of `thunder_very_close_rain_01.wav` (the part after the thunder, from about 8.5 s to 12.3 s), with an equal-power crossfade at the loop point.
+6. THE Processing_Script SHALL produce `prologue_thunder.ogg` as 6.0 s of the thunder file with a 1.0 s fade-out, positioned so that the main crack of the thunder lies 1.0 s after the start of the output file.
+7. THE Processing_Script SHALL produce `prologue_horn.ogg` from the first blast of `352374_kinoton_cruise_ship_horn_3x_hq.mp3` only, 4.5 s long, with a 0.5 s fade-out.
+8. THE Processing_Script SHALL produce `prologue_underwater.ogg` as a seamless loop of 10.0 s from `drone53.wav`, with an equal-power crossfade at the loop point and an offline low-pass filter.
+9. THE Processing_Script SHALL measure the Day1_Reference_Level from the existing `.ogg` files at run time and SHALL normalise each Loop_Cue to the RMS of `ambience_deep_water.ogg` and each One_Shot_Cue to the peak of `hull_groan_01.ogg`.
+10. WHEN the Processing_Script runs with `--check`, THE Processing_Script SHALL exit with a non-zero code IF any Prologue_File is not mono, IF a duration is outside its tolerance, IF a Loop_Cue RMS differs from the Day1_Reference_Level by more than 1.5 dB, IF a One_Shot_Cue peak differs from the reference peak by more than 1.0 dB, or IF a loop seam jumps by more than 0.02 of full scale.
+11. WHEN the Processing_Script finishes, THE Processing_Script SHALL print one report line per Prologue_File with the duration, RMS (dBFS), peak (dBFS), file size in bytes and the Day1_Reference_Level used.
+12. THE Processing_Script SHALL accept a `--selftest` argument that checks its pure helpers on synthetic signals and exits with code 0 when all pass.
+13. THE project SHALL pin the Python packages of the Processing_Script in `tools/audio/requirements.txt` (numpy 2.1.1, scipy 1.14.1, soundfile 0.13.1).
+14. THE `.gitignore` SHALL list `audio_src/`.
+
+### Requirement 2: Import settings and no runtime bus change
+
+**User Story:** As a developer, I want the loops set at import and the buses left alone, so that the web build plays the files without bus effects.
+
+#### Acceptance Criteria
+
+1. THE `.import` file of `prologue_waves.ogg`, `prologue_rain.ogg` and `prologue_underwater.ogg` SHALL set `loop=true`.
+2. THE `.import` file of `prologue_thunder.ogg` and `prologue_horn.ogg` SHALL set `loop=false`.
+3. THE PrologueAudio SHALL assign each player to the existing bus `Ambience` (waves, rain, drone) or `SFX` (horn, thunder, groan).
+4. THE PrologueAudio SHALL NOT add a bus, remove a bus, rename a bus or add a bus effect at run time, and SHALL NOT change the volume of a bus.
+5. THE PrologueAudio SHALL set the volume of its own `AudioStreamPlayer` nodes only.
+6. THE project SHALL define no autoload other than `GameState` and `AudioManager`.
+
+### Requirement 3: The pure timeline function
+
+**User Story:** As a developer, I want every prologue sound level to be a pure function of the Prologue_Clock, so that the timeline is tested without audio.
+
+#### Acceptance Criteria
+
+1. THE PrologueSound SHALL provide `levels(t)` returning one Level in [0.0, 1.0] for each of the six Cues, for any finite `t`, treating `t` below 0.0 as 0.0 and `t` above `PrologueInfo.TOTAL_S` as `PrologueInfo.TOTAL_S`.
+2. THE PrologueSound SHALL return the same result for the same `t` and SHALL read no scene, no autoload, no clock and no random state.
+3. THE PrologueSound SHALL return 0.0 for `waves` and `rain` at `t` equal to 0.0, and SHALL raise each of them to its maximum Level by `t` equal to 0.5 s without ever decreasing in between.
+4. THE PrologueSound SHALL hold `waves` and `rain` at their maximum Level from 0.5 s until `SinkingMath.UNDERWATER_S`.
+5. THE PrologueSound SHALL lower `waves`, `rain` and `thunder` to 0.0 by `SinkingMath.UNDERWATER_S` plus 0.3 s and SHALL keep them at 0.0 afterwards.
+6. THE PrologueSound SHALL return 0.0 for `drone` before `SinkingMath.UNDERWATER_S`, SHALL raise it to its shot Level by `SinkingMath.UNDERWATER_S` plus 1.0 s, and SHALL lower it to a text Level below the shot Level between 11.0 s and `PrologueInfo.SINKING_S`.
+7. WHILE `t` is between `PrologueInfo.SINKING_S` and the start of the drone fade-out, THE PrologueSound SHALL return a `drone` Level above 0.0 and below the shot Level.
+8. THE PrologueSound SHALL return 0.0 for `drone` at and after `PrologueInfo.SINKING_S + PrologueInfo.DAY_START_S` (28.0 s).
+9. THE PrologueSound SHALL define the start time of each One_Shot_Cue as `horn` 0.3 s, `thunder` 4.0 s (the Lightning start `SinkingMath.LIGHTNING_S` minus the crack offset of 1.0 s) and `groan` `SinkingMath.GROAN_S`.
+10. WHEN the Prologue_Clock moves from a previous time `p` to a time `t`, THE PrologueSound SHALL report a One_Shot_Cue as due exactly when `p` is below its start time and the start time is at most `t`.
+11. THE PrologueSound SHALL return no `waves`, `rain` or `drone` Level that changes by more than `dt` times 4.0 between two times `dt` seconds apart, for `dt` of 0.05 s or less, so that no loop level makes a click. (A One_Shot_Cue Level steps from 0.0 at its start time, where its player starts, and is excluded.)
+12. THE PrologueSound SHALL define every cue time and Level constant in one place, and no other script SHALL repeat those numbers.
+
+### Requirement 4: The PrologueAudio node
+
+**User Story:** As a player, I want the prologue sounds to follow the timeline and obey the browser's audio rules, so that the story opens with sound on the first click.
+
+#### Acceptance Criteria
+
+1. WHEN the Title_Click calls `Prologue.begin()`, THE PrologueAudio SHALL create its players, start the three Loop_Cues at Level 0.0 and begin applying `PrologueSound.levels(t)`, in the same call and without an `await`.
+2. WHEN `Prologue.advance(delta)` runs in the SINKING or TEXT stage, THE PrologueAudio SHALL apply `PrologueSound.levels(Prologue_Clock)` to the player volumes.
+3. WHEN a One_Shot_Cue is reported due, THE PrologueAudio SHALL play it exactly once, and SHALL NOT play it again until the next `begin()`.
+4. WHEN the Level of a Cue is 0.0 and its sound can no longer rise (after its end time), THE PrologueAudio SHALL stop that player.
+5. THE PrologueAudio SHALL NOT use a `Tween`, a `Timer` or a `SceneTreeTimer`; THE PrologueAudio SHALL advance only through `update(t)` calls made from the Prologue.
+6. WHILE the Prologue is in the TITLE stage, THE PrologueAudio SHALL play no sound.
+7. IF a Prologue_File is missing, THEN THE PrologueAudio SHALL play nothing for that Cue, raise no error and warn at most once for that Cue.
+8. THE PrologueAudio SHALL load each file only after `ResourceLoader.exists(path)` returns true, and SHALL load files only from `res://` paths.
+9. THE PrologueAudio SHALL expose `play_count(cue)`, `is_playing(cue)` and `playing_count()` so tests can read its state.
+10. THE PrologueAudio SHALL keep every function under 40 lines, with static typing and private members prefixed by an underscore.
+
+### Requirement 5: Stopping the prologue sounds
+
+**User Story:** As a player, I want a skip to silence the prologue at once, so that no storm plays over the corridor.
+
+#### Acceptance Criteria
+
+1. WHEN the Prologue finishes by a skip (Esc or a click), THE PrologueAudio SHALL stop every prologue player in the same call, before the Prologue emits `finished`.
+2. WHEN the Prologue finishes at the end of the text stage, THE PrologueAudio SHALL stop every prologue player before the Prologue emits `finished`.
+3. WHEN `stop_all()` has run, THE PrologueAudio SHALL report `playing_count()` of 0 and SHALL ignore `update(t)` calls until the next `begin()`.
+4. WHEN `Prologue.open()` is called again, THE PrologueAudio SHALL reset its one-shot record and stop every player.
+5. WHEN `stop_all()` is called twice in a row, THE PrologueAudio SHALL end in the same state as after one call.
+
+### Requirement 6: Day 1 audio starts only at the corridor reveal
+
+**User Story:** As a player, I want the corridor sounds to start when the corridor appears, so that the prologue and the corridor do not overlap.
+
+#### Acceptance Criteria
+
+1. WHILE the Prologue is open and the corridor is hidden, THE Day1Scene SHALL NOT call `AudioManager.start()`, so that `AudioManager.is_running()` is false during the title, the shot and the text.
+2. WHEN the Title_Click is handled, THE Day1Scene SHALL NOT call `AudioManager.start()` and SHALL NOT call `_ensure_audio_started()`.
+3. WHEN the Corridor_Reveal runs on the natural end (Prologue_Clock 28.0 s), THE Day1Scene SHALL call `_ensure_audio_started()` exactly once, which resets and starts `AudioManager`.
+4. WHEN the Prologue is skipped at any stage (Esc at the title, a click or Esc in the shot or the text), THE Day1Scene SHALL show the corridor and the card as it does now and SHALL start the Day1_Audio in the same Corridor_Reveal, after the PrologueAudio has stopped.
+5. WHEN a catch restart or any scene reload starts a session in which the prologue was already seen, THE Day1Scene SHALL start the Day1_Audio in `_bind_audio()` as it does now, and the Prologue SHALL play no prologue sound.
+6. WHEN `show_prologue` is false, THE Day1Scene SHALL start the Day1_Audio in `_bind_audio()` as it does now.
+7. THE Day1Scene SHALL NOT connect `Prologue.began` to `_ensure_audio_started`.
+8. THE Day1_Audio SHALL sound unchanged: THE spec SHALL NOT edit `audio_manager.gd`, `audio_logic.gd` or any Day 1 `.ogg` file.
+
+### Requirement 7: The hull groan moves to the PrologueAudio
+
+**User Story:** As a developer, I want the shot's hull groan to play while `AudioManager` is idle, so that the groan survives the new start order.
+
+#### Acceptance Criteria
+
+1. WHEN the Prologue_Clock crosses `SinkingMath.GROAN_S`, THE PrologueAudio SHALL play the `hull_groan` stream (from `AudioManager.resolve_stream(&"hull_groan")`) exactly once, on the `SFX` bus, at the volume `AudioManager.GROAN_VOLUME_DB`.
+2. THE Prologue SHALL NOT call `AudioManager.play_hull_groan()`, because that function returns false while `AudioManager` is idle.
+3. THE spec SHALL keep `AudioManager.play_hull_groan()` and its existing tests unchanged.
+
+### Requirement 8: Rain in the sinking shot
+
+**User Story:** As a player, I want rain falling in the first seconds of the shot, so that the night storm is visible as well as audible.
+
+#### Acceptance Criteria
+
+1. THE Rain_Layer SHALL draw rain as screen-space streaks from one shader `ColorRect` inside the shot's `SubViewport`, so that the streaks render at the PS1Viewport internal resolution and pass through the PS1 post pass.
+2. THE SinkingShot SHALL add no 3D triangle for the rain, so that `SinkingShot.triangle_total()` stays at or below `SinkingMath.MAX_TRIANGLES` (800).
+3. THE Rain_Layer SHALL draw each streak in one flat colour with one alpha value and a fixed slant, with no gradient, so that the post pass reduces the rain to few dithered colours.
+4. THE SinkingMath SHALL provide `rain_strength(t)` returning 0.0 at `t` equal to 0.0, rising to 1.0 by 0.5 s, holding 1.0 until `SinkingMath.UNDERWATER_S` and returning 0.0 from `SinkingMath.UNDERWATER_S` on.
+5. WHEN `SinkingShot.set_time(t)` runs, THE SinkingShot SHALL set the Rain_Layer strength to `SinkingMath.rain_strength(t)` and SHALL hide the Rain_Layer while the strength is 0.0.
+6. THE Rain_Layer shader SHALL use the shader parameter `elapsed` set from `set_time(t)` and SHALL NOT use the built-in `TIME`, so that the rain follows the Prologue_Clock.
+7. THE Rain_Layer SHALL be freed with the SinkingShot at the end of the SINKING stage and at a skip.
+
+### Requirement 9: One lightning flash, safe for photosensitive players
+
+**User Story:** As a player who is sensitive to flashing light, I want one short flash with no strobing, so that the storm is safe to watch.
+
+#### Acceptance Criteria
+
+1. THE SinkingMath SHALL provide `lightning(t)` returning a value from 0.0 to 1.0 for any finite `t`.
+2. THE Lightning_Envelope SHALL be 0.0 before `SinkingMath.LIGHTNING_S` (5.0 s, equal to `FAST_ROLL_START_S`) and from 5.4 s on.
+3. THE Lightning_Envelope SHALL have exactly one main peak of 1.0, held for 0.1 s from `SinkingMath.LIGHTNING_S`, followed by a decay to 0.0 over 0.1 s.
+4. THE Lightning_Envelope SHALL have exactly one second flicker, smaller than half of the main peak, lasting 0.1 s after a 0.1 s pause.
+5. THE Lightning_Envelope SHALL have a total duration (first non-zero sample to last non-zero sample) of 0.5 s or less.
+6. THE Lightning_Envelope SHALL have at most two Flashes in total and at most two Flashes in any window of 1.0 s.
+7. WHEN `SinkingShot.set_time(t)` runs, THE SinkingShot SHALL set the sky colour (the `Environment` background colour) between its base colour and a flash colour by `SinkingMath.lightning(t)`.
+8. WHEN `Prologue._apply_fog()` runs, THE Prologue SHALL set the shot's fog colour between `FOG_COLOR` and a flash fog colour by `SinkingMath.lightning(t)`, on the Prologue's duplicate of the settings only.
+9. THE flash SHALL change the sky colour and the fog colour only. THE Deck_Flicker SHALL change the window materials only. THE Lightning_Envelope SHALL NOT read the Deck_Flicker, and THE Deck_Flicker SHALL NOT read the Lightning_Envelope.
+10. THE SinkingShot SHALL use its own copy of the `Environment` resource, so that a skip during the flash leaves no bright sky in the next shot.
+11. THE Prologue SHALL restore the game's fog values after the shot, as it does now (`_restore_fog()`).
+
+### Requirement 10: Credits
+
+**User Story:** As the author, I want every new sound credited exactly, so that the CC-BY attribution is met and the disclosure is complete.
+
+#### Acceptance Criteria
+
+1. THE `game/lost_souls/audio/CREDITS.md` SHALL contain one row per Source_File: one row for `prologue_waves.ogg`, one row naming both `prologue_rain.ogg` and `prologue_thunder.ogg`, one row for `prologue_underwater.ogg`, and one row for `prologue_horn.ogg`.
+2. THE row for the thunder source SHALL contain exactly the text: "Thunder, Very Close, Rain, 01" by InspectorJ (www.jshaven.com), CC-BY 3.0, https://creativecommons.org/licenses/by/3.0/, edited (trimmed, looped, mono)
+3. THE `CREDITS.md` introduction SHALL state that every source is CC0 except the thunder source, which is CC-BY 3.0 and needs attribution.
+4. THE row for each CC0 source SHALL name the author, the source URL, the licence CC0 and the modifications.
+5. THE root `README.md` credits section SHALL name RandomMind, InspectorJ with the exact text of criterion 2, bretbernhoft and Kinoton.
+6. THE spec SHALL add no in-game credits list, because the project has none; the attribution lives in `CREDITS.md` and `README.md`.
+7. THE existing test `test_credits_coverage.gd` SHALL cover the five new `.ogg` files.
+
+### Requirement 11: Tests and the existing tests that change
+
+**User Story:** As a developer, I want every new behaviour tested and every changed behaviour's old test updated, so that the suite stays honest.
+
+#### Acceptance Criteria
+
+1. THE spec SHALL add the test suites listed in the design (Groups A to F), and every test SHALL be a required task with no optional marker.
+2. THE property tests SHALL use the gdUnit4 fuzzers with the fixed seed 42 and at least 500 iterations.
+3. THE tests SHALL assert relations (order, bounds, counts), not recomputed formulas.
+4. WHEN the Day 1 audio start moves, THE spec SHALL update the tests that assume the audio starts on the Title_Click, and SHALL NOT loosen any other assertion.
+5. THE test `test_prologue_forbidden_names.gd` SHALL still pass with the new files, and the `game/lost_souls` scan SHALL find none of the twelve forbidden names.
+6. THE test `test_sinking_shot.gd` SHALL still pass with the shot at 800 or fewer triangles.
+7. THE loudness of the Prologue_Files SHALL be checked by the Processing_Script report and recorded in `docs/progress.md`, not by gdUnit4.
+8. THE whole suite SHALL pass with 0 failures and 0 orphans.
+
+### Requirement 12: Web export, size and publication
+
+**User Story:** As a judge, I want the live web build to play the prologue with sound, so that I hear the story in one click.
+
+#### Acceptance Criteria
+
+1. WHEN the code and tests are complete, THE Agent SHALL run `tools/export_web.ps1` and the export SHALL exit with code 0 with no forbidden fragment in the pack scan.
+2. WHEN the export succeeds, THE Agent SHALL report the sizes of `index.pck`, `build/web/` and the zip, and the growth against the previous publication (pck 603,956 bytes, total 40,453,333 bytes, zip 10,628,921 bytes), and the sizes SHALL stay within the Web_Budget.
+3. WHEN the export succeeds, THE Agent SHALL confirm that each Prologue_File is in `index.pck`.
+4. WHEN the sandbox allows it, THE Orchestrator SHALL run `tools/publish_web.ps1` from a clean tree, and THE Agent SHALL NOT edit `gh-pages` by hand.
+5. THE Agent SHALL push only `feature/prologue-sound`, with the explicit refspec `refs/heads/feature/prologue-sound:refs/heads/feature/prologue-sound`, with no `--force`, no `--force-with-lease`, no `+` refspec, and no push to `main`.
+6. THE Agent SHALL open no pull request.
+7. IF the sandbox blocks the publish or a push, THEN THE Agent SHALL report that and leave it to the Orchestrator.
+
+### Requirement 13: Documentation and disclosure
+
+**User Story:** As the author of the write-up, I want the docs to say exactly what was checked and what was not.
+
+#### Acceptance Criteria
+
+1. THE `docs/progress.md` SHALL get one entry for this spec with the decisions, the new and changed tests, the whole-suite total, the loudness report, the file sizes, the pack scan and the push result.
+2. THE `docs/web-build.md` SHALL get a republish row and the browser checklist row G: prologue sound, rain and lightning in Chrome, state NOT VERIFIED; Firefox deferred by the user.
+3. THE `docs/kiro-usage.md` SHALL get one bullet for this spec, and SHALL record any code written by Claude.
+4. THE docs SHALL record these risks as NOT VERIFIED: sample playback looping on the web, the audio unlock now that `AudioManager.start()` runs later, file size, photosensitivity, and the rain shader cost.
+5. THE docs SHALL state no browser result that the Agent did not observe.
+
+### Requirement 14: Scope and independence
+
+**User Story:** As the project owner, I want this change to stay small, so that "small and finished beats big and broken".
+
+#### Acceptance Criteria
+
+1. THE spec SHALL NOT edit `game/addons/`, `player.gd`, `flashlight.gd`, `audio_manager.gd`, `audio_logic.gd` or `default_bus_layout.tres`.
+2. THE spec SHALL edit only these existing game files: `prologue.gd`, `day1_scene.gd`, `sinking_math.gd`, `sinking_shot.gd`, `CREDITS.md`, the `.import` files of the new sounds, and the tests listed in the design.
+3. THE spec SHALL add no autoload, no input action, no network call and no file read from `user://`.
+4. THE spec SHALL build no new level geometry and no new enemy behaviour.
+5. THE spec SHALL NOT change the Deck_Flicker, the camera, the fog keys or the timeline of `PrologueInfo`.
+
+## Out of Scope
+
+- Sound for Days 2 to 7 and for the outside map (roadmap only).
+- A change to the Day 1 sounds, the Day 1 mix or `AudioManager`.
+- Bus effects, ducking and runtime filters (the web build cannot use them).
+- An in-game credits screen.
+- A change to the existing Deck_Flicker rate (flagged in the design as a pre-existing risk for the user to decide).
+- Music.
+
+## Resolved Decisions
+
+1. **The processing script is committed** at `tools/audio/process_prologue_audio.py` with a pinned `requirements.txt`, because it holds no secret and makes the audio reproducible. The Source_Files are not committed (`audio_src/` is ignored). A reader without the sources can still run `--selftest`.
+2. **Loudness method.** Loops match the RMS of the mono downmix of `ambience_deep_water.ogg` (-20.1 dBFS, measured 2026-12-01 with numpy). One-shots match the peak of `hull_groan_01.ogg` (-3.3 dBFS). The tolerance is 1.5 dB for loops and 1.0 dB for one-shots. Final in-game balance comes from the Level constants, tuned by ear by the user.
+3. **The rain loop is 3.0 s.** The rain-only tail of the thunder file is only about 3.8 s long. A 3.0 s loop repeats audibly; this is recorded as a risk and masked by the waves loop.
+4. **The thunder file is positioned by the script** so the crack lies 1.0 s into `prologue_thunder.ogg`. That makes the start time exactly 4.0 s, with no per-file offset in game code.
+5. **Players live in a `PrologueAudio` node** owned by the Prologue, using the existing `Ambience` and `SFX` buses. No `AudioManager` change.
+6. **The groan is played by `PrologueAudio`**, because `AudioManager.play_hull_groan()` needs a running manager. `play_hull_groan()` stays for its own tests.
+7. **`SinkingMath.lightning(t)` and `rain_strength(t)`** live in `SinkingMath` beside `deck_light(deck, t)`, so the visual timeline has one home. `PrologueSound.levels(t)` holds the audio timeline.
+8. **The rain is a 2D layer inside the shot's `SubViewport`**, so it is drawn at 320 x 240 and goes through the PS1 post pass. It costs no triangle.
+9. **The flash touches the sky colour and the fog colour only.** The Deck_Flicker touches only the window materials. Both start at 5.0 s on purpose, as one storm moment; they share no value.
+10. **Photosensitivity rule:** at most two Flashes in total and in any 1.0 s window (the web accessibility guideline allows up to three per second). This is a design limit, not a certified test; no Harding test was run.
+11. **The shot copies its `Environment`** in `_ready()`, because a scene sub-resource is shared by all instances and a skip during the flash would leave the shared sky bright.
+12. **Skip behaviour:** the PrologueAudio stops first, then the Day1_Audio starts at the Corridor_Reveal in the same call chain.
+13. **`began` stays** as a signal on the Prologue (a harmless public signal); Day1Scene no longer connects it.
+14. **Credits:** one row per source file; the thunder file yields two outputs and gets one row with the exact required text. No in-game credits list exists, so none is added.
+15. **Seed 42, 500 iterations** for every property test, as in the other specs.

@@ -46,7 +46,7 @@ func test_corridor_shows_during_the_day_one_fade() -> void:
 
 
 # ==================================================================================================
-# Audio unlock
+# Audio: the title click starts the prologue sounds; Day 1 audio starts at the corridor reveal
 # ==================================================================================================
 
 
@@ -58,10 +58,11 @@ func test_audio_idle_before_the_title_click() -> void:
 	assert_bool(AudioManager.is_running()).is_false()
 
 
-func test_title_click_starts_audio() -> void:
+func test_title_click_starts_the_prologue_sounds_not_day1_audio() -> void:
 	var scene: Control = await _spawn_manual(true, true)
 	_begin(scene)
-	assert_bool(AudioManager.is_running()).is_true()
+	assert_bool(AudioManager.is_running()).is_false()
+	assert_bool(_prologue_of(scene).audio().is_playing(&"waves")).is_true()
 	assert_int(_prologue_of(scene).stage()).is_equal(PrologueInfo.Stage.SINKING)
 
 

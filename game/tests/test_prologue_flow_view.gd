@@ -9,11 +9,12 @@ func test_hull_groan_requested_once_during_the_roll() -> void:
 	var scene: Control = await _spawn_manual(false, true)
 	_begin(scene)
 	_advance(scene, SinkingMath.GROAN_S - STEP_S)
-	assert_int(AudioManager.play_count(GROAN_SLOT)).is_equal(0)
+	var audio: PrologueAudio = _prologue_of(scene).audio()
+	assert_int(audio.play_count(&"groan")).is_equal(0)
 	_advance(scene, 2.0 * STEP_S)
-	assert_int(AudioManager.play_count(GROAN_SLOT)).is_equal(1)
+	assert_int(audio.play_count(&"groan")).is_equal(1)
 	_advance(scene, PrologueInfo.SINKING_S)
-	assert_int(AudioManager.play_count(GROAN_SLOT)).is_equal(1)
+	assert_int(audio.play_count(&"groan")).is_equal(1)
 
 
 func test_corridor_view_restored_after_finish_and_skip() -> void:

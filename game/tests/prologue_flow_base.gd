@@ -15,7 +15,6 @@ const QUIRK_ACTION_NAMES: Array[String] = [
 ]
 const STEP_S: float = 0.25
 const GUARD_STEP_S: float = 0.1
-const GROAN_SLOT: StringName = &"hull_groan"
 
 
 func before_test() -> void:
