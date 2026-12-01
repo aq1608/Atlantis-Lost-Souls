@@ -103,9 +103,9 @@ func test_one_shot_lengths_match_the_timeline() -> void:
 	var horn: float = _stream("prologue_horn.ogg").get_length()
 	assert_float(absf(horn - PrologueSound.HORN_FILE_S)).is_less_equal(0.1)
 	var thunder: float = _stream("prologue_thunder.ogg").get_length()
-	assert_float(PrologueSound.THUNDER_START_S + thunder).is_greater_equal(
-		PrologueSound.OUTDOOR_END_S
-	)
+	# The 6 s file plays out on its own (ends at 12.5 s); the cue is not cut before the end
+	# of the duck window, which is the last moment the strike sound is audible.
+	assert_float(PrologueSound.THUNDER_START_S + thunder).is_greater_equal(PrologueSound.DUCK_END_S)
 
 
 func test_cue_table_points_at_existing_files() -> void:
