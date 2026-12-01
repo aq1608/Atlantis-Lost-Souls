@@ -207,6 +207,10 @@ func _ready() -> void:
 	set_time(0.0)
 
 
+func camera() -> Camera3D:
+	return _camera
+
+
 func rain_layer() -> RainLayer:
 	return _rain
 
