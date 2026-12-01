@@ -62,6 +62,21 @@ static func _function_body(source: String, signature: String) -> String:
 	return source.substr(start, end - start)
 
 
+## Upper-case identifiers (constants) found in both bodies, STRIKE_S excluded.
+static func _shared_constants(a: String, b: String) -> Array[String]:
+	var regex: RegEx = RegEx.new()
+	regex.compile("\\b[A-Z][A-Z0-9_]+\\b")
+	var in_a: Dictionary = {}
+	for m: RegExMatch in regex.search_all(a):
+		in_a[m.get_string()] = true
+	var shared: Array[String] = []
+	for m: RegExMatch in regex.search_all(b):
+		var name: String = m.get_string()
+		if in_a.has(name) and name != "STRIKE_S" and not shared.has(name):
+			shared.append(name)
+	return shared
+
+
 # Feature: prologue-sound, Property 8: Lightning is bounded and exists only in its window
 # Validates: Requirements 9.1, 9.2, 9.5
 func test_lightning_is_bounded_and_zero_outside_its_window(
@@ -124,7 +139,7 @@ func test_rain_is_one_before_the_dive_and_zero_from_it() -> void:
 
 
 # Validates: Requirements 9.3
-func test_one_main_peak_at_the_fast_roll() -> void:
+func test_one_main_peak_at_the_strike() -> void:
 	var samples: Array[Vector2] = _samples()
 	var peak: float = 0.0
 	for s: Vector2 in samples:
@@ -132,7 +147,8 @@ func test_one_main_peak_at_the_fast_roll() -> void:
 	assert_float(peak).is_equal(1.0)
 	var runs: Array[Vector2] = _runs(samples, 1.0, true)
 	assert_int(runs.size()).is_equal(1)
-	assert_float(runs[0].x).is_equal_approx(SinkingMath.LIGHTNING_S, 1.0 / SAMPLE_HZ)
+	assert_float(runs[0].x).is_equal_approx(SinkingMath.STRIKE_S, 1.0 / SAMPLE_HZ)
+	assert_float(runs[0].x).is_equal_approx(7.5, 1.0 / SAMPLE_HZ)
 	var held: float = runs[0].y - runs[0].x
 	assert_float(held).is_between(0.08, 0.11)
 
@@ -164,23 +180,45 @@ func test_exactly_two_rising_edges_in_the_whole_run() -> void:
 
 
 # Validates: Requirements 9.2
-func test_flash_starts_with_the_fast_roll() -> void:
-	assert_float(SinkingMath.LIGHTNING_S).is_equal(SinkingMath.FAST_ROLL_START_S)
+func test_flash_starts_at_the_strike() -> void:
+	assert_float(SinkingMath.LIGHTNING_S).is_equal(SinkingMath.STRIKE_S)
 	assert_float(SinkingMath.LIGHTNING_S).is_equal(SinkingMath.FLICKER_START_S)
-	assert_float(SinkingMath.lightning(SinkingMath.LIGHTNING_S - 0.01)).is_equal(0.0)
-	assert_float(SinkingMath.lightning(SinkingMath.LIGHTNING_S)).is_equal(1.0)
+	var first: float = -1.0
+	for i: int in range(int(PrologueInfo.SINKING_S * SAMPLE_HZ)):
+		var t: float = float(i) / SAMPLE_HZ
+		if SinkingMath.lightning(t) > 0.0:
+			first = t
+			break
+	assert_float(first).is_equal_approx(7.5, 1.0 / SAMPLE_HZ)
+	assert_float(first).is_equal_approx(SinkingMath.STRIKE_S, 1.0 / SAMPLE_HZ)
+	assert_float(SinkingMath.lightning(SinkingMath.STRIKE_S - 0.01)).is_equal(0.0)
+	assert_float(SinkingMath.lightning(SinkingMath.STRIKE_S)).is_equal(1.0)
 
 
 # Validates: Requirements 9.9
 func test_lightning_and_deck_light_do_not_read_each_other() -> void:
 	var source: String = FileAccess.get_file_as_string(MATH_PATH)
 	assert_str(source).is_not_empty()
-	var lightning_body: String = _function_body(source, "static func lightning(").to_lower()
-	var deck_body: String = _function_body(source, "static func deck_light(").to_lower()
+	var lightning_body: String = _function_body(source, "static func lightning(")
+	var deck_body: String = _function_body(source, "static func deck_light(")
 	assert_str(lightning_body).is_not_empty()
 	assert_str(deck_body).is_not_empty()
-	assert_bool(lightning_body.contains("deck")).is_false()
-	assert_bool(deck_body.contains("lightning")).is_false()
+	assert_bool(lightning_body.to_lower().contains("deck")).is_false()
+	assert_bool(lightning_body.contains("FLICKER")).is_false()
+	assert_bool(deck_body.to_lower().contains("lightning")).is_false()
+	var shared: Array[String] = _shared_constants(lightning_body, deck_body)
+	assert_array(shared).is_equal([] as Array[String])
+
+
+# Feature: prologue-sound, Property 18: One flash in the whole shot and none elsewhere
+# Validates: Requirements 9.2, 9.6
+func test_one_flash_in_the_whole_shot_and_none_elsewhere() -> void:
+	assert_bool(_edges(0.0, PrologueInfo.SINKING_S) <= 2).is_true()
+	var steps: int = int(PrologueInfo.SINKING_S * SAMPLE_HZ)
+	for i: int in range(steps + 1):
+		var t: float = float(i) / SAMPLE_HZ
+		if t < 7.5 or t >= 7.9:
+			assert_float(SinkingMath.lightning(t)).is_equal(0.0)
 
 
 # Validates: Requirements 3.2, 9.1
