@@ -9,7 +9,7 @@ const BUBBLE_COUNT: int = SinkingMath.BUBBLE_COUNT
 const FOAM_COUNT: int = SinkingMath.FOAM_COUNT
 const VILLAGE_COUNT: int = 14
 const WINDOWS_PER_SIDE: int = 5
-const CLIFF_COUNT: int = 8
+const CLIFF_COUNT: int = 7
 const GROUND_SIZE_M: float = 240.0
 const SEA_SIZE_M: float = 400.0
 const SEA_SUBDIVIDE: int = 5
@@ -30,6 +30,7 @@ const STONE_COLOR: Color = Color(0.50, 0.53, 0.57)
 const SEABED_COLOR: Color = Color(0.16, 0.18, 0.20)
 const HORIZON_COLOR: Color = Color(0.62, 0.68, 0.74)
 const BUBBLE_COLOR: Color = Color(0.45, 0.58, 0.70)
+const BOLT_COLOR: Color = Color(0.85, 0.88, 0.85)
 
 ## Hull box 24 x 3.6 x 4 plus a 4 m bow prism: 28 m long, 4 m wide, bow at +X. The hull centre
 ## sits above the waterline so about 2.4 m of navy shows above the sea.
@@ -175,6 +176,7 @@ var _stars: Node3D
 var _water: Node3D
 var _foam_multimesh: MultiMesh
 var _bubble_multimesh: MultiMesh
+var _bolt: Node3D
 
 @onready var _camera: Camera3D = $Camera3D
 @onready var _ship: Node3D = $Ship
@@ -199,6 +201,7 @@ func _ready() -> void:
 	_build_foam()
 	_build_city()
 	_build_bubbles()
+	_build_bolt()
 	_copy_environment()
 	_build_rain()
 	set_time(0.0)
@@ -265,10 +268,11 @@ func set_time(t: float) -> void:
 	_stars.visible = t < SinkingMath.UNDERWATER_S
 	_place_foam(t)
 	_place_bubbles(t)
+	_place_bolt(t)
 	_apply_weather(t)
 
 
-## Triangles per group, the twelve groups of the design table.
+## Triangles per group, the thirteen groups of the design table (total 792).
 func triangle_counts() -> Dictionary:
 	return {
 		"ship": count_triangles(_hull),
@@ -283,6 +287,7 @@ func triangle_counts() -> Dictionary:
 		"stars": count_triangles(_stars),
 		"city": count_triangles(_city),
 		"bubbles": count_triangles(_bubbles),
+		"bolt": count_triangles(_bolt),
 	}
 
 
@@ -349,6 +354,35 @@ static func _upper_transform(i: int) -> Transform3D:
 		sin(angle) * radius, SinkingMath.SEABED_Y + low_h + up_h * 0.5, cos(angle) * radius
 	)
 	return Transform3D(Basis(Vector3.UP, _stack_yaw(stack, "yaw_up")), pos)
+
+
+## World transform of the lower box of stack i.
+static func _lower_transform(i: int) -> Transform3D:
+	var stack: Dictionary = CLIFF_STACKS[i]
+	var angle: float = deg_to_rad(float(stack["angle"]))
+	var low_h: float = stack["low_h"]
+	var radius: float = stack["r"]
+	var pos: Vector3 = Vector3(
+		sin(angle) * radius, SinkingMath.SEABED_Y + low_h * 0.5, cos(angle) * radius
+	)
+	return Transform3D(Basis(Vector3.UP, _stack_yaw(stack, "yaw_low")), pos)
+
+
+static func _lower_size(i: int) -> Vector3:
+	var stack: Dictionary = CLIFF_STACKS[i]
+	var w: float = stack["w"]
+	var low_h: float = stack["low_h"]
+	return Vector3(w, low_h, 14.0)
+
+
+## The box whose top edge carries the village lights: the upper box, or the lower box of the last
+## stack (its upper box was cut for the triangle cap).
+static func _village_box(i: int) -> Transform3D:
+	return _lower_transform(i) if i == CLIFF_STACKS.size() - 1 else _upper_transform(i)
+
+
+static func _village_size(i: int) -> Vector3:
+	return _lower_size(i) if i == CLIFF_STACKS.size() - 1 else _upper_size(i)
 
 
 static func _upper_size(i: int) -> Vector3:
@@ -505,19 +539,9 @@ func _build_funnel_and_mast() -> void:
 func _build_cliffs() -> void:
 	for i: int in range(CLIFF_STACKS.size()):
 		var stack: Dictionary = CLIFF_STACKS[i]
-		var angle: float = deg_to_rad(float(stack["angle"]))
-		var low_h: float = stack["low_h"]
-		var w: float = stack["w"]
-		var radius: float = stack["r"]
-		var low_pos: Vector3 = Vector3(
-			sin(angle) * radius, SinkingMath.SEABED_Y + low_h * 0.5, cos(angle) * radius
-		)
-		var low_basis: Basis = Basis(Vector3.UP, _stack_yaw(stack, "yaw_low"))
-		var low_size: Vector3 = Vector3(w, low_h, 14.0)
-		_add_box(
-			_cliffs, "CliffLow%d" % i, low_size, CLIFF_BASE_COLOR, Transform3D(low_basis, low_pos)
-		)
-		_add_box(_cliffs, "CliffUp%d" % i, _upper_size(i), CLIFF_TOP_COLOR, _upper_transform(i))
+		_add_box(_cliffs, "CliffLow%d" % i, _lower_size(i), CLIFF_BASE_COLOR, _lower_transform(i))
+		if i < CLIFF_STACKS.size() - 1:
+			_add_box(_cliffs, "CliffUp%d" % i, _upper_size(i), CLIFF_TOP_COLOR, _upper_transform(i))
 
 
 ## Warm quads along the top edge of each upper box, on the face toward the ship. No lights.
@@ -528,8 +552,8 @@ func _build_village() -> void:
 	)
 	var index: int = 0
 	for i: int in range(CLIFF_STACKS.size()):
-		var box: Transform3D = _upper_transform(i)
-		var size: Vector3 = _upper_size(i)
+		var box: Transform3D = _village_box(i)
+		var size: Vector3 = _village_size(i)
 		var count: int = VILLAGE_PER_STACK[i]
 		for j: int in range(count):
 			var k: float = float(j) / float(maxi(count - 1, 1))
@@ -581,7 +605,7 @@ func _build_water() -> void:
 	sea.size = Vector2(SEA_SIZE_M, SEA_SIZE_M)
 	sea.subdivide_width = SEA_SUBDIVIDE
 	sea.subdivide_depth = SEA_SUBDIVIDE
-	sea.material = _new_sea_material(0.35, 0.4)
+	sea.material = _new_sea_material(0.35, SinkingMath.WAVE_AMPLITUDE_M)
 	var sea_node: MeshInstance3D = MeshInstance3D.new()
 	sea_node.name = "Sea"
 	sea_node.mesh = sea
@@ -679,6 +703,32 @@ func _build_bubbles() -> void:
 	_bubble_multimesh = _add_multi(
 		_bubbles, "BubbleQuads", _quad(1.0, 1.0), BUBBLE_COUNT, _material(BUBBLE_COLOR)
 	)
+
+
+## Two quad strips, one per segment of the bolt. Sized here, placed in _place_bolt.
+func _build_bolt() -> void:
+	_bolt = _container(self, "Bolt")
+	_bolt.visible = false
+	var points: PackedVector3Array = SinkingMath.bolt_points()
+	for i: int in range(points.size() - 1):
+		var length: float = points[i].distance_to(points[i + 1])
+		var quad: QuadMesh = _quad(SinkingMath.BOLT_WIDTH_M, length)
+		_add_mesh(_bolt, "BoltStrip%d" % i, quad, BOLT_COLOR, Transform3D.IDENTITY)
+
+
+## Lay each strip on its segment, its face turned to the camera of the strike. Visible only
+## while the flash is strong.
+func _place_bolt(t: float) -> void:
+	_bolt.visible = SinkingMath.lightning(t) >= SinkingMath.BOLT_VISIBLE_MIN
+	var points: PackedVector3Array = SinkingMath.bolt_points()
+	var eye: Vector3 = SinkingMath.camera_pose(SinkingMath.STRIKE_S)["position"]
+	for i: int in range(points.size() - 1):
+		var mid: Vector3 = (points[i] + points[i + 1]) * 0.5
+		var along: Vector3 = (points[i + 1] - points[i]).normalized()
+		var toward: Vector3 = eye - mid
+		var face: Vector3 = (toward - along * toward.dot(along)).normalized()
+		var basis: Basis = Basis(along.cross(face), along, face)
+		(_bolt.get_child(i) as MeshInstance3D).transform = Transform3D(basis, mid)
 
 
 func _place_foam(t: float) -> void:
