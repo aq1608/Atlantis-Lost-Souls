@@ -667,7 +667,7 @@ gantt
 
 | Time (s) | Event | Constant |
 |---|---|---|
-| 0.0 | Deck shot starts, rain fades in over 0.5 s, waves start, horn from 0.3 | |
+| 0.0 | Deck shot starts, the rain is on at full strength at once (`DeckMath.rain_strength`; only the rain sound fades in over 0.5 s), waves start, horn from 0.3 | |
 | 0.0 to 6.0 | Waves and swells rise, sheets spread, sway grows | `DECK_END_S` |
 | 6.0 | Hard cut to the exterior; bed levels ramp down over 0.5 s | `CUT_S` |
 | 6.5 | Thunder file starts (crack 1.0 s into it) | `THUNDER_START_S` |

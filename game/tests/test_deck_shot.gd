@@ -144,18 +144,18 @@ func test_camera_is_at_eye_height_and_sways() -> void:
 	assert_float(late).is_less_equal(sin(DeckMath.SWAY_MAX_RAD) + EPS)
 
 
-func test_rain_layer_is_visible_from_the_fade_in_to_the_cut() -> void:
+func test_rain_layer_is_at_full_strength_from_t_zero_to_the_cut() -> void:
 	var shot: DeckShot = _make_shot()
 	var rain: RainLayer = shot.rain_layer()
 	assert_object(rain).is_not_null()
 	assert_bool(shot.is_ancestor_of(rain)).is_true()
-	for k: int in range(1, SAMPLE_COUNT):
+	for k: int in range(SAMPLE_COUNT):
 		var t: float = _sample_time(k)
-		if t < SinkingMath.RAIN_FADE_IN_S:
-			continue
 		shot.set_time(t)
 		assert_bool(rain.visible).is_true()
-		assert_float(rain.strength()).is_equal_approx(SinkingMath.rain_strength(t), EPS)
+		assert_float(rain.strength()).is_equal_approx(1.0, EPS)
+	shot.set_time(0.0)
+	assert_float(rain.strength()).is_equal_approx(1.0, EPS)
 
 
 func test_no_new_shader_file_and_no_tween() -> void:

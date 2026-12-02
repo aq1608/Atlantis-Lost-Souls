@@ -87,7 +87,7 @@ func set_time(t: float) -> void:
 	_place_sheets(t)
 	_place_spray(t)
 	_rain.set_elapsed(t)
-	_rain.set_strength(SinkingMath.rain_strength(t))
+	_rain.set_strength(DeckMath.rain_strength(t))
 
 
 ## Triangles per group, the seven groups of the deck table.

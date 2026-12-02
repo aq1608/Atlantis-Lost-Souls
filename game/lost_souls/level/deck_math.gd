@@ -114,6 +114,12 @@ static func spray_position(i: int, _t: float) -> Vector3:
 	return Vector3(SPRAY_X_START_M + SPRAY_X_STEP_M * float(k), SPRAY_Y_M, RAIL_Z_M - 0.2)
 
 
+## Visual rain on the deck is at full strength from t = 0.
+## The sound fades in; the picture does not.
+static func rain_strength(_t: float) -> float:
+	return 1.0
+
+
 static func fog_near(t: float) -> float:
 	return lerpf(FOG_NEAR_START, FOG_NEAR_END, _clamp_t(t) / DURATION_S)
 
