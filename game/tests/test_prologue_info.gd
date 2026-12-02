@@ -217,6 +217,53 @@ func test_cut_is_before_the_end_of_the_shot() -> void:
 	assert_bool(PrologueInfo.CUT_S < PrologueInfo.SINKING_S).is_true()
 
 
+# Feature: prologue-sound, Property 28: The fade is a monotone ramp and the shot ends with it
+# Validates: Requirements 27.1, 27.2
+func test_fade_is_a_monotone_ramp_and_the_shot_ends_with_it(
+	fuzzer := FloatFuzzer.new(-5.0, 45.0),
+	fuzzer_iterations := FUZZER_ITERATIONS,
+	fuzzer_seed := FUZZER_SEED,
+) -> void:
+	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
+	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
+	var a: float = fuzzer.next_value()
+	var b: float = fuzzer.next_value()
+	var lo: float = minf(a, b)
+	var hi: float = maxf(a, b)
+	assert_bool(PrologueInfo.fade_alpha(lo) <= PrologueInfo.fade_alpha(hi)).is_true()
+	for t: float in [lo, hi]:
+		assert_float(PrologueInfo.fade_alpha(t)).is_between(0.0, 1.0)
+		if t <= PrologueInfo.FADE_START_S:
+			assert_float(PrologueInfo.fade_alpha(t)).is_equal(0.0)
+		if t >= PrologueInfo.FADE_END_S:
+			assert_float(PrologueInfo.fade_alpha(t)).is_equal(1.0)
+		assert_bool(PrologueInfo.shot_visible_at(t)).is_equal(t < PrologueInfo.FADE_END_S)
+
+
+# Feature: prologue-sound, Req 27.1, 27.2
+func test_fade_constants_state_the_request() -> void:
+	assert_float(PrologueInfo.FADE_START_S).is_equal(18.0)
+	assert_float(PrologueInfo.FADE_END_S).is_equal(19.5)
+	assert_float(PrologueInfo.SINKING_S).is_equal(20.0)
+	assert_float(PrologueInfo.SINKING_S - PrologueInfo.FADE_END_S).is_equal_approx(0.5, EPS)
+	assert_float(PrologueInfo.FADE_END_S - PrologueInfo.FADE_START_S).is_equal_approx(1.5, EPS)
+
+
+# Feature: prologue-sound, Req 27.1, 27.2
+func test_fade_is_pure_and_clamped() -> void:
+	assert_float(PrologueInfo.fade_alpha(-3.0)).is_equal(0.0)
+	assert_float(PrologueInfo.fade_alpha(0.0)).is_equal(0.0)
+	assert_float(PrologueInfo.fade_alpha(18.0)).is_equal(0.0)
+	assert_float(PrologueInfo.fade_alpha(18.75)).is_equal_approx(0.5, EPS)
+	assert_float(PrologueInfo.fade_alpha(19.5)).is_equal(1.0)
+	assert_float(PrologueInfo.fade_alpha(500.0)).is_equal(1.0)
+	assert_float(PrologueInfo.fade_alpha(18.75)).is_equal(PrologueInfo.fade_alpha(18.75))
+	assert_bool(PrologueInfo.shot_visible_at(-1.0)).is_true()
+	assert_bool(PrologueInfo.shot_visible_at(19.499)).is_true()
+	assert_bool(PrologueInfo.shot_visible_at(19.5)).is_false()
+	assert_bool(PrologueInfo.shot_visible_at(20.0)).is_false()
+
+
 # Feature: prologue, Req 1.5
 func test_prologue_info_is_not_an_autoload() -> void:
 	var names: Array[String] = []

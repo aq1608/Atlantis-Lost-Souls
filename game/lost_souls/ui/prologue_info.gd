@@ -4,6 +4,8 @@ extends RefCounted
 ## Prologue, Day1Scene and the tests read it.
 ## The opening shot lasts SINKING_S (20 s): a deck shot until CUT_S (6 s), a hard cut, then the
 ## exterior shot. shot_at() says which one is on screen.
+## The shot fades to black from FADE_START_S (18.0 s) to FADE_END_S (19.5 s), see fade_alpha().
+## From FADE_END_S the shot is hidden (shot_visible_at()) and the screen is black until the text.
 ## Nothing real is named here (see docs/prologue-references.md).
 
 enum Stage { TITLE, SINKING, TEXT, DONE }
@@ -25,6 +27,10 @@ const TEXT_LINES: Array[String] = [
 const SINKING_S: float = 20.0
 ## Clock time of the hard cut from the deck shot to the exterior shot.
 const CUT_S: float = 6.0
+## Clock time at which the black overlay starts to rise over the underwater shot.
+const FADE_START_S: float = SINKING_S - 2.0
+## Clock time at which the overlay is fully black and the shot is hidden.
+const FADE_END_S: float = SINKING_S - 0.5
 const LINE_SLOT_S: float = 3.0
 const LAST_LINE_SLOT_S: float = 4.0
 const LINE_FADE_S: float = 0.5
@@ -50,6 +56,17 @@ static func stage_at(elapsed: float) -> Stage:
 ## DECK below CUT_S (negative counts as 0.0), EXTERIOR from CUT_S on.
 static func shot_at(elapsed: float) -> Shot:
 	return Shot.DECK if maxf(elapsed, 0.0) < CUT_S else Shot.EXTERIOR
+
+
+## 0.0 up to FADE_START_S, linear to 1.0 at FADE_END_S, 1.0 afterwards.
+## Negative time counts as 0.0.
+static func fade_alpha(elapsed: float) -> float:
+	return clampf((maxf(elapsed, 0.0) - FADE_START_S) / (FADE_END_S - FADE_START_S), 0.0, 1.0)
+
+
+## True below FADE_END_S: the shot is drawn only while it is not fully black.
+static func shot_visible_at(elapsed: float) -> bool:
+	return maxf(elapsed, 0.0) < FADE_END_S
 
 
 ## Seconds into the text stage, clamped to 0.0 .. TEXT_S.
