@@ -272,7 +272,7 @@ Repo gotchas carried from the prior specs:
     - Lint: none. Run: the dry run.
     - _Requirements: 12.4, 12.5, 12.6, 12.7, 13.1_
 
-- [ ] 14. Change request: deck shot, lightning strike and upright sinking (Req 15 to 21)
+- [x] 14. Change request: deck shot, lightning strike and upright sinking (Req 15 to 21)
   - Read "Change request (task 14)" in `design.md` first. Every value, constant name and test name below comes from it. All the conventions of the plan header apply (tabs, static typing, functions under 40 lines, lint recipe, run recipe, import recipe, one Godot at a time, stage named paths only, no `git add -A`). **Every sub-task has its own commit and none is marked `*`.**
   - Lint and import for every sub-task that edits a `.gd`: formatter then linter on each edited file; after adding a script or scene, run the import recipe twice and commit the new `.uid` and `.import` files. A parse-only check of an edited script: `& $env:GODOT_BIN --headless --path game --check-only --script res://<path>`.
   - Until 14.17 the whole suite is not expected to pass: after 14.1 and 14.2 the suites of the replaced tests fail to parse or fail on the old numbers. Each sub-task names the suites it must leave green; run only those, and run the whole suite at 14.17.
@@ -403,7 +403,7 @@ Repo gotchas carried from the prior specs:
     - Run `git grep -n "she overturned"`; the only hits are the two history notes in `.kiro/specs/prologue/`. Match the existing line endings of each file and check `git diff` shows only the intended lines. Do not edit `README.md` or the steering files.
     - Lint: none (markdown). Run: the grep. Commit: `docs(prologue-sound): the 20 second opening shot, sound, sizes and row G`.
     - _Requirements: 20.3, 21.6_
-  - [-] 14.22 Push `feature/prologue-sound` and fast-forward `gh-pages`
+  - [x] 14.22 Push `feature/prologue-sound` and fast-forward `gh-pages`
     - Run `git fetch origin`. Check `git merge-base --is-ancestor origin/main feature/prologue-sound`; if it fails, stop and report both tips (do not merge or reset). If `origin/feature/prologue-sound` exists, check `git merge-base --is-ancestor origin/feature/prologue-sound feature/prologue-sound`; if it fails, stop and report. Run `git push origin refs/heads/feature/prologue-sound:refs/heads/feature/prologue-sound` and confirm `git rev-parse --abbrev-ref feature/prologue-sound@{upstream}` prints `origin/feature/prologue-sound`.
     - For `gh-pages`: check `git merge-base --is-ancestor origin/gh-pages gh-pages` (a fast-forward); if it fails, stop and report both tips. Run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`. Never run `git push` without a refspec, never push `main`, use no `--force`, no `--force-with-lease` and no `+` refspec, open no pull request, and push no other branch.
     - Add the push results (both tips before and after for each branch) and the final commit hash to the new `docs/progress.md` entry, commit it (`docs(prologue-sound): push result for task 14`) and push `feature/prologue-sound` again with the same explicit refspec. Report to the user: the final commit hash, the whole-suite test count, the contact sheet path, the sizes and growth, and every NOT VERIFIED item. If the sandbox blocks a push, report that and leave it to the Orchestrator.
