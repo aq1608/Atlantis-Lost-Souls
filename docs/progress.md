@@ -383,3 +383,34 @@
 #### Not verified
 - Everything in a real browser: sample looping, the Day 1 audio unlock at the corridor reveal (including after an Esc skip), the rain shader cost and frame rate.
 - Rain repetition (3 s loop) and the loudness balance by ear. Firefox deferred by the user.
+### Spec: prologue-sound task 14 (change request built; real-browser check NOT VERIFIED)
+#### Goal
+- Replace the 12 s capsize shot with a 20 second opening: a first-person deck shot (0 to 6 s), a hard cut, a lightning strike at 7.5 s, an upright sinking (8 to 16 s), underwater from 16.5 s, text from 20 s, total 37 s. The sound follows the new clock. Built by Kiro; Claude wrote no code for it.
+#### Decisions (design table)
+- 1: the deck shot is its own scene and pure class (`DeckShot`, `DeckMath`), not more code in `SinkingShot` or `SinkingMath`.
+- 2: both shots live in the one `SubViewport` of the one `PS1Viewport`, both built at `begin()`; the exterior is hidden until the cut, the deck shot is freed at the cut.
+- 3: the deck shot has no `WorldEnvironment`; its camera holds its own `Environment`.
+- 4: the exterior camera becomes current at the cut (`make_current()`), then the deck shot is freed.
+- 5: `rock` is removed; a 0.12 m vertical `heave` covers the at-anchor motion and is 0 from `SINK_START_S`.
+- 6: the bolt is two `QuadMesh` strips (4 triangles), shown while `lightning(t) >= 0.5`; one cliff box was cut to pay for it.
+- 7: waves and rain drop to a low exterior level after the cut (0.5 s ramp), so the +3.0 dB thunder stays below 0 dBFS.
+- 8: exterior sea amplitude raised from 0.4 to 0.8 m (`WAVE_AMPLITUDE_M`). This was not requested; the deck sea ends at 2.0 m and a calm sea after the cut would read as a mistake.
+- 9: deck fog from `DeckMath`, exterior fog from `SinkingMath`, chosen by `PrologueInfo.shot_at`.
+- 10: `PrologueInfo.CUT_S` and `SINKING_S` are the only clock literals there; `SinkingMath` takes `CUT_S` from it.
+#### Sound numbers
+- Thunder gain `THUNDER_GAIN_DB` +3.0 dB with `THUNDER_MAX` 0.75, so the player runs at +0.5 dB. The thunder is only about 0.5 dB louder than the old one in absolute terms, because the beds were lowered to keep headroom. Retune by ear.
+- Worst-case combined peak at the 7.5 s crack: thunder -2.75, waves -20.01, rain -25.61, sum -1.10 dBFS. RMS estimate -16.7 dBFS.
+- Deck-mix bound at 4.0 s: +4.7 dBFS worst-case sum (horn, waves, rain). Not asserted: the same kind of figure as the old mix (+5.2 dBFS), and the three file peaks are not expected to coincide. The RMS estimate is asserted.
+- Day 1 audio after the prologue and the new opening shot in a browser: NOT VERIFIED.
+#### Tests
+- Replaced or updated by file (full table in `.kiro/specs/prologue-sound/design.md`, "Tests that change"): `test_sinking_math.gd` (e.g. `test_foam_only_during_the_roll` to `test_foam_only_during_the_sinking`, `test_ship_rests_upright_on_the_seabed`, `test_wave_is_bounded_and_pure`), `test_sinking_camera_timing.gd` (`test_key_times_follow_the_new_timeline`, `test_camera_stays_on_the_bow_and_beam_side`, `test_hull_top_is_above_the_water_until_15_s_and_under_at_16_s`), `test_sinking_shot.gd` (triangle caps), `test_sinking_shot_weather.gd`, `test_sinking_lightning.gd` (`test_flash_starts_at_the_strike`, `test_one_main_peak_at_the_strike`), `test_prologue_info.gd`, `test_prologue_sound.gd` (`test_horn_ends_before_the_strike`, `test_thunder_crack_lands_on_the_strike`, `test_groan_starts_with_the_sinking`, `test_waves_rise_over_the_deck_shot_and_rain_is_on`), `test_prologue_audio.gd`, `test_prologue_flow_view.gd` (`..._at_the_start_of_the_sinking`), `test_prologue_gating_view.gd`, `test_prologue_sound_flow.gd` (`test_thunder_plays_at_6_5_seconds`), `test_prologue_properties.gd` (`TAIL_ADVANCE_S` is `TOTAL_S + 1.0`), `test_prologue_forbidden_names.gd`, `test_prologue_files.gd` (`test_one_shot_lengths_match_the_timeline`: the thunder must last until `DUCK_END_S`, was `OUTDOOR_END_S`).
+- Whole suite: 659 tests (baseline 619), 0 failures.
+#### Checks and publish
+- Contact sheet (outside the repo, not committed): `%TEMP%\prologue_contact\contact_sheet.png`. Whether the frames look right is NOT VERIFIED by the Agent.
+- Triangles: deck shot 394 of 800, exterior shot 792 of 800.
+- Export pack scan clean. `index.pck` 878,316 B, total 38.84 MB (40,727,693 B), zip 10.38 MB (10,882,699 B). Previous: pck 855,308 B, total 40,704,685 B, zip 10,855,784 B. Growth: pck +23,008 B (+2.69%), total +0.06%, zip +26,915 B (+0.25%). Budgets 50 MB / 8 MB / 15 MB hold.
+- Publish: local `gh-pages` commit `b7a1995`, not yet pushed.
+- Left as is: the moon reflection fan on the water after the ship sinks is the sea shader's designed moon term.
+#### Not verified
+- The two shots in one viewport, the hitch at the cut, the sound balance by ear, the photosensitivity of the flash plus the window flicker, the frame rate, Day 1 audio after the prologue, and the new opening shot in a browser.
+- Chrome: NOT VERIFIED. Firefox: deferred by the user; not tested yet.
