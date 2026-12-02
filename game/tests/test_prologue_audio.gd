@@ -156,6 +156,24 @@ func test_outdoor_players_stop_after_the_dive_and_the_drone_at_day_start() -> vo
 	assert_bool(audio.is_playing(&"drone")).is_false()
 
 
+func test_surf_player_loops_on_the_ambience_bus_and_stops_after_the_dive() -> void:
+	var audio: PrologueAudio = _make()
+	audio.begin()
+	var player: AudioStreamPlayer = audio.player_of(&"surf")
+	assert_object(player).is_not_null()
+	assert_str(String(player.bus)).is_equal("Ambience")
+	assert_object(player.stream).is_not_null()
+	assert_bool(bool(player.stream.get("loop"))).is_true()
+	assert_bool(audio.is_playing(&"surf")).is_true()
+	audio.update(9.0)
+	assert_bool(audio.is_playing(&"surf")).is_true()
+	audio.update(PrologueSound.OUTDOOR_END_S)
+	assert_bool(audio.is_playing(&"surf")).is_false()
+	audio.begin()
+	audio.stop_all()
+	assert_bool(audio.is_playing(&"surf")).is_false()
+
+
 func test_stop_all_silences_every_player_at_once_and_is_idempotent() -> void:
 	var audio: PrologueAudio = _make()
 	audio.begin()

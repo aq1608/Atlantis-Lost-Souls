@@ -20,6 +20,13 @@ const CUE_TABLE: Dictionary = {
 		"bus": BUS_AMBIENCE,
 		"loop": true,
 	},
+	&"surf":
+	{
+		"name": "Surf",
+		"path": "res://lost_souls/audio/prologue_surf.ogg",
+		"bus": BUS_AMBIENCE,
+		"loop": true,
+	},
 	&"drone":
 	{
 		"name": "Drone",
