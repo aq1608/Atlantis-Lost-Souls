@@ -29,6 +29,7 @@ var _viewport: PS1Viewport
 var _exterior: SinkingShot
 var _deck: DeckShot
 var _cut_done: bool = false
+var _fade_black: ColorRect
 
 @onready var _root: Control = $Root
 @onready var _background: ColorRect = $Root/Background
@@ -114,6 +115,16 @@ func exterior_shot() -> SinkingShot:
 	return _exterior if is_instance_valid(_exterior) else null
 
 
+## The black rect over the shot; null when the shot is freed.
+func fade_black() -> ColorRect:
+	return _fade_black if is_instance_valid(_fade_black) else null
+
+
+## True while the shot viewport exists and is drawn.
+func shot_visible() -> bool:
+	return is_instance_valid(_viewport) and _viewport.visible
+
+
 func audio() -> PrologueAudio:
 	return _audio
 
@@ -145,11 +156,20 @@ func _build_viewport() -> void:
 	_deck = DECK_SCENE.instantiate() as DeckShot
 	sub.add_child(_deck)
 	_deck.camera().make_current()
+	_fade_black = ColorRect.new()
+	_fade_black.color = Color(0.0, 0.0, 0.0, 0.0)
+	_fade_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(_fade_black)
+	_root.move_child(_fade_black, _viewport.get_index() + 1)
 
 
 func _free_shot() -> void:
 	if _viewport != null and is_instance_valid(_viewport):
 		_viewport.queue_free()
+	if is_instance_valid(_fade_black):
+		_fade_black.queue_free()
+	_fade_black = null
 	_viewport = null
 	_exterior = null
 	_deck = null
@@ -182,6 +202,10 @@ func _finish(skipped: bool) -> void:
 
 func _update_visuals() -> void:
 	if _stage == PrologueInfo.Stage.SINKING and _viewport != null:
+		_fade_black.color.a = PrologueInfo.fade_alpha(_elapsed)
+		if not PrologueInfo.shot_visible_at(_elapsed):
+			_viewport.visible = false  # fully black: stop drawing and driving the shot
+			return
 		_update_shots()
 		_apply_fog()
 	elif _stage == PrologueInfo.Stage.TEXT:
