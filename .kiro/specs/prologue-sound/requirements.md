@@ -460,10 +460,10 @@ This requirement supersedes the fixed sea amplitude of 0.8 m in Requirement 17 a
 #### Acceptance Criteria
 
 1. THE SinkingMath SHALL return a sea amplitude from `wave_amplitude(t)` that is 0.8 m up to `SINK_START_S`, 1.6 m from `SINK_END_S` on, and never decreases between.
-2. THE SinkingMath SHALL return a crest sharpness from `crest_sharpness(t)` that is 0.0 up to `SINK_START_S`, 0.4 from `SINK_END_S` on, and never decreases between, and a whitecap threshold from `cap_threshold(t)` that is 1.0 up to `SINK_START_S`, 0.35 from `SINK_END_S` on, and never increases between.
+2. THE SinkingMath SHALL return a crest sharpness from `crest_sharpness(t)` that is 0.0 up to `SINK_START_S`, 0.4 from `SINK_END_S` on, and never decreases between, and a whitecap threshold from `cap_threshold(t)` that is 1.0 up to `SINK_START_S`, 0.7 from `SINK_END_S` on, and never increases between.
 3. THE SinkingMath SHALL return a `wave_height(x, z, t)` whose magnitude is at most `wave_amplitude(t)` for any `x`, `z` and `t`.
 4. WHEN `SinkingShot.set_time(t)` runs, THE SinkingShot SHALL write the values of `wave_amplitude(t)`, `crest_sharpness(t)` and `cap_threshold(t)` to the uniforms `wave_amp`, `crest` and `cap_threshold` of the sea material, and SHALL write no value derived from `TIME`.
-5. THE sea shader SHALL draw a white whitecap on every fragment of the front face where the wave value at the fragment position is at or above `cap_threshold`, so that the crests are sharp and white without any new triangle.
+5. THE sea shader SHALL draw a white whitecap on every fragment of the front face where the wave value at the fragment position is at or above `cap_threshold` and a fine speck pattern (`SinkingMath.cap_speck`, at least `CAP_SPECK_MIN`) is on, so that the crests are sharp and white without any new triangle.
 6. THE SinkingMath SHALL return a foam scale from `foam_scale(i, t)` that is 0.0 up to `FOAM_START_S` (`SINK_START_S`) and from `FOAM_END_S` (`UNDERWATER_S`) on, above 0.0 between, and never decreasing from `FOAM_START_S` to `SINK_END_S`.
 7. THE SinkingMath SHALL return a foam position from `foam_position(i, t)` whose distance from the ship axis never increases from `SINK_START_S` to `SINK_END_S`, from 2.3 m to 0.3 m, and whose height is `FOAM_LIFT_M` above `sea_mesh_height(x, z, t)`, the height of the drawn sea mesh at that point.
 8. THE SinkingShot SHALL reuse the five foam quads (10 triangles), SHALL add no triangle, and SHALL stay at or below `MAX_TRIANGLES` (800) with the group table total unchanged at 792.

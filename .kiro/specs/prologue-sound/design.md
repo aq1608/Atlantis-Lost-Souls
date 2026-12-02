@@ -1192,7 +1192,7 @@ This section supersedes the numbers of the sections above wherever they differ: 
 | 6.5 to 8.0 | Waves hold 0.15 (ducked 7.4 to 9.0 s) | `WAVES_EXTERIOR` |
 | 7.4 to 7.5 | Duck down to -6.0 dB (gain 0.5012) | `DUCK_DB` |
 | 7.5 | Strike; the thunder crack peaks at -4.5 dBFS as played | `STRIKE_S` |
-| 8.0 to 16.0 | Waves 0.15 to 0.95, surf 0 to 0.7, sea amplitude 0.8 to 1.6 m, crest 0 to 0.4, whitecap threshold 1.0 to 0.35, foam grows and moves inboard (foam shown 8.0 to 16.5) | `SINK_START_S`, `SINK_END_S` |
+| 8.0 to 16.0 | Waves 0.15 to 0.95, surf 0 to 0.7, sea amplitude 0.8 to 1.6 m, crest 0 to 0.4, whitecap threshold 1.0 to 0.7, foam grows and moves inboard (foam shown 8.0 to 16.5) | `SINK_START_S`, `SINK_END_S` |
 | 16.2 to 16.5 | Rain picture and rain Level fall from 1.0 to 0.0 | `UNDERWATER_S - RAIN_FADE_OUT_S` |
 | 16.5 | Waves, surf and thunder start their 0.3 s fade-out; the drone starts | `UNDERWATER_S` |
 | 18.0 to 19.5 | Black overlay 0 to 1 over the underwater shot; the drone carries on | `FADE_START_S`, `FADE_END_S` |
@@ -1300,13 +1300,13 @@ const WAVE_AMPLITUDE_M: float = 0.8            # calm value, kept
 const WAVE_AMPLITUDE_END_M: float = 1.6
 const CREST_END: float = 0.4
 const CAP_THRESHOLD_CALM: float = 1.0
-const CAP_THRESHOLD_ROUGH: float = 0.35
+const CAP_THRESHOLD_ROUGH: float = 0.7
 const RAIN_FADE_OUT_S: float = 0.3
 const SEA_SIZE_M: float = 400.0                # SinkingShot reads these two
 const SEA_CELLS: int = 6
 const FOAM_END_S: float = UNDERWATER_S         # was SINK_END_S
 const FOAM_LIFT_M: float = 0.05
-const FOAM_SIZE_M: float = 5.0                 # quad side at foam_scale 1.0 (was 1.6)
+const FOAM_SIZE_M: float = 2.5                 # quad side at foam_scale 1.0 (was 5.0, 1.6 before)
 const FOAM_Z_OUT_M: float = 2.3                # SHIP_BEAM_M / 2 + 0.3
 const FOAM_Z_IN_M: float = 0.3
 
@@ -1314,7 +1314,7 @@ const FOAM_Z_IN_M: float = 0.3
 static func sea_ramp(t: float) -> float
 static func wave_amplitude(t: float) -> float   # lerp(0.8, 1.6, sea_ramp)
 static func crest_sharpness(t: float) -> float  # lerp(0.0, 0.4, sea_ramp)
-static func cap_threshold(t: float) -> float    # lerp(1.0, 0.35, sea_ramp)
+static func cap_threshold(t: float) -> float    # lerp(1.0, 0.7, sea_ramp)
 ## (v + c (2 v^2 - 1)) / (1 + c): |result| <= 1 for v in [-1, 1] and c in [0, 1], mean 0.0 over a sine.
 static func crest_shape(v: float, c: float) -> float
 ## Mirror of the sea shader, in [-1, 1].
@@ -1329,7 +1329,7 @@ static func rain_strength(t: float) -> float   # fade over RAIN_FADE_OUT_S endin
 
 `sea_mesh_height`: the wave is a sum of a function of x and a function of z, so the interpolation of the four node heights is exact for either triangle split (the twist term is 0.0 and was confirmed numerically, difference 0.0). With `cell = SEA_SIZE_M / SEA_CELLS`, nodes at `-200 + k cell`, it returns the linear interpolation of the x term between the two x nodes plus the linear interpolation of the z term between the two z nodes. At a node it equals `wave_height`.
 
-Foam (`foam_scale`, `foam_position`): `u = clamp((t - SINK_START_S) / (SINK_END_S - SINK_START_S), 0, 1)`; `foam_scale(i, t)` is 0.0 for `t <= FOAM_START_S` or `t >= FOAM_END_S`, else `(0.8 + 0.1 * (i % 3)) * smoother(u)` (positive just after 8.0 s, growing to 16.0 s, held until 16.5 s). `foam_position`: x as before, `z = side * lerp(FOAM_Z_OUT_M, FOAM_Z_IN_M, smoother(u))`, `y = SURFACE_Y + sea_mesh_height(x, z, t) + FOAM_LIFT_M`. `SinkingShot._place_foam` sizes the quad `foam_scale * FOAM_SIZE_M` (up to 5.0 m, so the quads span the 4 m beam and overlap along x). As the ship drops, the decks pass under the sea level (the hull top is below it from about 15 s, deck tops sooner), and the white quads over the beam are the water washing over them. The group stays 5 quads, 10 triangles, total 792.
+Foam (`foam_scale`, `foam_position`): `u = clamp((t - SINK_START_S) / (SINK_END_S - SINK_START_S), 0, 1)`; `foam_scale(i, t)` is 0.0 for `t <= FOAM_START_S` or `t >= FOAM_END_S`, else `(0.8 + 0.1 * (i % 3)) * smoother(u)` (positive just after 8.0 s, growing to 16.0 s, held until 16.5 s). `foam_position`: x as before, `z = side * lerp(FOAM_Z_OUT_M, FOAM_Z_IN_M, smoother(u))`, `y = SURFACE_Y + sea_mesh_height(x, z, t) + FOAM_LIFT_M`. `SinkingShot._place_foam` sizes the quad `foam_scale * FOAM_SIZE_M` (up to 2.5 m, small spray patches clustered within the hull length and beam). As the ship drops, the decks pass under the sea level (the hull top is below it from about 15 s, deck tops sooner), and the white quads over the beam are the water washing over them. The group stays 5 quads, 10 triangles, total 792.
 
 Measured at the five foam positions for 7.5 s to 16.5 s (amplitude, crest and ramp as above): the largest difference between `wave_height` and the drawn mesh is 1.36 m. That is the error decision 7 removes.
 
@@ -1379,7 +1379,7 @@ Properties 1 to 22 stand, except: Property 12 reads its lower bound from `db_to_
 **Validates: Requirements 22.4, 22.5**
 
 ### Property 26: The sea grows rougher and stays bounded
-*For any* two times `a <= b`, `wave_amplitude` and `crest_sharpness` at `b` are at least their values at `a` and `cap_threshold` at `b` is at most its value at `a`; the values are 0.8, 0.0 and 1.0 up to `SINK_START_S` and 1.6, 0.4 and 0.35 from `SINK_END_S`; and *for any* `x`, `z`, `t` the `|wave_height(x, z, t)|` is at most `wave_amplitude(t)` and `|crest_shape(v, c)|` is at most 1.0 for `v` in [-1, 1] and `c` in [0, 1].
+*For any* two times `a <= b`, `wave_amplitude` and `crest_sharpness` at `b` are at least their values at `a` and `cap_threshold` at `b` is at most its value at `a`; the values are 0.8, 0.0 and 1.0 up to `SINK_START_S` and 1.6, 0.4 and 0.7 from `SINK_END_S`; and *for any* `x`, `z`, `t` the `|wave_height(x, z, t)|` is at most `wave_amplitude(t)` and `|crest_shape(v, c)|` is at most 1.0 for `v` in [-1, 1] and `c` in [0, 1].
 **Validates: Requirements 25.1 to 25.3**
 
 ### Property 27: The foam grows and never sinks into the sea
@@ -1437,7 +1437,7 @@ Frames (21): the 17 of task 14 (deck 0.0, 1.5, 3.0, 4.5, 5.9; exterior 6.0, 7.0,
 | The surf file adds a seventh loop and about 77 KB | Measured in 15.16; the budget is 8 MB. |
 | Whitecaps and the sharper crest are not resolved by the 6 x 6 cell mesh | Whitecaps are per pixel. The vertex wave only moves the sea near the ship as a slow swell. The look is the user's check. |
 | The camera crosses the rougher sea between 16.3 s and 16.7 s | The picture at 16.0, 16.5 and 18.0 s is on the contact sheet. |
-| The ship is mostly white at 15 to 16.5 s (five 4 to 5 m foam quads over the beam) | By design ("wash over the decks"); `FOAM_SIZE_M` is one constant. |
+| The ship is mostly white at 15 to 16.5 s (five 2 to 2.5 m foam quads along the hull) | By design ("wash over the decks"); `FOAM_SIZE_M` is one constant. |
 | The fade rect is not part of the PS1 post pass, so it is not dithered | A flat black fade is acceptable; noted for the write-up. |
 | Hiding the viewport at 19.5 s stops the shot, so a skip at 19.6 s still frees it | Same free path as before; Group O tests the skip. |
 | Real browser behaviour of all of this | NOT VERIFIED; row G of `docs/web-build.md`. Firefox is NOT VERIFIED (deferred by the user). |

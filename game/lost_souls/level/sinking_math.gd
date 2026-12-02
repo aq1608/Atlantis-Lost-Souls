@@ -69,13 +69,15 @@ const WAVE_AMPLITUDE_M: float = 0.8
 const WAVE_AMPLITUDE_END_M: float = 1.6
 const CREST_END: float = 0.4
 const CAP_THRESHOLD_CALM: float = 1.0
-const CAP_THRESHOLD_ROUGH: float = 0.35
+const CAP_THRESHOLD_ROUGH: float = 0.7
+## Whitecap specks: a fine second pattern (about 2 m across) that a crest must also pass.
+const CAP_SPECK_MIN: float = 0.3
 ## Side of the sea plane and its cells per side (SinkingShot reads both).
 const SEA_SIZE_M: float = 400.0
 const SEA_CELLS: int = 6
 ## Foam quads: lift above the drawn sea, side at scale 1.0, and the |z| path inboard.
 const FOAM_LIFT_M: float = 0.05
-const FOAM_SIZE_M: float = 5.0
+const FOAM_SIZE_M: float = 2.5
 const FOAM_Z_OUT_M: float = 2.3
 const FOAM_Z_IN_M: float = 0.3
 const MAX_TRIANGLES: int = 800
@@ -326,6 +328,16 @@ static func crest_sharpness(t: float) -> float:
 
 static func cap_threshold(t: float) -> float:
 	return lerpf(CAP_THRESHOLD_CALM, CAP_THRESHOLD_ROUGH, sea_ramp(t))
+
+
+## Mirror of the sea shader speck pattern, in [-1, 1]. Fixed in space, drifting with t.
+static func cap_speck(x: float, z: float, t: float) -> float:
+	return sin(x * 2.9 + t * 1.1) * sin(z * 3.3 - t * 0.8)
+
+
+## Mirror of the sea shader whitecap: a crest top (wave value at the threshold) that is also a speck.
+static func is_whitecap(x: float, z: float, t: float) -> bool:
+	return wave_norm(x, z, t) >= cap_threshold(t) and cap_speck(x, z, t) >= CAP_SPECK_MIN
 
 
 ## (v + c (2 v^2 - 1)) / (1 + c): |result| <= 1 for v in [-1, 1] and c in [0, 1].

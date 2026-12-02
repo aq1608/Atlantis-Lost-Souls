@@ -161,7 +161,8 @@ void fragment() {
 	vec3 base = FRONT_FACING ? albedo_color.rgb : albedo_color.rgb * back_face_dim;
 	float n = 0.5 * (shape(sin(world_xz.x * 0.21 + elapsed * 0.9))
 		+ shape(sin(world_xz.y * 0.17 + elapsed * 0.7)));
-	float cap = FRONT_FACING ? step(cap_threshold, n) : 0.0;
+	float speck = sin(world_xz.x * 2.9 + elapsed * 1.1) * sin(world_xz.y * 3.3 - elapsed * 0.8);
+	float cap = FRONT_FACING ? step(cap_threshold, n) * step(0.3, speck) : 0.0;
 	ALBEDO = mix(base, moon_color.rgb, band);
 	ALBEDO = mix(ALBEDO, foam_color.rgb, cap) * (1.0 - fog_amount);
 	EMISSION = ps1_fog_color.rgb * fog_amount + moon_color.rgb * band * 0.35 * (1.0 - fog_amount);

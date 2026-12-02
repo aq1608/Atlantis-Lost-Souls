@@ -50,7 +50,7 @@ func test_the_sea_grows_rougher_and_stays_bounded(
 	assert_float(SinkingMath.cap_threshold(minf(a, 8.0))).is_equal(1.0)
 	assert_float(SinkingMath.wave_amplitude(maxf(b, 16.0))).is_equal_approx(1.6, EPS)
 	assert_float(SinkingMath.crest_sharpness(maxf(b, 16.0))).is_equal_approx(0.4, EPS)
-	assert_float(SinkingMath.cap_threshold(maxf(b, 16.0))).is_equal_approx(0.35, EPS)
+	assert_float(SinkingMath.cap_threshold(maxf(b, 16.0))).is_equal_approx(0.7, EPS)
 	var x: float = fuzzer.next_value() * 20.0
 	var z: float = fuzzer.next_value() * 20.0
 	var h: float = absf(SinkingMath.wave_height(x, z, a))
@@ -126,7 +126,7 @@ func test_constants_state_the_calm_and_rough_values() -> void:
 	assert_float(SinkingMath.WAVE_AMPLITUDE_END_M).is_equal(1.6)
 	assert_float(SinkingMath.CREST_END).is_equal(0.4)
 	assert_float(SinkingMath.CAP_THRESHOLD_CALM).is_equal(1.0)
-	assert_float(SinkingMath.CAP_THRESHOLD_ROUGH).is_equal(0.35)
+	assert_float(SinkingMath.CAP_THRESHOLD_ROUGH).is_equal(0.7)
 	assert_float(SinkingMath.SINK_START_S).is_equal(8.0)
 	assert_float(SinkingMath.SINK_END_S).is_equal(16.0)
 	assert_float(SinkingMath.UNDERWATER_S).is_equal(16.5)
@@ -155,3 +155,25 @@ func test_foam_position_moves_inboard_while_she_settles() -> void:
 		assert_float(start).is_equal_approx(SinkingMath.FOAM_Z_OUT_M, 1e-6)
 		assert_float(end).is_equal_approx(SinkingMath.FOAM_Z_IN_M, 1e-6)
 		assert_bool(start > mid and mid > end).is_true()
+
+
+# Validates: Requirements 25.5 (whitecaps are fine specks on crest tops, not blobs)
+func test_whitecaps_are_rare_specks_on_crest_tops_only() -> void:
+	var t: float = SinkingMath.SINK_END_S
+	var caps: int = 0
+	var total: int = 0
+	for ix: int in range(-60, 60):
+		for iz: int in range(-60, 60):
+			var x: float = float(ix) * 1.7
+			var z: float = float(iz) * 1.7
+			total += 1
+			if SinkingMath.is_whitecap(x, z, t):
+				caps += 1
+				(
+					assert_bool(SinkingMath.wave_norm(x, z, t) >= SinkingMath.cap_threshold(t))
+					. is_true()
+				)
+				assert_bool(SinkingMath.cap_speck(x, z, t) >= SinkingMath.CAP_SPECK_MIN).is_true()
+	assert_int(caps).is_greater(0)
+	assert_bool(float(caps) / float(total) < 0.08).is_true()
+	assert_bool(SinkingMath.is_whitecap(0.0, 0.0, 0.0)).is_false()
