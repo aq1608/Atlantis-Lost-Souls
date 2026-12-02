@@ -89,8 +89,10 @@ const LIGHTNING_GAP_S: float = 0.1
 const LIGHTNING_SECOND_S: float = 0.1
 const LIGHTNING_SECOND_PEAK: float = 0.4
 const LIGHTNING_TOTAL_S: float = 0.4
-## Rain fades in with the waves and stops at the dive.
+## Rain fades in with the waves, holds, and falls linearly to 0.0 over the last RAIN_FADE_OUT_S
+## before the dive. One constant shared by the rain picture and the rain sound.
 const RAIN_FADE_IN_S: float = 0.5
+const RAIN_FADE_OUT_S: float = 0.3
 
 ## Camera keyframes: time, position, look-at target. Between keys: smootherstep of the segment.
 ## Three-quarter view off the bow (+X) on the beam side (+Z). From SINK_START_S the target is the
@@ -235,11 +237,14 @@ static func lightning(t: float) -> float:
 	return LIGHTNING_SECOND_PEAK
 
 
-## Rain strength 0.0 .. 1.0: fades in over RAIN_FADE_IN_S, holds, and is 0.0 from UNDERWATER_S on.
+## Rain strength 0.0 .. 1.0: fades in over RAIN_FADE_IN_S, holds at 1.0, falls linearly over the
+## last RAIN_FADE_OUT_S (ending at UNDERWATER_S), and is 0.0 from UNDERWATER_S on.
 static func rain_strength(t: float) -> float:
 	if t < 0.0 or t >= UNDERWATER_S:
 		return 0.0
-	return clampf(t / RAIN_FADE_IN_S, 0.0, 1.0)
+	var fade_in: float = clampf(t / RAIN_FADE_IN_S, 0.0, 1.0)
+	var fade_out: float = clampf((UNDERWATER_S - t) / RAIN_FADE_OUT_S, 0.0, 1.0)
+	return fade_in * fade_out
 
 
 ## {position, target} of the camera at t: eased between keys, held after the last key. From

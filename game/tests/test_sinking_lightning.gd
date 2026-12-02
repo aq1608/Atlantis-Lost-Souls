@@ -131,9 +131,14 @@ func test_rain_strength_shape(
 
 
 # Validates: Requirements 8.4
-func test_rain_is_one_before_the_dive_and_zero_from_it() -> void:
+func test_rain_is_one_before_the_fade_and_zero_from_the_dive() -> void:
+	var fade_start: float = SinkingMath.UNDERWATER_S - SinkingMath.RAIN_FADE_OUT_S
 	assert_float(SinkingMath.rain_strength(SinkingMath.RAIN_FADE_IN_S)).is_equal(1.0)
-	assert_float(SinkingMath.rain_strength(SinkingMath.UNDERWATER_S - 0.01)).is_equal(1.0)
+	assert_float(SinkingMath.rain_strength(fade_start)).is_equal(1.0)
+	var mid: float = SinkingMath.rain_strength(fade_start + SinkingMath.RAIN_FADE_OUT_S * 0.5)
+	assert_float(mid).is_between(0.0, 1.0)
+	assert_float(mid).is_not_equal(0.0)
+	assert_float(mid).is_not_equal(1.0)
 	assert_float(SinkingMath.rain_strength(SinkingMath.UNDERWATER_S)).is_equal(0.0)
 	assert_float(SinkingMath.rain_strength(SinkingMath.UNDERWATER_S + 5.0)).is_equal(0.0)
 
