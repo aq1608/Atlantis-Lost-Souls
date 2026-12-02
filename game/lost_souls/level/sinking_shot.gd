@@ -11,8 +11,8 @@ const VILLAGE_COUNT: int = 14
 const WINDOWS_PER_SIDE: int = 5
 const CLIFF_COUNT: int = 7
 const GROUND_SIZE_M: float = 240.0
-const SEA_SIZE_M: float = 400.0
-const SEA_SUBDIVIDE: int = 5
+const SEA_SIZE_M: float = SinkingMath.SEA_SIZE_M
+const SEA_SUBDIVIDE: int = SinkingMath.SEA_CELLS - 1
 const CAMERA_FAR_M: float = 500.0
 
 ## Night colours: desaturated, every channel at most 0.85, no bright red or yellow.
@@ -121,6 +121,9 @@ global uniform float ps1_fog_near;
 global uniform float ps1_fog_far;
 uniform float elapsed = 0.0;
 uniform float wave_amp = 0.4;
+uniform float crest : hint_range(0.0, 1.0) = 0.0;
+uniform float cap_threshold = 1.0;
+uniform vec4 foam_color : source_color = vec4(0.80, 0.84, 0.88, 1.0);
 uniform float fog_mix = 1.0;
 uniform vec4 albedo_color : source_color = vec4(0.22, 0.30, 0.40, 1.0);
 uniform vec4 moon_color : source_color = vec4(0.80, 0.88, 0.95, 1.0);
@@ -129,9 +132,13 @@ uniform float back_face_dim : hint_range(0.0, 1.0) = 0.25;
 varying float fog_amount;
 varying vec2 world_xz;
 
+float shape(float v) {
+	return (v + crest * (2.0 * v * v - 1.0)) / (1.0 + crest);
+}
+
 void vertex() {
-	VERTEX.y += wave_amp * (sin(VERTEX.x * 0.21 + elapsed * 0.9)
-		+ sin(VERTEX.z * 0.17 + elapsed * 0.7)) * 0.5;
+	VERTEX.y += wave_amp * (shape(sin(VERTEX.x * 0.21 + elapsed * 0.9))
+		+ shape(sin(VERTEX.z * 0.17 + elapsed * 0.7))) * 0.5;
 	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	vec4 clip = PROJECTION_MATRIX * view_pos;
 	if (ps1_snap_enabled && clip.w > 0.0) {
@@ -152,7 +159,11 @@ void fragment() {
 	float moon_band = (1.0 - smoothstep(0.0, 0.3, abs(dot(dir, perp)))) * step(0.0, dot(dir, moon));
 	float band = FRONT_FACING ? moon_band : 0.0;
 	vec3 base = FRONT_FACING ? albedo_color.rgb : albedo_color.rgb * back_face_dim;
-	ALBEDO = mix(base, moon_color.rgb, band) * (1.0 - fog_amount);
+	float n = 0.5 * (shape(sin(world_xz.x * 0.21 + elapsed * 0.9))
+		+ shape(sin(world_xz.y * 0.17 + elapsed * 0.7)));
+	float cap = FRONT_FACING ? step(cap_threshold, n) : 0.0;
+	ALBEDO = mix(base, moon_color.rgb, band);
+	ALBEDO = mix(ALBEDO, foam_color.rgb, cap) * (1.0 - fog_amount);
 	EMISSION = ps1_fog_color.rgb * fog_amount + moon_color.rgb * band * 0.35 * (1.0 - fog_amount);
 	ROUGHNESS = 1.0;
 }
@@ -259,8 +270,7 @@ func set_time(t: float) -> void:
 	var from: Vector3 = cam["position"]
 	var to: Vector3 = cam["target"]
 	_camera.transform = Transform3D(Basis.looking_at(to - from, Vector3.UP), from)
-	for mat: ShaderMaterial in _sea_materials:
-		mat.set_shader_parameter("elapsed", t)
+	_apply_sea(t)
 	for d: int in range(_window_materials.size()):
 		var lit: float = SinkingMath.deck_light(d, t)
 		_window_materials[d].set_shader_parameter(
@@ -735,12 +745,32 @@ func _place_bolt(t: float) -> void:
 		(_bolt.get_child(i) as MeshInstance3D).transform = Transform3D(basis, mid)
 
 
+## The clock on the sea material (index 0): elapsed, wave amplitude, crest and whitecap threshold.
+## The horizon material keeps wave_amp 0.0 and only gets the clock.
+func _apply_sea(t: float) -> void:
+	for mat: ShaderMaterial in _sea_materials:
+		mat.set_shader_parameter("elapsed", t)
+	var sea: ShaderMaterial = _sea_materials[0]
+	sea.set_shader_parameter("wave_amp", SinkingMath.wave_amplitude(t))
+	sea.set_shader_parameter("crest", SinkingMath.crest_sharpness(t))
+	sea.set_shader_parameter("cap_threshold", SinkingMath.cap_threshold(t))
+
+
+func sea_material() -> ShaderMaterial:
+	return _sea_materials[0]
+
+
+## World transform of foam quad i (read from the MultiMesh).
+func foam_node(i: int) -> Transform3D:
+	return _foam_multimesh.get_instance_transform(i)
+
+
 func _place_foam(t: float) -> void:
 	if _foam_multimesh == null:
 		return
 	var flat: Basis = Basis(Vector3.RIGHT, -PI * 0.5)
 	for i: int in range(FOAM_COUNT):
-		var s: float = maxf(SinkingMath.foam_scale(i, t), 0.0001) * 1.6
+		var s: float = maxf(SinkingMath.foam_scale(i, t), 0.0001) * SinkingMath.FOAM_SIZE_M
 		var xform: Transform3D = Transform3D(
 			flat * Basis.from_scale(Vector3(s, s, s)), SinkingMath.foam_position(i, t)
 		)

@@ -403,19 +403,25 @@ func test_lights_go_out_per_deck() -> void:
 		_assert_color(out, SinkingShot.WINDOW_OUT_COLOR)
 
 
-# Requirement 20.23: five foam quads, visible only during the sinking (8.0 to 16.0 s).
-func test_foam_quads_only_during_the_sinking() -> void:
+# Requirements 20.23, 25.6: five foam quads, visible from 8.0 s to the dive (16.5 s), growing.
+func test_foam_quads_only_during_the_sinking_and_the_dive() -> void:
 	var shot: SinkingShot = _make_shot()
 	var foam: MultiMesh = _multi_of(shot, "Water/FoamQuads")
 	assert_int(foam.instance_count).is_equal(SinkingMath.FOAM_COUNT)
 	assert_int(foam.instance_count).is_between(4, 6)
-	for t: float in [0.0, 7.5, SinkingMath.SINK_START_S, SinkingMath.SINK_END_S, 18.0]:
+	for t: float in [0.0, 7.5, SinkingMath.SINK_START_S, SinkingMath.FOAM_END_S, 18.0]:
 		shot.set_time(t)
 		for i: int in range(foam.instance_count):
 			assert_float(foam.get_instance_transform(i).basis.get_scale().x).is_less(0.001)
-	shot.set_time((SinkingMath.SINK_START_S + SinkingMath.SINK_END_S) * 0.5)
+	var mid: float = (SinkingMath.SINK_START_S + SinkingMath.SINK_END_S) * 0.5
+	var mid_size: Array[float] = []
+	shot.set_time(mid)
 	for i: int in range(foam.instance_count):
-		assert_float(foam.get_instance_transform(i).basis.get_scale().x).is_greater(0.5)
+		mid_size.append(shot.foam_node(i).basis.get_scale().x)
+		assert_float(mid_size[i]).is_greater(0.5)
+	shot.set_time(SinkingMath.FOAM_END_S - 0.01)
+	for i: int in range(foam.instance_count):
+		assert_float(shot.foam_node(i).basis.get_scale().x).is_greater(mid_size[i])
 
 
 # Requirement 20.27, 20.28: 24 bubbles in world space, not children of the camera.

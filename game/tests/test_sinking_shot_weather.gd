@@ -192,3 +192,46 @@ func test_bolt_ends_on_the_funnel_top() -> void:
 	var screen: Vector2 = camera.unproject_position(strike)
 	assert_float(screen.x).is_between(0.0, size.x)
 	assert_float(screen.y).is_between(0.0, size.y)
+
+
+# Requirements 25.4, 25.5: the three sea uniforms follow SinkingMath; the horizon stays flat.
+func test_sea_uniforms_follow_the_clock() -> void:
+	var shot: SinkingShot = _make_shot()
+	var sea: ShaderMaterial = shot.sea_material()
+	for t: float in [7.5, 8.0, 12.0, 16.0, 18.0]:
+		shot.set_time(t)
+		var amp: float = sea.get_shader_parameter("wave_amp")
+		var crest: float = sea.get_shader_parameter("crest")
+		var cap: float = sea.get_shader_parameter("cap_threshold")
+		assert_float(amp).is_equal_approx(SinkingMath.wave_amplitude(t), 1e-6)
+		assert_float(crest).is_equal_approx(SinkingMath.crest_sharpness(t), 1e-6)
+		assert_float(cap).is_equal_approx(SinkingMath.cap_threshold(t), 1e-6)
+		var horizon: ShaderMaterial = (
+			(shot.get_node("Water/Horizon") as MeshInstance3D).mesh.material as ShaderMaterial
+		)
+		assert_float(horizon.get_shader_parameter("wave_amp")).is_equal(0.0)
+		assert_float(horizon.get_shader_parameter("elapsed")).is_equal_approx(t, 1e-6)
+
+
+# Requirements 25.6, 25.7: each foam quad rests on the drawn (interpolated) sea, not below it.
+func test_foam_is_never_below_the_drawn_sea() -> void:
+	var shot: SinkingShot = _make_shot()
+	for t: float in [8.5, 10.0, 12.0, 14.0, 16.0, 16.4]:
+		shot.set_time(t)
+		for i: int in range(SinkingMath.FOAM_COUNT):
+			var pos: Vector3 = shot.foam_node(i).origin
+			var floor_y: float = (
+				SinkingMath.SURFACE_Y
+				+ SinkingMath.sea_mesh_height(pos.x, pos.z, t)
+				+ SinkingMath.FOAM_LIFT_M
+			)
+			assert_float(pos.y).is_greater_equal(floor_y - 1e-4)
+
+
+# Requirement 25.9: the rougher sea adds no triangle.
+func test_exterior_total_stays_792_with_the_rough_sea() -> void:
+	var shot: SinkingShot = _make_shot()
+	for t: float in [0.0, 8.0, 12.0, 16.0, 18.0]:
+		shot.set_time(t)
+		assert_int(shot.triangle_total()).is_equal(792)
+		assert_int(shot.triangle_total()).is_less_equal(SinkingMath.MAX_TRIANGLES)
