@@ -17,7 +17,7 @@ const FLICKER_START_S: float = STRIKE_S
 const LIGHTS_OUT_S: float = STRIKE_S + 0.5
 const LIGHTNING_S: float = STRIKE_S
 const FOAM_START_S: float = SINK_START_S
-const FOAM_END_S: float = SINK_END_S
+const FOAM_END_S: float = UNDERWATER_S
 const FOG_REVEAL_START_S: float = PrologueInfo.SINKING_S - 3.0
 
 const SURFACE_Y: float = 0.0
@@ -64,7 +64,20 @@ const BUBBLE_EMIT_STEP_S: float = 0.15
 const BUBBLE_RISE_MPS: float = 1.5
 const BUBBLE_SWAY_M: float = 0.3
 const FOAM_COUNT: int = 5
+## Sea: calm values (kept) and the rough values reached at SINK_END_S.
 const WAVE_AMPLITUDE_M: float = 0.8
+const WAVE_AMPLITUDE_END_M: float = 1.6
+const CREST_END: float = 0.4
+const CAP_THRESHOLD_CALM: float = 1.0
+const CAP_THRESHOLD_ROUGH: float = 0.35
+## Side of the sea plane and its cells per side (SinkingShot reads both).
+const SEA_SIZE_M: float = 400.0
+const SEA_CELLS: int = 6
+## Foam quads: lift above the drawn sea, side at scale 1.0, and the |z| path inboard.
+const FOAM_LIFT_M: float = 0.05
+const FOAM_SIZE_M: float = 5.0
+const FOAM_Z_OUT_M: float = 2.3
+const FOAM_Z_IN_M: float = 0.3
 const MAX_TRIANGLES: int = 800
 ## Light flicker rate while a deck is going out, in steps per second.
 const FLICKER_RATE: float = 16.0
@@ -293,27 +306,83 @@ static func bubble_scale(i: int, t: float) -> float:
 	return 1.0 if bubble_world(i, t).y <= SURFACE_Y else 0.0
 
 
-## Foam quad scale: 0.0 outside FOAM_START_S .. FOAM_END_S, a bump inside.
+## 0.0 up to SINK_START_S, 1.0 from SINK_END_S, smoother in between.
+static func sea_ramp(t: float) -> float:
+	return smoother((t - SINK_START_S) / (SINK_END_S - SINK_START_S))
+
+
+static func wave_amplitude(t: float) -> float:
+	return lerpf(WAVE_AMPLITUDE_M, WAVE_AMPLITUDE_END_M, sea_ramp(t))
+
+
+static func crest_sharpness(t: float) -> float:
+	return lerpf(0.0, CREST_END, sea_ramp(t))
+
+
+static func cap_threshold(t: float) -> float:
+	return lerpf(CAP_THRESHOLD_CALM, CAP_THRESHOLD_ROUGH, sea_ramp(t))
+
+
+## (v + c (2 v^2 - 1)) / (1 + c): |result| <= 1 for v in [-1, 1] and c in [0, 1].
+## Mean is 0 over a sine.
+static func crest_shape(v: float, c: float) -> float:
+	return (v + c * (2.0 * v * v - 1.0)) / (1.0 + c)
+
+
+## Mirror of the sea shader wave, in [-1, 1].
+static func wave_norm(x: float, z: float, t: float) -> float:
+	var c: float = crest_sharpness(t)
+	return 0.5 * (_shape_x(x, t, c) + _shape_z(z, t, c))
+
+
+## Mirror of the sea shader wave, |h| <= wave_amplitude(t).
+static func wave_height(x: float, z: float, elapsed: float) -> float:
+	return wave_amplitude(elapsed) * wave_norm(x, z, elapsed)
+
+
+## Height of the drawn plane: the four grid nodes of the cell, interpolated. The wave is a sum of
+## an x term and a z term, so this is exact for either triangle split. Equals wave_height at nodes.
+static func sea_mesh_height(x: float, z: float, t: float) -> float:
+	var c: float = crest_sharpness(t)
+	var cell: float = SEA_SIZE_M / float(SEA_CELLS)
+	var half: float = SEA_SIZE_M * 0.5
+	var kx: int = clampi(int(floor((x + half) / cell)), 0, SEA_CELLS - 1)
+	var kz: int = clampi(int(floor((z + half) / cell)), 0, SEA_CELLS - 1)
+	var x0: float = -half + float(kx) * cell
+	var z0: float = -half + float(kz) * cell
+	var fx: float = lerpf(_shape_x(x0, t, c), _shape_x(x0 + cell, t, c), (x - x0) / cell)
+	var fz: float = lerpf(_shape_z(z0, t, c), _shape_z(z0 + cell, t, c), (z - z0) / cell)
+	return wave_amplitude(t) * 0.5 * (fx + fz)
+
+
+## Foam quad scale: 0.0 outside FOAM_START_S .. FOAM_END_S; inside it grows with the sinking and
+## is held until the dive.
 static func foam_scale(i: int, t: float) -> float:
 	if t <= FOAM_START_S or t >= FOAM_END_S:
 		return 0.0
-	var u: float = (t - FOAM_START_S) / (FOAM_END_S - FOAM_START_S)
-	return sin(PI * u) * (0.8 + 0.1 * float(i % 3))
+	return (0.8 + 0.1 * float(i % 3)) * smoother(_foam_u(t))
 
 
-## World position of foam quad i on the waterline along the ship's length.
+## World position of foam quad i: along the ship, moving inboard while she settles, resting on
+## the drawn sea.
 static func foam_position(i: int, t: float) -> Vector3:
 	var k: float = float(i) / float(FOAM_COUNT - 1)
 	var x: float = lerpf(-10.0, 10.0, k)
 	var side: float = 1.0 if i % 2 == 0 else -1.0
-	var z: float = side * (SHIP_BEAM_M * 0.5 + 0.3)
-	return Vector3(x, SURFACE_Y + wave_height(x, z, t) + 0.05, z)
+	var z: float = side * lerpf(FOAM_Z_OUT_M, FOAM_Z_IN_M, smoother(_foam_u(t)))
+	return Vector3(x, SURFACE_Y + sea_mesh_height(x, z, t) + FOAM_LIFT_M, z)
 
 
-## Mirror of the sea shader wave, |h| <= WAVE_AMPLITUDE_M.
-static func wave_height(x: float, z: float, elapsed: float) -> float:
-	var waves: float = sin(x * 0.21 + elapsed * 0.9) + sin(z * 0.17 + elapsed * 0.7)
-	return WAVE_AMPLITUDE_M * waves * 0.5
+static func _foam_u(t: float) -> float:
+	return clampf((t - SINK_START_S) / (SINK_END_S - SINK_START_S), 0.0, 1.0)
+
+
+static func _shape_x(x: float, t: float, c: float) -> float:
+	return crest_shape(sin(x * 0.21 + t * 0.9), c)
+
+
+static func _shape_z(z: float, t: float, c: float) -> float:
+	return crest_shape(sin(z * 0.17 + t * 0.7), c)
 
 
 static func _fog_value(key: String, t: float) -> float:

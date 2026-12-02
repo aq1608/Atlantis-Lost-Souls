@@ -320,9 +320,9 @@ func test_bubbles_are_world_space_and_rise(
 		assert_float(SinkingMath.bubble_scale(i, early)).is_equal(0.0)
 
 
-# Feature: prologue-sound, Property 14: The foam appears only during the sinking
-# Validates: Requirements 17.12
-func test_foam_only_during_the_sinking(
+# Feature: prologue-sound, Property 27: The foam appears only while she settles and grows
+# Validates: Requirements 25.6
+func test_foam_only_while_she_settles_and_grows(
 	fuzzer := FloatFuzzer.new(0.0, 1.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
 	fuzzer_seed := FUZZER_SEED,
@@ -332,15 +332,19 @@ func test_foam_only_during_the_sinking(
 	seed(FUZZER_SEED)
 	var i: int = mini(int(fuzzer.next_value() * SinkingMath.FOAM_COUNT), SinkingMath.FOAM_COUNT - 1)
 	var t: float = _wide_time(fuzzer.next_value())
-	if t <= SinkingMath.SINK_START_S or t >= SinkingMath.SINK_END_S:
+	if t <= SinkingMath.FOAM_START_S or t >= SinkingMath.FOAM_END_S:
 		assert_float(SinkingMath.foam_scale(i, t)).is_equal(0.0)
 	var mid: float = (SinkingMath.SINK_START_S + SinkingMath.SINK_END_S) * 0.5
 	assert_float(SinkingMath.foam_scale(i, mid)).is_greater(0.0)
+	assert_float(SinkingMath.foam_scale(i, SinkingMath.FOAM_END_S - 0.01)).is_greater(
+		SinkingMath.foam_scale(i, mid)
+	)
+	assert_float(SinkingMath.FOAM_END_S).is_equal(SinkingMath.UNDERWATER_S)
 
 
-# Feature: prologue, Property 15: The wave stays bounded and is pure
-# Validates: Requirements 17.12
-func test_wave_is_bounded_and_pure(
+# Feature: prologue-sound, Property 26: The wave stays bounded by the rising amplitude and is pure
+# Validates: Requirements 25.1, 25.2
+func test_wave_is_bounded_by_the_rising_amplitude_and_pure(
 	fuzzer := FloatFuzzer.new(-500.0, 500.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
 	fuzzer_seed := FUZZER_SEED,
@@ -353,7 +357,7 @@ func test_wave_is_bounded_and_pure(
 	var elapsed: float = fuzzer.next_value()
 	var h: float = SinkingMath.wave_height(x, z, elapsed)
 	assert_float(SinkingMath.WAVE_AMPLITUDE_M).is_equal(0.8)
-	assert_bool(absf(h) <= SinkingMath.WAVE_AMPLITUDE_M + EPS).is_true()
+	assert_bool(absf(h) <= SinkingMath.wave_amplitude(elapsed) + EPS).is_true()
 	assert_float(SinkingMath.wave_height(x, z, elapsed)).is_equal(h)
 
 
