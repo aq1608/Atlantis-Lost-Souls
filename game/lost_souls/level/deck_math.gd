@@ -34,6 +34,16 @@ const SPRAY_X_START_M: float = -9.0
 const SPRAY_X_STEP_M: float = 2.6
 const SPRAY_Y_M: float = 0.6
 const SPRAY_PHASE_STEP: float = 0.9
+## Foam on the swells beyond the rail: sixteen quads at fixed spots on the sea, each shown only
+## near a wave crest and sized by the wave amplitude.
+const FOAM_COUNT: int = 16
+const FOAM_X_START_M: float = -11.0
+const FOAM_X_STEP_M: float = 1.5
+const FOAM_Z_NEAR_M: float = -5.0
+const FOAM_Z_STEP_M: float = 1.1
+const FOAM_Z_ROWS: int = 8
+const FOAM_ROW_STRIDE: int = 5
+const FOAM_SIZE_PER_AMP: float = 0.9
 const FOG_NEAR_START: float = 8.0
 const FOG_NEAR_END: float = 5.0
 const FOG_FAR_START: float = 70.0
@@ -112,6 +122,23 @@ static func spray_scale(i: int, t: float) -> float:
 static func spray_position(i: int, _t: float) -> Vector3:
 	var k: int = clampi(i, 0, SPRAY_COUNT - 1)
 	return Vector3(SPRAY_X_START_M + SPRAY_X_STEP_M * float(k), SPRAY_Y_M, RAIL_Z_M - 0.2)
+
+
+## World position of foam quad i: on the sea surface at its fixed x and z.
+static func foam_position(i: int, t: float) -> Vector3:
+	var k: int = clampi(i, 0, FOAM_COUNT - 1)
+	var x: float = FOAM_X_START_M + FOAM_X_STEP_M * float(k)
+	var row: int = (k * FOAM_ROW_STRIDE) % FOAM_Z_ROWS
+	var z: float = FOAM_Z_NEAR_M - FOAM_Z_STEP_M * float(row)
+	return Vector3(x, wave_height(x, z, t) - SEA_BELOW_DECK_M, z)
+
+
+## Size of foam quad i in metres: zero in a trough, up to FOAM_SIZE_PER_AMP times the wave
+## amplitude on a crest, so rougher water throws more foam.
+static func foam_scale(i: int, t: float) -> float:
+	var h: float = foam_position(i, t).y + SEA_BELOW_DECK_M
+	var crest: float = clampf(h / wave_amplitude(t), 0.0, 1.0)
+	return FOAM_SIZE_PER_AMP * wave_amplitude(t) * crest
 
 
 ## Visual rain on the deck is at full strength from t = 0.

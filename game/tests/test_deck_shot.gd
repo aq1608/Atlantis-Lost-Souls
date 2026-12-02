@@ -1,6 +1,6 @@
 # Feature: prologue-sound -- the deck shot scene (Task 14.9, Group I, Req 16, 18.2, 18.3, 21.2).
 # Triangles come from the real mesh arrays. Tests assert relations; the table is the one in the
-# design (deck 24, rail 108, wall 12, props 120, sheets 8, spray 16, sea 74 = 362).
+# design (deck 24, rail 108, wall 12, props 120, sheets 8, spray 16, foam 32, sea 74 = 394).
 extends GdUnitTestSuite
 
 const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/deck_shot.tscn")
@@ -21,9 +21,10 @@ const GROUP_COUNTS: Dictionary = {
 	"props": 120,
 	"sheets": 8,
 	"spray": 16,
+	"foam": 32,
 	"sea": 74,
 }
-const GROUP_SUM: int = 362
+const GROUP_SUM: int = 394
 const SAMPLE_COUNT: int = 25
 const EYE_HEIGHT_M: float = 1.6
 const EPS: float = 0.0001
@@ -124,6 +125,22 @@ func test_sheets_grow_and_spray_follows_the_envelope() -> void:
 			)
 	for i: int in range(DeckMath.SHEET_COUNT):
 		assert_float(last_extent[i]).is_equal_approx(DeckMath.SHEET_END_EXTENT_M[i], 0.01)
+
+
+func test_sea_lightens_and_foam_follows_the_swell() -> void:
+	var shot: DeckShot = _make_shot()
+	var plane: MeshInstance3D = shot.get_node("Sea/Sea") as MeshInstance3D
+	var mat: ShaderMaterial = plane.mesh.material as ShaderMaterial
+	shot.set_time(0.0)
+	var start: Color = mat.get_shader_parameter("albedo_color") as Color
+	shot.set_time(DeckMath.DURATION_S)
+	var end: Color = mat.get_shader_parameter("albedo_color") as Color
+	assert_float(end.get_luminance()).is_greater(start.get_luminance())
+	assert_float(start.get_luminance()).is_greater(0.2)
+	for i: int in range(DeckMath.FOAM_COUNT):
+		var size: float = shot.foam_node(i).basis.get_scale().x
+		var want: float = maxf(DeckMath.foam_scale(i, DeckMath.DURATION_S), 0.001)
+		assert_float(size).is_equal_approx(want, 0.01)
 
 
 func test_camera_is_at_eye_height_and_sways() -> void:

@@ -20,7 +20,9 @@ const POST_COUNT: int = 7
 
 const DECK_COLOR: Color = Color(0.30, 0.31, 0.34)
 const WET_DECK_COLOR: Color = Color(0.12, 0.14, 0.18)
-const SEA_COLOR: Color = Color(0.22, 0.30, 0.40)
+const SEA_COLOR: Color = Color(0.30, 0.42, 0.56)
+const SEA_CREST_COLOR: Color = Color(0.46, 0.60, 0.74)
+const SEA_FOG_MIX: float = 0.2
 const RAIL_COLOR: Color = Color(0.55, 0.57, 0.60)
 const WALL_COLOR: Color = Color(0.16, 0.20, 0.30)
 const WINDOW_COLOR: Color = Color(0.84, 0.60, 0.30)
@@ -41,6 +43,7 @@ var _horizon_material: ShaderMaterial
 var _sheets: Array[MeshInstance3D] = []
 var _sheet_materials: Array[ShaderMaterial] = []
 var _spray: Array[MeshInstance3D] = []
+var _foam: Array[MeshInstance3D] = []
 var _spray_facing: Basis
 var _groups: Dictionary = {}
 
@@ -57,6 +60,7 @@ func _ready() -> void:
 	_build_props()
 	_build_sheets()
 	_build_spray()
+	_build_foam()
 	_build_sea()
 	_build_rain()
 	set_time(0.0)
@@ -83,14 +87,21 @@ func set_time(t: float) -> void:
 	_apply_camera(t)
 	_sea_material.set_shader_parameter("elapsed", t)
 	_sea_material.set_shader_parameter("wave_amp", DeckMath.wave_amplitude(t))
+	var lift: float = DeckMath.wave_norm(t)
+	_sea_material.set_shader_parameter("albedo_color", SEA_COLOR.lerp(SEA_CREST_COLOR, lift))
 	_horizon_material.set_shader_parameter("elapsed", t)
 	_place_sheets(t)
 	_place_spray(t)
+	_place_foam(t)
 	_rain.set_elapsed(t)
 	_rain.set_strength(DeckMath.rain_strength(t))
 
 
-## Triangles per group, the seven groups of the deck table.
+func foam_node(i: int) -> MeshInstance3D:
+	return _foam[i]
+
+
+## Triangles per group, the eight groups of the deck table.
 func triangle_counts() -> Dictionary:
 	var counts: Dictionary = {}
 	for key: String in _groups:
@@ -127,6 +138,13 @@ func _place_sheets(t: float) -> void:
 		_sheets[i].transform = Transform3D(flat * Basis.from_scale(size), pos)
 		var tint: Color = WET_DECK_COLOR.lerp(SEA_COLOR, DeckMath.sheet_tint(t))
 		_sheet_materials[i].set_shader_parameter("albedo_color", tint)
+
+
+func _place_foam(t: float) -> void:
+	for i: int in range(DeckMath.FOAM_COUNT):
+		var s: float = maxf(DeckMath.foam_scale(i, t), MIN_SCALE)
+		var basis: Basis = _spray_facing * Basis.from_scale(Vector3(s, s, s))
+		_foam[i].transform = Transform3D(basis, DeckMath.foam_position(i, t))
 
 
 func _place_spray(t: float) -> void:
@@ -266,6 +284,13 @@ func _build_sheets() -> void:
 		_sheets.append(_add_quad(sheets, "Sheet%d" % i, Vector2.ONE, mat, Transform3D.IDENTITY))
 
 
+func _build_foam() -> void:
+	var foam: Node3D = _group("Foam")
+	for i: int in range(DeckMath.FOAM_COUNT):
+		var xf: Transform3D = Transform3D.IDENTITY
+		_foam.append(_add_quad(foam, "Foam%d" % i, Vector2.ONE, _material(SPRAY_COLOR), xf))
+
+
 func _build_spray() -> void:
 	var spray: Node3D = _group("Spray")
 	for i: int in range(DeckMath.SPRAY_COUNT):
@@ -285,7 +310,7 @@ func _build_sea() -> void:
 	plane.subdivide_width = SEA_SUBDIVIDE
 	plane.subdivide_depth = SEA_SUBDIVIDE
 	plane.center_offset = Vector3(0.0, 0.0, SEA_CENTRE_Z_M)
-	_sea_material = _new_sea_material(0.35, DeckMath.WAVE_AMP_START_M, SEA_COLOR)
+	_sea_material = _new_sea_material(SEA_FOG_MIX, DeckMath.WAVE_AMP_START_M, SEA_COLOR)
 	_add_mesh(sea, "Sea", plane, _sea_material, Transform3D.IDENTITY)
 	_horizon_material = _new_sea_material(0.0, 0.0, HORIZON_COLOR)
 	var far_z: float = SEA_CENTRE_Z_M - SEA_SIZE.y * 0.5

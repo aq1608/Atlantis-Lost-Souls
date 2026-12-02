@@ -43,7 +43,9 @@ func test_waves_sway_sheets_and_spray_only_grow(
 	assert_float(DeckMath.sheet_tint(b)).is_greater_equal(DeckMath.sheet_tint(a) - EPS)
 	assert_float(DeckMath.spray_envelope(b)).is_greater_equal(DeckMath.spray_envelope(a) - EPS)
 	for i: int in DeckMath.SHEET_COUNT:
-		assert_float(DeckMath.sheet_extent(i, b)).is_greater_equal(DeckMath.sheet_extent(i, a) - EPS)
+		assert_float(DeckMath.sheet_extent(i, b)).is_greater_equal(
+			DeckMath.sheet_extent(i, a) - EPS
+		)
 	_assert_sway_is_affine_in_wave_amplitude(a, b)
 	_assert_roll_and_coverage_bounds(a)
 	_assert_roll_and_coverage_bounds(b)
@@ -103,6 +105,38 @@ func test_spray_never_exceeds_its_envelope(
 		assert_float(s).is_less_equal(envelope + EPS)
 
 
+# Validates: Requirements 16.8
+func test_foam_scales_with_the_wave_amplitude_and_sits_on_the_sea(
+	fuzzer := FloatFuzzer.new(0.0, 1.0),
+	fuzzer_iterations := FUZZER_ITERATIONS,
+	fuzzer_seed := FUZZER_SEED,
+) -> void:
+	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
+	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
+	seed(FUZZER_SEED)
+	var t: float = _shot_time(fuzzer.next_value())
+	var amp: float = DeckMath.wave_amplitude(t)
+	for i: int in DeckMath.FOAM_COUNT:
+		var s: float = DeckMath.foam_scale(i, t)
+		assert_float(s).is_greater_equal(0.0)
+		assert_float(s).is_less_equal(DeckMath.FOAM_SIZE_PER_AMP * amp + EPS)
+		var pos: Vector3 = DeckMath.foam_position(i, t)
+		var surface: float = DeckMath.wave_height(pos.x, pos.z, t) - DeckMath.SEA_BELOW_DECK_M
+		assert_float(pos.y).is_equal_approx(surface, EPS)
+		assert_float(pos.z).is_less(DeckMath.RAIL_Z_M)
+
+
+# Validates: Requirements 16.8
+func test_rougher_water_throws_more_foam() -> void:
+	var calm: float = 0.0
+	var rough: float = 0.0
+	for i: int in DeckMath.FOAM_COUNT:
+		calm = maxf(calm, DeckMath.foam_scale(i, 0.0))
+		rough = maxf(rough, DeckMath.foam_scale(i, DeckMath.DURATION_S))
+	assert_float(rough).is_greater(calm)
+	assert_float(rough).is_greater(0.0)
+
+
 # Validates: Requirements 16.4, 16.5, 16.6
 func test_constants_state_the_eye_height_and_the_duration() -> void:
 	assert_float(DeckMath.CAMERA_BASE.y).is_equal_approx(1.6, EPS)
@@ -139,7 +173,9 @@ func test_functions_are_clamped_outside_the_range() -> void:
 		assert_float(DeckMath.sheet_coverage(t)).is_equal(DeckMath.sheet_coverage(0.0))
 		assert_float(DeckMath.fog_near(t)).is_equal(DeckMath.fog_near(0.0))
 		assert_float(DeckMath.fog_far(t)).is_equal(DeckMath.fog_far(0.0))
-		assert_float(DeckMath.wave_height(3.0, 4.0, t)).is_equal(DeckMath.wave_height(3.0, 4.0, 0.0))
+		assert_float(DeckMath.wave_height(3.0, 4.0, t)).is_equal(
+			DeckMath.wave_height(3.0, 4.0, 0.0)
+		)
 	for t: float in [end + 0.001, end + 50.0]:
 		assert_float(DeckMath.wave_amplitude(t)).is_equal(DeckMath.wave_amplitude(end))
 		assert_float(DeckMath.sway_amplitude(t)).is_equal(DeckMath.sway_amplitude(end))

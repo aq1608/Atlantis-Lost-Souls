@@ -892,7 +892,7 @@ class_name DeckShot
 extends Node3D
 const MAX_TRIANGLES: int = SinkingMath.MAX_TRIANGLES
 func set_time(t: float) -> void        # camera from DeckMath.camera_pose, sea elapsed and wave_amp, sheets, spray, rain
-func triangle_counts() -> Dictionary   # the seven groups below
+func triangle_counts() -> Dictionary   # the eight groups below
 func triangle_total() -> int           # sum, counted with SinkingShot.count_triangles
 func rain_layer() -> RainLayer
 func camera() -> Camera3D
@@ -900,7 +900,7 @@ func sheet_node(i: int) -> MeshInstance3D
 func spray_node(i: int) -> MeshInstance3D
 ```
 
-Scene tree: `DeckShot / Camera3D, Moon (DirectionalLight3D), Deck, Rail, Wall, Props, Sheets (4), Spray (8), Sea (Sea + Horizon), RainLayer`. The deck plane lies at y = 0 (x from -12 to 12, z from -3 to 3), the rail at z = -3 (the sea side), the wall at z = +3. The sea plane is 80 m by 70 m at y = `-SEA_BELOW_DECK_M`, centred at z = -38, with `SinkingShot.SEA_SHADER_CODE` and `wave_amp = DeckMath.wave_amplitude(t)`. Water_Sheets are flat quads at y = 0.01 + 0.004 i + `sheet_depth(t)`, z from the rail to `RAIL_Z_M + sheet_extent(i, t)`, a scale of 0.001 at zero extent; each has its own `ShaderMaterial` whose `albedo_color` goes from the wet deck colour to the sea colour with `sheet_tint(t)`. Spray quads face the camera yaw, sit along the rail at x = -9 + 2.6 i and scale with `spray_scale`. The Prologue drives no per-frame code in `DeckShot` except `set_time(t)`.
+Scene tree: `DeckShot / Camera3D, Moon (DirectionalLight3D), Deck, Rail, Wall, Props, Sheets (4), Spray (8), Foam (16), Sea (Sea + Horizon), RainLayer`. The deck plane lies at y = 0 (x from -12 to 12, z from -3 to 3), the rail at z = -3 (the sea side), the wall at z = +3. The sea plane is 80 m by 70 m at y = `-SEA_BELOW_DECK_M`, centred at z = -38, with `SinkingShot.SEA_SHADER_CODE` and `wave_amp = DeckMath.wave_amplitude(t)`. Water_Sheets are flat quads at y = 0.01 + 0.004 i + `sheet_depth(t)`, z from the rail to `RAIL_Z_M + sheet_extent(i, t)`, a scale of 0.001 at zero extent; each has its own `ShaderMaterial` whose `albedo_color` goes from the wet deck colour to the sea colour with `sheet_tint(t)`. Spray quads face the camera yaw, sit along the rail at x = -9 + 2.6 i and scale with `spray_scale`. The Prologue drives no per-frame code in `DeckShot` except `set_time(t)`.
 
 #### Deck triangle table (cap 800, total 362)
 
@@ -912,8 +912,11 @@ Scene tree: `DeckShot / Camera3D, Moon (DirectionalLight3D), Deck, Rail, Wall, P
 | props | bollard cylinder, 6 segments, rings 1 (1) 36; bench boxes (2) 24; life ring torus, 6 by 4 (1) 48; crate box (1) 12 | | 120 |
 | sheets | quads (4) | 2 | 8 |
 | spray | quads (8) | 2 | 16 |
+| foam | quads (16) on the sea beyond the rail, sized by `DeckMath.foam_scale(i, t)` (up to `FOAM_SIZE_PER_AMP` x `wave_amplitude(t)` on a crest, zero in a trough) | 2 | 32 |
 | sea | sea plane 5 by 5 subdivisions (36 cells) 72; horizon quad (1) 2 | | 74 |
-| **Total** | | | **362** |
+| **Total** | | | **394** |
+
+The deck sea colour is lighter (`SEA_COLOR` 0.30, 0.42, 0.56) and its `albedo_color` lerps to `SEA_CREST_COLOR` with `wave_norm(t)`; the sea fog mix is 0.2. Both are pure functions of t.
 
 The torus count (48) is the expected value; task 14.5 measures it with `count_triangles` and, if it differs, changes the life ring's segments until the total is at most 400. The 438 spare triangles are deliberate: the second viewport content stays cheap on a mid-range laptop.
 
