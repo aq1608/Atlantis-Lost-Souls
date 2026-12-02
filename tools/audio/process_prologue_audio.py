@@ -390,6 +390,7 @@ SPECS: dict[str, tuple[bool, float, float]] = {
     "prologue_thunder.ogg": (False, 6.0, 0.1),
     "prologue_horn.ogg": (False, 4.5, 0.1),
     "prologue_underwater.ogg": (True, 10.0, 0.25),
+    "prologue_surf.ogg": (True, 10.0, 0.25),
 }
 
 
@@ -444,7 +445,10 @@ def make_rain(src: str, ref_rms: float) -> np.ndarray:
     return gain_to_rms(crossfade_loop(tail, SR, 3.0, 0.5), ref_rms)
 
 
-THUNDER_DECAY_S = 0.5
+SURF_WINDOW_S = 12.0
+SURF_SPREAD_MAX_DB = 6.0
+SURF_SHELF_HZ = 250.0
+SURF_SHELF_DB = 6.0
 
 
 def crack_onset_time(x: np.ndarray, sr: int) -> float:
@@ -457,10 +461,35 @@ def crack_onset_time(x: np.ndarray, sr: int) -> float:
     return float(np.argmax(a >= 0.9 * a.max())) / float(sr)
 
 
-def crack_decay(n: int, sr: int, onset_s: float, tau_s: float) -> np.ndarray:
-    """1.0 up to onset_s, then exponential decay, so the loudest sample is the crack."""
-    t = np.arange(n) / float(sr) - onset_s
-    return np.where(t < 0.0, 1.0, np.exp(-np.maximum(t, 0.0) / tau_s))
+def loudest_window(x: np.ndarray, sr: int, length_s: float, spread_db: float) -> float | None:
+    """Start (s, 1 s steps) of the loudest length_s window whose 1 s RMS spread is small."""
+    levels = short_term_rms_db(x, sr, 1.0)
+    k = int(round(length_s))
+    best: float | None = None
+    best_rms = -float("inf")
+    for i in range(0, len(levels) - k + 1):
+        seg = levels[i:i + k]
+        if float(seg.max() - seg.min()) > spread_db:
+            continue
+        rms = rms_db(x[i * sr:(i + k) * sr])
+        if rms > best_rms:
+            best_rms = rms
+            best = float(i)
+    return best
+
+
+def make_surf(src: str, ref_rms: float) -> np.ndarray:
+    x, sr = read_source(src, "VistulaShort.mp3")
+    x = resample_to(x, sr, SR)
+    start = loudest_window(x, SR, SURF_WINDOW_S, SURF_SPREAD_MAX_DB)
+    if start is None:
+        raise Fatal("surf: no 12 s window with a 1 s RMS spread of 6 dB or less")
+    print(f"surf: window starts at {start:.2f} s of the source")
+    seg = low_shelf(_slice(x, SR, start, SURF_WINDOW_S), SR, SURF_SHELF_HZ, SURF_SHELF_DB)
+    y = gain_to_rms(crossfade_loop(seg, SR, 10.0, 1.0), ref_rms)
+    y, limited = limit_peak(y, -1.0)
+    print("surf: peak limit at -1 dBFS applied" if limited else "surf: peak limit not needed")
+    return y
 
 
 def make_thunder(src: str, ref_peak: float) -> np.ndarray:
@@ -475,9 +504,9 @@ def make_thunder(src: str, ref_peak: float) -> np.ndarray:
     y = np.zeros(6 * SR)
     seg = x[start:start + 6 * SR]
     y[:len(seg)] = seg
-    y = y * crack_decay(len(y), SR, 1.0, THUNDER_DECAY_S)
-    y = fade_out(fade_in(y, SR, 0.005), SR, 1.0)
-    return gain_to_peak(y, ref_peak)
+    y = fade_in(y, SR, 0.005)
+    y = fade_out(soft_limit(y, THUNDER_SOFT_K), SR, 1.0)
+    return gain_to_peak(y, THUNDER_CEILING_DB)
 
 
 def make_horn(src: str, ref_peak: float) -> np.ndarray:
@@ -518,10 +547,14 @@ def write_one_shot(path: str, data: np.ndarray, ref_peak: float) -> None:
     Vorbis is lossy and can overshoot the peak of the input by about 1 dB.
     """
     write_ogg(path, data)
-    decoded, _, _ = read_audio(path)
-    trim = ref_peak - peak_db(decoded)
-    if abs(trim) > 0.05:
-        write_ogg(path, data * 10.0 ** (trim / 20.0))
+    scaled = data
+    for _ in range(3):
+        decoded, _, _ = read_audio(path)
+        trim = ref_peak - peak_db(decoded)
+        if abs(trim) <= 0.05:
+            break
+        scaled = scaled * 10.0 ** (trim / 20.0)
+        write_ogg(path, scaled)
 
 
 def report_line(out_dir: str, name: str) -> str:
@@ -542,18 +575,38 @@ def run_build(src: str, out: str) -> int:
         "prologue_thunder.ogg": make_thunder(src, ref_peak),
         "prologue_horn.ogg": make_horn(src, ref_peak),
         "prologue_underwater.ogg": make_underwater(src, ref_rms),
+        "prologue_surf.ogg": make_surf(src, ref_rms),
     }
+    targets = {"prologue_thunder.ogg": THUNDER_CEILING_DB}
     for name, data in made.items():
         path = os.path.join(out, name)
         if SPECS[name][0]:
             write_ogg(path, data)
         else:
-            write_one_shot(path, data, ref_peak)
+            write_one_shot(path, data, targets.get(name, ref_peak))
     print("name                       duration ch  rms dB   peak dB  bytes   "
           "seam jump/limit  loop")
     for name in SPECS:
         print(report_line(out, name))
+    print_thunder_windows(out)
     return 0
+
+
+def print_thunder_windows(out: str) -> None:
+    """Print peak and RMS of the four thunder windows of the decoded file."""
+    x, sr, _ = read_audio(os.path.join(out, "prologue_thunder.ogg"))
+    for (a, b), (pk, rms) in zip(THUNDER_WINDOWS, window_report(x, sr, THUNDER_WINDOWS)):
+        print(f"thunder window {a:.2f}-{b:.2f} s: peak {pk:.2f} dBFS rms {rms:.2f} dBFS")
+
+
+def _check_thunder(x: np.ndarray, sr: int) -> list[str]:
+    errs: list[str] = []
+    if abs(peak_db(x) - THUNDER_CEILING_DB) > 0.1:
+        errs.append(f"thunder: peak {peak_db(x):.2f} vs ceiling {THUNDER_CEILING_DB} (+-0.1 dB)")
+    rms = window_report(x, sr, ((1.0, 3.5),))[0][1]
+    if rms < THUNDER_WINDOW_RMS_MIN_DBFS:
+        errs.append(f"thunder: RMS 1.0-3.5 s {rms:.2f} below {THUNDER_WINDOW_RMS_MIN_DBFS}")
+    return errs
 
 
 def _check_one(out: str, name: str, ref_rms: float, ref_peak: float) -> list[str]:
@@ -568,7 +621,9 @@ def _check_one(out: str, name: str, ref_rms: float, ref_peak: float) -> list[str
         errs.append(f"{name}: clipping (peak {peak_db(x):.2f} dBFS)")
     if is_loop and abs(rms_db(x) - ref_rms) > LOOP_TOLERANCE_DB:
         errs.append(f"{name}: RMS {rms_db(x):.2f} vs reference {ref_rms:.2f} (+-1.5 dB)")
-    if not is_loop and abs(peak_db(x) - ref_peak) > ONE_SHOT_TOLERANCE_DB:
+    if name == "prologue_thunder.ogg":
+        errs += _check_thunder(x, sr)
+    elif not is_loop and abs(peak_db(x) - ref_peak) > ONE_SHOT_TOLERANCE_DB:
         errs.append(f"{name}: peak {peak_db(x):.2f} vs reference {ref_peak:.2f} (+-1 dB)")
     if is_loop and not seam_ok(x):
         errs.append(f"{name}: seam jump {seam_jump(x):.4f} above limit {seam_limit(x):.4f}")
