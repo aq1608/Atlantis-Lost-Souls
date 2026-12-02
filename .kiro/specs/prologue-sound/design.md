@@ -564,7 +564,7 @@ Property-based testing applies to the pure functions `PrologueSound.levels`, `on
 | `test_loop_flags_in_the_import_files` | `ConfigFile` reads `[params] loop`: true for waves, rain, underwater; false for thunder, horn |
 | `test_loaded_stream_loop_matches_the_flag` | `AudioStreamOggVorbis.loop` equals the import flag for each |
 | `test_durations_are_within_tolerance` | `get_length()` per the tolerance table |
-| `test_one_shot_lengths_match_the_timeline` | Horn length within 0.1 s of `HORN_FILE_S`; thunder start plus length at least `OUTDOOR_END_S` |
+| `test_one_shot_lengths_match_the_timeline` | Horn length within 0.1 s of `HORN_FILE_S`; thunder start plus length at least `DUCK_END_S` (changed in task 14.17: the thunder lasts until the end of the duck window, not `OUTDOOR_END_S`) |
 | `test_cue_table_points_at_existing_files` | Every `PrologueAudio.CUE_TABLE` path that is not empty passes `ResourceLoader.exists` |
 | `test_files_stay_under_the_size_budget` | Each file under 400,000 bytes and the five together under 1,500,000 bytes |
 
@@ -902,7 +902,7 @@ func spray_node(i: int) -> MeshInstance3D
 
 Scene tree: `DeckShot / Camera3D, Moon (DirectionalLight3D), Deck, Rail, Wall, Props, Sheets (4), Spray (8), Foam (16), Sea (Sea + Horizon), RainLayer`. The deck plane lies at y = 0 (x from -12 to 12, z from -3 to 3), the rail at z = -3 (the sea side), the wall at z = +3. The sea plane is 80 m by 70 m at y = `-SEA_BELOW_DECK_M`, centred at z = -38, with `SinkingShot.SEA_SHADER_CODE` and `wave_amp = DeckMath.wave_amplitude(t)`. Water_Sheets are flat quads at y = 0.01 + 0.004 i + `sheet_depth(t)`, z from the rail to `RAIL_Z_M + sheet_extent(i, t)`, a scale of 0.001 at zero extent; each has its own `ShaderMaterial` whose `albedo_color` goes from the wet deck colour to the sea colour with `sheet_tint(t)`. Spray quads face the camera yaw, sit along the rail at x = -9 + 2.6 i and scale with `spray_scale`. The Prologue drives no per-frame code in `DeckShot` except `set_time(t)`.
 
-#### Deck triangle table (cap 800, total 362)
+#### Deck triangle table (cap 800, total 394)
 
 | Group | Pieces | Triangles each | Group total |
 |---|---|---|---|
@@ -1115,6 +1115,7 @@ A "replaced" test asserted the roll, the capsize, the 12 s shot or the 5.0 s tim
 | `test_prologue_gating_view.gd`, `test_prologue_sound_flow.gd` | `test_prologue_nodes_freed_after_finish`, the rain test: `get("_shot")` | Task 14.12 renamed the field: they read `_exterior` / `exterior_shot()`; the freed test also asserts `deck_shot()` is null (added in 14.13) |
 | `test_prologue_properties.gd` | `TAIL_ADVANCE_S` 30.0 | Found by the whole suite in 14.17: the single tail step of 30 s no longer reaches the end of the 37 s timeline, so `test_stage_sequence_and_single_finish_for_any_deltas_and_skip` never finished (200 failures). The constant is now `PrologueInfo.TOTAL_S + 1.0`; no assertion changed |
 | (code) `sinking_shot.gd` | `camera()` accessor | Added in 14.13: `Prologue._do_cut()` (14.12) calls `_exterior.camera()`, which did not exist, so every flow past 6.0 s failed |
+| `test_prologue_files.gd` | `test_one_shot_lengths_match_the_timeline` | Rule changed in task 14: the thunder start plus its length must reach `DUCK_END_S` (9.0 s), not `OUTDOOR_END_S`. The 6 s file starting at 6.5 s ends at 12.5 s, so it passes. |
 
 Every other reference found by `Select-String` for `SINKING_S`, `GROAN_S`, `FAST_ROLL_START_S`, `UNDERWATER_S`, `ROLL_END_S`, `SETTLE_S`, `capsiz` and the literals 12.0, 28.0 and 29.0 in `game/tests` is a different identifier (`ROLL_LOW` of the audio logic test, the `PANEL_MARGIN` of 12.0, the stalker `roll`) and does not change.
 
