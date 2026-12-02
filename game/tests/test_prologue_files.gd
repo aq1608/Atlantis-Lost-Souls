@@ -1,4 +1,4 @@
-# Feature: prologue-sound, Group F: the five processed prologue sounds exist, are mono, loop as
+# Feature: prologue-sound, Group F: the six processed prologue sounds exist, are mono, loop as
 # planned, have the planned length and stay small.
 extends GdUnitTestSuite
 
@@ -9,6 +9,7 @@ const LOOPS: Dictionary = {
 	"prologue_underwater.ogg": true,
 	"prologue_thunder.ogg": false,
 	"prologue_horn.ogg": false,
+	"prologue_surf.ogg": true,
 }
 const LENGTHS: Dictionary = {
 	"prologue_waves.ogg": [10.0, 0.25],
@@ -16,6 +17,7 @@ const LENGTHS: Dictionary = {
 	"prologue_rain.ogg": [3.0, 0.25],
 	"prologue_thunder.ogg": [6.0, 0.1],
 	"prologue_horn.ogg": [4.5, 0.1],
+	"prologue_surf.ogg": [10.0, 0.25],
 }
 const MAX_FILE_BYTES: int = 400000
 const MAX_TOTAL_BYTES: int = 1500000
@@ -61,7 +63,7 @@ func _stream(file_name: String) -> AudioStreamOggVorbis:
 	return load(DIR + file_name) as AudioStreamOggVorbis
 
 
-func test_the_five_files_exist_and_load_as_ogg_vorbis() -> void:
+func test_the_six_files_exist_and_load_as_ogg_vorbis() -> void:
 	for file_name: String in LOOPS:
 		assert_bool(ResourceLoader.exists(DIR + file_name)).is_true()
 		assert_object(_stream(file_name)).is_not_null()
