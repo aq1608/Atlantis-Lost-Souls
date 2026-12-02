@@ -35,6 +35,8 @@ The `prologue-sound` feature gives the prologue of *Atlantis: Lost Souls* its ow
 
 **Change request (task 14, see Requirements 15 to 21):** the opening shot becomes a 20 s sequence: a 6 s first-person deck shot, a hard cut, a lightning strike at 7.5 s and an upright sinking from 8.0 s to 16.0 s, with no roll. The sound timeline, the thunder gain, a short duck and one text line change with it. The numbers in Requirements 3, 8, 9 and 14.5 and in the Done-when text above are kept as history and are superseded where they differ.
 
+**Change request 2 (task 15, see Requirements 22 to 28):** a Chrome check of commit `1a2d75e` led to four changes. The thunder gets a +6.0 dB gain, level 1.0, a 6.0 dB duck and a louder offline file. The rain sound stays at the deck level until the rain picture ends. The sea gets rougher while the ship goes down (picture, plus one new loop file `prologue_surf.ogg`). The underwater shot fades to black from 18.0 s to 19.5 s, before the text at 20.0 s. The numbers of Requirements 19.3 to 19.5, 19.8 and 17 (sea amplitude) are superseded where they differ.
+
 ## Glossary
 
 - **PrologueSound**: The new pure, statically typed GDScript class `game/lost_souls/audio/prologue_sound.gd` (`class_name PrologueSound`, `extends RefCounted`). It holds the cue times and the function `levels(t)`. It reads no scene and plays nothing.
@@ -76,6 +78,12 @@ The `prologue-sound` feature gives the prologue of *Atlantis: Lost Souls* its ow
 - **Hull_Top**: `SinkingMath.hull_top_y(t)`, the highest world height of the eight corners of the ship's bounding box. It crosses `SURFACE_Y` near 15.8 s.
 - **Duck_Gain**: The pure multiplier `PrologueSound.duck_gain(t)` applied to the waves and the rain around the thunder crack (minus 3.0 dB from 7.4 s to 9.0 s).
 - **Peak_Bound**: The upper bound `PrologueSound.peak_bound_dbfs(t)`: the sum of the linear peak amplitudes of every active cue, as 20 log10, assuming every peak coincides.
+- **Thunder_Ceiling**: The peak the thunder Prologue_File is processed to, minus 10.5 dBFS. With `THUNDER_GAIN_DB` 6.0 the thunder is played at a peak of minus 4.5 dBFS. The design derives it from the Peak_Bound at 7.5 s.
+- **Surf**: The new Loop_Cue `surf` from `prologue_surf.ogg`, a rougher, bass-heavy wave layer that fades in over the sinking (8.0 s to 16.0 s).
+- **Rain_Fade**: The fall of `SinkingMath.rain_strength(t)` from 1.0 to 0.0 over `RAIN_FADE_OUT_S` (0.3 s) that ends at `UNDERWATER_S`. The rain picture and the rain Level share it.
+- **Whitecap**: A white fragment on the sea where the wave value is at or above `SinkingMath.cap_threshold(t)`, drawn by the sea shader.
+- **Sea_Mesh_Height**: `SinkingMath.sea_mesh_height(x, z, t)`, the height of the drawn sea plane at a point. The plane has 6 by 6 cells, so it is the linear interpolation of the wave heights at the grid nodes.
+- **Fade_Black**: The black `ColorRect` above the shot viewport whose alpha is `PrologueInfo.fade_alpha(t)`.
 
 ## Requirements
 
@@ -396,6 +404,114 @@ This requirement and Requirements 16 to 21 supersede every time, sound level and
 4. THE Agent SHALL re-export the web build, scan the pack and check the size budgets, and SHALL record the sizes and the growth.
 5. THE Orchestrator SHALL run `tools/publish_web.ps1` from a clean tree and fast-forward `gh-pages`, and THE Agent SHALL push `feature/prologue-sound` with an explicit refspec, never push `main` and open no pull request.
 6. THE docs SHALL state that the Chrome check of the new shots and sounds is NOT VERIFIED and that Firefox is deferred by the user, and SHALL mark neither as checked.
+
+### Requirement 22: Clearly louder thunder (task 15)
+
+**User Story:** As a player, I want the thunder crack to be clearly louder than in commit `1a2d75e`, so that the strike lands hard without the mix clipping.
+
+This requirement supersedes Requirements 19.4 (gain 3.0 dB), 19.5 (duck depth) and 19.8 (the range of the peak bound) where they differ. The design derives the file ceiling from the combined bound.
+
+#### Acceptance Criteria
+
+1. THE PrologueSound SHALL define `THUNDER_MAX` as 1.0 and `THUNDER_GAIN_DB` as 6.0, and THE PrologueAudio SHALL add `THUNDER_GAIN_DB` to the volume of the thunder player in `_base_db`.
+2. THE PrologueSound SHALL define `DUCK_DB` as minus 6.0 with the window of the first build unchanged (`DUCK_START_S` 7.4 s, 0.1 s down, `DUCK_END_S` 9.0 s, 0.5 s up), so that `duck_gain(t)` equals 0.5012 within 0.001 from `STRIKE_S` to `DUCK_END_S` minus `DUCK_UP_S`.
+3. THE thunder Prologue_File SHALL have a decoded peak of minus 10.5 dBFS within 0.1 dB (the Thunder_Ceiling).
+4. THE PrologueSound SHALL return a Peak_Bound of at most minus 1.0 dBFS at every t from `STRIKE_S` up to, but not including, `SINK_START_S`, and below 0.0 dBFS at every t from `THUNDER_START_S` up to, but not including, `SINK_START_S`.
+5. THE PrologueSound SHALL return an RMS estimate of at most minus 10.0 dBFS at every t from 0.0 to `TOTAL_S`.
+6. THE thunder cue, as played, SHALL have an RMS over 7.5 s to 10.0 s that is at least 5.0 dB above the value of commit `1a2d75e` (minus 23.13 dBFS), where the played RMS is the RMS of the file window 1.0 s to 3.5 s plus `THUNDER_GAIN_DB` plus the dB value of `THUNDER_MAX`.
+7. THE docs SHALL record the Peak_Bound at 7.5 s and the thunder gain in dB, both measured from the committed files, and SHALL record the Peak_Bound from `SINK_START_S` on as a worst case that is not asserted.
+
+### Requirement 23: Offline thunder and surf files (task 15)
+
+**User Story:** As a developer, I want the louder thunder and one rougher wave layer produced by the committed script, so that both are reproducible and baked for the web build.
+
+#### Acceptance Criteria
+
+1. THE Processing_Script SHALL produce `prologue_thunder.ogg` from the same source section as before, with the crack 1.0 s into the file, a 5 ms fade-in, a soft limiter that raises the rumble after the crack relative to the crack, a 1.0 s fade-out and a peak at the Thunder_Ceiling, and SHALL apply no exponential decay after the crack.
+2. THE Processing_Script SHALL produce `prologue_surf.ogg` as a mono, 44100 Hz, Ogg Vorbis loop of 10.0 s from the loudest steady 12 s window of `VistulaShort.mp3`, with a low-shelf boost, a 1.0 s equal-power crossfade at the loop point, the RMS of the Day1_Reference_Level and a peak limit at minus 1.0 dBFS.
+3. WHEN the Processing_Script runs with `--check`, THE Processing_Script SHALL exit with a non-zero code IF the decoded thunder peak differs from the Thunder_Ceiling by more than 0.1 dB, IF the thunder RMS over the file window 1.0 s to 3.5 s is below minus 24.13 dBFS, or IF `prologue_surf.ogg` is not mono, is outside 10.0 s plus or minus 0.25 s, has an RMS more than 1.5 dB from the Day1_Reference_Level or has a loop seam above the limit of Requirement 1.10.
+4. WHEN the Processing_Script finishes, THE Processing_Script SHALL print the thunder peak and RMS for the file windows 0.0 s to 0.95 s, 0.95 s to 2.25 s, 2.25 s to 6.0 s and 1.0 s to 3.5 s, and the surf peak and RMS.
+5. THE `.import` file of `prologue_surf.ogg` SHALL set `loop=true`.
+6. THE `CREDITS.md` SHALL contain one row for `prologue_surf.ogg` that names RandomMind, the source URL, the licence CC0 and the modifications, and the thunder row SHALL keep the attribution text of Requirement 10.2 unchanged.
+7. THE two changed or new files SHALL together be at most 200,000 bytes, and THE web build SHALL stay within the Web_Budget.
+8. THE spec SHALL change no Prologue_File other than `prologue_thunder.ogg` and SHALL add no file other than `prologue_surf.ogg`.
+
+### Requirement 24: Rain sound until the rain disappears (task 15)
+
+**User Story:** As a player, I want to hear the rain for as long as I see it, so that the sound and the picture end together.
+
+This requirement supersedes the exterior rain level of Requirement 19.3 (`RAIN_EXTERIOR` 0.12).
+
+#### Acceptance Criteria
+
+1. THE SinkingMath SHALL define the constant `RAIN_FADE_OUT_S` as 0.3 and SHALL return a `rain_strength(t)` that equals 1.0 from `RAIN_FADE_IN_S` to `UNDERWATER_S` minus `RAIN_FADE_OUT_S`, falls linearly to 0.0 at `UNDERWATER_S`, and is 0.0 from `UNDERWATER_S` on.
+2. THE PrologueSound SHALL return a `rain` Level equal to `RAIN_MAX` times `SinkingMath.rain_strength(t)` times `duck_gain(t)` for every t.
+3. WHILE the Prologue_Clock is from `RAIN_FADE_IN_S` to `UNDERWATER_S` minus `RAIN_FADE_OUT_S`, THE PrologueSound SHALL return a `rain` Level equal to `RAIN_MAX` times `duck_gain(t)`, so that the Level is `RAIN_MAX` (0.6) outside the duck window and does not drop at the Cut.
+4. THE PrologueSound SHALL return a `rain` Level of 0.0 from `UNDERWATER_S` on.
+5. THE project SHALL define the rain fade length in one constant, `SinkingMath.RAIN_FADE_OUT_S`, and THE PrologueSound SHALL define no `RAIN_EXTERIOR` and no second rain fade constant.
+6. THE PrologueSound SHALL keep the fade-out of the waves, the surf and the thunder at `UNDERWATER_S` over `OUTDOOR_FADE_OUT_S` (0.3 s) as in the first build.
+
+### Requirement 25: Rougher sea in the picture (task 15)
+
+**User Story:** As a player, I want the sea to get rougher and white water to wash over the decks as the ship goes down, so that the loss looks violent.
+
+This requirement supersedes the fixed sea amplitude of 0.8 m in Requirement 17 and the foam window of the first build.
+
+#### Acceptance Criteria
+
+1. THE SinkingMath SHALL return a sea amplitude from `wave_amplitude(t)` that is 0.8 m up to `SINK_START_S`, 1.6 m from `SINK_END_S` on, and never decreases between.
+2. THE SinkingMath SHALL return a crest sharpness from `crest_sharpness(t)` that is 0.0 up to `SINK_START_S`, 0.4 from `SINK_END_S` on, and never decreases between, and a whitecap threshold from `cap_threshold(t)` that is 1.0 up to `SINK_START_S`, 0.35 from `SINK_END_S` on, and never increases between.
+3. THE SinkingMath SHALL return a `wave_height(x, z, t)` whose magnitude is at most `wave_amplitude(t)` for any `x`, `z` and `t`.
+4. WHEN `SinkingShot.set_time(t)` runs, THE SinkingShot SHALL write the values of `wave_amplitude(t)`, `crest_sharpness(t)` and `cap_threshold(t)` to the uniforms `wave_amp`, `crest` and `cap_threshold` of the sea material, and SHALL write no value derived from `TIME`.
+5. THE sea shader SHALL draw a white whitecap on every fragment of the front face where the wave value at the fragment position is at or above `cap_threshold`, so that the crests are sharp and white without any new triangle.
+6. THE SinkingMath SHALL return a foam scale from `foam_scale(i, t)` that is 0.0 up to `FOAM_START_S` (`SINK_START_S`) and from `FOAM_END_S` (`UNDERWATER_S`) on, above 0.0 between, and never decreasing from `FOAM_START_S` to `SINK_END_S`.
+7. THE SinkingMath SHALL return a foam position from `foam_position(i, t)` whose distance from the ship axis never increases from `SINK_START_S` to `SINK_END_S`, from 2.3 m to 0.3 m, and whose height is `FOAM_LIFT_M` above `sea_mesh_height(x, z, t)`, the height of the drawn sea mesh at that point.
+8. THE SinkingShot SHALL reuse the five foam quads (10 triangles), SHALL add no triangle, and SHALL stay at or below `MAX_TRIANGLES` (800) with the group table total unchanged at 792.
+9. THE SinkingMath SHALL keep `ship_transform(t)`, `camera_pose(t)`, `fog_near(t)` and `fog_far(t)` unchanged, and every new function SHALL be a pure function of `t` and the constants.
+
+### Requirement 26: Rougher waves in the sound (task 15)
+
+**User Story:** As a player, I want the waves to grow louder and rougher as the ship goes down, so that the sound follows the sea.
+
+This requirement supersedes the constant `WAVES_EXTERIOR` hold of Requirement 19.3 from `SINK_START_S` on.
+
+#### Acceptance Criteria
+
+1. THE PrologueSound SHALL return a `waves` Level that equals `WAVES_EXTERIOR` times `duck_gain(t)` from `CUT_S` plus `CUT_BED_FADE_S` to `SINK_START_S`, rises to `WAVES_SINK_END` (0.95, the deck level) at `SINK_END_S` along a smoother-step curve, and never decreases from `SINK_START_S` to `SINK_END_S`.
+2. THE PrologueSound SHALL define a seventh Cue `surf` (a Loop_Cue) with a Level of 0.0 up to `SINK_START_S`, a Level that rises to `SURF_MAX` (0.7) at `SINK_END_S` along the same curve and never decreases between, and no Duck_Gain.
+3. THE PrologueSound SHALL fade the `surf` Level to 0.0 at `UNDERWATER_S` plus `OUTDOOR_FADE_OUT_S` and SHALL keep it at 0.0 afterwards, as for the `waves` Level.
+4. WHEN the Title_Click calls `Prologue.begin()`, THE PrologueAudio SHALL create a seventh player named `Surf` on the `Ambience` bus and start it at silence with the other Loop_Cues.
+5. IF `prologue_surf.ogg` is missing, THEN THE PrologueAudio SHALL play nothing for the `surf` Cue, raise no error and warn at most once.
+6. THE PrologueSound SHALL return no `waves`, `rain`, `surf` or `drone` Level that changes by more than `dt` times 4.0 between two times `dt` seconds apart, for `dt` of 0.05 s or less.
+
+### Requirement 27: Fade to black before the words (task 15)
+
+**User Story:** As a player, I want the underwater picture to fade to black before the first line of text, so that the shot does not cut hard into the text.
+
+#### Acceptance Criteria
+
+1. THE PrologueInfo SHALL define `FADE_START_S` as 18.0 and `FADE_END_S` as 19.5, and SHALL define `fade_alpha(elapsed)` that is 0.0 up to `FADE_START_S`, rises linearly to 1.0 at `FADE_END_S`, and is 1.0 from `FADE_END_S` to `TOTAL_S`.
+2. THE PrologueInfo SHALL define `shot_visible_at(elapsed)` that is true below `FADE_END_S` and false from `FADE_END_S` on (a negative time counts as 0.0).
+3. WHILE the stage is SINKING and `fade_alpha` is above 0.0, THE Prologue SHALL draw a black overlay above the shot viewport with the alpha `fade_alpha(Prologue_Clock)`, set from `advance(delta)` with no `Tween`, no `Timer` and no animation node.
+4. WHEN the Prologue_Clock reaches `FADE_END_S` in the SINKING stage, THE Prologue SHALL hide the shot viewport and SHALL make no further `set_time` or fog call on the shot, so that no frame of the underwater view is drawn from `FADE_END_S` on.
+5. WHILE the Prologue_Clock is from `FADE_END_S` to `SINKING_S`, THE Prologue SHALL show a fully black screen.
+6. WHEN the Prologue_Clock reaches `SINKING_S`, THE Prologue SHALL enter the TEXT stage at the same time as before (20.0 s), with the black background of the text stage, so that the text follows the black screen without a cut.
+7. THE PrologueSound SHALL keep the `drone` Level across the fade unchanged, so that the drone carries on from 18.0 s to 20.0 s.
+8. WHEN the Prologue is skipped at any time, including during the fade, THE Prologue SHALL free the shots and the overlay, stop every prologue sound and finish in the same call, as before.
+
+### Requirement 28: Tests, docs and publication for change request 2 (task 15)
+
+**User Story:** As the author, I want every changed value tested, the new frames looked at and the web build republished, so that the live build matches the spec.
+
+#### Acceptance Criteria
+
+1. THE test suite SHALL replace every existing test that asserts a superseded value (`THUNDER_MAX` 0.75, `THUNDER_GAIN_DB` 3.0, `DUCK_DB` minus 3.0, `RAIN_EXTERIOR`, the sea amplitude 0.8, the peak bound range and the five-file list), one for one, as the design table lists, and no replaced assertion SHALL be weakened.
+2. THE test suite SHALL cover: the thunder gain and `THUNDER_MAX` values, the duck depth, the thunder file peak constant at or below minus 1 dBFS and at the Thunder_Ceiling, the combined Peak_Bound at 7.5 s, the thunder RMS gain of at least 5 dB, the rain Level at the deck level until the fade and equal to the visual fade, a single rain fade constant, the waves, surf and sea amplitude rising monotonically from 8.0 s to 16.0 s, at most 800 exterior triangles, a black screen from 19.5 s to the text, and no frame of the underwater view from 19.5 s.
+3. THE Agent SHALL render a contact sheet of 21 frames (the 17 frames of task 14 and 15.5, 18.75, 19.5 and 20.0 s) in a windowed `opengl3` run, SHALL report the path and the mean luminance of each frame, and SHALL say nothing about how the frames look.
+4. THE Agent SHALL re-export the web build, scan the pack and record the sizes and the growth against the previous publication (pck 878,316 bytes, total 40,727,693 bytes, zip 10,882,699 bytes).
+5. THE Orchestrator SHALL run `tools/publish_web.ps1` from a clean tree, and THE Agent SHALL push `feature/prologue-sound` with an explicit refspec and fast-forward `gh-pages` with an explicit refspec, never push `main`, use no force and open no pull request.
+6. THE docs (`docs/web-build.md`, `docs/progress.md`, `docs/kiro-usage.md`) SHALL record the change, SHALL state that the Chrome check of the new sounds and pictures is NOT VERIFIED and that Firefox is NOT VERIFIED (deferred by the user), and SHALL contain no email address.
+7. THE spec SHALL leave `product.md` and `game/addons/` unchanged.
 
 ## Out of Scope
 

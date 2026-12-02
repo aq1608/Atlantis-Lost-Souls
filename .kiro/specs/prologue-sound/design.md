@@ -1165,3 +1165,291 @@ Frames (17): deck 0.0, 1.5, 3.0, 4.5, 5.9; exterior 6.0, 7.0, 7.5, 7.55, 8.0, 10
 | 19 Sound | Sound | Properties 11 to 13; Group A; `test_prologue_audio.gd` | 14.11, 14.12 |
 | 20 Text | PrologueInfo | `test_prologue_info.gd` | 14.1 |
 | 21 Tests, docs, publication | Tests; contact sheet | the whole suite | 14.13 to 14.19 |
+
+## Change request 2 (task 15): louder thunder, rain to the end, rougher sea, fade to black
+
+This section supersedes the numbers of the sections above wherever they differ: the thunder gain and level, the duck depth, the exterior rain level, the exterior waves level, the sea amplitude, the foam window, the peak bound range and the hard cut from the underwater shot to the text. Everything else stands. Files touched: `prologue_sound.gd`, `prologue_audio.gd`, `prologue_info.gd`, `prologue.gd`, `sinking_math.gd`, `sinking_shot.gd`, `tools/audio/process_prologue_audio.py`, `CREDITS.md`, `prologue_thunder.ogg` (rebuilt), and one new file `prologue_surf.ogg` (+ import). Not touched: `game/addons/`, `audio_manager.gd`, `default_bus_layout.tres`, `day1_scene.gd`, `deck_shot.gd`, `deck_math.gd`, `product.md`. Every number below was computed on 2026-12-02 from the committed files and the local sources with numpy, on the float signal before Vorbis coding (called the prototype). Task 15.3 builds the real files and copies the measured values into the constants; the relations (peak, RMS floor, bound) must hold with the stated margins.
+
+### Decisions (task 15)
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | The thunder gain is +6.0 dB with `THUNDER_MAX` 1.0, and the file is processed to a peak of -10.5 dBFS, not -1 dBFS | A file at -1 dBFS plus 6 dB would peak at +5 dBFS. The hard targets are the combined peak bound at 7.5 s (at most -1 dBFS) and +5 dB of RMS. See "Thunder arithmetic". |
+| 2 | The "louder tail" is made by a `tanh` soft limiter (k = 2.0) in the file, with the 0.5 s exponential decay removed | The decay of the first build cut the rumble after the crack. The limiter lifts the rumble against the crack, so the RMS rises while the peak stays at the ceiling. |
+| 3 | The Peak_Bound is asserted only before `SINK_START_S` (8.0 s), not to `TOTAL_S` | The deck-level rain (0.6) and the rising waves, surf and groan make the worst case sum of file peaks exceed 0 dBFS from 8.0 s on. The sum assumes every peak coincides. The RMS estimate stays asserted at every t. See "Peak bound". |
+| 4 | The rain Level is `RAIN_MAX` x `SinkingMath.rain_strength(t)` x `duck_gain(t)`, and the rain picture and the rain sound fade over the last `RAIN_FADE_OUT_S` before `UNDERWATER_S` | One function and one constant, so sound and picture cannot drift apart. The rain picture must stay 0.0 from `UNDERWATER_S` on (Requirement 17.14), so the fade ends at `UNDERWATER_S` and does not start there. The deck level therefore holds until 16.2 s, 0.3 s shorter than the request. A fade that starts at `UNDERWATER_S` would draw rain streaks under water until 16.8 s. |
+| 5 | A second wave layer `prologue_surf.ogg` is added | It is cheap: 77,127 bytes in the prototype (about 9 percent of the 878,316 byte pack, 1 percent of the 8 MB budget), no new processing step beyond a low-shelf filter, one table row in `PrologueAudio`, the same CC0 source. A louder `waves` alone would be only louder, not rougher. |
+| 6 | The crest is sharpened with a zero-mean second harmonic in the vertex and in the fragment, and the white comes from per-pixel whitecaps | The sea plane has 6 x 6 cells of 66.7 m. Its vertices cannot show a 30 m crest, and extra triangles are not free (exterior at 792 of 800). The per-pixel wave value costs no triangle. |
+| 7 | The foam quads sit on `sea_mesh_height`, not on `wave_height` | The drawn mesh is the interpolation of the node heights. The CPU wave height differs from it by up to 1.36 m at 1.6 m amplitude (measured at the foam positions, 7.5 s to 16.5 s). A foam quad on `wave_height` would sink into the mesh. |
+| 8 | The fade is a black `ColorRect` above the viewport, and the viewport is hidden from 19.5 s | A `modulate` on the PS1Viewport may be overwritten by its post shader (not checked). A sibling rect cannot. Hiding the viewport from 19.5 s draws no underwater frame and stops its rendering. |
+| 9 | The fade is linear | One thing less to explain. The ramp is 1.5 s long and monotone. |
+
+### Timeline (changes only; prologue clock)
+
+| Time (s) | Event | Constant |
+|---|---|---|
+| 0.5 to 16.2 | Rain Level 0.6 (deck level), ducked only 7.4 to 9.0 s | `RAIN_MAX` |
+| 6.5 to 8.0 | Waves hold 0.15 (ducked 7.4 to 9.0 s) | `WAVES_EXTERIOR` |
+| 7.4 to 7.5 | Duck down to -6.0 dB (gain 0.5012) | `DUCK_DB` |
+| 7.5 | Strike; the thunder crack peaks at -4.5 dBFS as played | `STRIKE_S` |
+| 8.0 to 16.0 | Waves 0.15 to 0.95, surf 0 to 0.7, sea amplitude 0.8 to 1.6 m, crest 0 to 0.4, whitecap threshold 1.0 to 0.35, foam grows and moves inboard (foam shown 8.0 to 16.5) | `SINK_START_S`, `SINK_END_S` |
+| 16.2 to 16.5 | Rain picture and rain Level fall from 1.0 to 0.0 | `UNDERWATER_S - RAIN_FADE_OUT_S` |
+| 16.5 | Waves, surf and thunder start their 0.3 s fade-out; the drone starts | `UNDERWATER_S` |
+| 18.0 to 19.5 | Black overlay 0 to 1 over the underwater shot; the drone carries on | `FADE_START_S`, `FADE_END_S` |
+| 19.5 to 20.0 | Shot viewport hidden; black screen | `FADE_END_S` |
+| 20.0 | Text stage (black background, line 1 fades in) | `SINKING_S` |
+
+### Thunder arithmetic
+
+Notation: a Level `L` gives `to_db(L)` = 20 log10 L. A played peak is `file peak + base gain + to_db(L) + duck`.
+
+Cues active at the crack (7.5 s), duck -6.0 dB, all file peaks assumed to coincide:
+
+| Cue | File peak (dBFS) | Base gain (dB) | Level | `to_db` (dB) | Duck (dB) | Peak (dBFS) | Linear |
+|---|---|---|---|---|---|---|---|
+| rain | -4.19 | 0 | 0.6 | -4.44 | -6.0 | -14.63 | 0.1851 |
+| waves | -0.53 | 0 | 0.15 | -16.48 | -6.0 | -23.01 | 0.0708 |
+| surf, groan, horn, drone | | | 0 | | | silent | 0 |
+| **Sum without the thunder** | | | | | | | **0.2559** |
+
+A bound of -1.0 dBFS is a linear sum of 0.8913. The thunder may therefore add at most 0.8913 - 0.2559 = 0.6354, which is -3.94 dBFS as played. With `THUNDER_GAIN_DB` 6.0 and `THUNDER_MAX` 1.0 the file peak may be at most -9.94 dBFS.
+
+| Option | Thunder played (dBFS) | Sum | Bound at 7.5 s |
+|---|---|---|---|
+| File at -1.0 dBFS (request) | +5.0 | 1.8 + 0.2559 | +6.4 dBFS |
+| File at -9.94 dBFS (limit) | -3.94 | 0.8913 | -1.00 dBFS (no margin for the Vorbis trim of 0.05 dB) |
+| **File at -10.5 dBFS (chosen, Thunder_Ceiling)** | **-4.50** | 0.5957 + 0.2559 = 0.8516 | **-1.39 dBFS** |
+| Commit `1a2d75e` (file -3.25, +3.0 dB, level 0.75) | -2.75 | 0.8809 | -1.10 dBFS |
+
+So the request "peak-limit the file to -1 dBFS and raise the gain to +6.0" cannot hold with the loud rain. The two hard targets hold with the ceiling at -10.5 dBFS: the bound at 7.5 s is -1.39 dBFS (0.39 dB margin) and the thunder is clearly louder (below). The offline limiter is therefore part of the recipe with the ceiling -10.5 dBFS, and the number -1 dBFS belongs to the combined bound.
+
+Thunder loudness as played, RMS over 7.5 s to 10.0 s (file window 1.0 s to 3.5 s):
+
+| Build | File window RMS (dBFS) | Gain (dB) | Level (dB) | Played RMS (dBFS) |
+|---|---|---|---|---|
+| `1a2d75e` (measured on the committed file) | -23.63 | +3.0 | -2.50 | -23.13 |
+| New (prototype: `tanh` k = 2.0, ceiling -10.5) | -20.43 | +6.0 | 0.0 | -14.43 |
+| **Difference** | | | | **+8.70 dB** (the request needs at least +5.0) |
+
+The file RMS needs to be at least -24.13 dBFS for +5.0 dB. The `--check` of the script enforces that floor, so a retuned recipe cannot fall below the request. The tail after the crack, window 1.5 s to 2.0 s of the file, is -25.54 dBFS in the old file and -18.26 dBFS in the new one: as played, -25.04 against -12.26, 12.8 dB louder. Other values tried: k = 1 gave +6.7 dB, k = 3 gave +10.4 dB (the RMS estimate then approaches the -10 dBFS limit), a downward compressor on the crack lowered the RMS and was dropped.
+
+Recipe (`make_thunder`): source section and crack position as in the first build (crack 1.0 s into the file), 5 ms fade-in, `y = tanh(k * y / max|y|) / tanh(k)` with `THUNDER_SOFT_K` 2.0, 1.0 s fade-out, `gain_to_peak(y, THUNDER_CEILING_DB)` with `THUNDER_CEILING_DB` -10.5, write, decode, trim once so the decoded peak is -10.5 within 0.05 dB (as `write_one_shot` does for the reference peak, now with the ceiling as target). `--check` replaces the one-shot peak rule for the thunder by: decoded peak within 0.1 dB of -10.5, and file RMS 1.0 s to 3.5 s at least -24.13 dBFS (`THUNDER_WINDOW_RMS_MIN_DBFS`).
+
+### Peak bound
+
+`peak_bound_dbfs` keeps its form (sum of the linear peaks of every active cue). The thunder file is now measured in three windows, because the crack is short and the rumble after it is quieter. Values from the prototype:
+
+| Thunder file window (file time) | Prologue time | Peak (dBFS) | RMS (dBFS) |
+|---|---|---|---|
+| pre-crack, 0.0 to 0.95 s | 6.5 to 7.45 s | -16.27 | -39.15 (0.0 to 0.9 s; re-measured over 0.0 to 0.95 s in task 15.3) |
+| crack, 0.95 to 2.25 s | 7.45 to 8.75 s | -10.50 | -18.38 |
+| tail, 2.25 to 6.0 s | 8.75 to 12.5 s | -11.21 | -29.00 |
+
+Played, the three windows peak at -10.27, -4.50 and -5.21 dBFS. Surf (prototype): peak -6.21 dBFS, RMS -20.06 dBFS. Bound and RMS estimate at representative instants (all peaks coincide; levels from the rules below):
+
+| t (s) | Active cues (peak dBFS, played) | Bound (dBFS) | RMS estimate (dBFS) |
+|---|---|---|---|
+| 6.5 to 7.4 | rain -8.63, waves -17.01, thunder pre-crack -10.27 | -1.74 | below -23 |
+| 7.45 | rain -11.12, waves -19.50, thunder -4.50 | -0.18 (the maximum of 6.5 to 8.0 s) | -12.2 |
+| **7.5 to 7.99** | rain -14.63, waves -23.01, thunder -4.50 | **-1.39** | -12.3 |
+| 8.0 | the same plus groan -13.26 | +0.58 | -12.3 |
+| 9.0 | rain -8.63, waves -16.29, thunder tail -5.21, groan -13.26, surf -45.2 | +2.25 | -20.4 |
+| 12.0 | rain -8.63, waves -5.72, surf -15.33, thunder tail -5.21, groan -13.26 | +5.23 | -18.9 |
+| 16.0 | rain -8.63, waves -0.98, surf -9.31, groan -13.26 | +5.22 | -17.65 |
+
+The maximum from 8.0 s on is +5.81 dBFS (at 12.5 s). This is the same kind of unasserted worst case as the deck mix (+4.7 dBFS at 4.0 s) recorded in task 14: it assumes the peaks of rain, waves, surf, groan and thunder coincide, and the files have crest factors of 16 to 20 dB. Property 13 of task 14 (below 0 dBFS to `TOTAL_S`) is therefore replaced by Property 25: at most -1.0 dBFS from `STRIKE_S` to `SINK_START_S`, below 0.0 dBFS from `THUNDER_START_S` to `SINK_START_S`, and an RMS estimate of at most -10.0 dBFS at every t (the maximum is -12.1 dBFS). A limiter or a lower rain would restore the all-t guarantee; the request fixes the rain at 0.6 and allows no bus effect, so this is the stated trade-off. The loudness balance from 8.0 s on is the user's check by ear.
+
+### `PrologueSound` after the change
+
+```gdscript
+const CUE_SURF: StringName = &"surf"
+const LOOP_CUES: Array[StringName] = [CUE_WAVES, CUE_RAIN, CUE_SURF, CUE_DRONE]
+const THUNDER_MAX: float = 1.0          # was 0.75
+const THUNDER_GAIN_DB: float = 6.0      # was 3.0
+const DUCK_DB: float = -6.0             # was -3.0, window unchanged
+const WAVES_EXTERIOR: float = 0.15      # hold from the cut fade to SINK_START_S
+const WAVES_SINK_END: float = WAVES_DECK_END   # 0.95 at SINK_END_S
+const SURF_MAX: float = 0.7
+# RAIN_EXTERIOR is removed. RAIN_MAX 0.6 stays.
+const THUNDER_CRACK_FROM_FILE_S: float = 0.95
+const THUNDER_TAIL_IN_FILE_S: float = 2.25   # was 1.5
+```
+
+| Cue | Level rule (t clamped to 0 .. 37) |
+|---|---|
+| `waves` | deck: `lerp(WAVES_DECK_START, WAVES_DECK_END, smoother(t / 6))` to `WAVES_EXTERIOR` over 6.0 .. 6.5; from `SINK_START_S`: `lerp(WAVES_EXTERIOR, WAVES_SINK_END, smoother((t - SINK_START_S) / (SINK_END_S - SINK_START_S)))`; times fade-in, fade-out (`UNDERWATER_S`, 0.3 s) and `duck_gain(t)` |
+| `rain` | `RAIN_MAX` x `SinkingMath.rain_strength(t)` x `duck_gain(t)` (rain_strength includes the 0.5 s fade-in) |
+| `surf` | 0.0 before `SINK_START_S`; then `SURF_MAX` x the same smoother curve x the fade-out; no duck |
+| `thunder` | 0.0 before 6.5 s; from 6.5 s `THUNDER_MAX` x the fade-out |
+| `horn`, `groan`, `drone` | unchanged |
+
+`FILE_PEAK_DBFS` and `FILE_RMS_DBFS` get the surf row and the thunder rows above (the dictionary holds the crack window; `THUNDER_PRE_PEAK_DBFS`, `THUNDER_PRE_RMS_DBFS`, `THUNDER_TAIL_PEAK_DBFS`, `THUNDER_TAIL_RMS_DBFS` hold the other two windows). `peak_bound_dbfs` and `rms_estimate_dbfs` pick the thunder window by file time. `THUNDER_WINDOW_RMS_DBFS` (-20.43, prototype) holds the 1.0 s to 3.5 s value. The value of `1a2d75e` (-23.13 dBFS) is recorded in the test, not in game code. `end_time(surf)` is `OUTDOOR_END_S`. The click rule (Requirement 26.6) holds: the steepest Level slope is the rain duck, 0.6 x (1.0 - 0.5012) / 0.1 s = 2.99 per second, below 4.0.
+
+`PrologueAudio`: one table row, `&"surf": {"name": "Surf", "path": "res://lost_souls/audio/prologue_surf.ogg", "bus": BUS_AMBIENCE, "loop": true}`; `_base_db` is unchanged (thunder gain now 6.0).
+
+### `prologue_surf.ogg` (decision 5)
+
+Recipe `make_surf`: mono, resample, the 1 s short-term RMS of the whole 300 s file, the 12 s window with the highest mean RMS whose spread is at most 6 dB (prototype: starts at 154 s, mean -13.0 dBFS, spread 5.7 dB; the waves window at 120 s has mean -21.6 dBFS), low-shelf +6 dB at 250 Hz (RBJ biquad, one pass), `crossfade_loop(x, sr, 10.0, 1.0)`, `gain_to_rms` to the Day 1 reference, `limit_peak(-1.0)`. Prototype: RMS -20.06, peak -6.21 dBFS (the limit did not apply), seam inside the limit, 77,127 bytes. Credits: one new row (RandomMind, CC0, same URL as the waves row, modifications). The licence of the source is unchanged, so the README needs no new name.
+
+Size: pck 878,316 bytes plus about 77,000 plus the change of the thunder file (about 43,590 bytes before) is expected near 0.96 MB, 12 percent of the 8 MB budget. Task 15.16 records the measured sizes.
+
+### `SinkingMath` additions
+
+```gdscript
+const WAVE_AMPLITUDE_M: float = 0.8            # calm value, kept
+const WAVE_AMPLITUDE_END_M: float = 1.6
+const CREST_END: float = 0.4
+const CAP_THRESHOLD_CALM: float = 1.0
+const CAP_THRESHOLD_ROUGH: float = 0.35
+const RAIN_FADE_OUT_S: float = 0.3
+const SEA_SIZE_M: float = 400.0                # SinkingShot reads these two
+const SEA_CELLS: int = 6
+const FOAM_END_S: float = UNDERWATER_S         # was SINK_END_S
+const FOAM_LIFT_M: float = 0.05
+const FOAM_SIZE_M: float = 5.0                 # quad side at foam_scale 1.0 (was 1.6)
+const FOAM_Z_OUT_M: float = 2.3                # SHIP_BEAM_M / 2 + 0.3
+const FOAM_Z_IN_M: float = 0.3
+
+## 0.0 up to SINK_START_S, 1.0 from SINK_END_S, smoother in between.
+static func sea_ramp(t: float) -> float
+static func wave_amplitude(t: float) -> float   # lerp(0.8, 1.6, sea_ramp)
+static func crest_sharpness(t: float) -> float  # lerp(0.0, 0.4, sea_ramp)
+static func cap_threshold(t: float) -> float    # lerp(1.0, 0.35, sea_ramp)
+## (v + c (2 v^2 - 1)) / (1 + c): |result| <= 1 for v in [-1, 1] and c in [0, 1], mean 0.0 over a sine.
+static func crest_shape(v: float, c: float) -> float
+## Mirror of the sea shader, in [-1, 1].
+static func wave_norm(x: float, z: float, t: float) -> float
+static func wave_height(x: float, z: float, t: float) -> float   # wave_amplitude(t) * wave_norm
+## Height of the drawn plane: wave_height at the four grid nodes of the cell, interpolated.
+static func sea_mesh_height(x: float, z: float, t: float) -> float
+static func rain_strength(t: float) -> float   # fade over RAIN_FADE_OUT_S ending at UNDERWATER_S
+```
+
+`crest_shape` with c = 0.4 turns a sine (crest 1.0, trough -1.0) into crest 1.0 and trough -0.43 before the division by 1.4, i.e. a narrow crest and a wide shallow trough, with the same zero mean. `wave_norm(x, z, t) = 0.5 * (crest_shape(sin(0.21 x + 0.9 t), c) + crest_shape(sin(0.17 z + 0.7 t), c))` with `c = crest_sharpness(t)`.
+
+`sea_mesh_height`: the wave is a sum of a function of x and a function of z, so the interpolation of the four node heights is exact for either triangle split (the twist term is 0.0 and was confirmed numerically, difference 0.0). With `cell = SEA_SIZE_M / SEA_CELLS`, nodes at `-200 + k cell`, it returns the linear interpolation of the x term between the two x nodes plus the linear interpolation of the z term between the two z nodes. At a node it equals `wave_height`.
+
+Foam (`foam_scale`, `foam_position`): `u = clamp((t - SINK_START_S) / (SINK_END_S - SINK_START_S), 0, 1)`; `foam_scale(i, t)` is 0.0 for `t <= FOAM_START_S` or `t >= FOAM_END_S`, else `(0.8 + 0.1 * (i % 3)) * smoother(u)` (positive just after 8.0 s, growing to 16.0 s, held until 16.5 s). `foam_position`: x as before, `z = side * lerp(FOAM_Z_OUT_M, FOAM_Z_IN_M, smoother(u))`, `y = SURFACE_Y + sea_mesh_height(x, z, t) + FOAM_LIFT_M`. `SinkingShot._place_foam` sizes the quad `foam_scale * FOAM_SIZE_M` (up to 5.0 m, so the quads span the 4 m beam and overlap along x). As the ship drops, the decks pass under the sea level (the hull top is below it from about 15 s, deck tops sooner), and the white quads over the beam are the water washing over them. The group stays 5 quads, 10 triangles, total 792.
+
+Measured at the five foam positions for 7.5 s to 16.5 s (amplitude, crest and ramp as above): the largest difference between `wave_height` and the drawn mesh is 1.36 m. That is the error decision 7 removes.
+
+`rain_strength(t)`: `t < 0` or `t >= UNDERWATER_S`: 0.0; else `clamp(t / RAIN_FADE_IN_S, 0, 1) * clamp((UNDERWATER_S - t) / RAIN_FADE_OUT_S, 0, 1)`. Pure, at most 1.0.
+
+### `SinkingShot` changes
+
+- The sea shader gets the uniforms `crest` (default 0.0) and `cap_threshold` (default 1.0), a function `float shape(float v) { return (v + crest * (2.0 * v * v - 1.0)) / (1.0 + crest); }`, the vertex wave `wave_amp * (shape(sin(VERTEX.x * 0.21 + elapsed * 0.9)) + shape(sin(VERTEX.z * 0.17 + elapsed * 0.7))) * 0.5`, and in the fragment `n = 0.5 * (shape(sin(world_xz.x * 0.21 + elapsed * 0.9)) + shape(sin(world_xz.y * 0.17 + elapsed * 0.7)))`, `cap = FRONT_FACING ? step(cap_threshold, n) : 0.0`, and `ALBEDO = mix(mix(base, moon_color.rgb, band), FOAM_COLOR.rgb, cap) * (1.0 - fog_amount)`. No `TIME`. The back-face branch and the moon band stay (the sea-underside test still reads them). The wave function is the one mirrored in `SinkingMath`; it is not one of the addon quirks, so `ps1_math.gd` is not involved.
+- `set_time(t)` writes `wave_amp`, `crest`, `cap_threshold` and `elapsed` on the sea material (index 0 of `_sea_materials`); the horizon material keeps `wave_amp` 0.0. A new `_apply_sea(t)` holds it (function length).
+- `_place_foam(t)` uses `FOAM_SIZE_M` and `foam_position`. `SEA_SIZE_M` and `SEA_SUBDIVIDE` come from `SinkingMath.SEA_SIZE_M` and `SinkingMath.SEA_CELLS - 1`.
+- New accessors: `sea_material() -> ShaderMaterial`, `foam_node(i) -> Transform3D` (reads the MultiMesh).
+- The camera is at 16.0 s at (22, 3, 22) and at 17.0 s at (20, -3, 20): the sea there moves up to about 1 m, so the camera crosses the drawn surface between about 16.3 s and 16.7 s, not exactly at 16.5 s. The cliffs, village and stars still hide at 16.5 s. Checked by the contact sheet at 16.0, 16.5 and 18.0 s, not by a test.
+
+### `PrologueInfo` and `Prologue` (fade)
+
+```gdscript
+const FADE_START_S: float = SINKING_S - 2.0   # 18.0
+const FADE_END_S: float = SINKING_S - 0.5     # 19.5
+
+## 0.0 up to FADE_START_S, linear to 1.0 at FADE_END_S, 1.0 afterwards. Negative time counts as 0.0.
+static func fade_alpha(elapsed: float) -> float:
+return clampf((maxf(elapsed, 0.0) - FADE_START_S) / (FADE_END_S - FADE_START_S), 0.0, 1.0)
+
+## True below FADE_END_S: the shot is drawn only while it is not fully black.
+static func shot_visible_at(elapsed: float) -> bool:
+return maxf(elapsed, 0.0) < FADE_END_S
+```
+
+`Prologue`: `_build_viewport()` adds `_fade_black` (a `ColorRect`, black, alpha 0.0, full-rect anchors, mouse filter ignore) to `_root` right above the viewport. `_update_visuals()` in the SINKING stage: set `_fade_black.color.a = PrologueInfo.fade_alpha(_elapsed)`; if `PrologueInfo.shot_visible_at(_elapsed)` is false, set `_viewport.visible = false` and return before `_update_shots()` and `_apply_fog()`; else as now. The `_background` rect behind is black (alpha 1.0 since `open()`), so a hidden viewport shows black. `_free_shot()` frees the overlay with the viewport and sets `_fade_black = null`. Accessors `fade_black() -> ColorRect` and `shot_visible() -> bool` (viewport visible, false when freed) for the tests. The TEXT stage, `black_alpha`, the skip path, the audio calls and `_restore_fog()` are unchanged. The fog is not driven while the viewport is hidden; `_restore_fog()` runs at the end as before. No `Tween`, `Timer` or `AnimationPlayer`.
+
+The drone is unchanged: it eases to its under-text level over 19.0 s to 20.0 s and carries on through the fade. The luminance of the fade frames follows `1 - fade_alpha`: 0.5 at 18.75 s, 0.0 at 19.5 s.
+
+### Correctness Properties (task 15)
+
+Properties 1 to 22 stand, except: Property 12 reads its lower bound from `db_to_linear(DUCK_DB)` (now 0.5012) and its beds from the new rules; Property 13 is replaced by Property 25; Property 10 (rain strength) now reads the fade (Property 23 gives the shape). Each property below is one fuzzed test (seed 42, 500 iterations) tagged `# Feature: prologue-sound, Property N: <text>`.
+
+### Property 23: The rain sound follows the rain picture
+*For any* time `t`, `levels(t)[rain]` equals `RAIN_MAX * SinkingMath.rain_strength(t) * duck_gain(t)` within 1e-9; *for any* `t` in [`RAIN_FADE_IN_S`, `UNDERWATER_S - RAIN_FADE_OUT_S`] the Level equals `RAIN_MAX * duck_gain(t)`; *for any* `t` at or after `UNDERWATER_S` it is 0.0; and `rain_strength` is non-increasing on [`UNDERWATER_S - RAIN_FADE_OUT_S`, `UNDERWATER_S`].
+**Validates: Requirements 24.1 to 24.4**
+
+### Property 24: Waves and surf rise over the sinking
+*For any* two times `a <= b` in [`SINK_START_S`, `SINK_END_S`], the `waves` and `surf` Levels at `b` are at least their Levels at `a`; the `waves` Level at `SINK_END_S` equals `WAVES_SINK_END` and at `SINK_START_S` equals `WAVES_EXTERIOR * duck_gain`; the `surf` Level is 0.0 before `SINK_START_S`, `SURF_MAX` at `SINK_END_S` and 0.0 from `UNDERWATER_S + OUTDOOR_FADE_OUT_S`.
+**Validates: Requirements 26.1 to 26.3**
+
+### Property 25: The thunder crack stays under the combined bound
+*For any* `t` in [`THUNDER_START_S`, `SINK_START_S`), `peak_bound_dbfs(t, bus_db)` is below 0.0; *for any* `t` in [`STRIKE_S`, `SINK_START_S`) it is at most -1.0; and *for any* `t` in [0.0, `TOTAL_S`] the `rms_estimate_dbfs(t)` is at most -10.0.
+**Validates: Requirements 22.4, 22.5**
+
+### Property 26: The sea grows rougher and stays bounded
+*For any* two times `a <= b`, `wave_amplitude` and `crest_sharpness` at `b` are at least their values at `a` and `cap_threshold` at `b` is at most its value at `a`; the values are 0.8, 0.0 and 1.0 up to `SINK_START_S` and 1.6, 0.4 and 0.35 from `SINK_END_S`; and *for any* `x`, `z`, `t` the `|wave_height(x, z, t)|` is at most `wave_amplitude(t)` and `|crest_shape(v, c)|` is at most 1.0 for `v` in [-1, 1] and `c` in [0, 1].
+**Validates: Requirements 25.1 to 25.3**
+
+### Property 27: The foam grows and never sinks into the sea
+*For any* `i` and any two times `a <= b` in [`SINK_START_S`, `SINK_END_S`], `foam_scale(i, b) >= foam_scale(i, a)` and `|foam_position(i, b).z| <= |foam_position(i, a).z|`; `foam_scale` is 0.0 outside (`FOAM_START_S`, `FOAM_END_S`) and above 0.0 inside; and *for any* `i` and `t` the `foam_position(i, t).y` is at least `sea_mesh_height(x, z, t) + FOAM_LIFT_M` at the same `x` and `z`, with `sea_mesh_height` equal to `wave_height` at the grid nodes.
+**Validates: Requirements 25.6, 25.7**
+
+### Property 28: The fade is a monotone ramp and the shot ends with it
+*For any* two times `a <= b`, `fade_alpha(a) <= fade_alpha(b)`; `fade_alpha` is 0.0 at and below `FADE_START_S`, 1.0 at and after `FADE_END_S` and in [0.0, 1.0] everywhere; `shot_visible_at(t)` is true exactly when `t < FADE_END_S`.
+**Validates: Requirements 27.1, 27.2**
+
+### Tests replaced and changed (one for one; none is weakened)
+
+| File | Old test or assertion | Disposition |
+|---|---|---|
+| `test_prologue_sound.gd` | `test_timeline_constants_follow_the_prologue_timeline`: `RAIN_EXTERIOR < RAIN_MAX`; `THUNDER_GAIN_DB == 3.0`; `THUNDER_MAX <= 0.75` | Replaced by `WAVES_SINK_END > WAVES_EXTERIOR`; `THUNDER_GAIN_DB == 6.0`; `THUNDER_MAX == 1.0`; the other assertions stay |
+| | Property 12 `test_duck_is_a_bounded_multiplier_on_waves_and_rain_only`: beds `WAVES_EXTERIOR * duck` and `RAIN_EXTERIOR * duck` for t in 6.5 to 16.49 | Same relation for t in 6.5 to `SINK_START_S`, rain `RAIN_MAX * duck`; the lower bound already reads `DUCK_DB` |
+| | Property 13 `test_peak_bound_is_below_zero_from_the_thunder_start` (bound below 0 over 6.5 to 37 s) | Replaced by Property 25 (`test_peak_bound_holds_through_the_crack`): below 0 on 6.5 to 8.0 s, at most -1.0 on 7.5 to 8.0 s; the RMS estimate assertion stays over the whole run |
+| | `test_duck_window_matches_the_request`: `low = 0.7079`, mid 0.8540 | `low = db_to_linear(DUCK_DB)` (0.5012), mid 0.7506; the window times stay |
+| | `test_exterior_beds_follow_the_cut`: rain equals `RAIN_EXTERIOR` | Rain equals `RAIN_MAX`, waves equal `WAVES_EXTERIOR`, for t in 6.5 to 7.4 s |
+| `test_prologue_audio.gd` | `LEVEL_CUES` list; loops over `CUE_TABLE` | `LEVEL_CUES` gains `&"surf"`; the loops follow the table; `test_thunder_gain_is_applied_in_base_db` reads the constants and is unchanged |
+| `test_sinking_math.gd` (20 tests, the gdlint limit) | `test_foam_only_during_the_sinking` (foam 0.0 at or after `SINK_END_S`) | Replaced by `test_foam_only_while_she_settles_and_grows` (0.0 outside 8.0 to 16.5 s, above 0.0 inside) |
+| | `test_wave_is_bounded_and_pure` (`WAVE_AMPLITUDE_M == 0.8`, `|h| <= 0.8`) | Replaced by `test_wave_is_bounded_by_the_rising_amplitude_and_pure` (`|h| <= wave_amplitude(t)`; `WAVE_AMPLITUDE_M` 0.8 stays the calm value) |
+| `test_sinking_lightning.gd` | `test_rain_strength_shape`: 1.0 at `UNDERWATER_S - 0.01`; `test_rain_is_one_before_the_dive_and_zero_from_it` | The same relations at `UNDERWATER_S - RAIN_FADE_OUT_S` (1.0), strength inside (0, 1) between, 0.0 from `UNDERWATER_S` |
+| `test_sinking_shot.gd` (19 tests) | `test_foam_quads_only_during_the_sinking` (window 8.0 to 16.0 s) | Replaced by `test_foam_quads_only_during_the_sinking_and_the_dive` (8.0 to 16.5 s, size grows) |
+| `test_prologue_files.gd` | `test_the_five_files_exist_and_load_as_ogg_vorbis`; `LOOPS`, `LENGTHS` | Renamed `test_the_six_files_...`; tables gain `prologue_surf.ogg` (loop true, 10.0 s plus or minus 0.25); the size budgets stay |
+| `test_credits_coverage.gd` | `PROLOGUE_FILES` (five names) | Gains `prologue_surf.ogg` |
+| `test_prologue_sound_flow.gd`, `test_prologue_shots.gd`, `test_sinking_shot_weather.gd` | rain visible until 16.5 s and gone after | Run to confirm: strength is above 0.0 at 16.49 s, so they should stay green; a literal changes only if a run fails, with a row here |
+
+Values that appear only in history text stay as they are: the thunder file peak -3.25 dBFS and the bound -1.10 dBFS in the task 14 section, and the old file-peak constants until task 15.11 replaces them.
+
+### New test groups (task 15)
+
+| Group | File | Tests |
+|---|---|---|
+| M | `test_sea_rough.gd` (pure) | Property 26; Property 27; `test_sea_mesh_height_is_exact_at_the_nodes_and_between`; `test_constants_state_the_calm_and_rough_values`; `test_rain_strength_fades_over_the_shared_constant`; `test_foam_position_moves_inboard_while_she_settles` |
+| N | `test_prologue_sound_storm.gd` (pure) | Property 23; Property 24; Property 25; `test_thunder_constants_are_the_requested_values` (1.0, 6.0, duck -6.0 with the window times of the first build); `test_thunder_file_peak_constant_is_at_the_ceiling_and_below_minus_1` (the constant -10.5 and at most -1.0, since gdUnit4 cannot decode Ogg samples; the Python `--check` measures the file); `test_combined_peak_at_the_strike_is_at_most_minus_1` (reports the number, bus volumes read from `AudioServer`); `test_thunder_rms_gain_over_1a2d75e_is_at_least_5_db` (constant `OLD_PLAYED_RMS_DBFS` -23.13, the new played RMS from the file window constant); `test_rain_fade_has_one_shared_constant` (reads both sources for `RAIN_FADE_OUT_S`, no `RAIN_EXTERIOR`); `test_surf_has_no_duck_and_no_level_before_the_sinking` |
+| O | `test_prologue_fade_flow.gd` (extends `prologue_flow_base.gd`) | `test_screen_fades_between_18_and_19_5`; `test_black_screen_and_no_underwater_frame_from_19_5` (the viewport is hidden, the overlay alpha is 1.0, the exterior camera and the sea uniforms do not change between 19.5 s and 20.0 s); `test_skip_during_the_fade_frees_everything`; `test_text_starts_at_20_seconds_after_the_black_screen` (also the drone Level is above 0.0 at 19.0, 19.5 and 20.0 s) |
+| M2 | `test_sinking_shot_weather.gd` (10 tests, limit 20) | `test_sea_uniforms_follow_the_clock` (the three uniforms equal the functions at 7.5, 8.0, 12.0, 16.0 and 18.0 s; the horizon amplitude stays 0.0); `test_foam_is_never_below_the_drawn_sea` (builds the node heights from the `PlaneMesh` arrays of the sea and checks the quad centre y); `test_exterior_total_stays_792_with_the_rough_sea` |
+| L2 | `test_prologue_info.gd` (12 tests) | Property 28 (`test_fade_is_a_monotone_ramp_and_the_shot_ends_with_it`); `test_fade_constants_state_the_request` (18.0, 19.5, 20.0, black for 0.5 s); `test_fade_is_pure_and_clamped` |
+| A2 | `test_prologue_audio.gd` | `test_surf_player_loops_on_the_ambience_bus_and_stops_after_the_dive` |
+
+Net new tests: 6 + 9 + 4 + 3 + 3 + 1 = 26 (the baseline is the whole-suite total recorded in 15.1, 659 after task 14). Python: `--selftest` gains checks for `soft_limit` (bounded, monotone, peak preserved by `gain_to_peak`) and `low_shelf` (+6 dB within 1 dB at 50 Hz, 0 dB within 0.5 dB at 4 kHz).
+
+### Windowed contact sheet (task 15)
+
+Frames (21): the 17 of task 14 (deck 0.0, 1.5, 3.0, 4.5, 5.9; exterior 6.0, 7.0, 7.5, 7.55, 8.0, 10.0, 12.0, 14.0, 16.0, 16.5, 18.0, 19.9) plus 15.5, 18.75, 19.5 and 20.0 s. The request lists 8, 10, 12, 14, 15.5, 18, 18.75, 19.5 and 20 s; 8, 10, 12, 14 and 18 are in the prior set. Same script as task 14 (`%TEMP%\prologue_contact\contact.gd`, a new run folder `%TEMP%\prologue_contact2`), with these changes: the exterior frames from 8.0 s drive the sea uniforms through `set_time`; frames 18.0, 18.75 and 19.5 are multiplied by `1 - PrologueInfo.fade_alpha(t)`; frame 19.9 is a raw render of the shot kept for comparison (the game shows black there); frame 20.0 is black (the text stage starts, line 1 has alpha 0.0). Output as before: `frame_<t>.png`, `contact_sheet.png` (5 columns), `report.txt` with the mean luminance. The report says nothing about how the frames look; it states the expected luminance relations as numbers: frame 18.75 luminance is half of the raw render, frames 19.5 and 20.0 are 0.
+
+### Risks (task 15)
+
+| Risk | Handling |
+|---|---|
+| The Peak_Bound is above 0 dBFS from 8.0 s on (up to +5.8 dBFS) | Stated above. Asserted only before 8.0 s. The RMS estimate is asserted. The loudness balance by ear is the user's check. |
+| The thunder is distorted by the `tanh` limiter | `k` 2.0 is moderate; `k` is one constant; the user tunes it by ear. The `--check` floor (-24.13 dBFS) and ceiling stay. |
+| The rain Level holds the deck level until 16.2 s, not 16.5 s | Decision 4. Changing the window to start at `UNDERWATER_S` needs the rain picture to run to 16.8 s. |
+| The surf file adds a seventh loop and about 77 KB | Measured in 15.16; the budget is 8 MB. |
+| Whitecaps and the sharper crest are not resolved by the 6 x 6 cell mesh | Whitecaps are per pixel. The vertex wave only moves the sea near the ship as a slow swell. The look is the user's check. |
+| The camera crosses the rougher sea between 16.3 s and 16.7 s | The picture at 16.0, 16.5 and 18.0 s is on the contact sheet. |
+| The ship is mostly white at 15 to 16.5 s (five 4 to 5 m foam quads over the beam) | By design ("wash over the decks"); `FOAM_SIZE_M` is one constant. |
+| The fade rect is not part of the PS1 post pass, so it is not dithered | A flat black fade is acceptable; noted for the write-up. |
+| Hiding the viewport at 19.5 s stops the shot, so a skip at 19.6 s still frees it | Same free path as before; Group O tests the skip. |
+| Real browser behaviour of all of this | NOT VERIFIED; row G of `docs/web-build.md`. Firefox is NOT VERIFIED (deferred by the user). |
+
+### Traceability (task 15)
+
+| Requirement | Design section | Tests | Tasks |
+|---|---|---|---|
+| 22 Thunder | Thunder arithmetic; Peak bound; `PrologueSound` | Property 25; Group N | 15.2, 15.3, 15.11, 15.13 |
+| 23 Files | `prologue_surf.ogg`; Thunder arithmetic (recipe) | Python `--selftest`, `--check`; `test_prologue_files.gd`; `test_credits_coverage.gd` | 15.2, 15.3, 15.4 |
+| 24 Rain | `SinkingMath` additions; `PrologueSound` | Property 23; Groups M, N | 15.6, 15.7, 15.11 |
+| 25 Sea | `SinkingMath` additions; `SinkingShot` changes | Properties 26, 27; Groups M, M2 | 15.5, 15.7, 15.8 |
+| 26 Waves | `PrologueSound`; `prologue_surf.ogg` | Property 24; Group A2 | 15.11, 15.12, 15.13 |
+| 27 Fade | `PrologueInfo` and `Prologue` | Property 28; Groups L2, O | 15.9, 15.10 |
+| 28 Tests, docs, publication | Tests; contact sheet | the whole suite | 15.14 to 15.19 |
