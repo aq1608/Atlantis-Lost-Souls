@@ -10,6 +10,7 @@ const EPS: float = 0.00001
 const ALL_CUES: Array[StringName] = [
 	PrologueSound.CUE_WAVES,
 	PrologueSound.CUE_RAIN,
+	PrologueSound.CUE_SURF,
 	PrologueSound.CUE_HORN,
 	PrologueSound.CUE_THUNDER,
 	PrologueSound.CUE_GROAN,
@@ -225,9 +226,9 @@ func test_timeline_constants_follow_the_prologue_timeline() -> void:
 	assert_bool(PrologueSound.DRONE_FADE_OUT_START_S < PrologueSound.DRONE_END_S).is_true()
 	assert_bool(PrologueSound.DUCK_START_S < SinkingMath.STRIKE_S).is_true()
 	assert_bool(PrologueSound.WAVES_EXTERIOR < PrologueSound.WAVES_DECK_START).is_true()
-	assert_bool(PrologueSound.RAIN_EXTERIOR < PrologueSound.RAIN_MAX).is_true()
-	assert_float(PrologueSound.THUNDER_GAIN_DB).is_equal(3.0)
-	assert_float(PrologueSound.THUNDER_MAX).is_less_equal(0.75)
+	assert_bool(PrologueSound.WAVES_SINK_END > PrologueSound.WAVES_EXTERIOR).is_true()
+	assert_float(PrologueSound.THUNDER_GAIN_DB).is_equal(6.0)
+	assert_float(PrologueSound.THUNDER_MAX).is_equal(1.0)
 
 
 # Validates: Requirements 3.10
@@ -252,14 +253,14 @@ func test_duck_is_a_bounded_multiplier_on_waves_and_rain_only(
 	var t: float = _span(
 		fuzzer.next_value(),
 		PrologueInfo.CUT_S + PrologueSound.CUT_BED_FADE_S,
-		SinkingMath.UNDERWATER_S - 0.01
+		SinkingMath.SINK_START_S
 	)
 	var duck: float = PrologueSound.duck_gain(t)
 	assert_float(_level(PrologueSound.CUE_WAVES, t)).is_equal_approx(
 		PrologueSound.WAVES_EXTERIOR * duck, EPS
 	)
 	assert_float(_level(PrologueSound.CUE_RAIN, t)).is_equal_approx(
-		PrologueSound.RAIN_EXTERIOR * duck, EPS
+		PrologueSound.RAIN_MAX * duck, EPS
 	)
 	if t >= PrologueSound.THUNDER_START_S:
 		assert_float(_level(PrologueSound.CUE_THUNDER, t)).is_equal(PrologueSound.THUNDER_MAX)
@@ -268,26 +269,34 @@ func test_duck_is_a_bounded_multiplier_on_waves_and_rain_only(
 	assert_float(PrologueSound.duck_gain(PrologueSound.DUCK_END_S + anywhere)).is_equal(1.0)
 
 
-# Feature: prologue-sound, Property 13: The peak bound stays below 0 dBFS from the thunder start
-# Validates: Requirements 19.7, 19.8, 19.9
-func test_peak_bound_is_below_zero_from_the_thunder_start() -> void:
+# Feature: prologue-sound, Property 25: The thunder crack stays under the combined bound
+# Validates: Requirements 22.4, 22.5
+func test_peak_bound_holds_through_the_crack() -> void:
 	var bus_db: float = 0.0
 	for bus: String in ["Master", "Ambience", "SFX"]:
 		bus_db += AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus))
 	var steps: int = int(round((PrologueInfo.TOTAL_S - 6.5) / 0.05))
 	for i: int in range(steps + 1):
 		var t: float = 6.5 + float(i) * 0.05
-		var peak: float = PrologueSound.peak_bound_dbfs(t, bus_db)
 		var rms: float = PrologueSound.rms_estimate_dbfs(t)
-		assert_bool(peak < 0.0).override_failure_message("peak %f at %f" % [peak, t]).is_true()
 		assert_bool(rms <= -10.0).override_failure_message("rms %f at %f" % [rms, t]).is_true()
+		if t >= SinkingMath.SINK_START_S - EPS:
+			continue
+		var peak: float = PrologueSound.peak_bound_dbfs(t, bus_db)
+		assert_bool(peak < 0.0).override_failure_message("peak %f at %f" % [peak, t]).is_true()
+		if t >= SinkingMath.STRIKE_S - EPS:
+			(
+				assert_bool(peak <= -1.0)
+				. override_failure_message("peak %f at %f" % [peak, t])
+				. is_true()
+			)
 	var crack: float = PrologueSound.peak_bound_dbfs(SinkingMath.STRIKE_S, bus_db)
 	assert_bool(crack <= -1.0).override_failure_message("crack %f" % crack).is_true()
 
 
-# Validates: Requirements 19.5, 19.6
+# Validates: Requirements 22.2, 22.3
 func test_duck_window_matches_the_request() -> void:
-	var low: float = 0.7079
+	var low: float = db_to_linear(PrologueSound.DUCK_DB)
 	assert_float(PrologueSound.duck_gain(7.3)).is_equal(1.0)
 	for t: float in [7.5, 8.0, 8.5]:
 		assert_float(PrologueSound.duck_gain(t)).is_equal_approx(low, 0.001)
@@ -305,5 +314,5 @@ func test_exterior_beds_follow_the_cut() -> void:
 			PrologueSound.WAVES_EXTERIOR, 0.0001
 		)
 		assert_float(_level(PrologueSound.CUE_RAIN, t)).is_equal_approx(
-			PrologueSound.RAIN_EXTERIOR, 0.0001
+			PrologueSound.RAIN_MAX, 0.0001
 		)

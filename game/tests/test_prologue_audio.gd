@@ -16,7 +16,7 @@ const FORBIDDEN: Array[String] = [
 	"set_bus_volume",
 	"AudioServer.add_bus_effect",
 ]
-const LEVEL_CUES: Array[StringName] = [&"waves", &"rain", &"drone", &"horn", &"thunder"]
+const LEVEL_CUES: Array[StringName] = [&"waves", &"rain", &"surf", &"drone", &"horn", &"thunder"]
 
 
 func before_test() -> void:
