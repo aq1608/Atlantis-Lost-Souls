@@ -441,3 +441,8 @@
 #### Not verified
 - Chrome check of this build; loudness balance by ear; the look of the whitecaps and foam; the fade in the browser; frame rate; Day 1 audio after the prologue.
 - Firefox: deferred by the user; not tested yet.
+### Spec: prologue-sound task 16.9 follow-up (the swells read as hills; real-browser check NOT VERIFIED)
+- Exterior sea only: grid 11 x 10 cells (220 triangles), static far hills plus drifting near hills off the sight corridor, per-fragment height tint and moon slope shading, lighter crest colour. All mirrored in SinkingMath and tested (Property 40, silhouette bumps).
+- Measured: horizon silhouette 3 bumps of 0.5 deg at 12 s (was 1); Horizon_Waviness 1.08 to 6.82 m over 8 to 16 s; lower half hidden 67.6 percent with 4 changes over 11 to 14.5 s; t_close 14.80 s; camera clearance 1.71 m.
+- Triangles 786 to 794 (sea +52, far-side lifeboats -24, column sides 6 to 5 -20). Details in design.md, "Making the swells read".
+- Frames (outside the repo): `%TEMP%\prologue_check\frame_8.0.png` to `frame_15.5.png`. The cliffs hide the middle of the far horizon.

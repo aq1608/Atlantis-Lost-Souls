@@ -1753,6 +1753,56 @@ void fragment() {
 
 Intermediate totals, for the tasks that change the table step by step: after the frees (16.7) 632; after the sea grid and the horizon removal (16.8) 726; after the Breakers, Wash and Hull_Spray (16.9) 786.
 
+### Making the swells read (task 16.9 follow-up)
+
+The windowed frames of `ae6064d` (10.5, 12.5, 14.5, 15.5 s) showed a smooth tilted sheet: no crest or trough shading, and a horizon that was flat or a single straight-sided inverted V. Measured on `ae6064d` before any change, with the new pure `horizon_profile(t, 41)` (the highest elevation angle of the drawn sea along 41 ground rays across the 4:3 view, 96 steps out to 230 m) and `profile_peaks(profile, 0.5)` (bumps standing 0.5 degrees above the dips around them):
+
+| t (s) | silhouette peak-to-peak | bumps of 0.5 deg | Horizon_Waviness |
+|---|---|---|---|
+| 8.0 | 0.28 deg (1.1 px of 480) | 1 | 1.05 m |
+| 10.0 | 0.58 deg (2.3 px) | 1 | 2.23 m |
+| 12.0 | 0.87 deg (3.5 px) | 1 | 3.14 m |
+| 14.0 | 0.97 deg (3.9 px) | 1 | 3.16 m |
+
+So the horizon had one bump at every t. The causes, in order of weight: the cross swell (`HORIZON_K` 0.035, about 180 m crest to crest) gives at most one bump across a 230 m wide view; the 6 c-cells make the far edge a polyline of about 5 segments; the tint spans the full swell amplitude, so the drawn heights only move it between 0.4 and 0.6; and the per-vertex tint has no slope term, so a face toward the moon and a face away from it look the same. The camera does not sit in a trough: its clearance over the drawn sea is at least 1.71 m.
+
+Changes (exterior sea shader only; `SEA_SHADER_CODE` is unchanged and `test_deck_unchanged.gd` stays green; no `TIME`):
+
+| Change | Value | Mirror in `SinkingMath` |
+|---|---|---|
+| Grid rebalanced | 11 a-cells by 10 c-cells, 132 nodes, 220 triangles (was 14 by 6, 168). a: -200, -120, -66, -36, -20, -10, -2, 6, 14, 22, 30, 200 (rows 8 m apart from -10 to 30). c: -200, -130, -90, -60, -30, 0, 30, 60, 90, 130, 200 | `SEA_A_NODES`, `SEA_C_NODES`, `sea_mesh_height` (unchanged code) |
+| Hills on top of the Swell | `hill_height(a, c, t)`: amplitude `HILL_AMPLITUDE_M` 7.5 ramped linearly over 8 to 16 s, a crest-shaped ridge `sin(0.07 c - 0.3 t drift)` times `0.7 + 0.3 sin(0.06 a - 0.5 t drift)`. Zero within 25 to 40 m of the ship axis and inside the sight corridor \|c\| < 12 to 24 m, so the crests that hide the hull stay those of the Swell and the Breakers. `drift` falls from 1 to 0 over 60 to 90 m, so the far hills are fixed in space and the Horizon_Waviness only grows with the ramp. Not part of `wave_norm`, so the Swell bounds of Property 31 stand | `hill_height`, `hill_amplitude`, `swell_surface`, `sea_node_height` |
+| Per-fragment slope shading | the fragment shader recomputes `swell_surface` (Swell plus hills) at the fragment and takes central differences of 1 m along a and c; normal `(-gx, 1, -gz)`, light `(0.8 moon, 0.6)`; shade `clamp(1 + 2.2 (N.L - 0.6), 0.3, 1.8)` multiplies the tint colour | `swell_slope`, `slope_shade`, `sea_shade` |
+| Per-fragment height tint | the tint is now computed per fragment from `swell_surface` plus the per-vertex Breaker and surge height (`extra_h` varying), with `SEA_TINT_GAIN` 1.8 (full crest colour at 0.56 of the swell amplitude) | `sea_tint` |
+| Crest colour | `SEA_CREST_COLOR` (0.50, 0.62, 0.76), was (0.34, 0.44, 0.56); trough unchanged | the constant |
+
+Measured after the change (`SinkingMath`, the same scripts):
+
+| t (s) | silhouette peak-to-peak | bumps of 0.5 deg | Horizon_Waviness |
+|---|---|---|---|
+| 8.0 | 0.32 deg (1.3 px) | 1 | 1.08 m |
+| 10.0 | 1.10 deg (4.4 px) | 2 | 3.25 m |
+| 11.0 | 1.40 deg (5.6 px) | 2 | 4.14 m |
+| 12.0 | 1.62 deg (6.5 px) | 3 | 4.94 m |
+| 13.0 | 1.75 deg (7.0 px) | 3 | 5.43 m |
+| 14.0 | 1.78 deg (7.1 px) | 2 | 5.89 m |
+| 15.0 | 2.14 deg (8.6 px) | 3 | 6.36 m |
+
+Horizon_Waviness over the 0.5 s steps from 8 to 16 s is non-decreasing (1.08 to 6.82 m, 6.3 x). Lower_Half_Point hidden at 71 of 105 samples (67.6 percent) from 11.0 to 14.5 s with 4 state changes. Last sample with a visible Hull_Top_Corner 14.767 s, so `t_close` is 14.80 s. Camera clearance over the drawn sea from 6 to 16 s at least 1.71 m. The thresholds of Groups P, Q and R are unchanged.
+
+Triangle budget (786 to 794, cap 800). The grid needs +52; the frees come from parts the camera does not see during 6 to 16.5 s:
+
+| Group | Before | After | Change | Why it is safe |
+|---|---|---|---|---|
+| water | 178 | 230 | +52 | sea grid 168 to 220 |
+| lifeboats | 60 | 36 | -24 | the two far-side boxes (z = -1.95) are removed. A segment test from the camera (in the ship frame) to all 8 corners of both boxes against the hull and the four deck boxes, every 0.05 s from 0 to 20 s, found no unblocked corner. The three camera-side boxes stay |
+| city | 216 | 196 | -20 | five columns `radial_segments` 6 to 5 (`COLUMN_SIDES`); drawn only from 16.5 s, 26 m under the sea |
+| **Total** | **786** | **794** | **+8** | 6 below the cap |
+
+Tests replaced one for one: `test_sea_swell.gd` node count 105 to 132, triangles 168 to 220 (twice), the dense-row check now -20 to 30 m with rows at most 10 m apart (was -18 to 20 m, 8 m); `test_sinking_shot.gd` group table (lifeboats 60 to 36, water 178 to 230, city 216 to 196, total 786 to 794), the sea mesh 14 x 6 x 2 to 11 x 10 x 2, lifeboats 5 to 3, column sides 6 to 5; `test_sinking_shot_sea.gd` and `test_sinking_shot_weather.gd` (two tests) total 786 to 794. New in `test_sea_swell.gd`: Property 40 (slope shading mirrors the lit faces, 500 iterations, seed 42: the shade is `slope_shade(swell_slope)`, within its bounds, 1.0 when flat, above 1.0 on a face falling toward the moon and below on one rising toward it, and `swell_slope` is the gradient of `swell_surface`); `test_horizon_silhouette_has_several_bumps` (at least 3 bumps of 0.5 degrees at 12.0, 12.5 and 13.0 s, exactly 1 at 8.0 s, and no unfilled `@NAME@` token in the exterior shader); a unit test of `profile_peaks`.
+
+Limit seen in the frames: the four cliff boxes stand across the middle of the view at 87 to 142 m, so the far horizon shows only to the left and right of them; in the middle the sea edge runs along the foot of the cliffs.
+
 ### Sound (task 16)
 
 No crash cue is added. The measurement (2026-12-03, a prototype in `%TEMP%` that imports `tools/audio/mix_prologue.py`, deleted afterwards):
