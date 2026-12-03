@@ -66,7 +66,7 @@ func test_rain_adds_no_triangle() -> void:
 	var shot: SinkingShot = _make_shot()
 	for t: float in [0.0, 2.0, 7.5, 9.0]:
 		shot.set_time(t)
-		assert_int(shot.triangle_total()).is_equal(632)
+		assert_int(shot.triangle_total()).is_equal(726)
 		assert_int(shot.triangle_total()).is_less_equal(SinkingMath.MAX_TRIANGLES)
 	assert_int(shot.triangle_counts().size()).is_equal(13)
 
@@ -194,23 +194,32 @@ func test_bolt_ends_on_the_funnel_top() -> void:
 	assert_float(screen.y).is_between(0.0, size.y)
 
 
-# Requirements 25.4, 25.5: the three sea uniforms follow SinkingMath; the horizon stays flat.
+# Requirements 25.4, 25.5, 29.9: the seven uniforms follow SinkingMath; no horizon material.
 func test_sea_uniforms_follow_the_clock() -> void:
 	var shot: SinkingShot = _make_shot()
 	var sea: ShaderMaterial = shot.sea_material()
-	for t: float in [7.5, 8.0, 12.0, 16.0, 18.0]:
+	for t: float in [7.5, 8.0, 10.5, 12.0, 14.6, 16.0, 18.0]:
 		shot.set_time(t)
 		var amp: float = sea.get_shader_parameter("wave_amp")
 		var crest: float = sea.get_shader_parameter("crest")
 		var cap: float = sea.get_shader_parameter("cap_threshold")
+		var surge: float = sea.get_shader_parameter("surge")
+		var centres: Vector3 = sea.get_shader_parameter("breaker_a")
+		var heights: Vector3 = sea.get_shader_parameter("breaker_h")
+		assert_float(float(sea.get_shader_parameter("elapsed"))).is_equal_approx(t, 1e-6)
 		assert_float(amp).is_equal_approx(SinkingMath.wave_amplitude(t), 1e-6)
 		assert_float(crest).is_equal_approx(SinkingMath.crest_sharpness(t), 1e-6)
 		assert_float(cap).is_equal_approx(SinkingMath.cap_threshold(t), 1e-6)
-		var horizon: ShaderMaterial = (
-			(shot.get_node("Water/Horizon") as MeshInstance3D).mesh.material as ShaderMaterial
-		)
-		assert_float(horizon.get_shader_parameter("wave_amp")).is_equal(0.0)
-		assert_float(horizon.get_shader_parameter("elapsed")).is_equal_approx(t, 1e-6)
+		assert_float(surge).is_equal_approx(SinkingMath.surge_height(0.0, t), 1e-6)
+		for k: int in range(SinkingMath.BREAK_HIT_S.size()):
+			assert_float(centres[k]).is_equal_approx(SinkingMath.breaker_centre_a(k, t), 1e-4)
+			var want: float = SinkingMath.BREAK_HEIGHT_M[k] * SinkingMath.breaker_life(k, t)
+			assert_float(heights[k]).is_equal_approx(want, 1e-6)
+	assert_object(shot.find_child("Horizon", true, false)).is_null()
+	var trough: Color = sea.get_shader_parameter("trough_color")
+	var crest_color: Color = sea.get_shader_parameter("crest_color")
+	assert_bool(trough.is_equal_approx(SinkingMath.SEA_TROUGH_COLOR)).is_true()
+	assert_bool(crest_color.is_equal_approx(SinkingMath.SEA_CREST_COLOR)).is_true()
 
 
 # Requirements 25.6, 25.7: each foam quad rests on the drawn (interpolated) sea, not below it.
@@ -229,9 +238,9 @@ func test_foam_is_never_below_the_drawn_sea() -> void:
 
 
 # Requirement 25.9: the rougher sea adds no triangle.
-func test_exterior_total_stays_632_with_the_rough_sea() -> void:
+func test_exterior_total_stays_726_with_the_rough_sea() -> void:
 	var shot: SinkingShot = _make_shot()
 	for t: float in [0.0, 8.0, 12.0, 16.0, 18.0]:
 		shot.set_time(t)
-		assert_int(shot.triangle_total()).is_equal(632)
+		assert_int(shot.triangle_total()).is_equal(726)
 		assert_int(shot.triangle_total()).is_less_equal(SinkingMath.MAX_TRIANGLES)

@@ -11,9 +11,13 @@ const VILLAGE_COUNT: int = 8
 const WINDOWS_PER_SIDE: int = 5
 const GROUND_SIZE_M: float = 240.0
 const SEA_SIZE_M: float = SinkingMath.SEA_SIZE_M
-## Literal 5 until task 16.8 replaces the plane with the 14 by 6 Sea_Grid.
-const SEA_SUBDIVIDE: int = 5
 const CAMERA_FAR_M: float = 500.0
+## The Sea_Grid is a 1 by 1 PlaneMesh with 14 by 6 cells; the shader maps each vertex to a node.
+const SEA_SUBDIVIDE_WIDTH: int = 13
+const SEA_SUBDIVIDE_DEPTH: int = 5
+const SEA_FOG_MIX: float = 0.35
+## The grid is stretched in the shader, so the culling box is set by hand.
+const SEA_AABB: AABB = AABB(Vector3(-300.0, -15.0, -300.0), Vector3(600.0, 40.0, 600.0))
 
 ## Night colours: desaturated, every channel at most 0.85, no bright red or yellow.
 const HULL_COLOR: Color = Color(0.09, 0.14, 0.32)
@@ -27,7 +31,6 @@ const CLIFF_BASE_COLOR: Color = Color(0.10, 0.12, 0.16)
 const VILLAGE_COLOR: Color = Color(0.70, 0.50, 0.22)
 const STONE_COLOR: Color = Color(0.50, 0.53, 0.57)
 const SEABED_COLOR: Color = Color(0.16, 0.18, 0.20)
-const HORIZON_COLOR: Color = Color(0.62, 0.68, 0.74)
 const BUBBLE_COLOR: Color = Color(0.45, 0.58, 0.70)
 const BOLT_COLOR: Color = Color(0.85, 0.88, 0.85)
 
@@ -169,6 +172,107 @@ void fragment() {
 }
 """
 
+## The exterior sea (task 16.8): the Sea_Grid vertices are mapped to the nodes of SinkingMath, the
+## height is the Swell plus the Breakers plus the Final_Surge, and the tint is chosen per vertex
+## from the height (dark troughs, lighter crests). Every @NAME@ is filled by exterior_sea_code().
+## Pure function of the uniforms: no TIME.
+const EXTERIOR_SEA_TEMPLATE: String = """
+shader_type spatial;
+render_mode cull_disabled, vertex_lighting, specular_disabled, fog_disabled;
+global uniform bool ps1_snap_enabled;
+global uniform vec2 ps1_snap_resolution;
+global uniform bool ps1_fog_enabled;
+global uniform vec4 ps1_fog_color : source_color;
+global uniform float ps1_fog_near;
+global uniform float ps1_fog_far;
+uniform float elapsed = 0.0;
+uniform float wave_amp = 0.8;
+uniform float crest : hint_range(0.0, 1.0) = 0.0;
+uniform float cap_threshold = 1.0;
+uniform float surge = 0.0;
+uniform vec3 breaker_a = vec3(0.0);
+uniform vec3 breaker_h = vec3(0.0);
+uniform vec4 trough_color : source_color = vec4(0.10, 0.14, 0.20, 1.0);
+uniform vec4 crest_color : source_color = vec4(0.34, 0.44, 0.56, 1.0);
+uniform vec4 foam_color : source_color = vec4(0.80, 0.84, 0.88, 1.0);
+uniform vec4 moon_color : source_color = vec4(0.80, 0.88, 0.95, 1.0);
+uniform vec2 moon_dir = vec2(-0.7, -0.7);
+uniform float back_face_dim : hint_range(0.0, 1.0) = 0.25;
+uniform float fog_mix = 1.0;
+const float A_NODES[@A_COUNT@] = float[](@A_NODES@);
+const float C_NODES[@C_COUNT@] = float[](@C_NODES@);
+const vec2 VIEW_AXIS = vec2(@VIEW_X@, @VIEW_Y@);
+const vec2 CROSS_AXIS = vec2(@CROSS_X@, @CROSS_Y@);
+varying float tint;
+varying float fog_amount;
+varying vec2 world_xz;
+
+float shape(float v) {
+	return (v + crest * (2.0 * v * v - 1.0)) / (1.0 + crest);
+}
+
+float swell_norm(vec2 ac) {
+	float r = length(ac);
+	float env = mix(@ENV_MIN@, 1.0, 1.0 - smoothstep(@ENV_R0@, @ENV_R1@, r));
+	float near_wave = shape(sin(@SWELL_K@ * ac.x - @SWELL_W@ * elapsed));
+	float far_wave = shape(sin(@HORIZON_K@ * ac.y));
+	float far_weight = smoothstep(@HORIZON_R0@, @HORIZON_R1@, r) * @HORIZON_WEIGHT@;
+	return env * @NEAR_WEIGHT@ * near_wave + far_weight * far_wave;
+}
+
+float hump(float u) {
+	float w = 1.0 - u * u;
+	return abs(u) >= 1.0 ? 0.0 : w * w;
+}
+
+float sea_height(vec2 ac) {
+	float across = 1.0 - smoothstep(@BREAK_W0@, @BREAK_W1@, abs(ac.y));
+	float total = wave_amp * swell_norm(ac);
+	for (int k = 0; k < 3; k++) {
+		total += breaker_h[k] * hump((ac.x - breaker_a[k]) / @BREAK_HALF_LENGTH@) * across;
+	}
+	return total + surge * (1.0 - smoothstep(@SURGE_R0@, @SURGE_R1@, length(ac)));
+}
+
+void vertex() {
+	int i = int(round((VERTEX.x + 0.5) * @A_CELLS@.0));
+	int j = int(round((VERTEX.z + 0.5) * @C_CELLS@.0));
+	vec2 ac = vec2(A_NODES[i], C_NODES[j]);
+	float h = sea_height(ac);
+	vec2 xz = VIEW_AXIS * ac.x + CROSS_AXIS * ac.y;
+	VERTEX = vec3(xz.x, h, xz.y);
+	tint = clamp((h / max(wave_amp, 0.01) + 1.0) * 0.5, 0.0, 1.0);
+	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	vec4 clip = PROJECTION_MATRIX * view_pos;
+	if (ps1_snap_enabled && clip.w > 0.0) {
+		vec2 half_res = ps1_snap_resolution * 0.5;
+		clip.xy = floor(clip.xy / clip.w * half_res + 0.5) / half_res * clip.w;
+	}
+	POSITION = clip;
+	world_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	float range = max(ps1_fog_far - ps1_fog_near, 0.0001);
+	float fog = clamp((-view_pos.z - ps1_fog_near) / range, 0.0, 1.0);
+	fog_amount = (ps1_fog_enabled ? fog : 0.0) * fog_mix;
+}
+
+void fragment() {
+	vec2 dir = world_xz / max(length(world_xz), 1.0);
+	vec2 moon = normalize(moon_dir);
+	vec2 perp = vec2(-moon.y, moon.x);
+	float moon_band = (1.0 - smoothstep(0.0, 0.3, abs(dot(dir, perp)))) * step(0.0, dot(dir, moon));
+	float band = FRONT_FACING ? moon_band : 0.0;
+	vec3 sea_rgb = mix(trough_color.rgb, crest_color.rgb, tint);
+	vec3 base = FRONT_FACING ? sea_rgb : sea_rgb * back_face_dim;
+	float n = swell_norm(vec2(dot(world_xz, VIEW_AXIS), dot(world_xz, CROSS_AXIS)));
+	float speck = sin(world_xz.x * 2.9 + elapsed * 1.1) * sin(world_xz.y * 3.3 - elapsed * 0.8);
+	float cap = FRONT_FACING ? step(cap_threshold, n) * step(0.3, speck) : 0.0;
+	ALBEDO = mix(base, moon_color.rgb, band);
+	ALBEDO = mix(ALBEDO, foam_color.rgb, cap) * (1.0 - fog_amount);
+	EMISSION = ps1_fog_color.rgb * fog_amount + moon_color.rgb * band * 0.35 * (1.0 - fog_amount);
+	ROUGHNESS = 1.0;
+}
+"""
+
 var _rain: RainLayer
 var _environment: Environment
 var _sky_base: Color
@@ -239,6 +343,53 @@ func window_color(deck: int) -> Color:
 	return _window_materials[deck].get_shader_parameter("albedo_color")
 
 
+## EXTERIOR_SEA_TEMPLATE with every number taken from SinkingMath (six decimals), so each
+## number is written once and the shader cannot drift from the GDScript mirror.
+static func exterior_sea_code() -> String:
+	var tokens: Dictionary = {
+		"A_COUNT": str(SinkingMath.SEA_A_NODES.size()),
+		"C_COUNT": str(SinkingMath.SEA_C_NODES.size()),
+		"A_CELLS": str(SinkingMath.SEA_A_NODES.size() - 1),
+		"C_CELLS": str(SinkingMath.SEA_C_NODES.size() - 1),
+		"A_NODES": _float_list(SinkingMath.SEA_A_NODES),
+		"C_NODES": _float_list(SinkingMath.SEA_C_NODES),
+		"VIEW_X": _num(SinkingMath.VIEW_AXIS.x),
+		"VIEW_Y": _num(SinkingMath.VIEW_AXIS.y),
+		"CROSS_X": _num(SinkingMath.CROSS_AXIS.x),
+		"CROSS_Y": _num(SinkingMath.CROSS_AXIS.y),
+		"ENV_MIN": _num(SinkingMath.SWELL_ENV_MIN),
+		"ENV_R0": _num(SinkingMath.SWELL_ENV_R0_M),
+		"ENV_R1": _num(SinkingMath.SWELL_ENV_R1_M),
+		"SWELL_K": _num(SinkingMath.SWELL_K),
+		"SWELL_W": _num(SinkingMath.SWELL_W),
+		"NEAR_WEIGHT": _num(SinkingMath.SWELL_NEAR_WEIGHT),
+		"HORIZON_K": _num(SinkingMath.HORIZON_K),
+		"HORIZON_R0": _num(SinkingMath.HORIZON_R0_M),
+		"HORIZON_R1": _num(SinkingMath.HORIZON_R1_M),
+		"HORIZON_WEIGHT": _num(SinkingMath.HORIZON_WEIGHT),
+		"BREAK_W0": _num(SinkingMath.BREAK_HALF_WIDTH_M),
+		"BREAK_W1": _num(SinkingMath.BREAK_FADE_WIDTH_M),
+		"BREAK_HALF_LENGTH": _num(SinkingMath.BREAK_HALF_LENGTH_M),
+		"SURGE_R0": _num(SinkingMath.SURGE_R0_M),
+		"SURGE_R1": _num(SinkingMath.SURGE_R1_M),
+	}
+	var code: String = EXTERIOR_SEA_TEMPLATE
+	for key: String in tokens:
+		code = code.replace("@%s@" % key, str(tokens[key]))
+	return code
+
+
+static func _num(value: float) -> String:
+	return "%.6f" % value
+
+
+static func _float_list(values: Array[float]) -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for value: float in values:
+		parts.append(_num(value))
+	return ", ".join(parts)
+
+
 ## Duplicate the scene's shared Environment so a flash can never leave the resource bright.
 func _copy_environment() -> void:
 	var world: WorldEnvironment = $WorldEnvironment as WorldEnvironment
@@ -286,7 +437,7 @@ func set_time(t: float) -> void:
 	_apply_weather(t)
 
 
-## Triangles per group, the thirteen groups of the design table (total 632 after task 16.7).
+## Triangles per group, the thirteen groups of the design table (total 726 after task 16.8).
 func triangle_counts() -> Dictionary:
 	return {
 		"ship": count_triangles(_hull),
@@ -582,36 +733,31 @@ func _build_ground() -> void:
 	_add_mesh(_ground, "Seabed", bed, SEABED_COLOR, Transform3D(Basis.IDENTITY, bed_pos))
 
 
-## The sea plane (inline wave shader) and one thin horizon quad at its far edge.
+## The Sea_Grid (a 1 by 1 PlaneMesh the exterior shader stretches to 400 m) and nothing else: the
+## swell carries the horizon, so there is no horizon quad.
 func _build_water() -> void:
 	_water = _container(self, "Water")
 	_sea_shader = Shader.new()
-	_sea_shader.code = SEA_SHADER_CODE
+	_sea_shader.code = exterior_sea_code()
 	var sea: PlaneMesh = PlaneMesh.new()
-	sea.size = Vector2(SEA_SIZE_M, SEA_SIZE_M)
-	sea.subdivide_width = SEA_SUBDIVIDE
-	sea.subdivide_depth = SEA_SUBDIVIDE
-	sea.material = _new_sea_material(0.35, SinkingMath.WAVE_AMPLITUDE_M)
+	sea.size = Vector2(1.0, 1.0)
+	sea.subdivide_width = SEA_SUBDIVIDE_WIDTH
+	sea.subdivide_depth = SEA_SUBDIVIDE_DEPTH
+	sea.material = _new_sea_material()
 	var sea_node: MeshInstance3D = MeshInstance3D.new()
 	sea_node.name = "Sea"
 	sea_node.mesh = sea
+	sea_node.custom_aabb = SEA_AABB
 	_water.add_child(sea_node)
-	var horizon: QuadMesh = _quad(SEA_SIZE_M, 2.0)
-	horizon.material = _new_sea_material(0.0, 0.0)
-	(horizon.material as ShaderMaterial).set_shader_parameter("albedo_color", HORIZON_COLOR)
-	var horizon_node: MeshInstance3D = MeshInstance3D.new()
-	horizon_node.name = "Horizon"
-	horizon_node.mesh = horizon
-	horizon_node.position = Vector3(0.0, 1.0, -SEA_SIZE_M * 0.5)
-	_water.add_child(horizon_node)
 
 
-func _new_sea_material(fog_mix: float, amp: float) -> ShaderMaterial:
+func _new_sea_material() -> ShaderMaterial:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = _sea_shader
-	mat.set_shader_parameter("fog_mix", fog_mix)
-	mat.set_shader_parameter("wave_amp", amp)
+	mat.set_shader_parameter("fog_mix", SEA_FOG_MIX)
 	mat.set_shader_parameter("back_face_dim", BACK_FACE_DIM)
+	mat.set_shader_parameter("trough_color", SinkingMath.SEA_TROUGH_COLOR)
+	mat.set_shader_parameter("crest_color", SinkingMath.SEA_CREST_COLOR)
 	_sea_materials.append(mat)
 	return mat
 
@@ -717,15 +863,21 @@ func _place_bolt(t: float) -> void:
 		(_bolt.get_child(i) as MeshInstance3D).transform = Transform3D(basis, mid)
 
 
-## The clock on the sea material (index 0): elapsed, wave amplitude, crest and whitecap threshold.
-## The horizon material keeps wave_amp 0.0 and only gets the clock.
+## The seven time-dependent uniforms of the one sea material, all from SinkingMath.
 func _apply_sea(t: float) -> void:
-	for mat: ShaderMaterial in _sea_materials:
-		mat.set_shader_parameter("elapsed", t)
 	var sea: ShaderMaterial = _sea_materials[0]
+	var centres: Vector3 = Vector3.ZERO
+	var heights: Vector3 = Vector3.ZERO
+	for k: int in range(SinkingMath.BREAK_HIT_S.size()):
+		centres[k] = SinkingMath.breaker_centre_a(k, t)
+		heights[k] = SinkingMath.BREAK_HEIGHT_M[k] * SinkingMath.breaker_life(k, t)
+	sea.set_shader_parameter("elapsed", t)
 	sea.set_shader_parameter("wave_amp", SinkingMath.wave_amplitude(t))
 	sea.set_shader_parameter("crest", SinkingMath.crest_sharpness(t))
 	sea.set_shader_parameter("cap_threshold", SinkingMath.cap_threshold(t))
+	sea.set_shader_parameter("surge", SinkingMath.surge_height(0.0, t))
+	sea.set_shader_parameter("breaker_a", centres)
+	sea.set_shader_parameter("breaker_h", heights)
 
 
 func sea_material() -> ShaderMaterial:

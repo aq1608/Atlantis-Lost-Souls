@@ -1,7 +1,7 @@
 # Feature: prologue-sound -- exterior shot triangle guard and content (Task 14.11, Req 17, 18, 21).
 # Triangles come from the real mesh arrays at runtime, MultiMesh instances included.
-# Measured (task 16.7): ship 20, decks 48, lifeboats 60, funnel_mast 36, windows 40, cliffs 48,
-# ground 2, water 84, village 16, stars 10, city 216, bubbles 48, bolt 4 = 632 of the 800 cap.
+# Measured (task 16.8): ship 20, decks 48, lifeboats 60, funnel_mast 36, windows 40, cliffs 48,
+# ground 2, water 178, village 16, stars 10, city 216, bubbles 48, bolt 4 = 726 of the 800 cap.
 extends GdUnitTestSuite
 
 ## Fixed fuzzer seed so every property run is reproducible.
@@ -13,7 +13,7 @@ const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/sinking_shot.tsc
 const SURFACE_SHADER_PATH: String = "res://addons/ps1_resurrect/shaders/ps1_surface.gdshader"
 const SHOT_SCRIPT_PATH: String = "res://lost_souls/level/sinking_shot.gd"
 
-## Measured group counts (the design table). Their sum is 632.
+## Measured group counts (the design table). Their sum is 726.
 const GROUP_COUNTS: Dictionary = {
 	"ship": 20,
 	"decks": 48,
@@ -22,14 +22,14 @@ const GROUP_COUNTS: Dictionary = {
 	"windows": 40,
 	"cliffs": 48,
 	"ground": 2,
-	"water": 84,
+	"water": 178,
 	"village": 16,
 	"stars": 10,
 	"city": 216,
 	"bubbles": 48,
 	"bolt": 4,
 }
-const GROUP_SUM: int = 632
+const GROUP_SUM: int = 726
 const POSE_TIMES: Array[float] = [0.0, 3.5, 7.5, 8.0, 12.0, 16.0, 20.0]
 ## Seconds after a bubble's emit time at which the tests sample it.
 const BUBBLE_MARGIN_S: float = 0.5
@@ -222,39 +222,39 @@ func test_every_material_uses_the_ps1_surface_shader_except_the_sea() -> void:
 		if mat.shader.resource_path == SURFACE_SHADER_PATH:
 			continue
 		sea_meshes += 1
-		assert_str(mat.shader.code).is_equal(SinkingShot.SEA_SHADER_CODE)
+		assert_str(mat.shader.code).is_equal(SinkingShot.exterior_sea_code())
 		assert_str(mat.shader.code).contains("ps1_snap_enabled")
-	# The sea plane and the horizon quad, both in Water.
-	assert_int(sea_meshes).is_equal(2)
+	# The sea plane alone: the horizon quad is gone (task 16.8).
+	assert_int(sea_meshes).is_equal(1)
 	assert_object(shot.get_node("Water/Sea")).is_not_null()
-	assert_object(shot.get_node("Water/Horizon")).is_not_null()
+	assert_object(shot.get_node_or_null("Water/Horizon")).is_null()
 
 
-# Requirements 20.21, 20.22: double-sided wave plane, horizon quad present.
+# Requirements 29.5, 29.8: double-sided Sea_Grid of 14 by 6 cells, no horizon quad.
 func test_water_plane_is_double_sided_with_a_wave_shader() -> void:
 	var shot: SinkingShot = _make_shot()
 	var sea: MeshInstance3D = shot.get_node("Water/Sea") as MeshInstance3D
 	var plane: PlaneMesh = sea.mesh as PlaneMesh
 	assert_object(plane).is_not_null()
-	assert_int(plane.subdivide_width + 1).is_equal(5 + 1)
-	assert_int(plane.subdivide_depth + 1).is_equal(5 + 1)
-	assert_int(SinkingShot.mesh_triangles(plane)).is_equal(6 * 6 * 2)
+	assert_vector(plane.size).is_equal(Vector2.ONE)
+	assert_int(plane.subdivide_width + 1).is_equal(SinkingMath.SEA_A_NODES.size() - 1)
+	assert_int(plane.subdivide_depth + 1).is_equal(SinkingMath.SEA_C_NODES.size() - 1)
+	assert_int(SinkingShot.mesh_triangles(plane)).is_equal(14 * 6 * 2)
+	assert_vector(sea.custom_aabb.size).is_equal(Vector3(600.0, 40.0, 600.0))
 	var shader: Shader = (plane.material as ShaderMaterial).shader
 	assert_str(shader.code).contains("cull_disabled")
 	assert_str(shader.code).contains("uniform float elapsed")
-	var horizon: MeshInstance3D = shot.get_node("Water/Horizon") as MeshInstance3D
-	assert_object(horizon.mesh).is_instanceof(QuadMesh)
-	assert_str((horizon.mesh.material as ShaderMaterial).shader.code).contains("cull_disabled")
-	assert_float(horizon.position.z).is_less(-100.0)
+	assert_object(shot.find_child("Horizon", true, false)).is_null()
 
 
 # Requirement 20.21
 func test_sea_shader_uses_the_elapsed_uniform_and_the_snap() -> void:
-	var code: String = SinkingShot.SEA_SHADER_CODE
-	assert_str(code).contains("elapsed")
-	assert_bool(code.contains("TIME")).is_false()
-	assert_str(code).contains("ps1_snap_enabled")
-	assert_str(code).contains("floor(clip.xy / clip.w * half_res + 0.5)")
+	for code: String in [SinkingShot.SEA_SHADER_CODE, SinkingShot.exterior_sea_code()]:
+		assert_str(code).contains("elapsed")
+		assert_bool(code.contains("TIME")).is_false()
+		assert_str(code).contains("ps1_snap_enabled")
+		assert_str(code).contains("floor(clip.xy / clip.w * half_res + 0.5)")
+	assert_bool(SinkingShot.exterior_sea_code().contains("@")).is_false()
 	var shot: SinkingShot = _make_shot()
 	var sea: MeshInstance3D = shot.get_node("Water/Sea") as MeshInstance3D
 	var mat: ShaderMaterial = sea.mesh.material as ShaderMaterial
@@ -301,17 +301,12 @@ func test_shot_has_its_own_camera_light_and_environment() -> void:
 	assert_int(envs.size()).is_equal(1)
 	var env: Environment = (envs[0] as WorldEnvironment).environment
 	assert_object(env).is_not_null()
-	var regex: RegEx = RegEx.create_from_string(
-		"albedo_color[^=]*=\\s*vec4\\(([\\d.]+),\\s*([\\d.]+),\\s*([\\d.]+)"
-	)
-	var found: RegExMatch = regex.search(SinkingShot.SEA_SHADER_CODE)
-	assert_object(found).is_not_null()
-	var sea: Color = Color(
-		found.get_string(1).to_float(),
-		found.get_string(2).to_float(),
-		found.get_string(3).to_float()
-	)
-	assert_float(absf(_luma(sea) - _luma(env.background_color))).is_greater_equal(0.1)
+	# The sea is dark in the troughs and lighter on the crests; both differ from the sky.
+	var trough: Color = SinkingMath.SEA_TROUGH_COLOR
+	var crest: Color = SinkingMath.SEA_CREST_COLOR
+	assert_float(_luma(crest)).is_greater(_luma(trough))
+	assert_float(absf(_luma(trough) - _luma(env.background_color))).is_greater_equal(0.1)
+	assert_float(absf(_luma(crest) - _luma(env.background_color))).is_greater_equal(0.1)
 
 
 # Requirements 3.5, 20.20: the drowned city stays complete.

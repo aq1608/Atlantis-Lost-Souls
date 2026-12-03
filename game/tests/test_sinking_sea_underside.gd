@@ -8,6 +8,10 @@ const BASE_BRANCH: String = (
 	"vec3 base = FRONT_FACING ? albedo_color.rgb : " + "albedo_color.rgb * back_face_dim;"
 )
 
+const EXTERIOR_BASE_BRANCH: String = (
+	"vec3 base = FRONT_FACING ? sea_rgb : " + "sea_rgb * back_face_dim;"
+)
+
 
 func _make_shot() -> SinkingShot:
 	var shot: SinkingShot = auto_free(SHOT_SCENE.instantiate()) as SinkingShot
@@ -52,12 +56,20 @@ func test_sea_shader_has_the_back_face_branch() -> void:
 	injected = injected.replace(BASE_BRANCH, "vec3 base = albedo_color.rgb;")
 	assert_bool(injected == code).is_false()
 	assert_bool(_has_back_face_branch(injected)).is_false()
+	# The exterior sea keeps the same branch on its tinted base colour.
+	var exterior: String = SinkingShot.exterior_sea_code()
+	assert_bool(exterior.contains("cull_disabled")).is_true()
+	assert_bool(_has_back_face_branch(exterior)).is_true()
+	var broken: String = exterior.replace(BAND_BRANCH, "float band = moon_band;")
+	broken = broken.replace(EXTERIOR_BASE_BRANCH, "vec3 base = sea_rgb;")
+	assert_bool(broken == exterior).is_false()
+	assert_bool(_has_back_face_branch(broken)).is_false()
 
 
 func test_back_face_dim_is_at_most_035() -> void:
 	assert_float(SinkingShot.BACK_FACE_DIM).is_less_equal(BACK_FACE_DIM_MAX)
 	var shot: SinkingShot = _make_shot()
-	for node_name: String in ["Sea", "Horizon"]:
+	for node_name: String in ["Sea"]:
 		var mat: ShaderMaterial = _material_of(shot, node_name)
 		var value: float = mat.get_shader_parameter("back_face_dim") as float
 		assert_float(value).is_equal(SinkingShot.BACK_FACE_DIM)
