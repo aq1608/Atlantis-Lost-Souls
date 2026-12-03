@@ -416,6 +416,7 @@
 - Chrome: NOT VERIFIED. Firefox: deferred by the user; not tested yet.
 
 ## Session: prologue-sound headroom fix (feature/prologue-sound)
-- Peak_Bound (sum of file peaks of active cues) is now at most -1.0 dBFS over 0 to 37 s; worst case -1.08 dBFS at 12.499 s (end of the thunder tail window). The first build reached about +5.5 dBFS (+0.58 at 8.0 s).
-- Pure gain changes: GROAN_PROLOGUE_DB -6 (AudioManager.GROAN_VOLUME_DB unchanged), THUNDER_GAIN_DB 6.0 to 3.8 (RMS gain over 1a2d75e +5.18 dB), RAIN_MAX 0.25, deck waves 0.3 to 0.4, HORN_MAX 0.45, WAVES_EXTERIOR 0.08, WAVES_SINK_END 0.25, SURF_MAX 0.25. Beds are 8 to 12 dB quieter; balance by ear NOT VERIFIED.
-- Tests: peak bound asserted on a 10 ms grid over 0 to 37 s and with fuzzed times. Specs: design.md Headroom fix, requirements 22, 24, 26, 28.
+- The strict sum-of-peaks bound (Peak_Bound, first -1.08 dBFS by lowering every bed 8 to 12 dB in b240a79) was replaced by a measured offline mix. The requested levels are back (THUNDER_GAIN_DB 6.0, THUNDER_MAX 1.0, DUCK_DB -6.0, RAIN_MAX 0.6, deck waves 0.8 to 0.95, HORN_MAX 0.7, WAVES_EXTERIOR 0.15, WAVES_SINK_END 0.95, SURF_MAX 0.7; GROAN_PROLOGUE_DB removed, base_db(cue) kept).
+- tools/audio/mix_prologue.py decodes the committed .ogg files, lays the cues on the prologue clock with the gains of game/tests/fixtures/prologue_mix_levels.json, sweeps the loop phases and reports the peak. With the old files the worst case was +1.52 dBFS at 12.50 s, so the waves, rain and surf loops and the thunder tail were soft-limited offline (tools/audio recipes, --check updated).
+- Measured: worst case over loop phases -1.36 dBFS (4x oversampled -1.35) at 3.269 s; the game as it plays (phase 0) -3.47 dBFS at 2.74 s. MIX_PEAK_DBFS -1.34. Thunder RMS gain over 1a2d75e +7.23 dB.
+- Tests: MIX_PEAK_DBFS at most -1.0, and the fixture equals levels()/base_db() at all 1851 x 7 samples (test_prologue_mix.gd). The peak_bound_dbfs function and its assertions are removed, the RMS assertions stay. Whole suite: 687 tests, 0 failures, 0 orphans. Balance by ear NOT VERIFIED. Specs: design.md Measured mix, requirements 22, 26.
