@@ -420,3 +420,24 @@
 - tools/audio/mix_prologue.py decodes the committed .ogg files, lays the cues on the prologue clock with the gains of game/tests/fixtures/prologue_mix_levels.json, sweeps the loop phases and reports the peak. With the old files the worst case was +1.52 dBFS at 12.50 s, so the waves, rain and surf loops and the thunder tail were soft-limited offline (tools/audio recipes, --check updated).
 - Measured: worst case over loop phases -1.36 dBFS (4x oversampled -1.35) at 3.269 s; the game as it plays (phase 0) -3.47 dBFS at 2.74 s. MIX_PEAK_DBFS -1.34. Thunder RMS gain over 1a2d75e +7.23 dB.
 - Tests: MIX_PEAK_DBFS at most -1.0, and the fixture equals levels()/base_db() at all 1851 x 7 samples (test_prologue_mix.gd). The peak_bound_dbfs function and its assertions are removed, the RMS assertions stay. Whole suite: 687 tests, 0 failures, 0 orphans. Balance by ear NOT VERIFIED. Specs: design.md Measured mix, requirements 22, 26.
+### Spec: prologue-sound task 15 (change request 2 built; real-browser check NOT VERIFIED)
+#### Levels as requested
+- THUNDER_MAX 1.0, THUNDER_GAIN_DB 6.0, DUCK_DB -6.0 over 7.4 to 9.0 s.
+- RAIN_MAX 0.6, held until the shared RAIN_FADE_OUT_S 0.3 fade that ends at UNDERWATER_S 16.5 s (the sound fades from 16.2 s, in step with the picture).
+- Waves 0.15 at the cut, rising to 0.95 by SINK_END_S. Surf layer `prologue_surf.ogg` rising to 0.7 over 8 to 16 s.
+#### Headroom
+- Files soft-limited offline: the waves, rain and surf loops to -9 dBFS peaks; the thunder crack peak is -10.47 dBFS and its tail is soft-limited.
+- Measured offline worst-case mix over loop phases: -1.36 dBFS at 3.269 s (4x oversampled -1.35). As played (phase 0): -3.47 dBFS. MIX_PEAK_DBFS -1.34, asserted at most -1.0.
+- A fixture test keeps the mix measurement in sync with `PrologueSound.levels`. The sum-of-peaks bound was removed because it assumed every peak coincides; the measured mix replaces it.
+- Thunder: +7.23 dB RMS over the `1a2d75e` build (window 1.0 to 3.5 s, -15.90 vs -23.13 dBFS).
+#### Pictures
+- Sea 0.8 to 1.6 m over 8 to 16 s, sharper crests, whitecap specks (CAP_THRESHOLD_ROUGH 0.7), 5 foam quads at the waterline (FOAM_SIZE_M 2.5). Triangles: exterior 792/800, deck 394/800.
+- Fade to black 18.0 to 19.5 s, black to 20.0 s, viewport hidden from 19.5 s. The 19.9 s frame of the contact sheet is a raw comparison render with the fade skipped.
+- Contact sheet (outside the repo, not committed): `%TEMP%\prologue_contact\contact_sheet.png`. The sea roughness and foam are subtle there.
+#### Tests and export
+- Whole suite: 687 tests, 0 failures, 0 orphans (baseline 659).
+- Export: `index.pck` 985,800 B, total 38.94 MB, zip 10.47 MB (previous pck 878,316 B, total 38.84 MB, zip 10.38 MB). Budgets 50 MB / 8 MB / 15 MB hold.
+- Publish: `gh-pages` is republished by the orchestrator after the docs commit.
+#### Not verified
+- Chrome check of this build; loudness balance by ear; the look of the whitecaps and foam; the fade in the browser; frame rate; Day 1 audio after the prologue.
+- Firefox: deferred by the user; not tested yet.
