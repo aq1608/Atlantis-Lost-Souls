@@ -10,6 +10,8 @@ shows, in order: a title screen ("Click to begin"), a 12 second 3D shot of the s
 into a drowned city (reworked by Requirement 20), a 12 second text screen with five lines, and then the existing controls card. A click or
 Esc skips. The prologue plays once per session and never after a catch restart.
 
+> **Superseded by prologue-sound task 14 (change request: deck shot, lightning strike and upright sinking).** The opening shot is now 20 s: a 6 s deck shot, a hard cut, the exterior with a lightning strike at 7.5 s and an upright sinking (no roll, list or capsize) from 8.0 s to 16.0 s. `SINKING_S` is 20.0, `TEXT_S` stays 17.0 and `TOTAL_S` is 37.0. Text line 2 reads "The night she sank, all crew were trapped within." Every 12 s, capsize and roll value below, and Requirements 20 and 21, are kept as history. See `.kiro/specs/prologue-sound/` (task 14).
+
 The sinking shot links the story to the clue note that is already in the game. The note says "Whatever
 drowned the old land under us is taking the ship the same way." The shot shows that drowned land: broken
 columns and stepped stone blocks on the seabed, with the hull coming to rest among them.
@@ -232,7 +234,7 @@ path, the fog keys and the camera-space bubbles); criteria 4.1, 4.9 and 4.11 sta
    line 1 "The Atlantis anchored inside the old caldera.", line 2 "The night she overturned, all crew were trapped
    within.", line 3 "You wake to find yourself a soul.", line 4 "Seven days to find out what happened" (no full
    stop), and line 5 "Before your soul gets trapped in the Atlantis forever..." (the ellipsis is three ASCII
-   full stops).
+   full stops). (Line 2 is superseded by prologue-sound task 14: "The night she sank, all crew were trapped within.")
 2. WHEN the stage becomes TEXT, THE Prologue SHALL show the Text_Screen over black in the project's default
    font, with the five lines centred and stacked in order.
 3. THE PrologueInfo SHALL define `line_alpha(index, t)` so that line `index` is invisible up to
@@ -518,6 +520,8 @@ other task depends on it.
 
 ### Requirement 20: Change request: a realistic capsize shot
 
+> Superseded by prologue-sound task 14: the capsize, the roll and the 12 s shot are replaced by a 20 s shot with an upright sinking.
+
 **User Story:** As a player, I want the ship to rock at anchor, list, roll onto its side and sink while the sea
 closes over it, so that the opening shot looks like a real ship going down and not like a toy turning over.
 
@@ -602,6 +606,8 @@ Requirement 21 amends the times, the sink depth and the camera of criteria 20.2 
     no audio file and no `.gdshader` file, and SHALL name no real ship, place or event.
 
 ### Requirement 21: Change request: camera and timing pass
+
+> Superseded by prologue-sound task 14: the roll-toward camera side, `ROLL_END_S` and the 12 s timing no longer exist.
 
 **User Story:** As a player, I want to watch the capsize from a three-quarter view off the bow, with the ship
 listing sooner, staying partly above the water longer and going under slowly, and with no bright wedge in the

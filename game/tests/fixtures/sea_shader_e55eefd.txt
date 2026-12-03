@@ -1,0 +1,58 @@
+
+shader_type spatial;
+render_mode cull_disabled, vertex_lighting, specular_disabled, fog_disabled;
+global uniform bool ps1_snap_enabled;
+global uniform vec2 ps1_snap_resolution;
+global uniform bool ps1_fog_enabled;
+global uniform vec4 ps1_fog_color : source_color;
+global uniform float ps1_fog_near;
+global uniform float ps1_fog_far;
+uniform float elapsed = 0.0;
+uniform float wave_amp = 0.4;
+uniform float crest : hint_range(0.0, 1.0) = 0.0;
+uniform float cap_threshold = 1.0;
+uniform vec4 foam_color : source_color = vec4(0.80, 0.84, 0.88, 1.0);
+uniform float fog_mix = 1.0;
+uniform vec4 albedo_color : source_color = vec4(0.22, 0.30, 0.40, 1.0);
+uniform vec4 moon_color : source_color = vec4(0.80, 0.88, 0.95, 1.0);
+uniform vec2 moon_dir = vec2(-0.7, -0.7);
+uniform float back_face_dim : hint_range(0.0, 1.0) = 0.25;
+varying float fog_amount;
+varying vec2 world_xz;
+
+float shape(float v) {
+	return (v + crest * (2.0 * v * v - 1.0)) / (1.0 + crest);
+}
+
+void vertex() {
+	VERTEX.y += wave_amp * (shape(sin(VERTEX.x * 0.21 + elapsed * 0.9))
+		+ shape(sin(VERTEX.z * 0.17 + elapsed * 0.7))) * 0.5;
+	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	vec4 clip = PROJECTION_MATRIX * view_pos;
+	if (ps1_snap_enabled && clip.w > 0.0) {
+		vec2 half_res = ps1_snap_resolution * 0.5;
+		clip.xy = floor(clip.xy / clip.w * half_res + 0.5) / half_res * clip.w;
+	}
+	POSITION = clip;
+	world_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	float range = max(ps1_fog_far - ps1_fog_near, 0.0001);
+	float fog = clamp((-view_pos.z - ps1_fog_near) / range, 0.0, 1.0);
+	fog_amount = (ps1_fog_enabled ? fog : 0.0) * fog_mix;
+}
+
+void fragment() {
+	vec2 dir = world_xz / max(length(world_xz), 1.0);
+	vec2 moon = normalize(moon_dir);
+	vec2 perp = vec2(-moon.y, moon.x);
+	float moon_band = (1.0 - smoothstep(0.0, 0.3, abs(dot(dir, perp)))) * step(0.0, dot(dir, moon));
+	float band = FRONT_FACING ? moon_band : 0.0;
+	vec3 base = FRONT_FACING ? albedo_color.rgb : albedo_color.rgb * back_face_dim;
+	float n = 0.5 * (shape(sin(world_xz.x * 0.21 + elapsed * 0.9))
+		+ shape(sin(world_xz.y * 0.17 + elapsed * 0.7)));
+	float speck = sin(world_xz.x * 2.9 + elapsed * 1.1) * sin(world_xz.y * 3.3 - elapsed * 0.8);
+	float cap = FRONT_FACING ? step(cap_threshold, n) * step(0.3, speck) : 0.0;
+	ALBEDO = mix(base, moon_color.rgb, band);
+	ALBEDO = mix(ALBEDO, foam_color.rgb, cap) * (1.0 - fog_amount);
+	EMISSION = ps1_fog_color.rgb * fog_amount + moon_color.rgb * band * 0.35 * (1.0 - fog_amount);
+	ROUGHNESS = 1.0;
+}

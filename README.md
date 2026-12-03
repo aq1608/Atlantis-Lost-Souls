@@ -25,7 +25,7 @@ To build the release zip (`build/ps1_resurrect-<version>.zip`), run `tools/packa
 
 ### Atlantis: Lost Souls (game)
 
-A cruise ship overturned and sank into deep water. You were one of the crew. When you wake up you have become a soul, and you have 7 days to find out what happened to the ship. Fear comes from fog, sound and what you cannot see.
+A cruise ship sank into deep water. You were one of the crew. When you wake up you have become a soul, and you have 7 days to find out what happened to the ship. Fear comes from fog, sound and what you cannot see.
 
 ## Scope
 
@@ -73,7 +73,7 @@ The export is single-threaded, so it runs on a plain static host without special
 
 ## History
 
-This repository existed before the hackathon with only a README and a licence. The addon, the game, the tools and the specs were built during the hackathon.
+This repository was created on 13 November 2026, during the hackathon. Everything in it was made during the hackathon. The first commit (2c168bb) brought in work begun earlier in the hackathon, before the repository was set up: the Kiro brief, docs.md, the PS1 surface shaders and ps1_math.gd (the shaders and ps1_math.gd were written by Claude, see docs/kiro-usage.md). Everything else was built in this repository afterwards.
 
 ## Licence
 

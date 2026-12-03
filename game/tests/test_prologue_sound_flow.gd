@@ -138,12 +138,12 @@ func test_prologue_stops_its_sounds_before_it_emits_finished() -> void:
 func test_groan_is_requested_once_by_the_prologue_audio() -> void:
 	var scene: Control = await _spawn_manual(false, true)
 	_begin(scene)
-	_advance(scene, SinkingMath.GROAN_S - STEP_S)
+	_advance(scene, SinkingMath.SINK_START_S - STEP_S)
 	var audio: PrologueAudio = _audio_of(scene)
 	assert_int(audio.play_count(&"groan")).is_equal(0)
 	_advance(scene, STEP_S)
 	assert_int(audio.play_count(&"groan")).is_equal(1)
-	_advance(scene, PrologueInfo.TOTAL_S - SinkingMath.GROAN_S)
+	_advance(scene, PrologueInfo.TOTAL_S - SinkingMath.SINK_START_S)
 	assert_int(AudioManager.play_count(&"hull_groan")).is_equal(0)
 
 
@@ -157,7 +157,7 @@ func test_horn_plays_at_0_3_seconds() -> void:
 	assert_int(audio.play_count(&"horn")).is_equal(1)
 
 
-func test_thunder_plays_at_4_seconds() -> void:
+func test_thunder_plays_at_6_5_seconds() -> void:
 	var scene: Control = await _spawn_manual(false, true)
 	_begin_and_run_to(scene, PrologueSound.THUNDER_START_S - STEP_S)
 	var audio: PrologueAudio = _audio_of(scene)
@@ -171,7 +171,7 @@ func test_thunder_plays_at_4_seconds() -> void:
 func test_rain_is_visible_in_the_shot_before_the_dive_and_gone_after() -> void:
 	var scene: Control = await _spawn_manual(false, true)
 	_begin_and_run_to(scene, SinkingMath.UNDERWATER_S - STEP_S)
-	var shot: SinkingShot = _prologue_of(scene).get("_shot") as SinkingShot
+	var shot: SinkingShot = _prologue_of(scene).exterior_shot()
 	assert_object(shot).is_not_null()
 	assert_bool(shot.rain_layer().visible).is_true()
 	assert_int(shot.triangle_total()).is_less_equal(SinkingMath.MAX_TRIANGLES)

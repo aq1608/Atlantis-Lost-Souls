@@ -6,14 +6,20 @@ extends Node3D
 
 const SURFACE_SHADER: Shader = preload("res://addons/ps1_resurrect/shaders/ps1_surface.gdshader")
 const BUBBLE_COUNT: int = SinkingMath.BUBBLE_COUNT
+## Sides of a drowned column (drawn only under water; 5 sides is 20 triangles).
+const COLUMN_SIDES: int = 5
 const FOAM_COUNT: int = SinkingMath.FOAM_COUNT
-const VILLAGE_COUNT: int = 14
+const VILLAGE_COUNT: int = 8
 const WINDOWS_PER_SIDE: int = 5
-const CLIFF_COUNT: int = 8
 const GROUND_SIZE_M: float = 240.0
-const SEA_SIZE_M: float = 400.0
-const SEA_SUBDIVIDE: int = 5
+const SEA_SIZE_M: float = SinkingMath.SEA_SIZE_M
 const CAMERA_FAR_M: float = 500.0
+## The Sea_Grid is a 1 by 1 PlaneMesh with 10 by 11 cells; the shader maps each vertex to a node.
+const SEA_SUBDIVIDE_WIDTH: int = 10
+const SEA_SUBDIVIDE_DEPTH: int = 9
+const SEA_FOG_MIX: float = 0.35
+## The grid is stretched in the shader, so the culling box is set by hand.
+const SEA_AABB: AABB = AABB(Vector3(-300.0, -15.0, -300.0), Vector3(600.0, 40.0, 600.0))
 
 ## Night colours: desaturated, every channel at most 0.85, no bright red or yellow.
 const HULL_COLOR: Color = Color(0.09, 0.14, 0.32)
@@ -24,12 +30,11 @@ const WINDOW_LIT_COLOR: Color = Color(0.84, 0.60, 0.30)
 const WINDOW_OUT_COLOR: Color = Color(0.03, 0.03, 0.04)
 const FOAM_COLOR: Color = Color(0.80, 0.84, 0.88)
 const CLIFF_BASE_COLOR: Color = Color(0.10, 0.12, 0.16)
-const CLIFF_TOP_COLOR: Color = Color(0.20, 0.23, 0.28)
 const VILLAGE_COLOR: Color = Color(0.70, 0.50, 0.22)
 const STONE_COLOR: Color = Color(0.50, 0.53, 0.57)
 const SEABED_COLOR: Color = Color(0.16, 0.18, 0.20)
-const HORIZON_COLOR: Color = Color(0.62, 0.68, 0.74)
 const BUBBLE_COLOR: Color = Color(0.45, 0.58, 0.70)
+const BOLT_COLOR: Color = Color(0.85, 0.88, 0.85)
 
 ## Hull box 24 x 3.6 x 4 plus a 4 m bow prism: 28 m long, 4 m wide, bow at +X. The hull centre
 ## sits above the waterline so about 2.4 m of navy shows above the sea.
@@ -40,9 +45,10 @@ const DECK_LENGTHS: Array[float] = [20.0, 18.0, 16.0, 14.0]
 const DECK_WIDTHS: Array[float] = [3.6, 3.4, 3.2, 3.0]
 const DECK_HEIGHT: float = 0.7
 const DECK_CENTRE_X: float = -3.0
-const BOAT_X: Array[float] = [-9.0, -6.0, -3.0, 0.0, 3.0]
+## Camera-side lifeboats only: the two far-side boxes are hidden behind the decks at every t.
+const BOAT_X: Array[float] = [-9.0, -3.0, 3.0]
 
-## One stack of two boxes per entry: arc angle, yaw wobble of each box, heights, width.
+## One cliff box per entry: arc angle, yaw wobble, height (low_h + up_h), width.
 const CLIFF_STACKS: Array[Dictionary] = [
 	{
 		"angle": 190.0,
@@ -59,7 +65,7 @@ const CLIFF_STACKS: Array[Dictionary] = [
 		"yaw_low": -8.0,
 		"yaw_up": 11.0,
 		"low_h": 24.0,
-		"up_h": 12.0,
+		"up_h": 10.0,
 		"w": 34.0
 	},
 	{
@@ -68,7 +74,7 @@ const CLIFF_STACKS: Array[Dictionary] = [
 		"yaw_low": 10.0,
 		"yaw_up": -5.0,
 		"low_h": 21.0,
-		"up_h": 16.0,
+		"up_h": 18.0,
 		"w": 32.0
 	},
 	{
@@ -89,7 +95,7 @@ const STAR_RADIUS_M: float = 45.0
 const STAR_COLOR: Color = Color(0.85, 0.85, 0.80)
 const STAR_ANGLES_DEG: Array[float] = [200.0, 212.0, 225.0, 238.0, 250.0]
 const STAR_ELEVATIONS_DEG: Array[float] = [14.0, 10.0, 17.0, 12.0, 9.0]
-const VILLAGE_PER_STACK: Array[int] = [4, 4, 3, 3]
+const VILLAGE_PER_STACK: Array[int] = [2, 2, 2, 2]
 
 ## Column placement on the seabed (x, z). Heights are set in _build_city().
 const COLUMNS: Array[Vector2] = [
@@ -106,56 +112,14 @@ const BACK_FACE_DIM: float = 0.25
 ## Sky and fog colour at the peak of the lightning (weather only; windows never read it).
 const SKY_FLASH_COLOR: Color = Color(0.28, 0.34, 0.46)
 const FOG_FLASH_COLOR: Color = Color(0.80, 0.86, 0.94)
+const SEA_SHADER_CODE: String = SinkingShaders.SEA
+const FOAM_SHADER_CODE: String = SinkingShaders.FOAM
 
-## The sea: the addon's snap and fog lines, a vertex wave from `elapsed` (no TIME, so the shot is
-## deterministic), a Moon strip, double-sided. wave_amp mirrors SinkingMath.wave_height.
-const SEA_SHADER_CODE: String = """
-shader_type spatial;
-render_mode cull_disabled, vertex_lighting, specular_disabled, fog_disabled;
-global uniform bool ps1_snap_enabled;
-global uniform vec2 ps1_snap_resolution;
-global uniform bool ps1_fog_enabled;
-global uniform vec4 ps1_fog_color : source_color;
-global uniform float ps1_fog_near;
-global uniform float ps1_fog_far;
-uniform float elapsed = 0.0;
-uniform float wave_amp = 0.4;
-uniform float fog_mix = 1.0;
-uniform vec4 albedo_color : source_color = vec4(0.22, 0.30, 0.40, 1.0);
-uniform vec4 moon_color : source_color = vec4(0.80, 0.88, 0.95, 1.0);
-uniform vec2 moon_dir = vec2(-0.7, -0.7);
-uniform float back_face_dim : hint_range(0.0, 1.0) = 0.25;
-varying float fog_amount;
-varying vec2 world_xz;
-
-void vertex() {
-	VERTEX.y += wave_amp * (sin(VERTEX.x * 0.21 + elapsed * 0.9)
-		+ sin(VERTEX.z * 0.17 + elapsed * 0.7)) * 0.5;
-	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
-	vec4 clip = PROJECTION_MATRIX * view_pos;
-	if (ps1_snap_enabled && clip.w > 0.0) {
-		vec2 half_res = ps1_snap_resolution * 0.5;
-		clip.xy = floor(clip.xy / clip.w * half_res + 0.5) / half_res * clip.w;
-	}
-	POSITION = clip;
-	world_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
-	float range = max(ps1_fog_far - ps1_fog_near, 0.0001);
-	float fog = clamp((-view_pos.z - ps1_fog_near) / range, 0.0, 1.0);
-	fog_amount = (ps1_fog_enabled ? fog : 0.0) * fog_mix;
-}
-
-void fragment() {
-	vec2 dir = world_xz / max(length(world_xz), 1.0);
-	vec2 moon = normalize(moon_dir);
-	vec2 perp = vec2(-moon.y, moon.x);
-	float moon_band = (1.0 - smoothstep(0.0, 0.3, abs(dot(dir, perp)))) * step(0.0, dot(dir, moon));
-	float band = FRONT_FACING ? moon_band : 0.0;
-	vec3 base = FRONT_FACING ? albedo_color.rgb : albedo_color.rgb * back_face_dim;
-	ALBEDO = mix(base, moon_color.rgb, band) * (1.0 - fog_amount);
-	EMISSION = ps1_fog_color.rgb * fog_amount + moon_color.rgb * band * 0.35 * (1.0 - fog_amount);
-	ROUGHNESS = 1.0;
-}
-"""
+## Share of the cells of each white-water group that are white.
+const BREAKER_COVERAGE: float = 0.55
+const WASH_COVERAGE: float = 0.40
+const SPRAY_COVERAGE: float = 0.60
+const FOAM_COVERAGE: float = 0.45
 
 var _rain: RainLayer
 var _environment: Environment
@@ -173,8 +137,18 @@ var _windows: Node3D
 var _village: Node3D
 var _stars: Node3D
 var _water: Node3D
+var _foam_shader: Shader
+var _foam_materials: Array[ShaderMaterial] = []
 var _foam_multimesh: MultiMesh
+var _foam_node: MultiMeshInstance3D
+var _breakers: Node3D
+var _breaker_multimesh: MultiMesh
+var _wash: Node3D
+var _wash_multimesh: MultiMesh
+var _hull_spray: Node3D
+var _spray_multimesh: MultiMesh
 var _bubble_multimesh: MultiMesh
+var _bolt: Node3D
 
 @onready var _camera: Camera3D = $Camera3D
 @onready var _ship: Node3D = $Ship
@@ -197,11 +171,19 @@ func _ready() -> void:
 	_build_ground()
 	_build_water()
 	_build_foam()
+	_build_breakers()
+	_build_wash()
+	_build_hull_spray()
 	_build_city()
 	_build_bubbles()
+	_build_bolt()
 	_copy_environment()
 	_build_rain()
 	set_time(0.0)
+
+
+func camera() -> Camera3D:
+	return _camera
 
 
 func rain_layer() -> RainLayer:
@@ -219,6 +201,93 @@ func fog_color() -> Color:
 ## The colour the shot's window material of `deck` currently has.
 func window_color(deck: int) -> Color:
 	return _window_materials[deck].get_shader_parameter("albedo_color")
+
+
+## EXTERIOR_SEA_TEMPLATE with every number taken from SinkingMath (six decimals), so each
+## number is written once and the shader cannot drift from the GDScript mirror.
+static func exterior_sea_code() -> String:
+	var tokens: Dictionary = _grid_tokens()
+	tokens.merge(_hill_tokens())
+	tokens.merge(_wave_tokens())
+	var code: String = SinkingShaders.EXTERIOR_SEA_TEMPLATE
+	for key: String in tokens:
+		code = code.replace("@%s@" % key, str(tokens[key]))
+	return code
+
+
+static func _grid_tokens() -> Dictionary:
+	return {
+		"A_COUNT": str(SinkingMath.SEA_A_NODES.size()),
+		"C_COUNT": str(SinkingMath.SEA_C_NODES.size()),
+		"A_CELLS": str(SinkingMath.SEA_A_NODES.size() - 1),
+		"C_CELLS": str(SinkingMath.SEA_C_NODES.size() - 1),
+		"A_NODES": _float_list(SinkingMath.SEA_A_NODES),
+		"C_NODES": _float_list(SinkingMath.SEA_C_NODES),
+		"VIEW_X": _num(SinkingMath.VIEW_AXIS.x),
+		"VIEW_Y": _num(SinkingMath.VIEW_AXIS.y),
+		"CROSS_X": _num(SinkingMath.CROSS_AXIS.x),
+		"CROSS_Y": _num(SinkingMath.CROSS_AXIS.y),
+	}
+
+
+## The hills and the slope shading (every constant of the hill_waves and slope_shade mirrors).
+static func _hill_tokens() -> Dictionary:
+	return {
+		"HILL_DRIFT0": _num(SinkingMath.HILL_DRIFT_R0_M),
+		"HILL_DRIFT1": _num(SinkingMath.HILL_DRIFT_R1_M),
+		"HILL_LAT0": _num(SinkingMath.HILL_LAT_C0_M),
+		"HILL_LAT1": _num(SinkingMath.HILL_LAT_C1_M),
+		"HILL_IN0": _num(SinkingMath.HILL_IN_R0_M),
+		"HILL_IN1": _num(SinkingMath.HILL_IN_R1_M),
+		"HILL_OUT0": _num(SinkingMath.HILL_OUT_R0_M),
+		"HILL_OUT1": _num(SinkingMath.HILL_OUT_R1_M),
+		"HILL_KC": _num(SinkingMath.HILL_KC),
+		"HILL_C_SPEED": _num(SinkingMath.HILL_C_SPEED),
+		"HILL_KA": _num(SinkingMath.HILL_KA),
+		"HILL_A_SPEED": _num(SinkingMath.HILL_A_SPEED),
+		"HILL_A_DEPTH": _num(SinkingMath.HILL_A_DEPTH),
+		"TINT_GAIN": _num(SinkingMath.SEA_TINT_GAIN),
+		"SLOPE_STEP": _num(SinkingMath.SLOPE_STEP_M),
+		"LIGHT_H": _num(SinkingMath.LIGHT_H),
+		"LIGHT_Y": _num(SinkingMath.LIGHT_Y),
+		"SHADE_GAIN": _num(SinkingMath.SHADE_GAIN),
+		"SHADE_MIN": _num(SinkingMath.SHADE_MIN),
+		"SHADE_MAX": _num(SinkingMath.SHADE_MAX),
+	}
+
+
+static func _wave_tokens() -> Dictionary:
+	return {
+		"ENV_MIN": _num(SinkingMath.SWELL_ENV_MIN),
+		"ENV_R0": _num(SinkingMath.SWELL_ENV_R0_M),
+		"ENV_R1": _num(SinkingMath.SWELL_ENV_R1_M),
+		"SWELL_K": _num(SinkingMath.SWELL_K),
+		"SWELL_W": _num(SinkingMath.SWELL_W),
+		"NEAR_WEIGHT": _num(SinkingMath.SWELL_NEAR_WEIGHT),
+		"HORIZON_K": _num(SinkingMath.HORIZON_K),
+		"HORIZON_R0": _num(SinkingMath.HORIZON_R0_M),
+		"HORIZON_R1": _num(SinkingMath.HORIZON_R1_M),
+		"HORIZON_WEIGHT": _num(SinkingMath.HORIZON_WEIGHT),
+		"BREAK_W0": _num(SinkingMath.BREAK_HALF_WIDTH_M),
+		"BREAK_W1": _num(SinkingMath.BREAK_FADE_WIDTH_M),
+		"BREAK_HALF_LENGTH": _num(SinkingMath.BREAK_HALF_LENGTH_M),
+		"SURGE_R0": _num(SinkingMath.SURGE_R0_M),
+		"SURGE_R1": _num(SinkingMath.SURGE_R1_M),
+		"CAP_CELL": _num(SinkingMath.CAP_CELL_M),
+		"CAP_FLICKER_HZ": _num(SinkingMath.FOAM_FLICKER_HZ),
+		"CAP_COVERAGE": _num(SinkingMath.CAP_COVERAGE),
+	}
+
+
+static func _num(value: float) -> String:
+	return "%.6f" % value
+
+
+static func _float_list(values: Array[float]) -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for value: float in values:
+		parts.append(_num(value))
+	return ", ".join(parts)
 
 
 ## Duplicate the scene's shared Environment so a flash can never leave the resource bright.
@@ -252,8 +321,7 @@ func set_time(t: float) -> void:
 	var from: Vector3 = cam["position"]
 	var to: Vector3 = cam["target"]
 	_camera.transform = Transform3D(Basis.looking_at(to - from, Vector3.UP), from)
-	for mat: ShaderMaterial in _sea_materials:
-		mat.set_shader_parameter("elapsed", t)
+	_apply_sea(t)
 	for d: int in range(_window_materials.size()):
 		var lit: float = SinkingMath.deck_light(d, t)
 		_window_materials[d].set_shader_parameter(
@@ -263,12 +331,13 @@ func set_time(t: float) -> void:
 	_cliffs.visible = t < SinkingMath.UNDERWATER_S
 	_village.visible = t < SinkingMath.UNDERWATER_S
 	_stars.visible = t < SinkingMath.UNDERWATER_S
-	_place_foam(t)
+	_place_white_water(t)
 	_place_bubbles(t)
+	_place_bolt(t)
 	_apply_weather(t)
 
 
-## Triangles per group, the twelve groups of the design table.
+## Triangles per group, the sixteen groups of the design table (total 786 after task 16.9).
 func triangle_counts() -> Dictionary:
 	return {
 		"ship": count_triangles(_hull),
@@ -283,6 +352,10 @@ func triangle_counts() -> Dictionary:
 		"stars": count_triangles(_stars),
 		"city": count_triangles(_city),
 		"bubbles": count_triangles(_bubbles),
+		"bolt": count_triangles(_bolt),
+		"breakers": count_triangles(_breakers),
+		"wash": count_triangles(_wash),
+		"hull_spray": count_triangles(_hull_spray),
 	}
 
 
@@ -338,24 +411,29 @@ static func _stack_yaw(stack: Dictionary, key: String) -> float:
 	return deg_to_rad(angle + wobble)
 
 
-## World transform of the upper box of stack i.
-static func _upper_transform(i: int) -> Transform3D:
+## The full height of cliff box i (the old lower and upper heights together).
+static func _cliff_height(i: int) -> float:
 	var stack: Dictionary = CLIFF_STACKS[i]
-	var angle: float = deg_to_rad(float(stack["angle"]))
 	var low_h: float = stack["low_h"]
 	var up_h: float = stack["up_h"]
+	return low_h + up_h
+
+
+## World transform of cliff box i, standing on the seabed.
+static func _lower_transform(i: int) -> Transform3D:
+	var stack: Dictionary = CLIFF_STACKS[i]
+	var angle: float = deg_to_rad(float(stack["angle"]))
 	var radius: float = stack["r"]
 	var pos: Vector3 = Vector3(
-		sin(angle) * radius, SinkingMath.SEABED_Y + low_h + up_h * 0.5, cos(angle) * radius
+		sin(angle) * radius, SinkingMath.SEABED_Y + _cliff_height(i) * 0.5, cos(angle) * radius
 	)
-	return Transform3D(Basis(Vector3.UP, _stack_yaw(stack, "yaw_up")), pos)
+	return Transform3D(Basis(Vector3.UP, _stack_yaw(stack, "yaw_low")), pos)
 
 
-static func _upper_size(i: int) -> Vector3:
+static func _lower_size(i: int) -> Vector3:
 	var stack: Dictionary = CLIFF_STACKS[i]
 	var w: float = stack["w"]
-	var up_h: float = stack["up_h"]
-	return Vector3(w * 0.7, up_h, 9.0)
+	return Vector3(w, _cliff_height(i), 14.0)
 
 
 func _material(color: Color) -> ShaderMaterial:
@@ -453,21 +531,20 @@ func _build_decks_and_windows() -> void:
 		_build_deck_windows(d)
 
 
-## One MultiMeshInstance3D per deck, WINDOWS_PER_SIDE quads on each side, its own material.
+## One MultiMeshInstance3D per deck, WINDOWS_PER_SIDE quads on the camera side (+Z), its own
+## material. The far side is never drawn (back faces).
 func _build_deck_windows(deck: int) -> void:
 	var mat: ShaderMaterial = _new_material(WINDOW_LIT_COLOR)
 	_window_materials.append(mat)
 	var multi: MultiMesh = _add_multi(
-		_windows, "Windows%d" % deck, _quad(0.9, 0.5), WINDOWS_PER_SIDE * 2, mat
+		_windows, "Windows%d" % deck, _quad(0.9, 0.5), WINDOWS_PER_SIDE, mat
 	)
 	var spacing: float = DECK_LENGTHS[deck] / float(WINDOWS_PER_SIDE + 1)
 	var half_beam: float = DECK_WIDTHS[deck] * 0.5 + 0.02
 	for k: int in range(WINDOWS_PER_SIDE):
 		var x: float = DECK_CENTRE_X + (float(k) - 2.0) * spacing
 		var front: Vector3 = Vector3(x, _deck_y(deck), half_beam)
-		var back: Vector3 = Vector3(x, _deck_y(deck), -half_beam)
 		multi.set_instance_transform(k, Transform3D(Basis.IDENTITY, front))
-		multi.set_instance_transform(WINDOWS_PER_SIDE + k, Transform3D(Basis(Vector3.UP, PI), back))
 
 
 func _build_lifeboats() -> void:
@@ -477,8 +554,7 @@ func _build_lifeboats() -> void:
 		_lifeboats, "LifeboatBoxes", box, BOAT_X.size(), _material(BOAT_COLOR)
 	)
 	for i: int in range(BOAT_X.size()):
-		var side: float = 1.0 if i % 2 == 0 else -1.0
-		var pos: Vector3 = Vector3(BOAT_X[i], _hull_top() + 0.3, side * 1.95)
+		var pos: Vector3 = Vector3(BOAT_X[i], _hull_top() + 0.3, 1.95)
 		multi.set_instance_transform(i, Transform3D(Basis.IDENTITY, pos))
 
 
@@ -488,7 +564,7 @@ func _build_funnel_and_mast() -> void:
 	funnel.bottom_radius = 1.1
 	funnel.height = 3.0
 	funnel.radial_segments = 6
-	funnel.rings = 1
+	funnel.rings = 0
 	var funnel_pos: Vector3 = Vector3(-4.0, SinkingMath.SHIP_EXTENT_M - 1.5, 0.0)
 	_add_mesh(_funnel_mast, "Funnel", funnel, FUNNEL_COLOR, Transform3D(Basis.IDENTITY, funnel_pos))
 	var mast_pos: Vector3 = Vector3(4.0, SinkingMath.SHIP_EXTENT_M - 1.0, 0.0)
@@ -501,26 +577,13 @@ func _build_funnel_and_mast() -> void:
 	)
 
 
-## Four stacks of two boxes at different yaws and heights: darker below, lighter above.
+## Four boxes at different yaws and heights.
 func _build_cliffs() -> void:
 	for i: int in range(CLIFF_STACKS.size()):
-		var stack: Dictionary = CLIFF_STACKS[i]
-		var angle: float = deg_to_rad(float(stack["angle"]))
-		var low_h: float = stack["low_h"]
-		var w: float = stack["w"]
-		var radius: float = stack["r"]
-		var low_pos: Vector3 = Vector3(
-			sin(angle) * radius, SinkingMath.SEABED_Y + low_h * 0.5, cos(angle) * radius
-		)
-		var low_basis: Basis = Basis(Vector3.UP, _stack_yaw(stack, "yaw_low"))
-		var low_size: Vector3 = Vector3(w, low_h, 14.0)
-		_add_box(
-			_cliffs, "CliffLow%d" % i, low_size, CLIFF_BASE_COLOR, Transform3D(low_basis, low_pos)
-		)
-		_add_box(_cliffs, "CliffUp%d" % i, _upper_size(i), CLIFF_TOP_COLOR, _upper_transform(i))
+		_add_box(_cliffs, "CliffLow%d" % i, _lower_size(i), CLIFF_BASE_COLOR, _lower_transform(i))
 
 
-## Warm quads along the top edge of each upper box, on the face toward the ship. No lights.
+## Warm quads along the top edge of each cliff box, on the face toward the ship. No lights.
 func _build_village() -> void:
 	_village = _container(self, "Village")
 	var multi: MultiMesh = _add_multi(
@@ -528,8 +591,8 @@ func _build_village() -> void:
 	)
 	var index: int = 0
 	for i: int in range(CLIFF_STACKS.size()):
-		var box: Transform3D = _upper_transform(i)
-		var size: Vector3 = _upper_size(i)
+		var box: Transform3D = _lower_transform(i)
+		var size: Vector3 = _lower_size(i)
 		var count: int = VILLAGE_PER_STACK[i]
 		for j: int in range(count):
 			var k: float = float(j) / float(maxi(count - 1, 1))
@@ -572,44 +635,89 @@ func _build_ground() -> void:
 	_add_mesh(_ground, "Seabed", bed, SEABED_COLOR, Transform3D(Basis.IDENTITY, bed_pos))
 
 
-## The sea plane (inline wave shader) and one thin horizon quad at its far edge.
+## The Sea_Grid (a 1 by 1 PlaneMesh the exterior shader stretches to 400 m) and nothing else: the
+## swell carries the horizon, so there is no horizon quad.
 func _build_water() -> void:
 	_water = _container(self, "Water")
 	_sea_shader = Shader.new()
-	_sea_shader.code = SEA_SHADER_CODE
+	_sea_shader.code = exterior_sea_code()
 	var sea: PlaneMesh = PlaneMesh.new()
-	sea.size = Vector2(SEA_SIZE_M, SEA_SIZE_M)
-	sea.subdivide_width = SEA_SUBDIVIDE
-	sea.subdivide_depth = SEA_SUBDIVIDE
-	sea.material = _new_sea_material(0.35, 0.4)
+	sea.size = Vector2(1.0, 1.0)
+	sea.subdivide_width = SEA_SUBDIVIDE_WIDTH
+	sea.subdivide_depth = SEA_SUBDIVIDE_DEPTH
+	sea.material = _new_sea_material()
 	var sea_node: MeshInstance3D = MeshInstance3D.new()
 	sea_node.name = "Sea"
 	sea_node.mesh = sea
+	sea_node.custom_aabb = SEA_AABB
 	_water.add_child(sea_node)
-	var horizon: QuadMesh = _quad(SEA_SIZE_M, 2.0)
-	horizon.material = _new_sea_material(0.0, 0.0)
-	(horizon.material as ShaderMaterial).set_shader_parameter("albedo_color", HORIZON_COLOR)
-	var horizon_node: MeshInstance3D = MeshInstance3D.new()
-	horizon_node.name = "Horizon"
-	horizon_node.mesh = horizon
-	horizon_node.position = Vector3(0.0, 1.0, -SEA_SIZE_M * 0.5)
-	_water.add_child(horizon_node)
 
 
-func _new_sea_material(fog_mix: float, amp: float) -> ShaderMaterial:
+func _new_sea_material() -> ShaderMaterial:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = _sea_shader
-	mat.set_shader_parameter("fog_mix", fog_mix)
-	mat.set_shader_parameter("wave_amp", amp)
+	mat.set_shader_parameter("fog_mix", SEA_FOG_MIX)
 	mat.set_shader_parameter("back_face_dim", BACK_FACE_DIM)
+	mat.set_shader_parameter("trough_color", SinkingMath.SEA_TROUGH_COLOR)
+	mat.set_shader_parameter("crest_color", SinkingMath.SEA_CREST_COLOR)
 	_sea_materials.append(mat)
+	return mat
+
+
+## A material of the Foam_Shader for one white-water group, with the group's cell coverage.
+func _foam_material(coverage: float) -> ShaderMaterial:
+	if _foam_shader == null:
+		_foam_shader = Shader.new()
+		_foam_shader.code = FOAM_SHADER_CODE
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = _foam_shader
+	mat.set_shader_parameter("coverage", coverage)
+	mat.set_shader_parameter("foam_color", FOAM_COLOR)
+	_foam_materials.append(mat)
 	return mat
 
 
 ## Five flat quads on the waterline; they show only from the fast roll to FOAM_END_S.
 func _build_foam() -> void:
 	_foam_multimesh = _add_multi(
-		_water, "FoamQuads", _quad(1.0, 1.0), FOAM_COUNT, _material(FOAM_COLOR)
+		_water, "FoamQuads", _quad(1.0, 1.0), FOAM_COUNT, _foam_material(FOAM_COVERAGE)
+	)
+	_foam_node = _water.get_node("FoamQuads") as MultiMeshInstance3D
+
+
+## Three Breakers of six unit quads each (face and lip, three segments across the crest).
+func _build_breakers() -> void:
+	_breakers = _container(self, "Breakers")
+	_breaker_multimesh = _add_multi(
+		_breakers,
+		"BreakerQuads",
+		_quad(1.0, 1.0),
+		SinkingMath.BREAK_HIT_S.size() * SinkingMath.BREAKER_QUADS,
+		_foam_material(BREAKER_COVERAGE)
+	)
+
+
+## Two flat quads behind each Breaker.
+func _build_wash() -> void:
+	_wash = _container(self, "Wash")
+	_wash_multimesh = _add_multi(
+		_wash,
+		"WashQuads",
+		_quad(1.0, 1.0),
+		SinkingMath.BREAK_HIT_S.size() * SinkingMath.WASH_QUADS,
+		_foam_material(WASH_COVERAGE)
+	)
+
+
+## One burst of six quads along the hull; the bursts of the three hits reuse them.
+func _build_hull_spray() -> void:
+	_hull_spray = _container(self, "HullSpray")
+	_spray_multimesh = _add_multi(
+		_hull_spray,
+		"SprayQuads",
+		_quad(1.0, 1.0),
+		SinkingMath.SPRAY_BURST_COUNT,
+		_foam_material(SPRAY_COVERAGE)
 	)
 
 
@@ -631,8 +739,8 @@ func _add_column(label: String, height: float, xform: Transform3D) -> void:
 	cyl.top_radius = 0.6
 	cyl.bottom_radius = 0.8
 	cyl.height = height
-	cyl.radial_segments = 6
-	cyl.rings = 1
+	cyl.radial_segments = COLUMN_SIDES
+	cyl.rings = 0
 	_add_mesh(_city, label, cyl, STONE_COLOR, xform)
 
 
@@ -681,12 +789,108 @@ func _build_bubbles() -> void:
 	)
 
 
+## Two quad strips, one per segment of the bolt. Sized here, placed in _place_bolt.
+func _build_bolt() -> void:
+	_bolt = _container(self, "Bolt")
+	_bolt.visible = false
+	var points: PackedVector3Array = SinkingMath.bolt_points()
+	for i: int in range(points.size() - 1):
+		var length: float = points[i].distance_to(points[i + 1])
+		var quad: QuadMesh = _quad(SinkingMath.BOLT_WIDTH_M, length)
+		_add_mesh(_bolt, "BoltStrip%d" % i, quad, BOLT_COLOR, Transform3D.IDENTITY)
+
+
+## Lay each strip on its segment, its face turned to the camera of the strike. Visible only
+## while the flash is strong.
+func _place_bolt(t: float) -> void:
+	_bolt.visible = SinkingMath.lightning(t) >= SinkingMath.BOLT_VISIBLE_MIN
+	var points: PackedVector3Array = SinkingMath.bolt_points()
+	var eye: Vector3 = SinkingMath.camera_pose(SinkingMath.STRIKE_S)["position"]
+	for i: int in range(points.size() - 1):
+		var mid: Vector3 = (points[i] + points[i + 1]) * 0.5
+		var along: Vector3 = (points[i + 1] - points[i]).normalized()
+		var toward: Vector3 = eye - mid
+		var face: Vector3 = (toward - along * toward.dot(along)).normalized()
+		var basis: Basis = Basis(along.cross(face), along, face)
+		(_bolt.get_child(i) as MeshInstance3D).transform = Transform3D(basis, mid)
+
+
+## The eight time-dependent uniforms of the one sea material, all from SinkingMath.
+func _apply_sea(t: float) -> void:
+	var sea: ShaderMaterial = _sea_materials[0]
+	var centres: Vector3 = Vector3.ZERO
+	var heights: Vector3 = Vector3.ZERO
+	for k: int in range(SinkingMath.BREAK_HIT_S.size()):
+		centres[k] = SinkingMath.breaker_centre_a(k, t)
+		heights[k] = SinkingMath.BREAK_HEIGHT_M[k] * SinkingMath.breaker_life(k, t)
+	sea.set_shader_parameter("elapsed", t)
+	sea.set_shader_parameter("wave_amp", SinkingMath.wave_amplitude(t))
+	sea.set_shader_parameter("hill_amp", SinkingMath.hill_amplitude(t))
+	sea.set_shader_parameter("crest", SinkingMath.crest_sharpness(t))
+	sea.set_shader_parameter("cap_threshold", SinkingMath.cap_threshold(t))
+	sea.set_shader_parameter("surge", SinkingMath.surge_height(0.0, t))
+	sea.set_shader_parameter("breaker_a", centres)
+	sea.set_shader_parameter("breaker_h", heights)
+
+
+func sea_material() -> ShaderMaterial:
+	return _sea_materials[0]
+
+
+## World transform of foam quad i (read from the MultiMesh).
+func foam_node(i: int) -> Transform3D:
+	return _foam_multimesh.get_instance_transform(i)
+
+
+## All white water at t: the flicker clock, the three groups and the five foam quads. Everything is
+## hidden from UNDERWATER_S, like the cliffs.
+func _place_white_water(t: float) -> void:
+	var above: bool = t < SinkingMath.UNDERWATER_S
+	for mat: ShaderMaterial in _foam_materials:
+		mat.set_shader_parameter("elapsed", t)
+	_foam_node.visible = above
+	_breakers.visible = above
+	_wash.visible = above
+	_hull_spray.visible = above
+	_place_foam(t)
+	_place_breakers(t)
+	_place_wash(t)
+	_place_hull_spray(t)
+
+
+func _place_breakers(t: float) -> void:
+	for k: int in range(SinkingMath.BREAK_HIT_S.size()):
+		for q: int in range(SinkingMath.BREAKER_QUADS):
+			var index: int = k * SinkingMath.BREAKER_QUADS + q
+			_breaker_multimesh.set_instance_transform(
+				index, SinkingMath.breaker_quad_transform(k, q, t)
+			)
+
+
+func _place_wash(t: float) -> void:
+	for k: int in range(SinkingMath.BREAK_HIT_S.size()):
+		for j: int in range(SinkingMath.WASH_QUADS):
+			var index: int = k * SinkingMath.WASH_QUADS + j
+			_wash_multimesh.set_instance_transform(index, SinkingMath.wash_quad_transform(k, j, t))
+
+
+## Spray quads face the camera like the bubbles; scale QUAD_HIDDEN_SCALE when no burst is alive.
+func _place_hull_spray(t: float) -> void:
+	var facing: Basis = _camera.transform.basis
+	for i: int in range(SinkingMath.SPRAY_BURST_COUNT):
+		var s: float = maxf(SinkingMath.spray_burst_scale(i, t), SinkingMath.QUAD_HIDDEN_SCALE)
+		var xform: Transform3D = Transform3D(
+			facing.scaled(Vector3(s, s, s)), SinkingMath.spray_burst_position(i, t)
+		)
+		_spray_multimesh.set_instance_transform(i, xform)
+
+
 func _place_foam(t: float) -> void:
 	if _foam_multimesh == null:
 		return
 	var flat: Basis = Basis(Vector3.RIGHT, -PI * 0.5)
 	for i: int in range(FOAM_COUNT):
-		var s: float = maxf(SinkingMath.foam_scale(i, t), 0.0001) * 1.6
+		var s: float = maxf(SinkingMath.foam_scale(i, t), 0.0001) * SinkingMath.FOAM_SIZE_M
 		var xform: Transform3D = Transform3D(
 			flat * Basis.from_scale(Vector3(s, s, s)), SinkingMath.foam_position(i, t)
 		)

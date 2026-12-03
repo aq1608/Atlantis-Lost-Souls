@@ -1,15 +1,18 @@
 class_name Prologue
 extends CanvasLayer
-## Intro overlay: title, sinking shot, text, then done. A stage machine run by advance(delta).
+## Intro overlay: title, deck shot, hard cut, sinking shot, text, then done.
+## A stage machine run by advance(delta).
 ## Day1Scene decides when to open, begin and skip it. The prologue owns its own sounds.
 
 signal opened
 signal began
 signal stage_changed(stage: int)
 signal reveal_started
+signal cut
 signal finished(skipped: bool)
 
 const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/sinking_shot.tscn")
+const DECK_SCENE: PackedScene = preload("res://lost_souls/level/deck_shot.tscn")
 const VIEWPORT_SCENE: PackedScene = preload("res://addons/ps1_resurrect/nodes/ps1_viewport.tscn")
 const FOG_COLOR: Color = Color(0.01, 0.03, 0.08)
 const FLASH_FOG_COLOR: Color = Color(0.16, 0.20, 0.28)
@@ -23,7 +26,10 @@ var _audio: PrologueAudio
 var _original: PS1Settings
 var _settings: PS1Settings
 var _viewport: PS1Viewport
-var _shot: SinkingShot
+var _exterior: SinkingShot
+var _deck: DeckShot
+var _cut_done: bool = false
+var _fade_black: ColorRect
 
 @onready var _root: Control = $Root
 @onready var _background: ColorRect = $Root/Background
@@ -60,6 +66,7 @@ func open() -> void:
 	_stage = PrologueInfo.Stage.TITLE
 	_elapsed = 0.0
 	_revealed = false
+	_cut_done = false
 	_audio.stop_all()
 	_title_screen.visible = true
 	_text_screen.visible = false
@@ -100,6 +107,24 @@ func advance(delta: float) -> void:
 		_update_visuals()
 
 
+func deck_shot() -> DeckShot:
+	return _deck if is_instance_valid(_deck) else null
+
+
+func exterior_shot() -> SinkingShot:
+	return _exterior if is_instance_valid(_exterior) else null
+
+
+## The black rect over the shot; null when the shot is freed.
+func fade_black() -> ColorRect:
+	return _fade_black if is_instance_valid(_fade_black) else null
+
+
+## True while the shot viewport exists and is drawn.
+func shot_visible() -> bool:
+	return is_instance_valid(_viewport) and _viewport.visible
+
+
 func audio() -> PrologueAudio:
 	return _audio
 
@@ -125,15 +150,29 @@ func _build_viewport() -> void:
 	var sub: SubViewport = _viewport.content_root() as SubViewport
 	sub.own_world_3d = true  # the corridor's meshes and lights stay out of the shot
 	_settings.apply_to(_viewport)
-	_shot = SHOT_SCENE.instantiate() as SinkingShot
-	sub.add_child(_shot)
+	_exterior = SHOT_SCENE.instantiate() as SinkingShot
+	_exterior.visible = false
+	sub.add_child(_exterior)
+	_deck = DECK_SCENE.instantiate() as DeckShot
+	sub.add_child(_deck)
+	_deck.camera().make_current()
+	_fade_black = ColorRect.new()
+	_fade_black.color = Color(0.0, 0.0, 0.0, 0.0)
+	_fade_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(_fade_black)
+	_root.move_child(_fade_black, _viewport.get_index() + 1)
 
 
 func _free_shot() -> void:
 	if _viewport != null and is_instance_valid(_viewport):
 		_viewport.queue_free()
+	if is_instance_valid(_fade_black):
+		_fade_black.queue_free()
+	_fade_black = null
 	_viewport = null
-	_shot = null
+	_exterior = null
+	_deck = null
 
 
 func _enter(stage_id: int) -> void:
@@ -162,11 +201,37 @@ func _finish(skipped: bool) -> void:
 
 
 func _update_visuals() -> void:
-	if _stage == PrologueInfo.Stage.SINKING and _shot != null:
-		_shot.set_time(_elapsed)
+	if _stage == PrologueInfo.Stage.SINKING and _viewport != null:
+		_fade_black.color.a = PrologueInfo.fade_alpha(_elapsed)
+		if not PrologueInfo.shot_visible_at(_elapsed):
+			_viewport.visible = false  # fully black: stop drawing and driving the shot
+			return
+		_update_shots()
 		_apply_fog()
 	elif _stage == PrologueInfo.Stage.TEXT:
 		_update_text(PrologueInfo.text_time(_elapsed))
+
+
+## The deck shot until the clock reaches CUT_S, then one hard cut and the exterior every frame.
+func _update_shots() -> void:
+	if PrologueInfo.shot_at(_elapsed) == PrologueInfo.Shot.DECK:
+		if _deck != null:
+			_deck.set_time(_elapsed)
+		return
+	if not _cut_done:
+		_do_cut()
+	if _exterior != null:
+		_exterior.set_time(_elapsed)
+
+
+func _do_cut() -> void:
+	_cut_done = true
+	_exterior.visible = true
+	_exterior.camera().make_current()
+	if _deck != null:
+		_deck.queue_free()
+		_deck = null
+	cut.emit()
 
 
 func _update_text(t: float) -> void:
@@ -201,9 +266,14 @@ func _emit_reveal() -> void:
 
 
 func _apply_fog() -> void:
-	_settings.fog_color = FOG_COLOR.lerp(FLASH_FOG_COLOR, SinkingMath.lightning(_elapsed))
-	_settings.fog_near = SinkingMath.fog_near(_elapsed)
-	_settings.fog_far = SinkingMath.fog_far(_elapsed)
+	if PrologueInfo.shot_at(_elapsed) == PrologueInfo.Shot.DECK:
+		_settings.fog_color = FOG_COLOR
+		_settings.fog_near = DeckMath.fog_near(_elapsed)
+		_settings.fog_far = DeckMath.fog_far(_elapsed)
+	else:
+		_settings.fog_color = FOG_COLOR.lerp(FLASH_FOG_COLOR, SinkingMath.lightning(_elapsed))
+		_settings.fog_near = SinkingMath.fog_near(_elapsed)
+		_settings.fog_far = SinkingMath.fog_far(_elapsed)
 	_settings.apply()  # the only place that touches the GPU globals
 
 

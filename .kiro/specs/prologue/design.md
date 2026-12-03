@@ -2,6 +2,8 @@
 
 ## Overview
 
+> **Superseded by prologue-sound task 14 (change request: deck shot, lightning strike and upright sinking).** The opening shot is now 20 s: a 6 s deck shot, a hard cut, the exterior with a lightning strike at 7.5 s and an upright sinking (no roll, list or capsize) from 8.0 s to 16.0 s. `SINKING_S` is 20.0, `TEXT_S` stays 17.0 and `TOTAL_S` is 37.0. Text line 2 reads "The night she sank, all crew were trapped within." Every 12 s, capsize and roll value below, and Requirements 20 and 21, are kept as history. See `.kiro/specs/prologue-sound/` (task 14).
+
 `prologue` adds an intro before the Day 1 corridor: a title screen, a 12 second 3D shot of the ship capsizing
 and sinking into a drowned city (reworked by Requirement 20; see "Capsize rework" below), a 12 second text screen, then the existing controls card. It adds four
 scripts, two scenes and one doc, makes one small edit to `audio_manager.gd`, edits `day1_scene.gd`, and
@@ -168,13 +170,13 @@ const DAY_LINE_TEXT: String = "DAY 1 - 7 DAYS REMAIN"  # optional task 8 only
 
 const TEXT_LINES: Array[String] = [
 	"The Atlantis anchored inside the old caldera.",
-	"The night she overturned, all crew were trapped within.",
+	"The night she overturned, all crew were trapped within.",  # superseded by prologue-sound task 14: "The night she sank, all crew were trapped within."
 	"You wake to find yourself a soul.",
 	"Seven days to find out what happened",
 	"Before your soul gets trapped in the Atlantis forever...",
 ]
 
-const SINKING_S: float = 12.0  # 8.0 before the capsize rework (Requirement 20)
+const SINKING_S: float = 12.0  # 8.0 before the capsize rework (Requirement 20); 20.0 since prologue-sound task 14
 const LINE_INTERVAL_S: float = 2.0
 const LINE_FADE_IN_S: float = 0.5
 const LAST_LINE_HOLD_S: float = 3.0
@@ -776,6 +778,8 @@ death toll or victim. A test (`test_prologue_forbidden_names.gd`) keeps these na
 ```
 
 ## Capsize rework (Requirement 20)
+
+> Superseded by prologue-sound task 14: the roll, the list, the capsize, the 12 s timeline and the 790 triangle table are history; the exterior is now upright and 20 s long, with a separate deck shot.
 
 This section replaces the first build's motion, camera, fog, bubble, geometry and budget values. Everything
 else in this design stands. Every value below is a starting value; the tests assert relations, so tuning stays

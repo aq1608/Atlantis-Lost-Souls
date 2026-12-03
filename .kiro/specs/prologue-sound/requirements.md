@@ -33,6 +33,12 @@ The `prologue-sound` feature gives the prologue of *Atlantis: Lost Souls* its ow
 
 **Done when:** the prologue plays its own sounds on the timeline above; rain streaks fall in the shot until `UNDERWATER_S`; one lightning flash (at most two rising edges) lights the sky and fog at 5.0 s; a skip stops every prologue sound at once; `AudioManager` is idle during the title, the shot and the text and starts at the corridor reveal; the five new `.ogg` files are processed reproducibly, credited, imported with the right loop flags and covered by tests; the web build is re-exported and the new browser checks are recorded as NOT VERIFIED until the user runs them.
 
+**Change request (task 14, see Requirements 15 to 21):** the opening shot becomes a 20 s sequence: a 6 s first-person deck shot, a hard cut, a lightning strike at 7.5 s and an upright sinking from 8.0 s to 16.0 s, with no roll. The sound timeline, the thunder gain, a short duck and one text line change with it. The numbers in Requirements 3, 8, 9 and 14.5 and in the Done-when text above are kept as history and are superseded where they differ.
+
+**Change request 2 (task 15, see Requirements 22 to 28):** a Chrome check of commit `1a2d75e` led to four changes. The thunder gets a +6.0 dB gain, level 1.0, a 6.0 dB duck and a louder offline file. The rain sound stays at the deck level until the rain picture ends. The sea gets rougher while the ship goes down (picture, plus one new loop file `prologue_surf.ogg`). The underwater shot fades to black from 18.0 s to 19.5 s, before the text at 20.0 s. The numbers of Requirements 19.3 to 19.5, 19.8 and 17 (sea amplitude) are superseded where they differ.
+
+**Change request 3 (task 16, see Requirements 29 to 36):** a Chrome check of commit `e55eefd` found the sea still far too calm from 8 s to 16 s: a flat plane with the ship sliding into it. The exterior shot gets big swells on a view-aligned grid, a wavy horizon, a height tint, three breaking waves that wash over the ship, spray up the hull, and a last crest that closes over her before `UNDERWATER_S`. The triangles come from parts the camera does not see or barely sees, and the total stays at or below 800. The deck shot and the sound are unchanged. The numbers of Requirements 20.25, 20.26 (cliffs and village counts), 25.1 to 25.3 and 25.8 (sea amplitude, crest, the 792 total) are superseded where they differ.
+
 ## Glossary
 
 - **PrologueSound**: The new pure, statically typed GDScript class `game/lost_souls/audio/prologue_sound.gd` (`class_name PrologueSound`, `extends RefCounted`). It holds the cue times and the function `levels(t)`. It reads no scene and plays nothing.
@@ -59,6 +65,45 @@ The `prologue-sound` feature gives the prologue of *Atlantis: Lost Souls* its ow
 - **Triangle_Cap**: `SinkingMath.MAX_TRIANGLES` (800). The shot is full at 800, so rain adds no 3D triangle.
 - **Web_Budget**: Total `build/web/` 50 MB, `index.pck` 8 MB, zip 15 MB (the zip budget is provisional).
 - **Orchestrator**: The agent or person that runs `tools/publish_web.ps1` from a clean tree and owns the `gh-pages` branch.
+- **Shot_Clock**: The prologue clock in seconds while the stage is SINKING, from 0.0 to `PrologueInfo.SINKING_S` (20.0 after task 14). The two shots share it.
+- **Deck_Shot**: The new first-person scene `game/lost_souls/level/deck_shot.tscn` with the script `deck_shot.gd` (`class_name DeckShot`, `extends Node3D`). It is shown from 0.0 s to `CUT_S` (6.0 s).
+- **DeckMath**: The new pure class `game/lost_souls/level/deck_math.gd` (`class_name DeckMath`, `extends RefCounted`) with the deck waves, the Water_Sheets, the Spray, the camera sway and the deck fog as functions of the Shot_Clock.
+- **Exterior_Shot**: The existing `SinkingShot` scene, shown from `CUT_S` on. It keeps the name SinkingShot in code.
+- **Cut**: The hard cut from the Deck_Shot to the Exterior_Shot at `CUT_S`. The Prologue emits the new signal `cut` once.
+- **Strike**: The lightning strike on the funnel at `STRIKE_S` (7.5 s), the moment of the Flash, the Bolt and the thunder crack.
+- **Bolt**: Two thin `QuadMesh` strips in the Exterior_Shot, shown only while `lightning(t)` is at or above `BOLT_VISIBLE_MIN` (0.5).
+- **Water_Sheet**: One of four flat quads on the deck whose size, height and tint follow `DeckMath` and grow over 0.0 s to 6.0 s.
+- **Sheet_Coverage**: The sum over the four Water_Sheets of extent times length, divided by four times the deck area (24 m by 6 m).
+- **Spray**: One of eight small quads along the rail, whose scale follows `DeckMath.spray_scale(i, t)` and is limited by `spray_envelope(t)`.
+- **Sea_Material**: The inline sea shader of `SinkingShot.SEA_SHADER_CODE`, used by both shots (the wave amplitude is a uniform).
+- **Upright_Sinking**: The motion of the ship from `SINK_START_S` to `SETTLE_S`: straight down, a bow-down pitch of at most 4 degrees, and no roll, list or capsize.
+- **Hull_Top**: `SinkingMath.hull_top_y(t)`, the highest world height of the eight corners of the ship's bounding box. It crosses `SURFACE_Y` near 15.8 s.
+- **Duck_Gain**: The pure multiplier `PrologueSound.duck_gain(t)` applied to the waves and the rain around the thunder crack (minus 3.0 dB from 7.4 s to 9.0 s).
+- **Mix_Peak**: The worst-case sample peak of the whole prologue mix, in dBFS, measured offline by `tools/audio/mix_prologue.py` from the decoded Prologue_Files and the game levels (`PrologueSound.levels(t)`, `PrologueSound.base_db(cue)`), over the loop start phases. Stored as `PrologueSound.MIX_PEAK_DBFS`. It replaces the earlier Peak_Bound (a sum of file peaks that assumed every peak coincides).
+- **Thunder_Ceiling**: The peak the thunder Prologue_File is processed to, minus 10.5 dBFS. With `THUNDER_GAIN_DB` 6.0 the thunder is played at a peak of minus 4.5 dBFS. The design derives it from the Peak_Bound at 7.5 s.
+- **Surf**: The new Loop_Cue `surf` from `prologue_surf.ogg`, a rougher, bass-heavy wave layer that fades in over the sinking (8.0 s to 16.0 s).
+- **Rain_Fade**: The fall of `SinkingMath.rain_strength(t)` from 1.0 to 0.0 over `RAIN_FADE_OUT_S` (0.3 s) that ends at `UNDERWATER_S`. The rain picture and the rain Level share it.
+- **Whitecap**: A white fragment on the sea where the wave value is at or above `SinkingMath.cap_threshold(t)`, drawn by the sea shader.
+- **Sea_Mesh_Height**: `SinkingMath.sea_mesh_height(x, z, t)`, the height of the drawn sea plane at a point. The plane has 6 by 6 cells, so it is the linear interpolation of the wave heights at the grid nodes.
+- **Fade_Black**: The black `ColorRect` above the shot viewport whose alpha is `PrologueInfo.fade_alpha(t)`.
+- **Exterior_Sea_Shader**: The new inline shader string of the Exterior_Shot sea, built by `SinkingShot.exterior_sea_code()` from a template and the `SinkingMath` grid constants. `SinkingShot.SEA_SHADER_CODE` stays as the Deck_Shot sea shader and is not changed.
+- **View_Axis**: The horizontal unit vector `SinkingMath.VIEW_AXIS` (0.7071, 0.7071) from the ship toward the exterior camera. `a` is the distance along it (positive toward the camera) and `c` is the distance across it (`SinkingMath.CROSS_AXIS`).
+- **Sea_Grid**: The drawn exterior sea: one `PlaneMesh` of 14 by 6 cells whose vertices the Exterior_Sea_Shader moves to the nodes `SinkingMath.SEA_A_NODES` (15 values of `a`) and `SinkingMath.SEA_C_NODES` (7 values of `c`). The cells are about 6 m long near the ship and up to 120 m far away.
+- **Swell**: The rolling wave of the exterior sea, `SinkingMath.wave_height(x, z, t)` without the Breakers and the Final_Surge. Its amplitude is `SinkingMath.wave_amplitude(t)`.
+- **Sea_Mesh_Height (task 16)**: `SinkingMath.sea_mesh_height(x, z, t)`, the height of the drawn Sea_Grid: the node heights (Swell, Breakers and Final_Surge) interpolated linearly over the two triangles of each cell, split along the cell diagonal of the `PlaneMesh` index order. It replaces the 6 by 6 cell definition of Sea_Mesh_Height.
+- **Horizon_Waviness**: The peak-to-peak value of `sea_mesh_height` over 129 points evenly spaced on the horizontal segment that lies `SinkingMath.HORIZON_SAMPLE_M` (150 m) from `camera_pose(t).position` along the horizontal view direction, perpendicular to it, and as wide as the horizontal field of view (half-width 150 m x tan(30 degrees) x 4/3).
+- **Sea_Tint**: `SinkingMath.sea_tint(h, t)`, a factor from 0.0 (trough) to 1.0 (crest) for a sea height `h`; the Exterior_Sea_Shader mixes the trough colour and the crest colour by it per vertex.
+- **Breaker**: One of three breaking waves, index 0 to 2, crossing the ship along the View_Axis toward the camera. Its hit time `SinkingMath.BREAK_HIT_S[k]` (10.5, 12.5, 14.5 s) is the moment its crest line crosses the ship axis (`a` = 0.0). It is drawn as `SinkingMath.BREAKER_QUADS` (6) quads: three along the crest, each with a face quad and a lip quad.
+- **Wash**: Two flat foam quads per Breaker that trail behind its crest and lie on the drawn sea or on the main deck, whichever is higher.
+- **Hull_Spray**: `SinkingMath.SPRAY_BURST_COUNT` (6) billboard quads that rise up the camera side of the hull for `SPRAY_LIFE_S` after each Breaker hit.
+- **Final_Surge**: The hump of water `SinkingMath.surge_height(r, t)` that rises around the ship from `SURGE_START_S` (14.6 s) and closes over her.
+- **Foam_Shader**: The new inline shader string `SinkingShot.FOAM_SHADER_CODE` of every white-water mesh of the Exterior_Shot (Breakers, Wash, Hull_Spray and the five foam quads). It draws opaque white cells of `SinkingMath.FOAM_CELL_M` (0.25 m) and discards the rest, with no alpha gradient.
+- **Sight_Clearance**: `max(sea_mesh_height(q.x, q.z, t) - q.y)` over 160 evenly spaced points `q` on the open segment from `camera_pose(t).position` to a point `P`. `P` is hidden at `t` when the Sight_Clearance is 0.0 or more.
+- **Lower_Half_Point**: The point with the `x` and `z` of `ship_transform(t) * (0.0, TOP_DECK_LOCAL_Y_M, SHIP_BEAM_M / 2)` and half of its height above `SURFACE_Y` (0.0 when it is below): the middle of the part of the ship that stands above the mean sea, on the camera side.
+- **Hull_Top_Corners**: The four upper corners `ship_transform(t) * (sx * SHIP_HALF_LENGTH_M, SHIP_EXTENT_M, sz * SHIP_BEAM_M / 2)` of the ship's bounding box, `sx` and `sz` in {-1, 1}. The highest of them is `hull_top_y(t)`.
+- **Sample_Clock**: The times `SINK_START_S + n / 30` s for whole `n`, the 30 samples per second at which the hiding and the camera clearance are measured.
+- **Deck_Fixture**: `game/tests/fixtures/deck_shot_e55eefd.json`, the Deck_Shot camera transform, sea uniforms and sheet, spray and foam transforms at 0.0 s to 6.0 s every 0.25 s, recorded from commit `e55eefd` before any task 16 change, plus `game/tests/fixtures/sea_shader_e55eefd.txt`, the text of `SEA_SHADER_CODE` at that commit.
+- **Exterior_Budget**: `SinkingShot.triangle_total()`, the sum over every mesh node of the Exterior_Shot whatever its visibility, at or below `MAX_TRIANGLES` (800). It is a total of all nodes, not a budget per phase of the shot.
 
 ## Requirements
 
@@ -268,6 +313,336 @@ The `prologue-sound` feature gives the prologue of *Atlantis: Lost Souls* its ow
 4. THE spec SHALL build no new level geometry and no new enemy behaviour.
 5. THE spec SHALL NOT change the Deck_Flicker, the camera, the fog keys or the timeline of `PrologueInfo`.
 
+### Requirement 15: Change request: a 20 second opening shot (task 14)
+
+**User Story:** As a player, I want the opening to start on the deck, cut to the outside, show lightning strike the ship and then show her sink slowly and upright, so that the story opens with a cause and a slow loss.
+
+This requirement and Requirements 16 to 21 supersede every time, sound level and shot rule of Requirements 3, 8, 9 and 14.5 where they differ (the 5.0 s flash, the 12 s shot, the groan at 5.0 s, the 4.0 s thunder start, the 8.5 s dive). The earlier text stays as history.
+
+#### Acceptance Criteria
+
+1. THE PrologueInfo SHALL define `SINKING_S` as 20.0 and `CUT_S` as 6.0, and SHALL keep `TEXT_S` at 17.0, so that `TOTAL_S` is 37.0.
+2. THE SinkingMath SHALL define `DECK_END_S` and `CUT_S` as 6.0, `STRIKE_S` as 7.5, `SINK_START_S` as 8.0, `SINK_END_S` as 16.0, `UNDERWATER_S` as 16.5 and `SETTLE_S` as 19.0.
+3. THE PrologueInfo SHALL define `shot_at(elapsed)` so that it returns DECK for an elapsed time below `CUT_S` (a negative time counts as 0.0) and EXTERIOR from `CUT_S` on.
+4. WHEN the Shot_Clock reaches `CUT_S`, THE Prologue SHALL free the Deck_Shot, show the Exterior_Shot and emit the signal `cut` exactly once.
+5. WHEN the Shot_Clock reaches `SINKING_S`, THE Prologue SHALL enter the TEXT stage, with the same five lines and the same timing as before, shifted by 8.0 s.
+6. THE SinkingMath SHALL define no function named `roll`, `rock` or `list_ease` and no constant whose name starts with `ROLL_` or `LIST_`, and SHALL define none of `FAST_ROLL_START_S`, `SURFACE_BREAK_S`, `SUBMERGED_S` and `GROAN_S`.
+7. THE SinkingMath, THE DeckMath and THE PrologueSound SHALL return every value as a pure function of the clock and the constants, with no random number and no engine time.
+8. WHEN the Prologue is skipped, THE Prologue SHALL free whichever shots exist and stop every prologue sound in the same call, as before.
+
+### Requirement 16: The deck shot (task 14)
+
+**User Story:** As a player, I want to stand on the open promenade deck for six seconds while the sea gets rougher, so that I feel the storm before I see the ship.
+
+#### Acceptance Criteria
+
+1. WHILE the Shot_Clock is below `CUT_S`, THE Prologue SHALL show the Deck_Shot from a first-person camera 1.6 m above the deck, looking along the deck toward the rail and the sea, with no player control and no HUD.
+2. THE Deck_Shot SHALL be one separate scene, `res://lost_souls/level/deck_shot.tscn`, with the script `deck_shot.gd` (`class_name DeckShot`), mounted beside the Exterior_Shot in the same SubViewport of the PS1Viewport.
+3. THE DeckShot SHALL draw a deck plane, a rail, a wall with lit windows, four deck props (bollard, bench, life ring, crate), four Water_Sheets, eight Spray quads and a sea plane with a horizon quad.
+4. THE DeckMath SHALL return a wave amplitude from `wave_amplitude(t)` that rises from 0.4 m at 0.0 s to 2.0 m at `DECK_END_S` and never decreases.
+5. THE DeckShot SHALL write that amplitude to the `wave_amp` uniform of the Sea_Material every frame, so that the swells get taller over the 6 s.
+6. THE DeckMath SHALL return a Sheet_Coverage from `sheet_coverage(t)` that is above 0.0 and below 0.5 for t from 0.0 to `DECK_END_S` and never decreases.
+7. THE DeckMath SHALL return a sheet depth and a sheet tint that never decrease from 0.0 s to `DECK_END_S`, so that the Water_Sheets spread and deepen.
+8. THE DeckMath SHALL return a camera sway amplitude from `sway_amplitude(t)` that never decreases, starts at 0.6 degrees, ends at 2.5 degrees and is an affine function of `wave_amplitude(t)`.
+9. THE DeckMath SHALL return a Spray envelope from `spray_envelope(t)` that never decreases and a Spray scale for each of the eight quads that is never above that envelope.
+10. WHILE the Shot_Clock is from `RAIN_FADE_IN_S` to `CUT_S`, THE DeckShot SHALL show a RainLayer with a strength of 1.0.
+11. THE DeckShot SHALL use the project's `ps1_surface` shader for every mesh except the sea, which SHALL use the inline Sea_Material, and SHALL add no shader file.
+12. THE DeckShot SHALL contain at most 800 triangles, counted by `SinkingShot.count_triangles`, and the design table SHALL give the count per group.
+13. WHILE the Shot_Clock is below `CUT_S`, THE Prologue SHALL drive the fog near and far from `DeckMath.fog_near(t)` and `DeckMath.fog_far(t)` every frame.
+
+### Requirement 17: The exterior shot: strike and upright sinking (task 14)
+
+**User Story:** As a player, I want lightning to hit the funnel and the ship to go straight down, slowly, so that the loss feels heavy and not like a toy turning over.
+
+#### Acceptance Criteria
+
+1. THE SinkingMath SHALL define `LIGHTNING_S` as `STRIKE_S`, and `lightning(t)` SHALL keep the envelope of the first build: one main flash and one smaller flicker, with at most two rising edges and a total length of 0.4 s.
+2. WHEN `lightning(t)` is at or above `BOLT_VISIBLE_MIN` (0.5), THE SinkingShot SHALL show the Bolt, and WHILE `lightning(t)` is below that value, THE SinkingShot SHALL hide the Bolt.
+3. THE SinkingMath SHALL return three Bolt points from `bolt_points()` whose last point is the funnel top of the ship at `STRIKE_S` and whose first point is at least 20 m above it.
+4. THE SinkingMath SHALL start the Deck_Flicker at `STRIKE_S` and put out every deck light by `STRIKE_S` plus 0.5 s, and `lightning(t)` and `deck_light(deck, t)` SHALL share no value other than `STRIKE_S`.
+5. THE SinkingMath SHALL return a ship transform whose rotation about the ship's long axis is 0.0 at every t from 0.0 to `SINKING_S`.
+6. THE SinkingMath SHALL return a bow-down pitch from `pitch(t)` that is 0.0 up to `SINK_START_S`, never decreases, and never exceeds `PITCH_MAX_RAD` (4 degrees).
+7. THE SinkingMath SHALL return a ship height from `ship_y(t)` that never rises from `SINK_START_S` to `SINKING_S` and equals `SHIP_REST_Y` from `SETTLE_S` on.
+8. THE SinkingMath SHALL return a `hull_top_y(t)` that is above `SURFACE_Y` at `SINK_END_S` minus 1.0 s and below `SURFACE_Y` at `SINK_END_S`, so that the last of the ship goes under between 15.0 s and 16.0 s.
+9. WHILE `t` is from `SINK_START_S` to `SINK_END_S`, THE SinkingMath SHALL lower the ship at no more than 3.0 m/s, so that the waterline creeps up the hull over about 8 s.
+10. THE SinkingMath SHALL return a camera whose speed never exceeds `CAMERA_MAX_SPEED`, whose position stays on the bow side (+X) and beam side (+Z) of the ship, and whose target is the point `FOLLOW_OFFSET_Y` above the ship's origin from `SINK_START_S` on.
+11. THE SinkingMath SHALL return a camera height of 0.0 at `UNDERWATER_S`, and THE SinkingShot SHALL hide the cliffs, the village and the stars from `UNDERWATER_S`.
+12. THE SinkingMath SHALL return a fog far distance that never decreases from `FOG_REVEAL_START_S` (`SINKING_S` minus 3.0) to `SINKING_S`.
+13. THE SinkingMath SHALL emit bubble 0 at `UNDERWATER_S` and bubble 23 before `SINKING_S`.
+14. THE SinkingMath SHALL return a rain strength of 0.0 from `UNDERWATER_S` on and above 0.0 at every t from 0.0 (after its fade-in) to `UNDERWATER_S`.
+
+### Requirement 18: Triangle budgets (task 14)
+
+**User Story:** As a developer, I want each shot to stay inside the 800 triangle budget, so that the web build keeps its frame rate.
+
+#### Acceptance Criteria
+
+1. THE SinkingShot SHALL contain at most 800 triangles, and its per-group table in the design SHALL total 792 with the Bolt group of 4 triangles and the cliffs cut to 7 boxes.
+2. THE DeckShot SHALL contain at most 800 triangles, and its per-group table in the design SHALL total 362.
+3. WHEN a mesh is added to either shot, THE triangle counter test SHALL fail if the total exceeds 800.
+4. THE Bolt SHALL be two `QuadMesh` strips drawn in the 3D scene, and THE RainLayer SHALL stay a 2D overlay that adds no triangle.
+
+### Requirement 19: Sound changes (task 14)
+
+**User Story:** As a player, I want rough waves on the deck, one loud crack at the strike and a hull groan as she starts to sink, so that the sound follows the picture.
+
+#### Acceptance Criteria
+
+1. THE PrologueSound SHALL define `THUNDER_START_S` as `STRIKE_S` minus `THUNDER_CRACK_IN_FILE_S`, which is 6.5 s, and `GROAN_START_S` as `SINK_START_S`, which is 8.0 s.
+2. THE PrologueSound SHALL return a waves level that rises from `WAVES_DECK_START` (0.8) to `WAVES_DECK_END` (0.95) over the 6 s of the Deck_Shot and never decreases in that span.
+3. WHEN the Shot_Clock passes `CUT_S`, THE PrologueSound SHALL lower the waves level to `WAVES_EXTERIOR` and the rain level from `RAIN_MAX` to `RAIN_EXTERIOR` over `CUT_BED_FADE_S` (0.5 s).
+4. THE PrologueSound SHALL define `THUNDER_GAIN_DB` as 3.0, and THE PrologueAudio SHALL add that gain to the thunder player's volume in `_base_db`, in the same way as the groan's `GROAN_VOLUME_DB`.
+5. THE PrologueSound SHALL return a Duck gain from `duck_gain(t)` that is 1.0 up to 7.4 s, falls to 0.7079 (minus 3.0 dB) by 7.5 s, holds until 8.5 s, rises back to 1.0 by 9.0 s, and is 1.0 afterwards.
+6. THE PrologueSound SHALL multiply the waves level and the rain level, and no other level, by the Duck gain.
+7. THE PrologueSound SHALL expose the player gain of every cue as `base_db(cue)` (the groan and the thunder only; PrologueAudio uses it), and the levels from `levels(t)`; the measured mix of Requirement 22.4 reads both through a fixture.
+8. THE Mix_Peak SHALL be at most minus 1.0 dBFS over 0 to `TOTAL_S`, crack included.
+9. THE PrologueSound SHALL return an RMS estimate from `rms_estimate_dbfs(t)` as the power sum of the recorded file RMS values with the same levels and gains, and the estimate SHALL be at most minus 10.0 dBFS at every t.
+10. WHEN the Shot_Clock reaches `UNDERWATER_S`, THE PrologueSound SHALL fade the waves, the rain and the thunder out over 0.3 s and fade the drone in over 1.0 s.
+11. THE PrologueSound SHALL ease the drone down to its under-text level over the last second of the shot (`SINKING_S` minus 1.0 to `SINKING_S`) and fade it out from `SINKING_S` plus 13.0 to `SINKING_S` plus `DAY_START_S` (36.0 s).
+12. THE spec SHALL change no audio file, no bus, no bus effect and no limiter, and every level change SHALL be a pure gain in `PrologueSound`.
+13. WHEN the Prologue is skipped, THE PrologueAudio SHALL stop every sound at once, and THE Day1_Audio SHALL start only at the Corridor_Reveal, as before.
+
+### Requirement 20: The new text line (task 14)
+
+**User Story:** As a player, I want the second line to say the ship sank, so that the text matches the picture of an upright sinking.
+
+#### Acceptance Criteria
+
+1. THE PrologueInfo SHALL define `TEXT_LINES` line 2 as exactly "The night she sank, all crew were trapped within." and SHALL keep lines 1, 3, 4 and 5 unchanged.
+2. THE test `test_prologue_info.gd` SHALL assert the five strings, character for character, with the new line 2.
+3. THE docs and specs that quote the old line SHALL carry a note that task 14 superseded it, and none SHALL be rewritten.
+
+### Requirement 21: Tests, docs and publication for the change request (task 14)
+
+**User Story:** As the author, I want every replaced behaviour tested again, the new shot looked at in rendered frames and the web build republished, so that the live build matches the spec.
+
+#### Acceptance Criteria
+
+1. THE test suites that asserted the roll, the capsize, the 12 s shot or the 5.0 s timing SHALL be replaced by tests of the new behaviour, and no replaced assertion SHALL be weakened.
+2. THE test suite SHALL cover: the deck shot from 0.0 s to 6.0 s and the exterior from 6.0 s; one cut; one lightning flash at 7.5 s; a roll of 0 at every t; a ship height that never rises from 8.0 s to 16.0 s; underwater at 16.5 s; rain until 16.5 s and none after; the text stage at 20.0 s; both shots at or below 800 triangles; the new line 2; the cue times, the thunder gain and the duck window; the waves level rising over 0.0 s to 6.0 s; a growing sway; a growing Sheet_Coverage; and the PS1 shader checks.
+3. THE Agent SHALL render a contact sheet of the 17 frames named in the design in a windowed `opengl3` run, with the fog driven every frame from `SinkingMath` or `DeckMath`, and SHALL report the path of the sheet and say nothing about how the frames look.
+4. THE Agent SHALL re-export the web build, scan the pack and check the size budgets, and SHALL record the sizes and the growth.
+5. THE Orchestrator SHALL run `tools/publish_web.ps1` from a clean tree and fast-forward `gh-pages`, and THE Agent SHALL push `feature/prologue-sound` with an explicit refspec, never push `main` and open no pull request.
+6. THE docs SHALL state that the Chrome check of the new shots and sounds is NOT VERIFIED and that Firefox is deferred by the user, and SHALL mark neither as checked.
+
+### Requirement 22: Clearly louder thunder (task 15)
+
+**User Story:** As a player, I want the thunder crack to be clearly louder than in commit `1a2d75e`, so that the strike lands hard without the mix clipping.
+
+This requirement supersedes Requirements 19.4 (gain 3.0 dB), 19.5 (duck depth) and 19.8 (the range of the peak bound) where they differ. The design derives the file ceiling from the combined bound.
+
+#### Acceptance Criteria
+
+1. THE PrologueSound SHALL define `THUNDER_MAX` as 1.0 and `THUNDER_GAIN_DB` as 3.8 (headroom fix; it was 6.0), and THE PrologueAudio SHALL add `THUNDER_GAIN_DB` to the volume of the thunder player through `PrologueSound.base_db`. THE PrologueSound SHALL define `GROAN_PROLOGUE_DB` (minus 6.0) and add it to `AudioManager.GROAN_VOLUME_DB` for the groan player in `base_db`; `AudioManager.GROAN_VOLUME_DB` SHALL stay minus 10.0.
+2. THE PrologueSound SHALL define `DUCK_DB` as minus 6.0 with the window of the first build unchanged (`DUCK_START_S` 7.4 s, 0.1 s down, `DUCK_END_S` 9.0 s, 0.5 s up), so that `duck_gain(t)` equals 0.5012 within 0.001 from `STRIKE_S` to `DUCK_END_S` minus `DUCK_UP_S`.
+3. THE thunder Prologue_File SHALL have a decoded peak of minus 10.5 dBFS within 0.1 dB (the Thunder_Ceiling).
+4. THE PrologueSound SHALL hold `MIX_PEAK_DBFS`, the Mix_Peak written by `tools/audio/mix_prologue.py` (decoded files laid on the prologue clock, loop phases swept, 4x oversampled peak included), and the test SHALL assert it is at most minus 1.0 dBFS (`MIX_LIMIT_DBFS`), and SHALL assert that the fixture of levels the measurement used equals `levels(t)` and `base_db(cue)` of the game, so the measurement cannot go stale. If the measured mix is above the limit, the Prologue_Files are changed offline (soft limit), not the requested levels.
+5. THE PrologueSound SHALL return an RMS estimate of at most minus 10.0 dBFS at every t from 0.0 to `TOTAL_S`.
+6. THE thunder cue, as played, SHALL have an RMS over 7.5 s to 10.0 s that is at least 5.0 dB above the value of commit `1a2d75e` (minus 23.13 dBFS), where the played RMS is the RMS of the file window 1.0 s to 3.5 s plus `THUNDER_GAIN_DB` plus the dB value of `THUNDER_MAX`.
+7. THE docs SHALL record the thunder gain in dB and the thunder RMS gain over `1a2d75e`, both measured from the committed files, and SHALL record the Mix_Peak with its time.
+
+### Requirement 23: Offline thunder and surf files (task 15)
+
+**User Story:** As a developer, I want the louder thunder and one rougher wave layer produced by the committed script, so that both are reproducible and baked for the web build.
+
+#### Acceptance Criteria
+
+1. THE Processing_Script SHALL produce `prologue_thunder.ogg` from the same source section as before, with the crack 1.0 s into the file, a 5 ms fade-in, a soft limiter that raises the rumble after the crack relative to the crack, a 1.0 s fade-out and a peak at the Thunder_Ceiling, and SHALL apply no exponential decay after the crack.
+2. THE Processing_Script SHALL produce `prologue_surf.ogg` as a mono, 44100 Hz, Ogg Vorbis loop of 10.0 s from the loudest steady 12 s window of `VistulaShort.mp3`, with a low-shelf boost, a 1.0 s equal-power crossfade at the loop point, the RMS of the Day1_Reference_Level and a peak limit at minus 1.0 dBFS.
+3. WHEN the Processing_Script runs with `--check`, THE Processing_Script SHALL exit with a non-zero code IF the decoded thunder peak differs from the Thunder_Ceiling by more than 0.1 dB, IF the thunder RMS over the file window 1.0 s to 3.5 s is below minus 24.13 dBFS, or IF `prologue_surf.ogg` is not mono, is outside 10.0 s plus or minus 0.25 s, has an RMS more than 1.5 dB from the Day1_Reference_Level or has a loop seam above the limit of Requirement 1.10.
+4. WHEN the Processing_Script finishes, THE Processing_Script SHALL print the thunder peak and RMS for the file windows 0.0 s to 0.95 s, 0.95 s to 2.25 s, 2.25 s to 6.0 s and 1.0 s to 3.5 s, and the surf peak and RMS.
+5. THE `.import` file of `prologue_surf.ogg` SHALL set `loop=true`.
+6. THE `CREDITS.md` SHALL contain one row for `prologue_surf.ogg` that names RandomMind, the source URL, the licence CC0 and the modifications, and the thunder row SHALL keep the attribution text of Requirement 10.2 unchanged.
+7. THE two changed or new files SHALL together be at most 200,000 bytes, and THE web build SHALL stay within the Web_Budget.
+8. THE spec SHALL change no Prologue_File other than `prologue_thunder.ogg` and SHALL add no file other than `prologue_surf.ogg`.
+
+### Requirement 24: Rain sound until the rain disappears (task 15)
+
+**User Story:** As a player, I want to hear the rain for as long as I see it, so that the sound and the picture end together.
+
+This requirement supersedes the exterior rain level of Requirement 19.3 (`RAIN_EXTERIOR` 0.12).
+
+#### Acceptance Criteria
+
+1. THE SinkingMath SHALL define the constant `RAIN_FADE_OUT_S` as 0.3 and SHALL return a `rain_strength(t)` that equals 1.0 from `RAIN_FADE_IN_S` to `UNDERWATER_S` minus `RAIN_FADE_OUT_S`, falls linearly to 0.0 at `UNDERWATER_S`, and is 0.0 from `UNDERWATER_S` on.
+2. THE PrologueSound SHALL return a `rain` Level equal to `RAIN_MAX` times `SinkingMath.rain_strength(t)` times `duck_gain(t)` for every t.
+3. WHILE the Prologue_Clock is from `RAIN_FADE_IN_S` to `UNDERWATER_S` minus `RAIN_FADE_OUT_S`, THE PrologueSound SHALL return a `rain` Level equal to `RAIN_MAX` times `duck_gain(t)`, so that the Level is `RAIN_MAX` (0.25 after the headroom fix) outside the duck window and does not drop at the Cut.
+4. THE PrologueSound SHALL return a `rain` Level of 0.0 from `UNDERWATER_S` on.
+5. THE project SHALL define the rain fade length in one constant, `SinkingMath.RAIN_FADE_OUT_S`, and THE PrologueSound SHALL define no `RAIN_EXTERIOR` and no second rain fade constant.
+6. THE PrologueSound SHALL keep the fade-out of the waves, the surf and the thunder at `UNDERWATER_S` over `OUTDOOR_FADE_OUT_S` (0.3 s) as in the first build.
+
+### Requirement 25: Rougher sea in the picture (task 15)
+
+**User Story:** As a player, I want the sea to get rougher and white water to wash over the decks as the ship goes down, so that the loss looks violent.
+
+This requirement supersedes the fixed sea amplitude of 0.8 m in Requirement 17 and the foam window of the first build.
+
+#### Acceptance Criteria
+
+1. THE SinkingMath SHALL return a sea amplitude from `wave_amplitude(t)` that is 0.8 m up to `SINK_START_S`, 1.6 m from `SINK_END_S` on, and never decreases between.
+2. THE SinkingMath SHALL return a crest sharpness from `crest_sharpness(t)` that is 0.0 up to `SINK_START_S`, 0.4 from `SINK_END_S` on, and never decreases between, and a whitecap threshold from `cap_threshold(t)` that is 1.0 up to `SINK_START_S`, 0.7 from `SINK_END_S` on, and never increases between.
+3. THE SinkingMath SHALL return a `wave_height(x, z, t)` whose magnitude is at most `wave_amplitude(t)` for any `x`, `z` and `t`.
+4. WHEN `SinkingShot.set_time(t)` runs, THE SinkingShot SHALL write the values of `wave_amplitude(t)`, `crest_sharpness(t)` and `cap_threshold(t)` to the uniforms `wave_amp`, `crest` and `cap_threshold` of the sea material, and SHALL write no value derived from `TIME`.
+5. THE sea shader SHALL draw a white whitecap on every fragment of the front face where the wave value at the fragment position is at or above `cap_threshold` and a fine speck pattern (`SinkingMath.cap_speck`, at least `CAP_SPECK_MIN`) is on, so that the crests are sharp and white without any new triangle.
+6. THE SinkingMath SHALL return a foam scale from `foam_scale(i, t)` that is 0.0 up to `FOAM_START_S` (`SINK_START_S`) and from `FOAM_END_S` (`UNDERWATER_S`) on, above 0.0 between, and never decreasing from `FOAM_START_S` to `SINK_END_S`.
+7. THE SinkingMath SHALL return a foam position from `foam_position(i, t)` whose distance from the ship axis never increases from `SINK_START_S` to `SINK_END_S`, from 2.3 m to 0.3 m, and whose height is `FOAM_LIFT_M` above `sea_mesh_height(x, z, t)`, the height of the drawn sea mesh at that point.
+8. THE SinkingShot SHALL reuse the five foam quads (10 triangles), SHALL add no triangle, and SHALL stay at or below `MAX_TRIANGLES` (800) with the group table total unchanged at 792.
+9. THE SinkingMath SHALL keep `ship_transform(t)`, `camera_pose(t)`, `fog_near(t)` and `fog_far(t)` unchanged, and every new function SHALL be a pure function of `t` and the constants.
+
+### Requirement 26: Rougher waves in the sound (task 15)
+
+**User Story:** As a player, I want the waves to grow louder and rougher as the ship goes down, so that the sound follows the sea.
+
+This requirement supersedes the constant `WAVES_EXTERIOR` hold of Requirement 19.3 from `SINK_START_S` on.
+
+#### Acceptance Criteria
+
+1. THE PrologueSound SHALL return a `waves` Level that equals `WAVES_EXTERIOR` times `duck_gain(t)` from `CUT_S` plus `CUT_BED_FADE_S` to `SINK_START_S`, rises to `WAVES_SINK_END` (0.25 after the headroom fix) at `SINK_END_S` along a smoother-step curve, and never decreases from `SINK_START_S` to `SINK_END_S`.
+2. THE PrologueSound SHALL define a seventh Cue `surf` (a Loop_Cue) with a Level of 0.0 up to `SINK_START_S`, a Level that rises to `SURF_MAX` (0.25 after the headroom fix) at `SINK_END_S` along the same curve and never decreases between, and no Duck_Gain.
+3. THE PrologueSound SHALL fade the `surf` Level to 0.0 at `UNDERWATER_S` plus `OUTDOOR_FADE_OUT_S` and SHALL keep it at 0.0 afterwards, as for the `waves` Level.
+4. WHEN the Title_Click calls `Prologue.begin()`, THE PrologueAudio SHALL create a seventh player named `Surf` on the `Ambience` bus and start it at silence with the other Loop_Cues.
+5. IF `prologue_surf.ogg` is missing, THEN THE PrologueAudio SHALL play nothing for the `surf` Cue, raise no error and warn at most once.
+6. THE PrologueSound SHALL return no `waves`, `rain`, `surf` or `drone` Level that changes by more than `dt` times 4.0 between two times `dt` seconds apart, for `dt` of 0.05 s or less.
+
+### Requirement 27: Fade to black before the words (task 15)
+
+**User Story:** As a player, I want the underwater picture to fade to black before the first line of text, so that the shot does not cut hard into the text.
+
+#### Acceptance Criteria
+
+1. THE PrologueInfo SHALL define `FADE_START_S` as 18.0 and `FADE_END_S` as 19.5, and SHALL define `fade_alpha(elapsed)` that is 0.0 up to `FADE_START_S`, rises linearly to 1.0 at `FADE_END_S`, and is 1.0 from `FADE_END_S` to `TOTAL_S`.
+2. THE PrologueInfo SHALL define `shot_visible_at(elapsed)` that is true below `FADE_END_S` and false from `FADE_END_S` on (a negative time counts as 0.0).
+3. WHILE the stage is SINKING and `fade_alpha` is above 0.0, THE Prologue SHALL draw a black overlay above the shot viewport with the alpha `fade_alpha(Prologue_Clock)`, set from `advance(delta)` with no `Tween`, no `Timer` and no animation node.
+4. WHEN the Prologue_Clock reaches `FADE_END_S` in the SINKING stage, THE Prologue SHALL hide the shot viewport and SHALL make no further `set_time` or fog call on the shot, so that no frame of the underwater view is drawn from `FADE_END_S` on.
+5. WHILE the Prologue_Clock is from `FADE_END_S` to `SINKING_S`, THE Prologue SHALL show a fully black screen.
+6. WHEN the Prologue_Clock reaches `SINKING_S`, THE Prologue SHALL enter the TEXT stage at the same time as before (20.0 s), with the black background of the text stage, so that the text follows the black screen without a cut.
+7. THE PrologueSound SHALL keep the `drone` Level across the fade unchanged, so that the drone carries on from 18.0 s to 20.0 s.
+8. WHEN the Prologue is skipped at any time, including during the fade, THE Prologue SHALL free the shots and the overlay, stop every prologue sound and finish in the same call, as before.
+
+### Requirement 28: Tests, docs and publication for change request 2 (task 15)
+
+**User Story:** As the author, I want every changed value tested, the new frames looked at and the web build republished, so that the live build matches the spec.
+
+#### Acceptance Criteria
+
+1. THE test suite SHALL replace every existing test that asserts a superseded value (`THUNDER_MAX` 0.75, `THUNDER_GAIN_DB` 3.0, `DUCK_DB` minus 3.0, `RAIN_EXTERIOR`, the sea amplitude 0.8, the peak bound range and the five-file list), one for one, as the design table lists, and no replaced assertion SHALL be weakened.
+2. THE test suite SHALL cover: the thunder gain and `THUNDER_MAX` values, the duck depth, the thunder file peak constant at or below minus 1 dBFS and at the Thunder_Ceiling, the measured Mix_Peak at most minus 1.0 dBFS and the fixture equal to the game levels, the thunder RMS gain of at least 5 dB, the rain Level at the deck level until the fade and equal to the visual fade, a single rain fade constant, the waves, surf and sea amplitude rising monotonically from 8.0 s to 16.0 s, at most 800 exterior triangles, a black screen from 19.5 s to the text, and no frame of the underwater view from 19.5 s.
+3. THE Agent SHALL render a contact sheet of 21 frames (the 17 frames of task 14 and 15.5, 18.75, 19.5 and 20.0 s) in a windowed `opengl3` run, SHALL report the path and the mean luminance of each frame, and SHALL say nothing about how the frames look.
+4. THE Agent SHALL re-export the web build, scan the pack and record the sizes and the growth against the previous publication (pck 878,316 bytes, total 40,727,693 bytes, zip 10,882,699 bytes).
+5. THE Orchestrator SHALL run `tools/publish_web.ps1` from a clean tree, and THE Agent SHALL push `feature/prologue-sound` with an explicit refspec and fast-forward `gh-pages` with an explicit refspec, never push `main`, use no force and open no pull request.
+6. THE docs (`docs/web-build.md`, `docs/progress.md`, `docs/kiro-usage.md`) SHALL record the change, SHALL state that the Chrome check of the new sounds and pictures is NOT VERIFIED and that Firefox is NOT VERIFIED (deferred by the user), and SHALL contain no email address.
+7. THE spec SHALL leave `product.md` and `game/addons/` unchanged.
+
+### Requirement 29: Big swells and a wavy horizon in the exterior shot (task 16)
+
+**User Story:** As a player, I want the sea around the sinking ship to rise into rolling hills of water with a wavy horizon, so that the storm looks strong enough to take her.
+
+This requirement supersedes Requirements 25.1 to 25.3 (amplitude 1.6 m, crest 0.4) and the 6 by 6 cell sea plane. `cap_threshold(t)` and `sea_ramp(t)` are unchanged, so the whitecap rule and the surf sound keep their curves.
+
+#### Acceptance Criteria
+
+1. THE SinkingMath SHALL return a `wave_amplitude(t)` of 0.8 m up to `SINK_START_S`, of `SWELL_AMPLITUDE_END_M` (3.6 m) from `SWELL_END_S` (12.0 s) on, and never decreasing between.
+2. THE SinkingMath SHALL return a `crest_sharpness(t)` of 0.0 up to `SINK_START_S`, of `CREST_END` (0.6) from `SWELL_END_S` on, and never decreasing between.
+3. THE SinkingMath SHALL return a `wave_norm(x, z, t)` in [-1.0, 1.0] and a `wave_height(x, z, t)` whose magnitude is at most `wave_amplitude(t)`, for any `x`, `z` and `t`.
+4. THE SinkingMath SHALL give the Horizon_Waviness at the times 8.0 s to 16.0 s in steps of 0.5 s as a non-decreasing sequence, with the value at 16.0 s at least 2.5 times the value at 8.0 s and the value at 12.0 s at least 2.0 m.
+5. THE SinkingShot SHALL draw the exterior sea as the Sea_Grid, one `PlaneMesh` of 14 by 6 cells (168 triangles) with a `custom_aabb` that holds the whole moved grid, and THE Exterior_Sea_Shader SHALL place each vertex on its node of `SEA_A_NODES` and `SEA_C_NODES` along the View_Axis.
+6. THE SinkingMath SHALL return a `sea_mesh_height(x, z, t)` equal to the node height at every grid node and equal to the linear interpolation of the three node heights of the triangle holding `(x, z)`, with the triangle split of the `PlaneMesh` index order.
+7. THE Exterior_Sea_Shader SHALL tint every vertex between a trough colour and a crest colour by `SinkingMath.sea_tint(h, t)`, where the crest colour is at least 0.15 brighter in luminance than the trough colour and `sea_tint` never decreases as `h` rises.
+8. THE Exterior_Sea_Shader SHALL keep the whitecap rule of Requirement 25.5 (`cap_threshold`, the speck pattern of at least `CAP_SPECK_MIN`), the back-face branch, the moon band, the PS1 vertex snap and the fog lines, and SHALL use no `TIME`.
+9. WHEN `SinkingShot.set_time(t)` runs, THE SinkingShot SHALL write `elapsed`, `wave_amp`, `crest`, `cap_threshold`, the Final_Surge factor and the three Breaker centres and heights to the sea material, each from its `SinkingMath` function.
+10. THE SinkingShot SHALL remove the flat horizon quad `Water/Horizon` from the Exterior_Shot, so that the edge of the Sea_Grid is the horizon.
+11. FOR ALL Sample_Clock times from `CUT_S` to `SINK_END_S`, THE SinkingMath SHALL keep the exterior camera at least 1.0 m above `sea_mesh_height` at the camera position.
+12. THE SinkingMath SHALL keep `ship_transform(t)`, `camera_pose(t)`, `fog_near(t)`, `fog_far(t)`, `sea_ramp(t)` and `cap_threshold(t)` unchanged, and every new function SHALL be a pure function of its arguments and the constants, with no `Tween`, `Timer` or `TIME`.
+
+### Requirement 30: The deck shot stays exactly as it is (task 16)
+
+**User Story:** As the author, I want the deck shot to look and behave as in `e55eefd`, so that the change stays in the exterior shot.
+
+#### Acceptance Criteria
+
+1. THE SinkingShot SHALL keep `SEA_SHADER_CODE` byte for byte as in commit `e55eefd`, and THE Exterior_Shot SHALL use the separate Exterior_Sea_Shader.
+2. THE spec SHALL change no line of `deck_shot.gd`, `deck_shot.tscn`, `deck_math.gd` or `rain_layer.gd`.
+3. WHEN the Deck_Shot runs `set_time(t)` at any time of the Deck_Fixture, THE Deck_Shot SHALL produce the camera transform, the sea uniforms and the sheet, spray and foam transforms of the Deck_Fixture within 1e-5.
+4. THE Deck_Shot SHALL keep its triangle table (394) and its eight groups.
+
+### Requirement 31: Breaking waves wash over the ship (task 16)
+
+**User Story:** As a player, I want white-crested waves to roll over the decks from about 10 s, so that the sea visibly takes the ship.
+
+#### Acceptance Criteria
+
+1. THE SinkingMath SHALL define `BREAK_HIT_S` as three increasing times, the first from 10.0 s to 11.0 s and the last at most `UNDERWATER_S` minus 1.5 s, and SHALL define every Breaker height, speed, length and window as a constant.
+2. THE SinkingMath SHALL return a Breaker life `breaker_life(k, t)` in [0.0, 1.0] that is 0.0 outside `BREAK_HIT_S[k]` plus or minus `BREAK_WINDOW_S` (1.5 s) and 1.0 at `BREAK_HIT_S[k]`.
+3. THE SinkingMath SHALL return a Breaker centre `breaker_centre_a(k, t)` that rises with `t` at `BREAK_SPEED_MPS` and is 0.0 (the ship axis) at `BREAK_HIT_S[k]`.
+4. WHEN a Breaker life is above 0.0, THE SinkingShot SHALL draw that Breaker's six quads along its crest line within `BREAK_HALF_WIDTH_M` of the View_Axis, and WHEN a Breaker life is 0.0, THE SinkingShot SHALL scale its quads to at most 0.001.
+5. WHEN the Shot_Clock equals `BREAK_HIT_S[k]`, THE SinkingMath SHALL place the Breaker crest `breaker_crest_y(k, t)` above both the drawn sea at its centre and the main deck height `main_deck_y(t)`, so that the crest sweeps over the deck.
+6. THE SinkingMath SHALL add each Breaker to `sea_mesh_height` as a hump of height `BREAK_HEIGHT_M[k]` times the Breaker life, so that the curl quads ride on a raised sea.
+7. WHILE a Wash life is above 0.0, THE SinkingShot SHALL draw the two Wash quads of that Breaker behind its crest, at least `FOAM_LIFT_M` above the higher of `sea_mesh_height` and `main_deck_y(t)`, and the Wash life SHALL last at least 1.0 s after the hit, so that foam stays behind.
+8. THE Foam_Shader SHALL draw each fragment of a Breaker, Wash, Hull_Spray or foam quad either fully opaque in the foam colour or discarded, from a cell pattern of `FOAM_CELL_M` (0.25 m) in world space, with no alpha value between 0.0 and 1.0 and no smoothstep.
+9. THE SinkingMath SHALL provide `foam_cell_on(p, t, coverage)`, the mirror of the Foam_Shader cell rule, and the fraction of cells it turns on SHALL lie within 0.1 of `coverage` over any 40 by 40 cell patch.
+
+### Requirement 32: Spray up the hull when a crest hits (task 16)
+
+**User Story:** As a player, I want spray to burst up the side of the hull when a wave hits her, so that each hit lands.
+
+#### Acceptance Criteria
+
+1. THE SinkingMath SHALL return a Hull_Spray scale `spray_burst_scale(i, t)` that is above 0.0 only within `SPRAY_LIFE_S` (0.8 s) after `BREAK_HIT_S[k] + SPRAY_DELAY_S` for some `k`, and 0.0 at every other time.
+2. THE SinkingMath SHALL return a Hull_Spray position `spray_burst_position(i, t)` on the camera side of the hull (ship frame `z` at least `SHIP_BEAM_M / 2`) that rises with the age of the burst.
+3. THE SinkingShot SHALL draw the Hull_Spray as `SPRAY_BURST_COUNT` (6) quads of one `MultiMesh` turned toward the camera, with the Foam_Shader.
+
+### Requirement 33: The ship goes under a crest (task 16)
+
+**User Story:** As a player, I want the crests to hide and show the hull and a last wave to close over her, so that she disappears under the sea and not into a flat surface.
+
+#### Acceptance Criteria
+
+1. FOR ALL Sample_Clock times in [11.0 s, 14.5 s), THE SinkingMath SHALL hide the Lower_Half_Point at between 25 percent and 85 percent of the samples, and the hidden state SHALL change at least 4 times in that window.
+2. THE SinkingMath SHALL have a time `t_close` in [14.0 s, 16.0 s] such that, for every Sample_Clock time from `t_close` to `UNDERWATER_S`, all four Hull_Top_Corners are hidden.
+3. WHEN the Shot_Clock equals `SINK_START_S`, THE SinkingMath SHALL leave at least one Hull_Top_Corner visible.
+4. THE SinkingMath SHALL return a Final_Surge height `surge_height(r, t)` that is 0.0 up to `SURGE_START_S`, never decreases in `t`, is at most `SURGE_HEIGHT_M` (3.0 m), and is 0.0 at a distance `r` of `SURGE_R1_M` (30 m) or more from the ship axis.
+5. THE SinkingMath SHALL compute Sight_Clearance, the Lower_Half_Point and the Hull_Top_Corners as pure functions, so that the tests measure the hiding from the same functions the picture uses.
+
+### Requirement 34: Triangle budget of the exterior shot (task 16)
+
+**User Story:** As a developer, I want the new water paid for by triangles the camera does not see, so that the shot stays inside the 800 cap.
+
+This requirement supersedes the 792 total of Requirement 25.8, the seven cliff boxes of Requirement 20.25 and the 10 to 20 village lights of Requirement 20.26.
+
+#### Acceptance Criteria
+
+1. THE SinkingShot SHALL keep `MAX_TRIANGLES` at 800 and SHALL keep the Exterior_Budget at or below 800 at every time of the shot.
+2. THE SinkingShot SHALL report sixteen groups in `triangle_counts()`: the thirteen existing groups and `breakers`, `wash` and `hull_spray`, with the counts of the design table (total 786).
+3. THE SinkingShot SHALL build the funnel and the five city columns with `rings = 0`, which keeps their shape and removes 12 triangles each.
+4. THE SinkingShot SHALL keep only the five window quads per deck on the camera side of the ship (ship frame `z` above 0.0), because the back-face culling of `ps1_surface` never draws the far-side quads for a camera at `z` of 16 m or more.
+5. THE SinkingShot SHALL build each of the four cliff stacks as one box whose top is at the height of the old stack top, and SHALL place `VILLAGE_COUNT` (8) village lights, two on the top edge of each box.
+6. THE test suite SHALL replace every existing test that asserts an old group count, the 792 total, the 13 group count, the 6 by 6 sea plane, the horizon quad, seven cliff boxes, ten windows per deck or 10 to 20 village lights, one for one, as the design table lists, and no replaced assertion SHALL be weakened.
+
+### Requirement 35: Sound unchanged (task 16)
+
+**User Story:** As the author, I want the sound to stay as it is, so that the mix stays under its peak limit.
+
+#### Acceptance Criteria
+
+1. THE spec SHALL change no level, no constant and no function of `prologue_sound.gd` and `prologue_audio.gd`, no `.ogg` file, no `.import` file, `mix_prologue.py`, `process_prologue_audio.py` and `game/tests/fixtures/prologue_mix_levels.json`.
+2. THE spec SHALL add no crash cue, and THE design SHALL record the measured reason.
+3. THE test `test_measured_worst_case_mix_peak_is_at_most_minus_1_dbfs` SHALL still pass with `MIX_PEAK_DBFS` at -1.34, and `test_fixture_equals_the_levels_and_base_db_of_the_game` SHALL still pass with the committed fixture.
+4. WHEN task 16 re-runs `tools/audio/mix_prologue.py` without `--write`, THE script SHALL exit with code 0 and report a worst case at or below -1.0 dBFS.
+
+### Requirement 36: Tests, contact sheet, docs and publication for change request 3 (task 16)
+
+**User Story:** As the author, I want the new sea tested, looked at in rendered frames and republished, so that the live build matches the spec.
+
+#### Acceptance Criteria
+
+1. THE test suite SHALL cover: the swell amplitude and Horizon_Waviness rising from 8.0 s to 16.0 s, the Breakers over the deck from about 10 s, the ship hidden by a crest before `UNDERWATER_S` as defined in Requirement 33, the Exterior_Budget at or below 800, the Mix_Peak at or below -1.0 dBFS, and the Deck_Shot equal to the Deck_Fixture.
+2. THE property tests SHALL use the gdUnit4 fuzzers with the seed 42 and at least 500 iterations, and each SHALL be tagged `# Feature: prologue-sound, Property N: <text>`.
+3. THE Agent SHALL render a contact sheet in a windowed `opengl3` run outside the repository, with the fog set for each frame, at 8, 9, 10, 11, 12, 13, 14, 15, 15.5 and 16 s plus the context frames 6.0, 7.5, 16.5 and 18.0 s, SHALL report the path and the mean luminance of each frame, and SHALL say nothing about how the frames look.
+4. THE Agent SHALL re-export the web build, scan the pack, and record the sizes and the growth against the previous publication (pck 985,800 bytes, total 38.94 MB, zip 10.47 MB).
+5. THE Orchestrator SHALL run `tools/publish_web.ps1` from a clean tree, and THE Agent SHALL push `feature/prologue-sound` with an explicit refspec and fast-forward `gh-pages` with an explicit refspec, never push `main`, use no force and open no pull request.
+6. THE docs (`docs/web-build.md`, `docs/progress.md`, `docs/kiro-usage.md`) SHALL record the change, SHALL state that the Chrome check of the new sea is NOT VERIFIED and that Firefox is NOT VERIFIED (deferred by the user, not tested yet), and SHALL contain no email address.
+7. THE spec SHALL leave `product.md` and `game/addons/` unchanged.
+
 ## Out of Scope
 
 - Sound for Days 2 to 7 and for the outside map (roadmap only).
@@ -294,3 +669,6 @@ The `prologue-sound` feature gives the prologue of *Atlantis: Lost Souls* its ow
 13. **`began` stays** as a signal on the Prologue (a harmless public signal); Day1Scene no longer connects it.
 14. **Credits:** one row per source file; the thunder file yields two outputs and gets one row with the exact required text. No in-game credits list exists, so none is added.
 15. **Seed 42, 500 iterations** for every property test, as in the other specs.
+16. **The exterior sea gets its own shader string (task 16).** `SEA_SHADER_CODE` is shared with the Deck_Shot. Keeping it byte for byte and giving the exterior a separate string proves the deck is unchanged by string equality, keeps `test_deck_shot.gd` valid as it is, and costs the deck no extra vertex work. Default-off uniforms in one shared string were rejected: one wrong default would change the deck, and only a picture check would show it.
+17. **No crash one-shot (task 16).** It is not cheap. See "Sound (task 16)" in the design for the measurement.
+18. **The Exterior_Budget stays a total of all nodes (task 16).** The underwater-only parts (the city and the bubbles) are counted with the surface parts, as before. A per-phase budget would be easier to meet but is a different rule from the one the tests assert; the triangles are freed instead.

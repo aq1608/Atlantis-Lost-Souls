@@ -383,3 +383,111 @@
 #### Not verified
 - Everything in a real browser: sample looping, the Day 1 audio unlock at the corridor reveal (including after an Esc skip), the rain shader cost and frame rate.
 - Rain repetition (3 s loop) and the loudness balance by ear. Firefox deferred by the user.
+### Spec: prologue-sound task 14 (change request built; real-browser check NOT VERIFIED)
+#### Goal
+- Replace the 12 s capsize shot with a 20 second opening: a first-person deck shot (0 to 6 s), a hard cut, a lightning strike at 7.5 s, an upright sinking (8 to 16 s), underwater from 16.5 s, text from 20 s, total 37 s. The sound follows the new clock. Built by Kiro; Claude wrote no code for it.
+#### Decisions (design table)
+- 1: the deck shot is its own scene and pure class (`DeckShot`, `DeckMath`), not more code in `SinkingShot` or `SinkingMath`.
+- 2: both shots live in the one `SubViewport` of the one `PS1Viewport`, both built at `begin()`; the exterior is hidden until the cut, the deck shot is freed at the cut.
+- 3: the deck shot has no `WorldEnvironment`; its camera holds its own `Environment`.
+- 4: the exterior camera becomes current at the cut (`make_current()`), then the deck shot is freed.
+- 5: `rock` is removed; a 0.12 m vertical `heave` covers the at-anchor motion and is 0 from `SINK_START_S`.
+- 6: the bolt is two `QuadMesh` strips (4 triangles), shown while `lightning(t) >= 0.5`; one cliff box was cut to pay for it.
+- 7: waves and rain drop to a low exterior level after the cut (0.5 s ramp), so the +3.0 dB thunder stays below 0 dBFS.
+- 8: exterior sea amplitude raised from 0.4 to 0.8 m (`WAVE_AMPLITUDE_M`). This was not requested; the deck sea ends at 2.0 m and a calm sea after the cut would read as a mistake.
+- 9: deck fog from `DeckMath`, exterior fog from `SinkingMath`, chosen by `PrologueInfo.shot_at`.
+- 10: `PrologueInfo.CUT_S` and `SINKING_S` are the only clock literals there; `SinkingMath` takes `CUT_S` from it.
+#### Sound numbers
+- Thunder gain `THUNDER_GAIN_DB` +3.0 dB with `THUNDER_MAX` 0.75, so the player runs at +0.5 dB. The thunder is only about 0.5 dB louder than the old one in absolute terms, because the beds were lowered to keep headroom. Retune by ear.
+- Worst-case combined peak at the 7.5 s crack: thunder -2.75, waves -20.01, rain -25.61, sum -1.10 dBFS. RMS estimate -16.7 dBFS.
+- Deck-mix bound at 4.0 s: +4.7 dBFS worst-case sum (horn, waves, rain). Not asserted: the same kind of figure as the old mix (+5.2 dBFS), and the three file peaks are not expected to coincide. The RMS estimate is asserted.
+- Day 1 audio after the prologue and the new opening shot in a browser: NOT VERIFIED.
+#### Tests
+- Replaced or updated by file (full table in `.kiro/specs/prologue-sound/design.md`, "Tests that change"): `test_sinking_math.gd` (e.g. `test_foam_only_during_the_roll` to `test_foam_only_during_the_sinking`, `test_ship_rests_upright_on_the_seabed`, `test_wave_is_bounded_and_pure`), `test_sinking_camera_timing.gd` (`test_key_times_follow_the_new_timeline`, `test_camera_stays_on_the_bow_and_beam_side`, `test_hull_top_is_above_the_water_until_15_s_and_under_at_16_s`), `test_sinking_shot.gd` (triangle caps), `test_sinking_shot_weather.gd`, `test_sinking_lightning.gd` (`test_flash_starts_at_the_strike`, `test_one_main_peak_at_the_strike`), `test_prologue_info.gd`, `test_prologue_sound.gd` (`test_horn_ends_before_the_strike`, `test_thunder_crack_lands_on_the_strike`, `test_groan_starts_with_the_sinking`, `test_waves_rise_over_the_deck_shot_and_rain_is_on`), `test_prologue_audio.gd`, `test_prologue_flow_view.gd` (`..._at_the_start_of_the_sinking`), `test_prologue_gating_view.gd`, `test_prologue_sound_flow.gd` (`test_thunder_plays_at_6_5_seconds`), `test_prologue_properties.gd` (`TAIL_ADVANCE_S` is `TOTAL_S + 1.0`), `test_prologue_forbidden_names.gd`, `test_prologue_files.gd` (`test_one_shot_lengths_match_the_timeline`: the thunder must last until `DUCK_END_S`, was `OUTDOOR_END_S`).
+- Whole suite: 659 tests (baseline 619), 0 failures.
+#### Checks and publish
+- Contact sheet (outside the repo, not committed): `%TEMP%\prologue_contact\contact_sheet.png`. Whether the frames look right is NOT VERIFIED by the Agent.
+- Triangles: deck shot 394 of 800, exterior shot 792 of 800.
+- Export pack scan clean. `index.pck` 878,316 B, total 38.84 MB (40,727,693 B), zip 10.38 MB (10,882,699 B). Previous: pck 855,308 B, total 40,704,685 B, zip 10,855,784 B. Growth: pck +23,008 B (+2.69%), total +0.06%, zip +26,915 B (+0.25%). Budgets 50 MB / 8 MB / 15 MB hold.
+- Publish: local `gh-pages` commit `b7a1995`, not yet pushed.
+- Left as is: the moon reflection fan on the water after the ship sinks is the sea shader's designed moon term.
+#### Not verified
+- The two shots in one viewport, the hitch at the cut, the sound balance by ear, the photosensitivity of the flash plus the window flicker, the frame rate, Day 1 audio after the prologue, and the new opening shot in a browser.
+- Chrome: NOT VERIFIED. Firefox: deferred by the user; not tested yet.
+
+## Session: prologue-sound headroom fix (feature/prologue-sound)
+- The strict sum-of-peaks bound (Peak_Bound, first -1.08 dBFS by lowering every bed 8 to 12 dB in b240a79) was replaced by a measured offline mix. The requested levels are back (THUNDER_GAIN_DB 6.0, THUNDER_MAX 1.0, DUCK_DB -6.0, RAIN_MAX 0.6, deck waves 0.8 to 0.95, HORN_MAX 0.7, WAVES_EXTERIOR 0.15, WAVES_SINK_END 0.95, SURF_MAX 0.7; GROAN_PROLOGUE_DB removed, base_db(cue) kept).
+- tools/audio/mix_prologue.py decodes the committed .ogg files, lays the cues on the prologue clock with the gains of game/tests/fixtures/prologue_mix_levels.json, sweeps the loop phases and reports the peak. With the old files the worst case was +1.52 dBFS at 12.50 s, so the waves, rain and surf loops and the thunder tail were soft-limited offline (tools/audio recipes, --check updated).
+- Measured: worst case over loop phases -1.36 dBFS (4x oversampled -1.35) at 3.269 s; the game as it plays (phase 0) -3.47 dBFS at 2.74 s. MIX_PEAK_DBFS -1.34. Thunder RMS gain over 1a2d75e +7.23 dB.
+- Tests: MIX_PEAK_DBFS at most -1.0, and the fixture equals levels()/base_db() at all 1851 x 7 samples (test_prologue_mix.gd). The peak_bound_dbfs function and its assertions are removed, the RMS assertions stay. Whole suite: 687 tests, 0 failures, 0 orphans. Balance by ear NOT VERIFIED. Specs: design.md Measured mix, requirements 22, 26.
+### Spec: prologue-sound task 15 (change request 2 built; real-browser check NOT VERIFIED)
+#### Levels as requested
+- THUNDER_MAX 1.0, THUNDER_GAIN_DB 6.0, DUCK_DB -6.0 over 7.4 to 9.0 s.
+- RAIN_MAX 0.6, held until the shared RAIN_FADE_OUT_S 0.3 fade that ends at UNDERWATER_S 16.5 s (the sound fades from 16.2 s, in step with the picture).
+- Waves 0.15 at the cut, rising to 0.95 by SINK_END_S. Surf layer `prologue_surf.ogg` rising to 0.7 over 8 to 16 s.
+#### Headroom
+- Files soft-limited offline: the waves, rain and surf loops to -9 dBFS peaks; the thunder crack peak is -10.47 dBFS and its tail is soft-limited.
+- Measured offline worst-case mix over loop phases: -1.36 dBFS at 3.269 s (4x oversampled -1.35). As played (phase 0): -3.47 dBFS. MIX_PEAK_DBFS -1.34, asserted at most -1.0.
+- A fixture test keeps the mix measurement in sync with `PrologueSound.levels`. The sum-of-peaks bound was removed because it assumed every peak coincides; the measured mix replaces it.
+- Thunder: +7.23 dB RMS over the `1a2d75e` build (window 1.0 to 3.5 s, -15.90 vs -23.13 dBFS).
+#### Pictures
+- Sea 0.8 to 1.6 m over 8 to 16 s, sharper crests, whitecap specks (CAP_THRESHOLD_ROUGH 0.7), 5 foam quads at the waterline (FOAM_SIZE_M 2.5). Triangles: exterior 792/800, deck 394/800.
+- Fade to black 18.0 to 19.5 s, black to 20.0 s, viewport hidden from 19.5 s. The 19.9 s frame of the contact sheet is a raw comparison render with the fade skipped.
+- Contact sheet (outside the repo, not committed): `%TEMP%\prologue_contact\contact_sheet.png`. The sea roughness and foam are subtle there.
+#### Tests and export
+- Whole suite: 687 tests, 0 failures, 0 orphans (baseline 659).
+- Export: `index.pck` 985,800 B, total 38.94 MB, zip 10.47 MB (previous pck 878,316 B, total 38.84 MB, zip 10.38 MB). Budgets 50 MB / 8 MB / 15 MB hold.
+- Publish: `gh-pages` is republished by the orchestrator after the docs commit.
+#### Not verified
+- Chrome check of this build; loudness balance by ear; the look of the whitecaps and foam; the fade in the browser; frame rate; Day 1 audio after the prologue.
+- Firefox: deferred by the user; not tested yet.
+### Spec: prologue-sound task 16 (change request 3 built; real-browser check NOT VERIFIED)
+This one entry replaces the partial entries recorded for 7819ed0 / e127347 (swells read as hills), 5d22e78 / 9796d35 (breaker and glare tuning) and 6d62e0f / 1e7641c (revert, keep the glare fix). Built by Kiro; Claude wrote no code for it.
+#### Sea (exterior only)
+- Separate exterior sea shader. The deck `SEA_SHADER_CODE` is unchanged byte for byte.
+- Swell, a view-aligned grid, hills (`HILL_AMPLITUDE_M` 15), per-fragment slope shading and a height tint (dark troughs, lighter crests). All mirrored in `SinkingMath` and tested.
+- Horizon waviness rises from about 1 m at 8 s to over 10 m at 16 s, with 3 silhouette bumps from 12 s.
+- The cliffs block the centre of the horizon. The user chose to leave them.
+#### Breakers, hiding and foam
+- Three breaker hits at 10.5, 12.5 and 14.5 s, with wash on deck, hull spray and a final surge.
+- Hiding: the lower half of the picture is hidden about 70% of 11 to 14.5 s with at least 4 toggles (the visible reveal is around 12.25 to 12.75 s). The hull top is fully hidden from about 14.8 s.
+- Foam: crisp hashed 0.25 m cells. Whitecaps changed from a periodic speck to hashed 0.4 m cells, which removed the polka-dot pattern.
+#### Tuning
+- One pass enlarged the breakers and spray. It was reverted at the user's request because they read as static rectangles.
+- Only its 16 s glare fix was kept: the 16 s frame luminance went from 46 to 24.8.
+#### Triangle budget
+- Deck shot: 394 of 800, unchanged. It is guarded by the e55eefd fixture and the shader text test.
+- Exterior shot: 794 of 800 (from 792). Changes:
+  - funnel and city columns built with rings 0, then city column sides 6 to 5 (city 276 to 196);
+  - far-side windows removed (-40);
+  - the three upper cliff boxes merged into one box per stack (cliffs 84 to 48, stack heights tweaked to 36/34/39/36);
+  - village 14 to 8 lights (-12);
+  - horizon quad removed (-2);
+  - two far-side lifeboats removed (60 to 36);
+  - sea grid 72 to 220 (11 x 10, view-aligned, denser near the ship);
+  - breakers +36, wash +12, hull spray +12.
+#### Sound
+- No level changes. No crash was added: it was not cheap, because the surf file is soft-limited and a crash would not stand out.
+- `mix_prologue.py` re-run: -1.36 dBFS at 3.269 s, `MIX_PEAK_DBFS` -1.34 unchanged.
+#### Tests and export
+- Whole suite: 716 tests, 0 failures, 0 orphans (baseline 687).
+- Export: `index.pck` 1,005,160 B, total 38.96 MB, zip 10.49 MB. Pack scan clean.
+- `gh-pages` published locally from f7b2004, not yet pushed. The label says `-dirty` only because the task status files were rewritten during the publish; the `index.pck` blob matches the build.
+- Contact sheet (outside the repo, not committed): `%TEMP%\prologue_contact\contact_sheet.png`.
+#### Known visual limits
+- The breakers read as a white foam band at the waterline, not a curl.
+- The spray is small.
+- The closing wall at 16 s still has a straight V ridge.
+- The underwater frames at 16.5 s are dark (luminance 2.7).
+#### Not verified
+- Chrome check of this build, frame rate, balance by ear, Day 1 audio after the prologue.
+- Firefox: deferred by the user; not tested yet.
+
+### Docs: repository history corrected
+- The README History section was wrong. The repository was created on 13 November 2026, during the hackathon, and did not exist before it.
+- The first commit (2c168bb) brought in work begun earlier in the hackathon: the Kiro brief, docs.md, the PS1 surface shaders and ps1_math.gd, which Claude wrote.
+- Commit 0dc82eb reworded the README and the three places that repeated the claim: .kiro/steering/hackathon.md, kiro-brief.md, and requirement 504 in the web-export-and-addon-release spec.
+- Other "pre-existing" wording in docs/kiro-usage.md and the ps1-renderer-core spec refers to the shaders predating that spec, not the repository, so it was left.
+- No history was rewritten.
+- The suite has 716 tests, 0 failures and 0 orphans.
+- No gh-pages publish was needed, since this is docs only.

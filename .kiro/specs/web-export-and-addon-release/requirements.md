@@ -501,8 +501,8 @@ and who made what, so that I can judge it fast.
    audio sources and authors as listed in `game/lost_souls/audio/CREDITS.md`, gdUnit4 6.2.3 by Mike Schulze
    (MIT), the Godot MCP server `@coding-solo/godot-mcp` pinned at 0.1.1 as a development tool, and Claude's
    supporting role as recorded in `docs/kiro-usage.md`.
-3. THE root README SHALL state that the repository existed before the hackathon with only a README and a
-   licence, as required by `hackathon.md`, and SHALL NOT claim a web build is live until the User has
+3. THE root README SHALL state that the repository was created during the hackathon and that the first
+   commit brought in work begun earlier in the hackathon, as required by `hackathon.md`, and SHALL NOT claim a web build is live until the User has
    uploaded it.
 4. THE `test_credits_coverage.gd` test SHALL fail when an `.ogg` file under `game/lost_souls/audio/` or a
    `.png` file under `game/lost_souls/textures/` is not named in the `CREDITS.md` of its folder.

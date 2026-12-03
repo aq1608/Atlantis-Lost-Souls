@@ -180,6 +180,79 @@ def seam_ok(x: np.ndarray) -> bool:
     return seam_jump(x) <= seam_limit(x)
 
 
+# Thunder rework (change request 2, task 15)
+THUNDER_SOFT_K = 2.0
+THUNDER_CEILING_DB = -10.5
+THUNDER_WINDOW_RMS_MIN_DBFS = -24.13
+# The thunder tail (from TAIL_FROM_S of the file) is soft-limited a second time so the worst-case
+# mix (tools/audio/mix_prologue.py) stays at or below -1 dBFS. The blend ramps over TAIL_RAMP_S.
+THUNDER_TAIL_FROM_S = 2.25
+THUNDER_TAIL_RAMP_S = 0.25
+THUNDER_TAIL_K = 2.0
+THUNDER_TAIL_PEAK_DB = -17.0
+# The decoded Vorbis peak may overshoot the shaped peak by up to this.
+SHAPE_TOLERANCE_DB = 1.2
+# Loop peak shaping for the worst-case mix: name -> (soft_limit k, peak dBFS after the limit).
+LOOP_SHAPE: dict[str, tuple[float, float]] = {
+    "waves": (3.0, -9.0),
+    "rain": (2.0, -9.0),
+    "surf": (1.5, -9.0),
+}
+# (start, end) in seconds of the thunder file
+THUNDER_WINDOWS: tuple[tuple[float, float], ...] = (
+    (0.0, 0.95),
+    (0.95, 2.25),
+    (2.25, 6.0),
+    (1.0, 3.5),
+    (2.25, 4.0),
+    (4.0, 6.0),
+)
+
+
+def soft_limit(x: np.ndarray, k: float) -> np.ndarray:
+    """tanh soft limiter: tanh(k * x / max|x|) / tanh(k). The peak becomes 1.0."""
+    a = np.asarray(x, dtype=np.float64)
+    top = float(np.max(np.abs(a)))
+    if top < EPS:
+        return a.copy()
+    return np.tanh(k * a / top) / np.tanh(k)
+
+
+def shape_peak(x: np.ndarray, k: float, peak_target_db: float) -> np.ndarray:
+    """Soft-limit with soft_limit(k), then scale so the peak is peak_target_db."""
+    return gain_to_peak(soft_limit(x, k), peak_target_db)
+
+
+def low_shelf(x: np.ndarray, sr: int, fc: float, gain_db: float) -> np.ndarray:
+    """RBJ low-shelf biquad (slope 1), one pass through lfilter."""
+    amp = 10.0 ** (gain_db / 40.0)
+    w0 = 2.0 * np.pi * fc / sr
+    cw, sw = np.cos(w0), np.sin(w0)
+    alpha = sw / 2.0 * np.sqrt(2.0)
+    beta = 2.0 * np.sqrt(amp) * alpha
+    b = np.array([
+        amp * ((amp + 1.0) - (amp - 1.0) * cw + beta),
+        2.0 * amp * ((amp - 1.0) - (amp + 1.0) * cw),
+        amp * ((amp + 1.0) - (amp - 1.0) * cw - beta),
+    ])
+    a = np.array([
+        (amp + 1.0) + (amp - 1.0) * cw + beta,
+        -2.0 * ((amp - 1.0) + (amp + 1.0) * cw),
+        (amp + 1.0) + (amp - 1.0) * cw - beta,
+    ])
+    return signal.lfilter(b / a[0], a / a[0], np.asarray(x, dtype=np.float64))
+
+
+def window_report(x: np.ndarray, sr: int,
+                  windows: tuple[tuple[float, float], ...]) -> list[tuple[float, float]]:
+    """(peak dBFS, RMS dBFS) of each (start_s, end_s) window."""
+    out: list[tuple[float, float]] = []
+    for start, end in windows:
+        w = np.asarray(x[int(round(start * sr)):int(round(end * sr))], dtype=np.float64)
+        out.append((peak_db(w), rms_db(w)))
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Self-test
 # ---------------------------------------------------------------------------
@@ -280,10 +353,37 @@ def _selftest_steady(fails: list[str]) -> None:
         fails.append("short_term_rms_db window count wrong")
 
 
+def _selftest_thunder_helpers(fails: list[str]) -> None:
+    sr = 44100
+    ramp = np.linspace(-1.0, 1.0, 1001) * 0.7
+    soft = soft_limit(ramp, THUNDER_SOFT_K)
+    if np.max(np.abs(soft)) > 1.0 + 1e-12:
+        fails.append("soft_limit peak above 1.0")
+    if np.any(np.diff(soft) < 0.0):
+        fails.append("soft_limit is not monotone")
+    spiky = np.random.default_rng(2).normal(0.0, 0.2, sr)
+    got = peak_db(gain_to_peak(soft_limit(spiky, THUNDER_SOFT_K), THUNDER_CEILING_DB))
+    if abs(got - THUNDER_CEILING_DB) > 0.01:
+        fails.append(f"soft_limit then gain_to_peak gave {got:.3f}")
+    lo = _tone(sr, 1.0, 50.0)[sr // 4:]
+    hi = _tone(sr, 1.0, 4000.0)[sr // 4:]
+    lo_gain = rms_db(low_shelf(_tone(sr, 1.0, 50.0), sr, 250.0, 6.0)[sr // 4:]) - rms_db(lo)
+    hi_gain = rms_db(low_shelf(_tone(sr, 1.0, 4000.0), sr, 250.0, 6.0)[sr // 4:]) - rms_db(hi)
+    if abs(lo_gain - 6.0) > 1.0:
+        fails.append(f"low_shelf moved 50 Hz by {lo_gain:.2f} dB, not 6")
+    if abs(hi_gain) > 0.5:
+        fails.append(f"low_shelf moved 4 kHz by {hi_gain:.2f} dB")
+    rep = window_report(np.concatenate([_tone(sr, 1.0, 100.0, 0.5),
+                                        _tone(sr, 1.0, 100.0, 0.1)]), sr,
+                        ((0.0, 1.0), (1.0, 2.0)))
+    if abs(rep[0][0] - rep[1][0] - 13.98) > 0.1 or len(rep) != 2:
+        fails.append("window_report windows do not match")
+
+
 def run_selftest() -> int:
     fails: list[str] = []
     for part in (_selftest_loop, _selftest_fades, _selftest_levels,
-                 _selftest_misc, _selftest_steady):
+                 _selftest_misc, _selftest_steady, _selftest_thunder_helpers):
         part(fails)
     for line in fails:
         print("FAIL:", line)
@@ -311,6 +411,7 @@ SPECS: dict[str, tuple[bool, float, float]] = {
     "prologue_thunder.ogg": (False, 6.0, 0.1),
     "prologue_horn.ogg": (False, 4.5, 0.1),
     "prologue_underwater.ogg": (True, 10.0, 0.25),
+    "prologue_surf.ogg": (True, 10.0, 0.25),
 }
 
 
@@ -350,7 +451,7 @@ def make_waves(src: str, ref_rms: float) -> np.ndarray:
         raise Fatal("waves: no 12 s window within +-3 dB in the middle of the file")
     print(f"waves: window starts at {75.0 + start:.2f} s of the source")
     seg = _slice(mid, SR, start, 12.0)
-    return gain_to_rms(crossfade_loop(seg, SR, 10.0, 1.0), ref_rms)
+    return _shaped(crossfade_loop(seg, SR, 10.0, 1.0), "waves")
 
 
 def make_rain(src: str, ref_rms: float) -> np.ndarray:
@@ -362,10 +463,21 @@ def make_rain(src: str, ref_rms: float) -> np.ndarray:
     if spread > 6.0:
         raise Fatal(f"rain: tail 8.6-12.3 s varies by {spread:.1f} dB, limit +-3 "
                     "(thunder still present)")
-    return gain_to_rms(crossfade_loop(tail, SR, 3.0, 0.5), ref_rms)
+    return _shaped(crossfade_loop(tail, SR, 3.0, 0.5), "rain")
 
 
-THUNDER_DECAY_S = 0.5
+def _shaped(loop: np.ndarray, name: str) -> np.ndarray:
+    """The loop shaping of LOOP_SHAPE (soft limit, then a fixed peak) for the worst-case mix."""
+    k, peak = LOOP_SHAPE[name]
+    y = shape_peak(loop, k, peak)
+    print(f"{name}: soft limit k={k} to {peak} dBFS, rms {rms_db(y):.2f} dBFS")
+    return y
+
+
+SURF_WINDOW_S = 12.0
+SURF_SPREAD_MAX_DB = 6.0
+SURF_SHELF_HZ = 250.0
+SURF_SHELF_DB = 6.0
 
 
 def crack_onset_time(x: np.ndarray, sr: int) -> float:
@@ -378,10 +490,44 @@ def crack_onset_time(x: np.ndarray, sr: int) -> float:
     return float(np.argmax(a >= 0.9 * a.max())) / float(sr)
 
 
-def crack_decay(n: int, sr: int, onset_s: float, tau_s: float) -> np.ndarray:
-    """1.0 up to onset_s, then exponential decay, so the loudest sample is the crack."""
-    t = np.arange(n) / float(sr) - onset_s
-    return np.where(t < 0.0, 1.0, np.exp(-np.maximum(t, 0.0) / tau_s))
+def loudest_window(x: np.ndarray, sr: int, length_s: float, spread_db: float) -> float | None:
+    """Start (s, 1 s steps) of the loudest length_s window whose 1 s RMS spread is small."""
+    levels = short_term_rms_db(x, sr, 1.0)
+    k = int(round(length_s))
+    best: float | None = None
+    best_rms = -float("inf")
+    for i in range(0, len(levels) - k + 1):
+        seg = levels[i:i + k]
+        if float(seg.max() - seg.min()) > spread_db:
+            continue
+        rms = rms_db(x[i * sr:(i + k) * sr])
+        if rms > best_rms:
+            best_rms = rms
+            best = float(i)
+    return best
+
+
+def make_surf(src: str, ref_rms: float) -> np.ndarray:
+    x, sr = read_source(src, "VistulaShort.mp3")
+    x = resample_to(x, sr, SR)
+    start = loudest_window(x, SR, SURF_WINDOW_S, SURF_SPREAD_MAX_DB)
+    if start is None:
+        raise Fatal("surf: no 12 s window with a 1 s RMS spread of 6 dB or less")
+    print(f"surf: window starts at {start:.2f} s of the source")
+    seg = low_shelf(_slice(x, SR, start, SURF_WINDOW_S), SR, SURF_SHELF_HZ, SURF_SHELF_DB)
+    return _shaped(crossfade_loop(seg, SR, 10.0, 1.0), "surf")
+
+
+def limit_thunder_tail(y: np.ndarray) -> np.ndarray:
+    """Second soft limit of the tail, blended in over THUNDER_TAIL_RAMP_S. The crack is untouched."""
+    a = int(round(THUNDER_TAIL_FROM_S * SR))
+    n = int(round(THUNDER_TAIL_RAMP_S * SR))
+    limited = shape_peak(y[a:], THUNDER_TAIL_K, THUNDER_TAIL_PEAK_DB)
+    w = np.ones(len(limited))
+    w[:n] = np.linspace(0.0, 1.0, n, endpoint=False)
+    out = y.copy()
+    out[a:] = (1.0 - w) * y[a:] + w * limited
+    return out
 
 
 def make_thunder(src: str, ref_peak: float) -> np.ndarray:
@@ -396,9 +542,9 @@ def make_thunder(src: str, ref_peak: float) -> np.ndarray:
     y = np.zeros(6 * SR)
     seg = x[start:start + 6 * SR]
     y[:len(seg)] = seg
-    y = y * crack_decay(len(y), SR, 1.0, THUNDER_DECAY_S)
-    y = fade_out(fade_in(y, SR, 0.005), SR, 1.0)
-    return gain_to_peak(y, ref_peak)
+    y = fade_in(y, SR, 0.005)
+    y = fade_out(soft_limit(y, THUNDER_SOFT_K), SR, 1.0)
+    return limit_thunder_tail(gain_to_peak(y, THUNDER_CEILING_DB))
 
 
 def make_horn(src: str, ref_peak: float) -> np.ndarray:
@@ -439,10 +585,14 @@ def write_one_shot(path: str, data: np.ndarray, ref_peak: float) -> None:
     Vorbis is lossy and can overshoot the peak of the input by about 1 dB.
     """
     write_ogg(path, data)
-    decoded, _, _ = read_audio(path)
-    trim = ref_peak - peak_db(decoded)
-    if abs(trim) > 0.05:
-        write_ogg(path, data * 10.0 ** (trim / 20.0))
+    scaled = data
+    for _ in range(3):
+        decoded, _, _ = read_audio(path)
+        trim = ref_peak - peak_db(decoded)
+        if abs(trim) <= 0.05:
+            break
+        scaled = scaled * 10.0 ** (trim / 20.0)
+        write_ogg(path, scaled)
 
 
 def report_line(out_dir: str, name: str) -> str:
@@ -463,18 +613,42 @@ def run_build(src: str, out: str) -> int:
         "prologue_thunder.ogg": make_thunder(src, ref_peak),
         "prologue_horn.ogg": make_horn(src, ref_peak),
         "prologue_underwater.ogg": make_underwater(src, ref_rms),
+        "prologue_surf.ogg": make_surf(src, ref_rms),
     }
+    targets = {"prologue_thunder.ogg": THUNDER_CEILING_DB}
     for name, data in made.items():
         path = os.path.join(out, name)
         if SPECS[name][0]:
             write_ogg(path, data)
         else:
-            write_one_shot(path, data, ref_peak)
+            write_one_shot(path, data, targets.get(name, ref_peak))
     print("name                       duration ch  rms dB   peak dB  bytes   "
           "seam jump/limit  loop")
     for name in SPECS:
         print(report_line(out, name))
+    print_thunder_windows(out)
     return 0
+
+
+def print_thunder_windows(out: str) -> None:
+    """Print peak and RMS of the four thunder windows of the decoded file."""
+    x, sr, _ = read_audio(os.path.join(out, "prologue_thunder.ogg"))
+    for (a, b), (pk, rms) in zip(THUNDER_WINDOWS, window_report(x, sr, THUNDER_WINDOWS)):
+        print(f"thunder window {a:.2f}-{b:.2f} s: peak {pk:.2f} dBFS rms {rms:.2f} dBFS")
+
+
+def _check_thunder(x: np.ndarray, sr: int) -> list[str]:
+    errs: list[str] = []
+    if abs(peak_db(x) - THUNDER_CEILING_DB) > 0.1:
+        errs.append(f"thunder: peak {peak_db(x):.2f} vs ceiling {THUNDER_CEILING_DB} (+-0.1 dB)")
+    tail = window_report(x, sr, ((THUNDER_TAIL_FROM_S, 6.0),))[0][0]
+    if tail > THUNDER_TAIL_PEAK_DB + SHAPE_TOLERANCE_DB:
+        errs.append(f"thunder: tail peak {tail:.2f} above {THUNDER_TAIL_PEAK_DB} "
+                    f"+ {SHAPE_TOLERANCE_DB} dB")
+    rms = window_report(x, sr, ((1.0, 3.5),))[0][1]
+    if rms < THUNDER_WINDOW_RMS_MIN_DBFS:
+        errs.append(f"thunder: RMS 1.0-3.5 s {rms:.2f} below {THUNDER_WINDOW_RMS_MIN_DBFS}")
+    return errs
 
 
 def _check_one(out: str, name: str, ref_rms: float, ref_peak: float) -> list[str]:
@@ -489,7 +663,13 @@ def _check_one(out: str, name: str, ref_rms: float, ref_peak: float) -> list[str
         errs.append(f"{name}: clipping (peak {peak_db(x):.2f} dBFS)")
     if is_loop and abs(rms_db(x) - ref_rms) > LOOP_TOLERANCE_DB:
         errs.append(f"{name}: RMS {rms_db(x):.2f} vs reference {ref_rms:.2f} (+-1.5 dB)")
-    if not is_loop and abs(peak_db(x) - ref_peak) > ONE_SHOT_TOLERANCE_DB:
+    short = name.removeprefix("prologue_").removesuffix(".ogg")
+    if short in LOOP_SHAPE and peak_db(x) > LOOP_SHAPE[short][1] + SHAPE_TOLERANCE_DB:
+        errs.append(f"{name}: peak {peak_db(x):.2f} above shaped {LOOP_SHAPE[short][1]} "
+                    f"+ {SHAPE_TOLERANCE_DB} dB")
+    if name == "prologue_thunder.ogg":
+        errs += _check_thunder(x, sr)
+    elif not is_loop and abs(peak_db(x) - ref_peak) > ONE_SHOT_TOLERANCE_DB:
         errs.append(f"{name}: peak {peak_db(x):.2f} vs reference {ref_peak:.2f} (+-1 dB)")
     if is_loop and not seam_ok(x):
         errs.append(f"{name}: seam jump {seam_jump(x):.4f} above limit {seam_limit(x):.4f}")

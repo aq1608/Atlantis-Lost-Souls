@@ -14,7 +14,7 @@ const MAX_DELTA_S: float = 3.0
 const ADVANCE_CHANCE: float = 0.85
 const CLICK_CHANCE: float = 0.95
 const TAIL_SKIP_CHANCE: float = 0.5
-const TAIL_ADVANCE_S: float = 30.0
+const TAIL_ADVANCE_S: float = PrologueInfo.TOTAL_S + 1.0
 
 var _stages: Array[int] = []
 var _finished_flags: Array[bool] = []

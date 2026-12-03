@@ -11,6 +11,7 @@ const PROLOGUE_FILES: PackedStringArray = [
 	"prologue_thunder.ogg",
 	"prologue_horn.ogg",
 	"prologue_underwater.ogg",
+	"prologue_surf.ogg",
 ]
 const RAIN_ATTRIBUTION: String = (
 	'"Thunder, Very Close, Rain, 01" by InspectorJ (www.jshaven.com), CC-BY 3.0, '

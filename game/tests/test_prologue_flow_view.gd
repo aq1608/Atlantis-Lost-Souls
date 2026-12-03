@@ -5,10 +5,10 @@ extends "res://tests/prologue_flow_base.gd"
 # ==================================================================================================
 # Hull groan and corridor view
 # ==================================================================================================
-func test_hull_groan_requested_once_during_the_roll() -> void:
+func test_hull_groan_requested_once_at_the_start_of_the_sinking() -> void:
 	var scene: Control = await _spawn_manual(false, true)
 	_begin(scene)
-	_advance(scene, SinkingMath.GROAN_S - STEP_S)
+	_advance(scene, SinkingMath.SINK_START_S - STEP_S)
 	var audio: PrologueAudio = _prologue_of(scene).audio()
 	assert_int(audio.play_count(&"groan")).is_equal(0)
 	_advance(scene, 2.0 * STEP_S)

@@ -1,5 +1,5 @@
 # gdlint: ignore=max-public-methods
-# Feature: prologue -- SinkingMath pure motion, capsize rework (Task 12.2).
+# Feature: prologue-sound -- SinkingMath pure motion, upright sinking (Task 14.3).
 # Asserts relations (monotone, bounded, continuous), not tuned literals.
 extends GdUnitTestSuite
 
@@ -8,9 +8,11 @@ const FUZZER_SEED: int = 42
 ## Minimum fuzzer iterations per property test (500+ per the testing rule).
 const FUZZER_ITERATIONS: int = 500
 const EPS: float = 0.0001
-const POSE_KEYS: Array[String] = [
-	"roll", "rock", "pitch", "ship_y", "camera_position", "camera_target"
-]
+## Tolerance for the basis components that must be exactly zero (no roll).
+const BASIS_EPS: float = 0.000001
+## Largest speed of the ship during the sinking, in metres per second.
+const MAX_SINK_SPEED_MPS: float = 3.0
+const POSE_KEYS: Array[String] = ["pitch", "ship_y", "camera_position", "camera_target"]
 ## Aspect ratio of the 1152x648 window.
 const ASPECT: float = 1152.0 / 648.0
 
@@ -32,10 +34,43 @@ static func _pair(fuzzer: Fuzzer, from: float, to: float) -> Vector2:
 	return Vector2(minf(a, b), maxf(a, b))
 
 
-# Feature: prologue, Property 3: The roll never decreases, is zero before the list
-# and ends near 100 degrees
-# Validates: Requirements 20.2, 20.4, 20.5, 20.8, 4.9
-func test_roll_never_decreases_and_is_clamped(
+# Feature: prologue-sound, Property 14: The ship never rolls
+# Validates: Requirements 17.1, 17.2, 17.3
+func test_roll_is_zero_at_every_time(
+	fuzzer := FloatFuzzer.new(0.0, 1.0),
+	fuzzer_iterations := FUZZER_ITERATIONS,
+	fuzzer_seed := FUZZER_SEED,
+) -> void:
+	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
+	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
+	seed(FUZZER_SEED)
+	var t: float = _shot_time(fuzzer.next_value())
+	var basis: Basis = SinkingMath.ship_transform(t).basis
+	assert_float(basis.y.z).is_equal_approx(0.0, BASIS_EPS)
+	assert_float(basis.z.y).is_equal_approx(0.0, BASIS_EPS)
+	assert_float(basis.y.angle_to(Vector3.UP)).is_less_equal(SinkingMath.PITCH_MAX_RAD + EPS)
+	var pose: Dictionary = SinkingMath.pose(t)
+	assert_bool(pose.has("roll")).is_false()
+	assert_bool(pose.has("rock")).is_false()
+
+
+# Validates: Requirements 17.4, 17.5
+func test_pitch_is_zero_before_the_sinking_and_ends_at_the_maximum() -> void:
+	assert_float(SinkingMath.pitch(0.0)).is_equal(0.0)
+	assert_float(SinkingMath.pitch(SinkingMath.SINK_START_S)).is_equal(0.0)
+	assert_float(SinkingMath.pitch(SinkingMath.SINK_END_S)).is_equal_approx(
+		SinkingMath.PITCH_MAX_RAD, EPS
+	)
+	assert_float(SinkingMath.pitch(PrologueInfo.SINKING_S)).is_equal_approx(
+		SinkingMath.PITCH_MAX_RAD, EPS
+	)
+	var mid: float = (SinkingMath.SINK_START_S + SinkingMath.SINK_END_S) * 0.5
+	assert_float(SinkingMath.pitch(mid)).is_between(0.0, SinkingMath.PITCH_MAX_RAD)
+	assert_float(SinkingMath.pitch(mid)).is_greater(0.0)
+
+
+# Validates: Requirements 17.4, 17.5
+func test_ship_never_lists_beyond_the_pitch_maximum(
 	fuzzer := FloatFuzzer.new(0.0, 1.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
 	fuzzer_seed := FUZZER_SEED,
@@ -44,53 +79,25 @@ func test_roll_never_decreases_and_is_clamped(
 	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
 	seed(FUZZER_SEED)
 	var ab: Vector2 = _pair(fuzzer, -2.0, PrologueInfo.SINKING_S + 2.0)
-	assert_bool(SinkingMath.roll(ab.x) <= SinkingMath.roll(ab.y) + EPS).is_true()
-	assert_float(SinkingMath.roll(ab.y)).is_between(0.0, deg_to_rad(110.0))
-	if ab.x < SinkingMath.LIST_START_S:
-		assert_float(SinkingMath.roll(ab.x)).is_equal(0.0)
-	if ab.x >= SinkingMath.ROLL_END_S:
-		assert_float(SinkingMath.roll(ab.x)).is_between(deg_to_rad(90.0), deg_to_rad(110.0))
-	assert_float(SinkingMath.roll(-5.0)).is_equal(SinkingMath.roll(0.0))
-	var end_s: float = PrologueInfo.SINKING_S
-	assert_float(SinkingMath.roll(end_s + 5.0)).is_equal(SinkingMath.roll(end_s))
+	assert_float(SinkingMath.pitch(ab.x)).is_between(0.0, SinkingMath.PITCH_MAX_RAD + EPS)
+	assert_bool(SinkingMath.pitch(ab.x) <= SinkingMath.pitch(ab.y) + EPS).is_true()
+	assert_float(SinkingMath.PITCH_MAX_RAD).is_less_equal(deg_to_rad(4.0) + EPS)
 
 
-# Validates: Requirements 20.2, 20.4, 20.5
-func test_roll_is_zero_before_the_list_and_ends_near_100_degrees() -> void:
-	assert_float(SinkingMath.roll(0.0)).is_equal(0.0)
-	assert_float(SinkingMath.roll(SinkingMath.LIST_START_S)).is_equal(0.0)
-	var final_roll: float = SinkingMath.roll(SinkingMath.ROLL_END_S)
-	assert_float(final_roll).is_between(deg_to_rad(90.0), deg_to_rad(110.0))
-	assert_float(SinkingMath.roll(PrologueInfo.SINKING_S)).is_between(
-		deg_to_rad(90.0), deg_to_rad(110.0)
-	)
-	assert_bool(SinkingMath.LIST_START_S < SinkingMath.FAST_ROLL_START_S).is_true()
-	assert_bool(SinkingMath.FAST_ROLL_START_S < SinkingMath.ROLL_END_S).is_true()
-
-
-# Validates: Requirements 20.2, 20.3
-func test_list_reaches_about_20_degrees_before_the_fast_roll() -> void:
-	var listed: float = SinkingMath.roll(SinkingMath.FAST_ROLL_START_S)
-	assert_float(listed).is_between(deg_to_rad(15.0), deg_to_rad(25.0))
-	var mid: float = (SinkingMath.LIST_START_S + SinkingMath.FAST_ROLL_START_S) * 0.5
-	assert_float(SinkingMath.roll(mid)).is_between(0.0, listed)
-	assert_float(SinkingMath.roll(mid)).is_greater(0.0)
-
-
-# Validates: Requirements 20.3
-func test_rocking_stays_within_2_degrees_and_stops() -> void:
+# Validates: Requirements 17.6
+func test_heave_is_bounded_and_stops_before_the_sinking() -> void:
 	var t: float = 0.0
 	while t <= PrologueInfo.SINKING_S:
-		assert_float(absf(SinkingMath.rock(t))).is_less_equal(deg_to_rad(2.0) + EPS)
-		if t >= SinkingMath.ROCK_END_S:
-			assert_float(SinkingMath.rock(t)).is_equal_approx(0.0, EPS)
+		assert_float(absf(SinkingMath.heave(t))).is_less_equal(SinkingMath.HEAVE_AMPLITUDE_M + EPS)
+		if t >= SinkingMath.SINK_START_S:
+			assert_float(SinkingMath.heave(t)).is_equal_approx(0.0, EPS)
 		t += 0.05
-	assert_bool(SinkingMath.ROCK_END_S <= SinkingMath.FAST_ROLL_START_S).is_true()
+	assert_bool(SinkingMath.HEAVE_FADE_S <= SinkingMath.SINK_START_S).is_true()
 
 
-# Feature: prologue, Property 4: The ship never rises and is already falling during the fast roll
-# Validates: Requirements 20.6, 20.7, 20.9, 20.10
-func test_ship_never_rises_and_is_falling_during_the_fast_roll(
+# Feature: prologue-sound, Property 15: The ship goes down and never rises from 8 to 20 s
+# Validates: Requirements 17.7, 17.8, 17.9
+func test_ship_goes_down_and_never_rises_from_8_to_20(
 	fuzzer := FloatFuzzer.new(0.0, 1.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
 	fuzzer_seed := FUZZER_SEED,
@@ -98,18 +105,19 @@ func test_ship_never_rises_and_is_falling_during_the_fast_roll(
 	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
 	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
 	seed(FUZZER_SEED)
-	var ab: Vector2 = _pair(fuzzer, -2.0, PrologueInfo.SINKING_S + 2.0)
+	var ab: Vector2 = _pair(fuzzer, SinkingMath.SINK_START_S, PrologueInfo.SINKING_S)
 	assert_bool(SinkingMath.ship_y(ab.y) <= SinkingMath.ship_y(ab.x) + EPS).is_true()
-	var start_y: float = SinkingMath.ship_y(SinkingMath.FAST_ROLL_START_S)
-	var end_y: float = SinkingMath.ship_y(SinkingMath.ROLL_END_S)
-	assert_float(end_y).is_less(start_y)
-	if ab.x >= SinkingMath.SETTLE_S:
-		assert_float(SinkingMath.ship_y(ab.x)).is_equal_approx(SinkingMath.SHIP_REST_Y, EPS)
-		assert_float(SinkingMath.pitch(ab.x)).is_between(deg_to_rad(3.0), deg_to_rad(15.0))
+	var cd: Vector2 = _pair(fuzzer, SinkingMath.SINK_START_S, SinkingMath.SINK_END_S)
+	var fall: float = SinkingMath.ship_y(cd.x) - SinkingMath.ship_y(cd.y)
+	assert_bool(fall <= MAX_SINK_SPEED_MPS * (cd.y - cd.x) + EPS).is_true()
+	var start_y: float = SinkingMath.ship_y(SinkingMath.SINK_START_S)
+	assert_float(SinkingMath.ship_y(SinkingMath.SINK_END_S)).is_less(start_y)
+	var settled: float = lerpf(SinkingMath.SETTLE_S, PrologueInfo.SINKING_S, fuzzer.next_value())
+	assert_float(SinkingMath.ship_y(settled)).is_equal_approx(SinkingMath.SHIP_REST_Y, EPS)
 
 
 # Feature: prologue, Property 5: The pose holds for the last second
-# Validates: Requirements 20.11, 4.9
+# Validates: Requirements 17.9, 4.9
 func test_pose_holds_for_the_last_second(
 	fuzzer := FloatFuzzer.new(0.0, 1.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
@@ -118,14 +126,14 @@ func test_pose_holds_for_the_last_second(
 	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
 	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
 	seed(FUZZER_SEED)
-	var hold_s: float = SinkingMath.HOLD_START_S
+	var hold_s: float = SinkingMath.SETTLE_S
 	var t: float = lerpf(hold_s, PrologueInfo.SINKING_S, fuzzer.next_value())
 	var held: Dictionary = SinkingMath.pose(hold_s)
 	var now: Dictionary = SinkingMath.pose(t)
 	assert_int(now.size()).is_equal(POSE_KEYS.size())
 	for key: String in POSE_KEYS:
 		assert_bool(now.has(key)).is_true()
-	for key: String in ["roll", "rock", "pitch", "ship_y"]:
+	for key: String in ["pitch", "ship_y"]:
 		assert_float(now[key]).is_equal_approx(held[key], EPS)
 	for key: String in ["camera_position", "camera_target"]:
 		var v_now: Vector3 = now[key]
@@ -133,20 +141,27 @@ func test_pose_holds_for_the_last_second(
 		assert_bool(v_now.distance_to(v_held) <= EPS).is_true()
 
 
-# Validates: Requirements 1.2, 20.1, 20.14, 5.4
-# Also: the hull groan (GROAN_S) starts the fast roll.
-func test_duration_is_twelve_seconds() -> void:
-	assert_float(SinkingMath.GROAN_S).is_equal(SinkingMath.FAST_ROLL_START_S)
-	assert_float(SinkingMath.GROAN_S).is_less(SinkingMath.ROLL_END_S)
-	assert_float(PrologueInfo.SINKING_S).is_equal(12.0)
-	assert_bool(SinkingMath.HOLD_START_S < PrologueInfo.SINKING_S).is_true()
-	assert_float(PrologueInfo.SINKING_S - SinkingMath.HOLD_START_S).is_equal_approx(1.0, EPS)
+# Validates: Requirements 15.1, 15.2, 17.14
+func test_duration_is_twenty_seconds_and_the_times_are_ordered() -> void:
+	assert_float(PrologueInfo.SINKING_S).is_equal(20.0)
+	var times: Array[float] = [
+		SinkingMath.CUT_S,
+		SinkingMath.STRIKE_S,
+		SinkingMath.SINK_START_S,
+		SinkingMath.SINK_END_S,
+		SinkingMath.UNDERWATER_S,
+		SinkingMath.SETTLE_S,
+		PrologueInfo.SINKING_S,
+	]
+	assert_float(times[0]).is_equal(6.0)
+	for i: int in range(times.size() - 1):
+		assert_bool(times[i] < times[i + 1]).is_true()
 	assert_float(SinkingMath.clamp_time(99.0)).is_equal(PrologueInfo.SINKING_S)
 	assert_float(SinkingMath.clamp_time(-1.0)).is_equal(0.0)
 
 
 # Feature: prologue, Property 6: The camera moves without jumps
-# Validates: Requirements 20.16
+# Validates: Requirements 17.10
 func test_camera_moves_without_jumps(
 	fuzzer := FloatFuzzer.new(0.0, 1.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
@@ -163,7 +178,7 @@ func test_camera_moves_without_jumps(
 	assert_bool(p0.distance_to(p1) <= SinkingMath.CAMERA_MAX_SPEED * dt + EPS).is_true()
 
 
-# Validates: Requirements 20.15, 20.16
+# Validates: Requirements 17.10, 17.11
 func test_camera_starts_above_and_ends_below_the_water() -> void:
 	var start: Vector3 = SinkingMath.camera_pose(0.0)["position"]
 	var finish: Vector3 = SinkingMath.camera_pose(PrologueInfo.SINKING_S)["position"]
@@ -175,7 +190,7 @@ func test_camera_starts_above_and_ends_below_the_water() -> void:
 
 
 # Feature: prologue, Property 6: The camera follows the ship down
-# Validates: Requirements 20.16, 20.17
+# Validates: Requirements 17.10, 17.11
 func test_camera_follows_the_ship_and_keeps_it_in_frame(
 	fuzzer := FloatFuzzer.new(0.0, 1.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
@@ -184,7 +199,7 @@ func test_camera_follows_the_ship_and_keeps_it_in_frame(
 	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
 	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
 	seed(FUZZER_SEED)
-	var t: float = lerpf(SinkingMath.ROLL_END_S, PrologueInfo.SINKING_S, fuzzer.next_value())
+	var t: float = lerpf(SinkingMath.SINK_START_S, PrologueInfo.SINKING_S, fuzzer.next_value())
 	var cam: Dictionary = SinkingMath.camera_pose(t)
 	var pos: Vector3 = cam["position"]
 	var target: Vector3 = cam["target"]
@@ -196,11 +211,11 @@ func test_camera_follows_the_ship_and_keeps_it_in_frame(
 	assert_float(look.angle_to(to_ship)).is_less(half_fov)
 
 
-# Validates: Requirements 20.15
+# Validates: Requirements 17.10
 func test_ship_fills_about_a_third_of_the_frame_at_the_start() -> void:
-	var cam: Dictionary = SinkingMath.camera_pose(0.0)
+	var cam: Dictionary = SinkingMath.camera_pose(SinkingMath.CUT_S)
 	var pos: Vector3 = cam["position"]
-	var dist: float = pos.distance_to(Vector3(0.0, SinkingMath.ship_y(0.0), 0.0))
+	var dist: float = pos.distance_to(Vector3(0.0, SinkingMath.ship_y(SinkingMath.CUT_S), 0.0))
 	var half_fov: float = deg_to_rad(SinkingMath.CAMERA_FOV_DEG) * 0.5
 	var visible_width: float = 2.0 * dist * tan(half_fov) * ASPECT
 	var flat: Vector3 = Vector3(pos.x, 0.0, pos.z).normalized()
@@ -212,7 +227,7 @@ func test_ship_fills_about_a_third_of_the_frame_at_the_start() -> void:
 
 
 # Feature: prologue, Property 7: The fog reveals the city in the last three seconds
-# Validates: Requirements 20.18, 20.19
+# Validates: Requirements 17.12, 17.13
 func test_fog_reveals_the_city_in_the_last_three_seconds(
 	fuzzer := FloatFuzzer.new(0.0, 1.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
@@ -233,7 +248,7 @@ func test_fog_reveals_the_city_in_the_last_three_seconds(
 
 
 # Feature: prologue, Property 13: The lights are on before the flicker and off after it
-# Validates: Requirements 20.12, 20.13, 20.26
+# Validates: Requirements 16.3, 16.4
 func test_lights_are_on_before_and_off_after_the_flicker(
 	fuzzer := FloatFuzzer.new(0.0, 1.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
@@ -253,7 +268,7 @@ func test_lights_are_on_before_and_off_after_the_flicker(
 
 
 # Feature: prologue, Property 13: The decks go out one after the other
-# Validates: Requirements 20.13
+# Validates: Requirements 16.3, 16.4
 func test_lights_go_out_deck_by_deck_within_half_a_second() -> void:
 	assert_float(SinkingMath.LIGHTS_OUT_S - SinkingMath.FLICKER_START_S).is_less_equal(0.5 + EPS)
 	var previous: float = -1.0
@@ -266,7 +281,7 @@ func test_lights_go_out_deck_by_deck_within_half_a_second() -> void:
 	assert_int(SinkingMath.DECK_COUNT).is_greater(1)
 
 
-# Validates: Requirements 20.27
+# Validates: Requirements 17.12
 func test_bubble_count_is_between_20_and_30_and_sizes_are_small() -> void:
 	assert_int(SinkingMath.BUBBLE_COUNT).is_between(20, 30)
 	for i: int in range(SinkingMath.BUBBLE_COUNT):
@@ -280,7 +295,7 @@ func test_bubble_count_is_between_20_and_30_and_sizes_are_small() -> void:
 
 
 # Feature: prologue, Property 8: Bubbles rise in world space and stay hidden until emitted
-# Validates: Requirements 20.27, 20.28, 20.29
+# Validates: Requirements 17.12
 func test_bubbles_are_world_space_and_rise(
 	fuzzer := FloatFuzzer.new(0.0, 1.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
@@ -292,6 +307,7 @@ func test_bubbles_are_world_space_and_rise(
 	var count: int = SinkingMath.BUBBLE_COUNT
 	var i: int = mini(int(fuzzer.next_value() * count), count - 1)
 	var emit: float = SinkingMath.bubble_emit_time(i)
+	assert_float(SinkingMath.bubble_emit_time(0)).is_equal(SinkingMath.UNDERWATER_S)
 	var ab: Vector2 = _pair(fuzzer, emit, PrologueInfo.SINKING_S)
 	var p_a: Vector3 = SinkingMath.bubble_world(i, ab.x)
 	var p_b: Vector3 = SinkingMath.bubble_world(i, ab.y)
@@ -304,9 +320,9 @@ func test_bubbles_are_world_space_and_rise(
 		assert_float(SinkingMath.bubble_scale(i, early)).is_equal(0.0)
 
 
-# Feature: prologue, Property 14: The foam appears only during the roll
-# Validates: Requirements 20.23
-func test_foam_only_during_the_roll(
+# Feature: prologue-sound, Property 27: The foam appears only while she settles and grows
+# Validates: Requirements 25.6
+func test_foam_only_while_she_settles_and_grows(
 	fuzzer := FloatFuzzer.new(0.0, 1.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
 	fuzzer_seed := FUZZER_SEED,
@@ -316,15 +332,19 @@ func test_foam_only_during_the_roll(
 	seed(FUZZER_SEED)
 	var i: int = mini(int(fuzzer.next_value() * SinkingMath.FOAM_COUNT), SinkingMath.FOAM_COUNT - 1)
 	var t: float = _wide_time(fuzzer.next_value())
-	if t < SinkingMath.FAST_ROLL_START_S or t > SinkingMath.FOAM_END_S:
+	if t <= SinkingMath.FOAM_START_S or t >= SinkingMath.FOAM_END_S:
 		assert_float(SinkingMath.foam_scale(i, t)).is_equal(0.0)
-	var mid: float = (SinkingMath.FAST_ROLL_START_S + SinkingMath.ROLL_END_S) * 0.5
+	var mid: float = (SinkingMath.SINK_START_S + SinkingMath.SINK_END_S) * 0.5
 	assert_float(SinkingMath.foam_scale(i, mid)).is_greater(0.0)
+	assert_float(SinkingMath.foam_scale(i, SinkingMath.FOAM_END_S - 0.01)).is_greater(
+		SinkingMath.foam_scale(i, mid)
+	)
+	assert_float(SinkingMath.FOAM_END_S).is_equal(SinkingMath.UNDERWATER_S)
 
 
-# Feature: prologue, Property 15: The wave stays bounded and is pure
-# Validates: Requirements 20.21
-func test_wave_is_bounded_and_pure(
+# Feature: prologue-sound, Property 26: The wave stays bounded by the rising amplitude and is pure
+# Validates: Requirements 25.1, 25.2
+func test_wave_is_bounded_by_the_rising_amplitude_and_pure(
 	fuzzer := FloatFuzzer.new(-500.0, 500.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
 	fuzzer_seed := FUZZER_SEED,
@@ -336,35 +356,46 @@ func test_wave_is_bounded_and_pure(
 	var z: float = fuzzer.next_value()
 	var elapsed: float = fuzzer.next_value()
 	var h: float = SinkingMath.wave_height(x, z, elapsed)
-	assert_bool(absf(h) <= SinkingMath.WAVE_AMPLITUDE_M + EPS).is_true()
+	assert_float(SinkingMath.WAVE_AMPLITUDE_M).is_equal(0.8)
+	assert_bool(absf(h) <= SinkingMath.wave_amplitude(elapsed) + EPS).is_true()
 	assert_float(SinkingMath.wave_height(x, z, elapsed)).is_equal(h)
 
 
-# Validates: Requirements 20.9, 20.10
-func test_ship_rests_tilted_partly_buried_among_the_city() -> void:
+# Validates: Requirements 17.7, 17.9
+func test_ship_rests_upright_on_the_seabed() -> void:
 	var rest: float = SinkingMath.SHIP_REST_Y
-	assert_float(rest).is_greater(SinkingMath.SEABED_Y)
-	assert_float(rest).is_less(SinkingMath.SEABED_Y + SinkingMath.SHIP_EXTENT_M)
 	var end_s: float = PrologueInfo.SINKING_S
+	assert_float(rest).is_greater(SinkingMath.SEABED_Y)
 	assert_float(SinkingMath.ship_y(end_s)).is_equal_approx(rest, EPS)
-	assert_float(SinkingMath.pitch(end_s)).is_between(deg_to_rad(3.0), deg_to_rad(15.0))
-	assert_float(SinkingMath.roll(end_s)).is_between(deg_to_rad(90.0), deg_to_rad(110.0))
+	assert_float(SinkingMath.pitch(end_s)).is_less_equal(deg_to_rad(4.0) + EPS)
+	var xf: Transform3D = SinkingMath.ship_transform(end_s)
+	var lowest: float = INF
+	for sx: float in [-1.0, 1.0]:
+		for y: float in [SinkingMath.SHIP_KEEL_Y_M, SinkingMath.SHIP_EXTENT_M]:
+			for sz: float in [-1.0, 1.0]:
+				var half_beam: float = SinkingMath.SHIP_BEAM_M * 0.5
+				var corner: Vector3 = Vector3(
+					sx * SinkingMath.SHIP_HALF_LENGTH_M, y, sz * half_beam
+				)
+				lowest = minf(lowest, (xf * corner).y)
+	assert_float(SinkingMath.SEABED_Y - lowest).is_between(0.3, 1.0)
 	var ship_xz: Vector2 = Vector2(0.0, 0.0)
 	var city_xz: Vector2 = Vector2(SinkingMath.CITY_CENTRE.x, SinkingMath.CITY_CENTRE.z)
 	assert_float(ship_xz.distance_to(city_xz)).is_less_equal(SinkingMath.CITY_RADIUS_M)
 
 
-# Validates: Requirements 20.1
+# Validates: Requirements 17.1
 func test_pose_is_pure() -> void:
 	var times: Array[float] = [
 		0.0,
-		SinkingMath.ROCK_END_S * 0.85,
-		SinkingMath.LIST_START_S + 1.5,
-		SinkingMath.FAST_ROLL_START_S,
-		SinkingMath.FAST_ROLL_START_S + 1.5,
-		SinkingMath.ROLL_END_S - 0.5,
-		SinkingMath.UNDERWATER_S + 0.5,
-		SinkingMath.HOLD_START_S,
+		3.0,
+		SinkingMath.CUT_S,
+		SinkingMath.STRIKE_S,
+		SinkingMath.SINK_START_S,
+		12.0,
+		SinkingMath.SINK_END_S,
+		SinkingMath.UNDERWATER_S,
+		SinkingMath.SETTLE_S,
 		PrologueInfo.SINKING_S,
 	]
 	for t: float in times:
