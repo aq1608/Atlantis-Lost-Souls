@@ -491,3 +491,17 @@ This one entry replaces the partial entries recorded for 7819ed0 / e127347 (swel
 - No history was rewritten.
 - The suite has 716 tests, 0 failures and 0 orphans.
 - No gh-pages publish was needed, since this is docs only.
+
+## Release: v1.0.0
+- PR #19 (feature/prologue-sound) was merged into main at f61761d. main's game/ files and the whole tree are identical to a1e8a76.
+- The whole suite on main at f61761d has 716 tests, 0 failures, 0 errors and 0 orphans.
+  - The suite run touched 8 .import files. Seven changed only in line endings. ship_rust_trim.png.import had its uid regenerated (uid://by70l8qx2paej to uid://ci1fktsgudpmp). All eight were restored to HEAD, and nothing was committed from the run.
+- An annotated tag v1.0.0 was created on f61761d and pushed (tag object 7656213). No force, and no existing tag was moved.
+- gh-pages (da88e97) already serves this build (published from f7b2004, same game/ files), so no rebuild was needed.
+- Still NOT VERIFIED:
+  - the Chrome check of the change request 3 build (the user's last Chrome check was e55eefd);
+  - the frame rate;
+  - the balance by ear;
+  - Day 1 audio after the prologue.
+  - Firefox: deferred by the user; not tested yet.
+- Note: the earlier plan said the tag would come after the user's browser checklist passed. The user asked for the tag now.
