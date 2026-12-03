@@ -102,6 +102,49 @@ const TOP_DECK_LOCAL_Y_M: float = 5.2
 ## Sea tint: trough and crest colours mixed by sea_tint.
 const SEA_TROUGH_COLOR: Color = Color(0.10, 0.14, 0.20)
 const SEA_CREST_COLOR: Color = Color(0.34, 0.44, 0.56)
+## Breakers: BREAK_HIT_S is when the crest line crosses the ship axis (a = 0).
+const BREAK_HIT_S: Array[float] = [10.5, 12.5, 14.5]
+const BREAK_HEIGHT_M: Array[float] = [1.6, 2.0, 2.6]
+const BREAK_SPEED_MPS: float = 8.0
+const BREAK_HALF_LENGTH_M: float = 6.0
+const BREAK_HALF_WIDTH_M: float = 18.0
+const BREAK_FADE_WIDTH_M: float = 40.0
+const BREAK_WINDOW_S: float = 1.5
+const BREAK_RISE_S: float = 1.0
+const BREAK_FALL_START_S: float = 0.75
+const BREAK_LIP_M: float = 0.8
+const BREAKER_QUADS: int = 6
+const BREAK_SEGMENT_M: float = 12.0
+const BREAK_FACE_M: float = 2.0
+const BREAK_FACE_ANGLE_RAD: float = PI / 3.0
+const BREAK_LIP_DEPTH_M: float = 1.5
+const BREAK_LIP_ANGLE_RAD: float = PI / 6.0
+const QUAD_HIDDEN_SCALE: float = 0.001
+## Wash: flat quads that trail behind each crest and are held over the ship.
+const WASH_QUADS: int = 2
+const WASH_GAP_M: float = 3.0
+const WASH_MAX_A_M: float = 2.0
+const WASH_LEAD_S: float = 0.2
+const WASH_HOLD_S: float = 1.5
+const WASH_FADE_S: float = 0.5
+const WASH_SIZE_M: Vector2 = Vector2(16.0, 4.0)
+## Hull spray: one burst per breaker hit on the camera side of the hull.
+const SPRAY_BURST_COUNT: int = 6
+const SPRAY_DELAY_S: float = 0.15
+const SPRAY_LIFE_S: float = 0.8
+const SPRAY_RISE_M: float = 4.0
+const SPRAY_SIZE_M: float = 1.6
+## Final surge around the ship.
+const SURGE_HEIGHT_M: float = 3.0
+const SURGE_START_S: float = 14.6
+const SURGE_RISE_S: float = 1.2
+const SURGE_R0_M: float = 16.0
+const SURGE_R1_M: float = 30.0
+## Foam cells (mirror of the Foam_Shader).
+const FOAM_CELL_M: float = 0.25
+const FOAM_FLICKER_HZ: float = 6.0
+## Sight line tests: points on the segment from the camera.
+const SIGHT_POINTS: int = 160
 ## Foam quads: lift above the drawn sea, side at scale 1.0, and the |z| path inboard.
 const FOAM_LIFT_M: float = 0.05
 const FOAM_SIZE_M: float = 2.5
@@ -407,10 +450,13 @@ static func wave_height(x: float, z: float, elapsed: float) -> float:
 	return wave_amplitude(elapsed) * wave_norm(x, z, elapsed)
 
 
-## Height of grid node (i, j): i indexes SEA_A_NODES, j indexes SEA_C_NODES.
+## Height of grid node (i, j): i indexes SEA_A_NODES, j indexes SEA_C_NODES. The Swell plus the
+## Breakers plus the Final_Surge.
 static func sea_node_height(i: int, j: int, t: float) -> float:
-	var xz: Vector2 = sea_xz(SEA_A_NODES[i], SEA_C_NODES[j])
-	return wave_height(xz.x, xz.y, t)
+	var a: float = SEA_A_NODES[i]
+	var c: float = SEA_C_NODES[j]
+	var xz: Vector2 = sea_xz(a, c)
+	return wave_height(xz.x, xz.y, t) + breaker_height(a, c, t) + surge_height(xz.length(), t)
 
 
 ## Height of the drawn PlaneMesh: node heights interpolated over the triangle of the cell that
@@ -480,6 +526,170 @@ static func foam_position(i: int, t: float) -> Vector3:
 	var side: float = 1.0 if i % 2 == 0 else -1.0
 	var z: float = side * lerpf(FOAM_Z_OUT_M, FOAM_Z_IN_M, smoother(_foam_u(t)))
 	return Vector3(x, SURFACE_Y + sea_mesh_height(x, z, t) + FOAM_LIFT_M, z)
+
+
+## Life of Breaker k, 0.0 .. 1.0: 1.0 at the hit, 0.0 outside hit +- BREAK_WINDOW_S.
+static func breaker_life(k: int, t: float) -> float:
+	var hit: float = BREAK_HIT_S[k]
+	if absf(t - hit) >= BREAK_WINDOW_S:
+		return 0.0
+	var rise_from: float = hit - BREAK_WINDOW_S
+	var rising: float = smoothstep(rise_from, rise_from + BREAK_RISE_S, t)
+	var falling: float = smoothstep(hit + BREAK_FALL_START_S, hit + BREAK_WINDOW_S, t)
+	return rising * (1.0 - falling)
+
+
+## Position of the crest line of Breaker k along the View_Axis; 0.0 at the hit, then toward the
+## camera.
+static func breaker_centre_a(k: int, t: float) -> float:
+	return (t - BREAK_HIT_S[k]) * BREAK_SPEED_MPS
+
+
+## Height added to the sea at (a, c) by all three Breakers.
+static func breaker_height(a: float, c: float, t: float) -> float:
+	var across: float = 1.0 - smoothstep(BREAK_HALF_WIDTH_M, BREAK_FADE_WIDTH_M, absf(c))
+	var total: float = 0.0
+	for k: int in range(BREAK_HIT_S.size()):
+		var life: float = breaker_life(k, t)
+		if life <= 0.0:
+			continue
+		var u: float = (a - breaker_centre_a(k, t)) / BREAK_HALF_LENGTH_M
+		total += BREAK_HEIGHT_M[k] * life * _hump(u) * across
+	return total
+
+
+## World y of the crest line of Breaker k at its centre line: above the drawn sea and the main deck.
+static func breaker_crest_y(k: int, t: float) -> float:
+	var xz: Vector2 = sea_xz(breaker_centre_a(k, t), 0.0)
+	var base: float = maxf(sea_mesh_height(xz.x, xz.y, t), main_deck_y(t))
+	return base + BREAK_LIP_M * breaker_life(k, t)
+
+
+## Transform of unit quad q (0 to 5) of Breaker k: q % 3 picks the 12 m segment across the crest,
+## q / 3 picks the face (0) or the lip (1). Scale QUAD_HIDDEN_SCALE when the life is 0.0.
+static func breaker_quad_transform(k: int, q: int, t: float) -> Transform3D:
+	var life: float = breaker_life(k, t)
+	var c: float = BREAK_SEGMENT_M * float((q % 3) - 1)
+	var xz: Vector2 = sea_xz(breaker_centre_a(k, t), c)
+	var top: Vector3 = Vector3(xz.x, breaker_crest_y(k, t), xz.y)
+	if life <= 0.0:
+		return Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * QUAD_HIDDEN_SCALE), top)
+	if q < 3:
+		return _slope_quad(top, BREAK_FACE_ANGLE_RAD, BREAK_FACE_M * life)
+	return _slope_quad(top, BREAK_LIP_ANGLE_RAD, BREAK_LIP_DEPTH_M * life)
+
+
+## Life of the Wash of Breaker k: 1.0 from just before the hit for WASH_HOLD_S, then a linear fade.
+static func wash_life(k: int, t: float) -> float:
+	var hit: float = BREAK_HIT_S[k]
+	if t < hit - WASH_LEAD_S:
+		return 0.0
+	return clampf(1.0 - (t - hit - WASH_HOLD_S) / WASH_FADE_S, 0.0, 1.0)
+
+
+## Transform of flat Wash quad j of Breaker k: behind the crest, on the sea or the main deck.
+static func wash_quad_transform(k: int, j: int, t: float) -> Transform3D:
+	var a: float = minf(breaker_centre_a(k, t) - WASH_GAP_M * float(j + 1), WASH_MAX_A_M)
+	var xz: Vector2 = sea_xz(a, 0.0)
+	var y: float = maxf(sea_mesh_height(xz.x, xz.y, t), main_deck_y(t)) + FOAM_LIFT_M
+	var origin: Vector3 = Vector3(xz.x, y, xz.y)
+	if wash_life(k, t) <= 0.0:
+		return Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * QUAD_HIDDEN_SCALE), origin)
+	var across: Vector3 = Vector3(CROSS_AXIS.x, 0.0, CROSS_AXIS.y) * WASH_SIZE_M.x
+	var along: Vector3 = Vector3(VIEW_AXIS.x, 0.0, VIEW_AXIS.y) * WASH_SIZE_M.y
+	return Transform3D(Basis(across, along, Vector3.UP), origin)
+
+
+## Side length of the spray quads of the burst that is alive at t, else 0.0.
+static func spray_burst_scale(_i: int, t: float) -> float:
+	var u: float = _spray_age(t)
+	if u <= 0.0 or u >= SPRAY_LIFE_S:
+		return 0.0
+	return SPRAY_SIZE_M * sin(PI * u / SPRAY_LIFE_S)
+
+
+## World position of spray quad i (0 .. SPRAY_BURST_COUNT - 1): along the hull on the camera side,
+## rising with the age of the burst.
+static func spray_burst_position(i: int, t: float) -> Vector3:
+	var u: float = clampf(_spray_age(t), 0.0, SPRAY_LIFE_S)
+	var x: float = lerpf(-9.0, 9.0, float(i) / float(SPRAY_BURST_COUNT - 1))
+	var y: float = MAIN_DECK_LOCAL_Y_M - 1.0 + SPRAY_RISE_M * smoother(u / SPRAY_LIFE_S)
+	return ship_transform(t) * Vector3(x, y, SHIP_BEAM_M * 0.5 + 0.3)
+
+
+## Height of the Final_Surge at distance r from the ship axis.
+static func surge_height(r: float, t: float) -> float:
+	var rise: float = smoother((t - SURGE_START_S) / SURGE_RISE_S)
+	return SURGE_HEIGHT_M * rise * (1.0 - smoothstep(SURGE_R0_M, SURGE_R1_M, r))
+
+
+## Mirror of the Foam_Shader hash, in [0, 1).
+static func foam_hash(cell: Vector3, step: float) -> float:
+	var shifted: Vector3 = cell + Vector3(step * 17.0, 0.0, 0.0)
+	var s: float = sin(shifted.dot(Vector3(12.9898, 78.233, 37.719))) * 43758.5453
+	return s - floorf(s)
+
+
+## True when the foam cell holding world point p is white at time t for the asked coverage.
+static func foam_cell_on(p: Vector3, t: float, coverage: float) -> bool:
+	var cell: Vector3 = (p / FOAM_CELL_M).floor()
+	return foam_hash(cell, floorf(t * FOAM_FLICKER_HZ)) < coverage
+
+
+## Sight_Clearance: the highest the drawn sea rises above the sight line from the camera to p,
+## over SIGHT_POINTS points of the open segment. p is hidden when it is 0.0 or more.
+static func sight_clearance(p: Vector3, t: float) -> float:
+	var cam: Vector3 = camera_pose(t)["position"]
+	var best: float = -INF
+	for n: int in range(1, SIGHT_POINTS + 1):
+		var q: Vector3 = cam.lerp(p, float(n) / float(SIGHT_POINTS + 1))
+		best = maxf(best, sea_mesh_height(q.x, q.z, t) - q.y)
+	return best
+
+
+## The point on the camera side of the top deck, at half its height above SURFACE_Y.
+static func lower_half_point(t: float) -> Vector3:
+	var p: Vector3 = ship_transform(t) * Vector3(0.0, TOP_DECK_LOCAL_Y_M, SHIP_BEAM_M * 0.5)
+	return Vector3(p.x, SURFACE_Y + 0.5 * maxf(p.y - SURFACE_Y, 0.0), p.z)
+
+
+## The four upper corners of the ship's bounding box in world space.
+static func hull_top_corners(t: float) -> PackedVector3Array:
+	var xf: Transform3D = ship_transform(t)
+	var out: PackedVector3Array = PackedVector3Array()
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			out.append(xf * Vector3(sx * SHIP_HALF_LENGTH_M, SHIP_EXTENT_M, sz * SHIP_BEAM_M * 0.5))
+	return out
+
+
+## (1 - u^2)^2 for |u| < 1, else 0.0.
+static func _hump(u: float) -> float:
+	if absf(u) >= 1.0:
+		return 0.0
+	var w: float = 1.0 - u * u
+	return w * w
+
+
+## Age of the current spray burst: t minus the first hit plus delay that is at most t, but only
+## while the burst is within SPRAY_LIFE_S; otherwise -1.0.
+static func _spray_age(t: float) -> float:
+	for hit: float in BREAK_HIT_S:
+		var u: float = t - (hit + SPRAY_DELAY_S)
+		if u > 0.0 and u < SPRAY_LIFE_S:
+			return u
+	return -1.0
+
+
+## Unit quad hanging from the crest point `top`, tilted `angle` from the horizontal, going down
+## and toward the camera, `length` along the slope and BREAK_SEGMENT_M wide.
+static func _slope_quad(top: Vector3, angle: float, length: float) -> Transform3D:
+	var fwd: Vector3 = Vector3(VIEW_AXIS.x, 0.0, VIEW_AXIS.y)
+	var side: Vector3 = Vector3(CROSS_AXIS.x, 0.0, CROSS_AXIS.y)
+	var down: Vector3 = fwd * cos(angle) + Vector3.DOWN * sin(angle)
+	var normal: Vector3 = fwd * sin(angle) + Vector3.UP * cos(angle)
+	var basis: Basis = Basis(-side * BREAK_SEGMENT_M, -down * length, normal)
+	return Transform3D(basis, top + down * (0.5 * length))
 
 
 static func _foam_u(t: float) -> float:
