@@ -505,19 +505,19 @@ Repo gotchas carried from the prior specs:
     - Run `git status --porcelain`; the export must leave no tracked change.
     - Lint: none. Run: the export script. Commit: none unless an `.import` or `.uid` changed (then `chore(prologue-sound): refresh import state`).
     - _Requirements: 23.7, 28.4_
-  - [-] 15.17 Publish from a clean tree (the Orchestrator)
+  - [x] 15.17 Publish from a clean tree (the Orchestrator)
     - Run `git add -- game/addons game/lost_souls game/tests .kiro tools` and commit anything staged (`chore(prologue-sound): refresh import state`). Run `git status --porcelain`; it must be empty or stop. Run `tools/publish_web.ps1 -DryRun`.
     - The Orchestrator runs `tools/publish_web.ps1` from that clean tree and confirms one new `gh-pages` commit labelled `Publish web build from <short hash>` with no `-dirty` suffix. The Agent does not run the script and does not edit `gh-pages` by hand. If the sandbox blocks the publish, report that and leave it to the Orchestrator.
     - Lint: none. Run: the dry run. Commit: none.
     - _Requirements: 28.5_
-  - [~] 15.18 Docs, including `docs/progress.md`
+  - [x] 15.18 Docs, including `docs/progress.md`
     - `docs/web-build.md`: add a republish row (sizes and growth from 15.16) and update row G of the browser checklist for the new sounds and pictures (thunder crack loudness, rain until the picture ends, rougher waves and white water over the decks, fade to black before the text, the drone through the fade). Chrome NOT VERIFIED, Firefox NOT VERIFIED (deferred by the user); mark neither as checked.
     - `docs/progress.md`: add a session entry "Spec: prologue-sound task 15 (change request 2 built; real-browser check NOT VERIFIED)" with the goal, the decisions of the design table, the thunder arithmetic with the measured numbers (file peak, played peak, bound at 7.5 s, played RMS gain over `1a2d75e`), the decision that the Peak_Bound is asserted only before 8.0 s with the unasserted maximum, the rain fade decision (deck level until 16.2 s), the replaced tests by file and name, the whole-suite total from 15.14, the contact sheet path and luminances from 15.15, the pack scan, the sizes and growth, the publish result and the NOT VERIFIED list (loudness balance by ear, the `tanh` distortion by ear, the look of the whitecaps and the foam, the camera crossing the rougher sea, the fade in the browser, the frame rate, Chrome and Firefox).
     - `docs/kiro-usage.md`: add one bullet: Kiro built task 15 of the prologue-sound spec (louder thunder and surf file, rain to the end, rougher sea and foam, fade to black, and the tests); Claude wrote no code for it unless a `ccr-` branch is recorded.
     - Match the existing line endings; check `git diff` shows only the intended lines. Do not edit `README.md`, `product.md` or the steering files. Run `git grep -n "@"` over the three docs diffs and confirm no email address was added.
     - Lint: none (markdown). Run: the checks above. Commit: `docs(prologue-sound): change request 2, sizes and row G`.
     - _Requirements: 28.6, 28.7_
-  - [~] 15.19 Push `feature/prologue-sound` and fast-forward `gh-pages`
+  - [-] 15.19 Push `feature/prologue-sound` and fast-forward `gh-pages`
     - Run `git fetch origin`. Check `git merge-base --is-ancestor origin/main feature/prologue-sound`; if it fails, stop and report both tips (no merge, no reset). If `origin/feature/prologue-sound` exists, check `git merge-base --is-ancestor origin/feature/prologue-sound feature/prologue-sound`; if it fails, stop and report. Run `git push origin refs/heads/feature/prologue-sound:refs/heads/feature/prologue-sound`.
     - For `gh-pages`: check `git merge-base --is-ancestor origin/gh-pages gh-pages` (a fast-forward); if it fails, stop and report both tips. Run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`. Never run `git push` without a refspec, never push `main`, use no `--force`, no `--force-with-lease` and no `+` refspec, open no pull request, and push no other branch.
     - Add the push results (tips before and after for each branch) and the final commit hash to the new `docs/progress.md` entry, commit it (`docs(prologue-sound): push result for task 15`) and push `feature/prologue-sound` again with the same explicit refspec. Report to the user: the final commit hash, the whole-suite test count, the Peak_Bound at 7.5 s, the thunder gain over `1a2d75e` in dB, the contact sheet path, the sizes and growth, and every NOT VERIFIED item. If the sandbox blocks a push, report that and leave it to the Orchestrator.
