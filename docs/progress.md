@@ -441,12 +441,44 @@
 #### Not verified
 - Chrome check of this build; loudness balance by ear; the look of the whitecaps and foam; the fade in the browser; frame rate; Day 1 audio after the prologue.
 - Firefox: deferred by the user; not tested yet.
-### Spec: prologue-sound task 16.9 follow-up (the swells read as hills; real-browser check NOT VERIFIED)
-- Exterior sea only: grid 11 x 10 cells (220 triangles), static far hills plus drifting near hills off the sight corridor, per-fragment height tint and moon slope shading, lighter crest colour. All mirrored in SinkingMath and tested (Property 40, silhouette bumps).
-- Measured: horizon silhouette 3 bumps of 0.5 deg at 12 s (was 1); Horizon_Waviness 1.08 to 6.82 m over 8 to 16 s; lower half hidden 67.6 percent with 4 changes over 11 to 14.5 s; t_close 14.80 s; camera clearance 1.71 m.
-- Triangles 786 to 794 (sea +52, far-side lifeboats -24, column sides 6 to 5 -20). Details in design.md, "Making the swells read".
-- Frames (outside the repo): `%TEMP%\prologue_check\frame_8.0.png` to `frame_15.5.png`. The cliffs hide the middle of the far horizon.
-### Spec: prologue-sound task 16.9 follow-up 2 (glare fix kept, larger breakers reverted; real-browser check NOT VERIFIED)
-- Reverted the larger breaker, wash and spray quads of 9796d35 to their e127347 values (heights, lip, face, wash size and reach, spray size, rise, life, coverage; removed BREAK_CREST_OVER_DECK_M, SPRAY_TALL_RATIO, SPRAY_COLOR). Reason: the user judged them to read as static rectangles.
-- Kept the 16 s glare fix (darker crest colour, SEA_TINT_GAIN 1.2, SHADE_GAIN 1.6 / SHADE_MAX 1.3) and hills 15 m. 16.0 s frame luminance 46.0 to 24.8; underwater frames 2.7 (16.5 s) and 4.7 (18.0 s), dark.
-- Triangles 794 (cap 800). Whole suite 716 tests, 0 failures. Frames outside the repo: `%TEMP%\prologue_contact`.
+### Spec: prologue-sound task 16 (change request 3 built; real-browser check NOT VERIFIED)
+This one entry replaces the partial entries recorded for 7819ed0 / e127347 (swells read as hills), 5d22e78 / 9796d35 (breaker and glare tuning) and 6d62e0f / 1e7641c (revert, keep the glare fix). Built by Kiro; Claude wrote no code for it.
+#### Sea (exterior only)
+- Separate exterior sea shader. The deck `SEA_SHADER_CODE` is unchanged byte for byte.
+- Swell, a view-aligned grid, hills (`HILL_AMPLITUDE_M` 15), per-fragment slope shading and a height tint (dark troughs, lighter crests). All mirrored in `SinkingMath` and tested.
+- Horizon waviness rises from about 1 m at 8 s to over 10 m at 16 s, with 3 silhouette bumps from 12 s.
+- The cliffs block the centre of the horizon. The user chose to leave them.
+#### Breakers, hiding and foam
+- Three breaker hits at 10.5, 12.5 and 14.5 s, with wash on deck, hull spray and a final surge.
+- Hiding: the lower half of the picture is hidden about 70% of 11 to 14.5 s with at least 4 toggles (the visible reveal is around 12.25 to 12.75 s). The hull top is fully hidden from about 14.8 s.
+- Foam: crisp hashed 0.25 m cells. Whitecaps changed from a periodic speck to hashed 0.4 m cells, which removed the polka-dot pattern.
+#### Tuning
+- One pass enlarged the breakers and spray. It was reverted at the user's request because they read as static rectangles.
+- Only its 16 s glare fix was kept: the 16 s frame luminance went from 46 to 24.8.
+#### Triangle budget
+- Deck shot: 394 of 800, unchanged. It is guarded by the e55eefd fixture and the shader text test.
+- Exterior shot: 794 of 800 (from 792). Changes:
+  - funnel and city columns built with rings 0, then city column sides 6 to 5 (city 276 to 196);
+  - far-side windows removed (-40);
+  - the three upper cliff boxes merged into one box per stack (cliffs 84 to 48, stack heights tweaked to 36/34/39/36);
+  - village 14 to 8 lights (-12);
+  - horizon quad removed (-2);
+  - two far-side lifeboats removed (60 to 36);
+  - sea grid 72 to 220 (11 x 10, view-aligned, denser near the ship);
+  - breakers +36, wash +12, hull spray +12.
+#### Sound
+- No level changes. No crash was added: it was not cheap, because the surf file is soft-limited and a crash would not stand out.
+- `mix_prologue.py` re-run: -1.36 dBFS at 3.269 s, `MIX_PEAK_DBFS` -1.34 unchanged.
+#### Tests and export
+- Whole suite: 716 tests, 0 failures, 0 orphans (baseline 687).
+- Export: `index.pck` 1,005,160 B, total 38.96 MB, zip 10.49 MB. Pack scan clean.
+- `gh-pages` published locally from f7b2004, not yet pushed. The label says `-dirty` only because the task status files were rewritten during the publish; the `index.pck` blob matches the build.
+- Contact sheet (outside the repo, not committed): `%TEMP%\prologue_contact\contact_sheet.png`.
+#### Known visual limits
+- The breakers read as a white foam band at the waterline, not a curl.
+- The spray is small.
+- The closing wall at 16 s still has a straight V ridge.
+- The underwater frames at 16.5 s are dark (luminance 2.7).
+#### Not verified
+- Chrome check of this build, frame rate, balance by ear, Day 1 audio after the prologue.
+- Firefox: deferred by the user; not tested yet.
