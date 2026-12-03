@@ -644,6 +644,23 @@ Repo gotchas carried from the prior specs:
     - Lint: none. Run: the git checks. Commit: none.
     - _Requirements: 14.1_
 
+- [x] 18. Release: v1.0.0 on main
+  - [x] 18.1 Run the whole suite on main (f61761d), with game/ identical to a1e8a76
+    - Check out `main` at `f61761d` (PR #19 merged). Run `git diff a1e8a76 f61761d --name-only -- game`; it must be empty, otherwise stop and report.
+    - Run the whole suite with the run recipe. Record the total, failures and orphans; expect 0 failures and 0 orphans. Delete the log and `game/reports/`.
+    - Lint: none. Run: the whole suite. Commit: none.
+    - _Requirements: 11.8_
+  - [x] 18.2 Tag v1.0.0 on f61761d and push the tag (the Orchestrator)
+    - Only the Orchestrator creates and pushes the tag. Run `git fetch --tags origin`; if `v1.0.0` already exists locally or on the remote, stop and report. Never move an existing tag.
+    - Run `git tag -a v1.0.0 f61761d -m "v1.0.0"` and `git push origin refs/tags/v1.0.0:refs/tags/v1.0.0`. Never force, no `+` refspec, never push `main`.
+    - Lint: none. Run: `git rev-parse v1.0.0^{commit}` must print the full hash of f61761d. Commit: none.
+    - _Requirements: 14.1_
+  - [x] 18.3 Add the docs/progress.md entry for the merge and the tag, through a PR
+    - Create a new branch from `main` (never commit on `main`, never push `main`). Add a session entry to `docs/progress.md` for the merge of PR #19 at f61761d, the 18.1 suite result and the `v1.0.0` tag. Match the existing line endings.
+    - Stage `docs/progress.md` only, commit, push the new branch with an explicit refspec, and open a pull request into `main`. Never force.
+    - Lint: none. Run: `git diff` shows only the intended lines.
+    - _Requirements: 11.8_
+
 ## Notes
 
 - **No optional tasks.** Every test sub-task is required and none is marked with `*`. The Python `--selftest` and `--check` are required steps of tasks 2.1 to 2.3.
@@ -761,7 +778,10 @@ Repo gotchas carried from the prior specs:
     { "id": 81, "tasks": ["17.1"] },
     { "id": 82, "tasks": ["17.2"] },
     { "id": 83, "tasks": ["17.3"] },
-    { "id": 84, "tasks": ["17.4"] }
+    { "id": 84, "tasks": ["17.4"] },
+    { "id": 85, "tasks": ["18.1"] },
+    { "id": 86, "tasks": ["18.2"] },
+    { "id": 87, "tasks": ["18.3"] }
   ]
 }
 ```

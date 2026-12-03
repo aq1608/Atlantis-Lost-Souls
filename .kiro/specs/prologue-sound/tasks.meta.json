@@ -1589,6 +1589,64 @@
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796316961368
       }
+    ],
+    "18.1 Run the whole suite on main (f61761d), with game/ identical to a1e8a76": [
+      {
+        "executionId": "531073e2-f5ef-43db-822c-0c2166cde881",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796317558650
+      },
+      {
+        "executionId": "531073e2-f5ef-43db-822c-0c2166cde881",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796317566991
+      },
+      {
+        "executionId": "531073e2-f5ef-43db-822c-0c2166cde881",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796317703716
+      }
+    ],
+    "18.2 Tag v1.0.0 on f61761d and push the tag (the Orchestrator)": [
+      {
+        "executionId": "531073e2-f5ef-43db-822c-0c2166cde881",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796317558733
+      },
+      {
+        "executionId": "531073e2-f5ef-43db-822c-0c2166cde881",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796317704733
+      },
+      {
+        "executionId": "531073e2-f5ef-43db-822c-0c2166cde881",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796317746746
+      }
+    ],
+    "18.3 Add the docs/progress.md entry for the merge and the tag, through a PR": [
+      {
+        "executionId": "531073e2-f5ef-43db-822c-0c2166cde881",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796317558783
+      },
+      {
+        "executionId": "531073e2-f5ef-43db-822c-0c2166cde881",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796317746963
+      },
+      {
+        "executionId": "531073e2-f5ef-43db-822c-0c2166cde881",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796317796652
+      }
+    ],
+    "18. Release: v1.0.0 on main": [
+      {
+        "executionId": "531073e2-f5ef-43db-822c-0c2166cde881",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796317796709
+      }
     ]
   }
 }
