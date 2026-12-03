@@ -1558,6 +1558,7 @@ The prototype (the model below, the `PlaneMesh` split of the previous section, 3
 | All four Hull_Top_Corners hidden from then to 16.5 s | from 14.73 s (last visible sample 14.70 s); without the Final_Surge from 15.03 s | 33.2: a `t_close` in [14.0, 16.0] |
 | Camera above the drawn sea, 6.0 to 16.0 s | at least 1.78 m | 29.11: at least 1.0 m |
 | Horizon_Waviness at 8, 10, 12, 14, 16 s | 1.05, 2.23, 3.14, 3.16, 3.17 m; the 0.5 s sequence from 8 to 16 s is non-decreasing | 29.4: non-decreasing, 16 s at least 2.5 x 8 s (3.0 x), 12 s at least 2.0 m |
+| Measured by `test_sinking_engulf.gd` on the real `SinkingMath` (task 16.6, no constant tuned) | Lower_Half_Point hidden at 72 of 105 samples (68.6 percent) from 11.0 to 14.5 s with 6 state changes; the last sample with a visible Hull_Top_Corner is 14.733 s, so `t_close` is 14.767 s; four corners visible at 8.0 s | 33.1: 25 to 85 percent, at least 4 changes; 33.2: `t_close` in [14.0, 16.0]; 33.3: at least one corner visible |
 | Largest drawn sea height within 20 m of the ship along the View_Axis at 8, 10, 12, 14, 16 s | 0.64, 2.60, 2.88, 2.01, 5.83 m | none |
 | Largest `|wave_norm|` on a 2 m grid out to 200 m | 1.000 | 29.3: at most 1.0 |
 | Largest `|exact - drawn|` within 39 m of the ship | 2.92 m | none: everything that sits on the sea uses `sea_mesh_height` |
