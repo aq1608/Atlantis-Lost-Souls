@@ -59,7 +59,7 @@ const CLIFF_STACKS: Array[Dictionary] = [
 		"yaw_low": -8.0,
 		"yaw_up": 11.0,
 		"low_h": 24.0,
-		"up_h": 12.0,
+		"up_h": 10.0,
 		"w": 34.0
 	},
 	{
@@ -68,7 +68,7 @@ const CLIFF_STACKS: Array[Dictionary] = [
 		"yaw_low": 10.0,
 		"yaw_up": -5.0,
 		"low_h": 21.0,
-		"up_h": 16.0,
+		"up_h": 18.0,
 		"w": 32.0
 	},
 	{

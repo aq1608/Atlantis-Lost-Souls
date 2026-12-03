@@ -479,7 +479,7 @@ func test_cliffs_are_irregular_one_box_per_stack() -> void:
 		yaws[snappedf(inst.rotation.y, 0.001)] = true
 		heights[snappedf((inst.mesh as BoxMesh).size.y, 0.001)] = true
 	assert_int(yaws.size()).is_greater_equal(3)
-	assert_int(heights.size()).is_greater_equal(2)
+	assert_int(heights.size()).is_greater_equal(3)
 	for i: int in range(SinkingShot.CLIFF_STACKS.size()):
 		var box: MeshInstance3D = cliffs.get_node("CliffLow%d" % i) as MeshInstance3D
 		assert_object(cliffs.get_node_or_null("CliffUp%d" % i)).is_null()
