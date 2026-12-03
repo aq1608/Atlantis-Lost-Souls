@@ -527,94 +527,94 @@ Repo gotchas carried from the prior specs:
 - [ ] 16. Change request 3: swells that engulf the ship (Req 29 to 36)
   - A Chrome check of commit `e55eefd` found the sea far too calm from 8 s to 16 s. The exterior shot gets big swells on a view-aligned grid, a wavy horizon, a height tint, three Breakers with Wash, Hull_Spray, and a Final_Surge that closes over her before `UNDERWATER_S`. The deck shot and the sound do not change. Tasks 1 to 15 are history and are not edited. Each sub-task has its own commit, no `*` marker, and names the suites that must stay green. See `design.md`, section "Change request 3 (task 16)", for every number, name and replaced test.
   - All the conventions of the plan header apply (tabs, static typing, functions under 40 lines, the lint, run and import recipes, one Godot at a time, stage named paths only). Headless helper scripts end with `quit()`, never use `-d`, live in `%TEMP%` and are deleted after use.
-  - [ ] 16.1 Baseline, the deck fixture and Group T (before any game change)
+  - [x] 16.1 Baseline, the deck fixture and Group T (before any game change)
     - Run `git fetch origin`, `git branch --show-current` (expect `feature/prologue-sound`), `git status --porcelain` (empty, or stop and report) and `git diff --quiet e55eefd -- game` (no game change since `e55eefd`, or stop and report). Run the whole suite once and record the total B16, 0 failures, 0 orphans. Delete the log and `game/reports/`.
     - Create `game/tests/export_deck_fixture.gd` as in "Deck shot unchanged" (`extends SceneTree`, ends with `quit()`). Run it with `& $env:GODOT_BIN --headless --path game --script res://tests/export_deck_fixture.gd`. It writes `game/tests/fixtures/deck_shot_e55eefd.json` and `game/tests/fixtures/sea_shader_e55eefd.txt`.
     - Create `game/tests/test_deck_unchanged.gd` with the two Group T tests. Run the import recipe twice for the `.uid` files.
     - Lint: formatter then linter on both scripts. Run: `test_deck_unchanged.gd` (2 tests), `test_deck_shot.gd`.
     - Commit: `test(prologue-sound): record the e55eefd deck shot as a fixture (Group T)`. Stage the two scripts, their `.uid` files and the two fixtures.
     - _Requirements: 30.1, 30.2, 30.3, 36.1_
-  - [ ] 16.2 `SinkingMath`: the swell, the grid, `sea_mesh_height`, the tint and the waviness
+  - [x] 16.2 `SinkingMath`: the swell, the grid, `sea_mesh_height`, the tint and the waviness
     - Edit `game/lost_souls/level/sinking_math.gd` as in "`SinkingMath` additions and changes": the swell, grid, deck-height and tint constants; `CREST_END` 0.6; remove `WAVE_AMPLITUDE_END_M` and `SEA_CELLS`; the functions `swell_ramp`, the new `wave_amplitude`, `crest_sharpness`, `wave_norm` and `wave_height`, `sea_ac`, `sea_xz`, `sea_node_height` (Swell only in this task; Breakers and surge arrive in 16.4), `sea_mesh_height` with the `u + v = 1` split, `sea_tint`, `horizon_waviness` and `main_deck_y`. Keep `sea_ramp`, `cap_threshold`, `cap_speck`, `is_whitecap`, `foam_scale`, `foam_position`, `ship_transform`, `camera_pose` and the fog keys as they are.
     - `sinking_shot.gd` still reads `SinkingMath.SEA_CELLS` until 16.8. In this task, set `SinkingShot.SEA_SUBDIVIDE` to the literal 5 with a comment that 16.8 replaces it, so that the scene still parses.
     - Edit `game/tests/test_sea_rough.gd` one for one as the design table lists: Property 31 replaces Property 26 in place, Property 33 (first half) replaces `test_sea_mesh_height_is_exact_at_the_nodes_and_between` in place, and the constants test reads 3.6, 0.6 and 12.0. 7 tests.
     - Lint: formatter then linter on both files. Run: `test_sea_rough.gd`, `test_sinking_math.gd`, `test_sinking_camera_timing.gd`, `test_sinking_strike.gd`, `test_sinking_lightning.gd`, `test_prologue_sound_storm.gd`, `test_deck_unchanged.gd`. `test_sinking_shot*.gd` are not expected green until 16.9, except that they must still parse.
     - Commit: `feat(prologue-sound): exterior swell on a view-aligned grid in SinkingMath`.
     - _Requirements: 29.1, 29.2, 29.3, 29.4, 29.6, 29.7, 29.12_
-  - [ ] 16.3 Write Group P: `game/tests/test_sea_swell.gd`
+  - [x] 16.3 Write Group P: `game/tests/test_sea_swell.gd`
     - Create the suite (`FUZZER_SEED := 42`, `FUZZER_ITERATIONS := 500`) with the six Group P tests (Properties 32 and 34 and the four named tests). Tag each property.
     - `test_plane_mesh_split_matches_the_mirror` builds a `PlaneMesh` (1 by 1, subdivide 13 and 5) without a scene, maps every vertex with `round((x + 0.5) * 14)` and `round((z + 0.5) * 6)`, and compares the interpolation over each real index triangle with `sea_mesh_height` at the centroid within 1e-5.
     - `test_camera_stays_a_metre_above_the_sea` walks the Sample_Clock from `CUT_S` to `SINK_END_S`.
     - Lint: formatter then linter. Run: this suite (0 failures, 0 orphans), `test_sea_rough.gd`.
     - Commit: `test(prologue-sound): swells, waviness, tint and the grid mirror (Group P)`.
     - _Requirements: 29.3, 29.4, 29.5, 29.6, 29.7, 29.11, 36.1, 36.2_
-  - [ ] 16.4 `SinkingMath`: Breakers, Wash, Hull_Spray, the Final_Surge, foam cells and the hiding helpers
+  - [x] 16.4 `SinkingMath`: Breakers, Wash, Hull_Spray, the Final_Surge, foam cells and the hiding helpers
     - Edit `sinking_math.gd`: the Breaker, Wash, spray, surge and foam constants; `breaker_life`, `breaker_centre_a`, `breaker_height`, `breaker_crest_y`, `breaker_quad_transform`, `wash_life`, `wash_quad_transform`, `spray_burst_scale`, `spray_burst_position`, `surge_height`, `foam_hash`, `foam_cell_on`, `sight_clearance`, `lower_half_point`, `hull_top_corners`; `sea_node_height` now adds `breaker_height` and `surge_height`. Keep every function pure and under 40 lines. Stay under the gdlint limits (1000 lines, 20 public methods): if the class would pass 20 public methods, move the Breaker, Wash and spray functions into a new pure class `game/lost_souls/level/sea_storm_math.gd` (`class_name SeaStormMath`, `extends RefCounted`), record the move in the design and run the import recipe twice for its `.uid`.
     - Lint: formatter then linter. Run: `test_sea_swell.gd`, `test_sea_rough.gd`, `test_sinking_math.gd`, `test_sinking_camera_timing.gd`.
     - Commit: `feat(prologue-sound): breakers, wash, hull spray, final surge and the hiding helpers`.
     - _Requirements: 31.1, 31.2, 31.3, 31.5, 31.6, 31.7, 31.9, 32.1, 32.2, 33.4, 33.5_
-  - [ ] 16.5 Write Group Q: `game/tests/test_sea_breakers.gd`
+  - [x] 16.5 Write Group Q: `game/tests/test_sea_breakers.gd`
     - Create the suite (seed 42, 500 iterations) with the seven Group Q tests (Properties 35 to 39, `test_break_hits_start_near_10_s_and_end_before_the_dive`, `test_breakers_reach_across_the_deck`). Tag each property.
     - Lint: formatter then linter. Run: this suite, `test_sea_swell.gd`.
     - Commit: `test(prologue-sound): breakers, wash, foam cells and spray (Group Q)`.
     - _Requirements: 31.1, 31.2, 31.3, 31.5, 31.7, 31.8, 31.9, 32.1, 32.2, 33.4, 36.1, 36.2_
-  - [ ] 16.6 Write Group R: `game/tests/test_sinking_engulf.gd`, and tune if it fails
+  - [x] 16.6 Write Group R: `game/tests/test_sinking_engulf.gd`, and tune if it fails
     - Create the suite with the four Group R tests. They walk the Sample_Clock and read only `SinkingMath`. The guard test puts a point below a line with a known wall height through a stub, or uses a time where the sea is known flat, and shows both outcomes.
     - If `test_crests_hide_and_show_the_lower_half_from_11_s` or `test_last_crest_closes_over_her_before_the_dive` fails, tune only the knobs the design names (`SWELL_K`, `SWELL_W`, `SWELL_AMPLITUDE_END_M`, `BREAK_HEIGHT_M`, `SURGE_*`) in `sinking_math.gd`, re-run Groups P, Q and R, and put the measured values (hidden fraction, state changes, `t_close`, camera clearance, waviness at 8 and 16 s) in the "Camera, hull and crest geometry" table of the design. Never change a threshold of the test.
     - Lint: formatter then linter. Run: this suite, `test_sea_swell.gd`, `test_sea_breakers.gd`, `test_sea_rough.gd`.
     - Commit: `test(prologue-sound): the crests hide the hull and close over her (Group R)` (with the tuned constants and design rows if any).
     - _Requirements: 33.1, 33.2, 33.3, 33.5, 36.1_
-  - [ ] 16.7 `SinkingShot`: free the triangles (632)
+  - [x] 16.7 `SinkingShot`: free the triangles (632)
     - Edit `game/lost_souls/level/sinking_shot.gd`: funnel and column `rings = 0`; camera-side windows only (5 per deck); one cliff box per stack (old full height, `CLIFF_BASE_COLOR`), removing `CLIFF_TOP_COLOR`, `_upper_transform`, `_upper_size` and `CLIFF_COUNT`; `VILLAGE_COUNT` 8 and `VILLAGE_PER_STACK` [2, 2, 2, 2] on the top edge of each box. No other change.
     - Edit `test_sinking_shot.gd` (the table at 632, the city, windows, cliffs, village and funnel rows of the design table) and `test_sinking_shot_weather.gd` (`test_rain_adds_no_triangle` and the exterior total at 632, 13 groups), one for one.
     - Lint: formatter then linter on every edited file. Run: `test_sinking_shot.gd`, `test_sinking_shot_weather.gd`, `test_sinking_sea_underside.gd`, `test_prologue_shots.gd`, `test_deck_unchanged.gd`.
     - Commit: `feat(prologue-sound): free exterior triangles the camera does not see`.
     - _Requirements: 34.1, 34.3, 34.4, 34.5, 34.6_
-  - [ ] 16.8 `SinkingShot`: the Exterior_Sea_Shader, the Sea_Grid and no horizon quad (726)
+  - [x] 16.8 `SinkingShot`: the Exterior_Sea_Shader, the Sea_Grid and no horizon quad (726)
     - Edit `sinking_shot.gd` as in "`SinkingShot` changes": `EXTERIOR_SEA_TEMPLATE`, `exterior_sea_code()`, `_build_water()` with the 1 by 1 `PlaneMesh` (subdivide 13 and 5) and the `custom_aabb`, the horizon quad removed, `_apply_sea(t)` with the seven uniforms, `SEA_SUBDIVIDE` removed. `SEA_SHADER_CODE` stays byte for byte (`test_deck_unchanged.gd` proves it).
     - Edit, one for one: `test_sinking_shot.gd` (the table at 726; the material, sea-plane, shader-uniform and environment rows), `test_sinking_shot_weather.gd` (the uniforms test and the totals at 726), `test_sinking_sea_underside.gd` (both rows).
     - Lint: formatter then linter on every edited file. Run: `test_sinking_shot.gd`, `test_sinking_shot_weather.gd`, `test_sinking_sea_underside.gd`, `test_prologue_fade_flow.gd`, `test_prologue_shots.gd`, `test_sea_swell.gd`, `test_deck_unchanged.gd`, `test_deck_shot.gd`.
     - Commit: `feat(prologue-sound): view-aligned exterior sea with its own shader`.
     - _Requirements: 29.5, 29.7, 29.8, 29.9, 29.10, 30.1, 34.6_
-  - [ ] 16.9 `SinkingShot`: the Foam_Shader, Breakers, Wash and Hull_Spray, and Group S (786)
+  - [x] 16.9 `SinkingShot`: the Foam_Shader, Breakers, Wash and Hull_Spray, and Group S (786)
     - Edit `sinking_shot.gd`: `FOAM_SHADER_CODE` (formatted from `SinkingMath`), one material per foam group with its coverage, the foam `MultiMesh` on the Foam_Shader, `_build_breakers`, `_build_wash`, `_build_hull_spray`, the three `_place_*` functions through one helper called from `set_time`, hidden from `UNDERWATER_S`, and `triangle_counts()` with sixteen groups.
     - Edit, one for one: `test_sinking_shot.gd` (the table at 786, 16 groups; the material test now includes the foam shader) and `test_sinking_shot_weather.gd` (786, 16 groups). Create `game/tests/test_sinking_shot_sea.gd` with the seven Group S tests.
     - Lint: formatter then linter on every edited file. Run: `test_sinking_shot.gd`, `test_sinking_shot_weather.gd`, `test_sinking_shot_sea.gd`, `test_sinking_sea_underside.gd`, `test_prologue_shots.gd`, `test_prologue_sound_flow.gd`, `test_prologue_fade_flow.gd`, `test_deck_unchanged.gd`.
     - Commit: `feat(prologue-sound): breaking waves, wash and hull spray in fine foam`.
     - _Requirements: 31.4, 31.7, 31.8, 32.3, 34.1, 34.2, 34.6, 36.1_
-  - [ ] 16.10 Run the whole suite and check the scope
+  - [x] 16.10 Run the whole suite and check the scope
     - Run the whole suite. Expect B16 plus 26 new tests, 0 failures, 0 orphans; read the log in full. For a failure not in the design table: read the test; if the cause is an old sea, cliff, window, village or total value, fix it by reading the new constants (never by loosening), add a row to the design table and commit `test(prologue-sound): fix <file> for change request 3`; any other cause: stop and report. Delete the log and `game/reports/`.
     - Run `git diff --quiet e55eefd -- game/lost_souls/level/deck_shot.gd game/lost_souls/level/deck_shot.tscn game/lost_souls/level/deck_math.gd game/lost_souls/level/rain_layer.gd game/lost_souls/audio tools/audio game/tests/fixtures/prologue_mix_levels.json game/addons` (exit 0, or stop and report). Run `git status --porcelain` (empty).
     - Lint: none. Run: the whole suite. Commit: none unless a fix was needed.
     - _Requirements: 30.2, 34.6, 35.1, 35.3, 36.1, 36.7_
-  - [ ] 16.11 Contact-sheet render (windowed, fog per frame, outside the repo)
+  - [x] 16.11 Contact-sheet render (windowed, fog per frame, outside the repo)
     - Copy `%TEMP%\prologue_contact\contact.gd` to `%TEMP%\prologue_contact3\contact.gd` and set the 14 frames of "Windowed contact sheet (task 16)": 6.0, 7.5, 8, 9, 10, 11, 12, 13, 14, 15, 15.5, 16, 16.5, 18.0 s. Keep `_drive(t)`, which sets the PS1 fog for every frame before the capture. Add the `SinkingMath` numbers per frame to `report.txt`. Check `python -c "import PIL, numpy"` first if the sheet script uses them.
     - Run from the repo root with a visible window: `& $env:GODOT_BIN --path game --rendering-driver opengl3 --resolution 640x480 --script "$env:TEMP\prologue_contact3\contact.gd"`. Never `--headless`, never `-d`, no other Godot instance; redirect the output to a log in `cmd` and read it with the file reader.
     - Report the full path of `contact_sheet.png`, the 14 file names, the mean luminance of each frame and the `SinkingMath` numbers. Say nothing about how the frames look. Copy no PNG into the repo. `git status --porcelain` must be empty.
     - Lint: none. Run: the render. Commit: none.
     - _Requirements: 36.3_
-  - [ ] 16.12 Re-run `tools/audio/mix_prologue.py`
+  - [x] 16.12 Re-run `tools/audio/mix_prologue.py`
     - Run `C:\Users\lophiiformes\AppData\Local\Programs\Python\Python312\python.exe tools/audio/mix_prologue.py` from the repo root, without `--write`. Expect exit 0 and a worst case of -1.36 dBFS (sample) at or below `MIX_PEAK_DBFS` -1.34 and the -1.0 limit. If the result differs from task 15 by more than 0.01 dB, stop and report (no audio input changed). Run `git status --porcelain` (empty).
     - Lint: none. Run: the script. Commit: none.
     - _Requirements: 35.3, 35.4_
-  - [ ] 16.13 Export, scan the pack and check the budgets
+  - [-] 16.13 Export, scan the pack and check the budgets
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2. Expect exit 0, no forbidden fragment in the pack scan and the budgets holding (total 50 MB, `index.pck` 8 MB, zip 15 MB provisional). Record `index.pck`, `build/web/` and zip sizes in bytes and the growth against the previous publication (pck 985,800 bytes, total 38.94 MB, zip 10.47 MB) in bytes or MB and percent.
     - Run `git status --porcelain`; the export must leave no tracked change.
     - Lint: none. Run: the export script. Commit: none unless an `.import` or `.uid` changed (then `chore(prologue-sound): refresh import state`).
     - _Requirements: 36.4_
-  - [ ] 16.14 Publish from a clean tree (the Orchestrator)
+  - [~] 16.14 Publish from a clean tree (the Orchestrator)
     - Run `git status --porcelain`; it must be empty or stop. Run `tools/publish_web.ps1 -DryRun`.
     - The Orchestrator runs `tools/publish_web.ps1` from that clean tree and confirms one new `gh-pages` commit labelled `Publish web build from <short hash>` with no `-dirty` suffix. The Agent does not run the script and does not edit `gh-pages` by hand. If the sandbox blocks the publish, report that and leave it to the Orchestrator.
     - Lint: none. Run: the dry run. Commit: none.
     - _Requirements: 36.5_
-  - [ ] 16.15 Docs, including `docs/progress.md`
+  - [~] 16.15 Docs, including `docs/progress.md`
     - `docs/web-build.md`: a republish row (sizes and growth from 16.13), and row G of the browser checklist for the new sea (swells and a wavy horizon from 8 s, the hull hidden and shown by crests from about 11 s, three breaking waves with fine foam at about 10.5, 12.5 and 14.5 s, spray up the hull, the last crest over her before 16.5 s, the deck shot unchanged, the frame rate). Chrome NOT VERIFIED; Firefox NOT VERIFIED (deferred by the user, not tested yet). Mark neither as checked.
     - `docs/progress.md`: a session entry "Spec: prologue-sound task 16 (change request 3 built; real-browser check NOT VERIFIED)" with the goal, the decisions table, the measured groups and the visibility table, the budget table (792 to 786), the hiding numbers from 16.6, the waviness numbers, the crash decision and its measurement, the replaced tests by file and name, the whole-suite total from 16.10, the contact sheet path and numbers from 16.11, the mix result from 16.12, the pack scan, sizes and growth, the publish result, and the NOT VERIFIED list (the look of the swells, breakers and foam, the frame rate, Chrome and Firefox).
     - `docs/kiro-usage.md`: one bullet: Kiro built task 16 of the prologue-sound spec (swells, breakers, wash, spray, the triangle frees, and the tests); Claude wrote no code for it unless a `ccr-` branch is recorded.
     - Match the existing line endings; check that `git diff` shows only the intended lines. Do not edit `README.md`, `product.md` or the steering files. Run `git grep -n "@"` over the three docs diffs and confirm no email address was added.
     - Lint: none (markdown). Run: the checks above. Commit: `docs(prologue-sound): change request 3, sizes and row G`.
     - _Requirements: 36.6, 36.7_
-  - [ ] 16.16 Push `feature/prologue-sound` and fast-forward `gh-pages`
+  - [~] 16.16 Push `feature/prologue-sound` and fast-forward `gh-pages`
     - Run `git fetch origin`. Check `git merge-base --is-ancestor origin/main feature/prologue-sound` and, if `origin/feature/prologue-sound` exists, `git merge-base --is-ancestor origin/feature/prologue-sound feature/prologue-sound`; if either fails, stop and report both tips. Run `git push origin refs/heads/feature/prologue-sound:refs/heads/feature/prologue-sound`.
     - For `gh-pages`: check `git merge-base --is-ancestor origin/gh-pages gh-pages`; if it fails, stop and report both tips. Run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`. Never run `git push` without a refspec, never push `main`, no `--force`, no `--force-with-lease`, no `+` refspec, no pull request, no other branch.
     - Add the push results (tips before and after for each branch) and the final commit hash to the task 16 entry of `docs/progress.md`, commit it (`docs(prologue-sound): push result for task 16`) and push `feature/prologue-sound` again with the same refspec. Report to the user: the final commit hash, the whole-suite test count, the triangle total, the hiding numbers, the contact sheet path, the mix peak, the sizes and growth, and every NOT VERIFIED item. If the sandbox blocks a push, report that and leave it to the Orchestrator.

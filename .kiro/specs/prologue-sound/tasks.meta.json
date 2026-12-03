@@ -1235,6 +1235,243 @@
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796305431014
       }
+    ],
+    "16.1 Baseline, the deck fixture and Group T (before any game change)": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308677870
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308684452
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308930024
+      }
+    ],
+    "16.2 `SinkingMath`: the swell, the grid, `sea_mesh_height`, the tint and the waviness": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308677928
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308935623
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796309158515
+      }
+    ],
+    "16.3 Write Group P: `game/tests/test_sea_swell.gd`": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678006
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796309164142
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796309352592
+      }
+    ],
+    "16.4 `SinkingMath`: Breakers, Wash, Hull_Spray, the Final_Surge, foam cells and the hiding helpers": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678050
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796309358437
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796309529007
+      }
+    ],
+    "16.5 Write Group Q: `game/tests/test_sea_breakers.gd`": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678093
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796309534681
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796309723433
+      }
+    ],
+    "16.6 Write Group R: `game/tests/test_sinking_engulf.gd`, and tune if it fails": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678141
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796309728964
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796309854603
+      }
+    ],
+    "16.7 `SinkingShot`: free the triangles (632)": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678185
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796309860332
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796310421717
+      }
+    ],
+    "16.8 `SinkingShot`: the Exterior_Sea_Shader, the Sea_Grid and no horizon quad (726)": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678230
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796310427594
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796310808240
+      }
+    ],
+    "16.9 `SinkingShot`: the Foam_Shader, Breakers, Wash and Hull_Spray, and Group S (786)": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678272
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796310815780
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796313655881
+      }
+    ],
+    "16.10 Run the whole suite and check the scope": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678335
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796313656306
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796314011052
+      }
+    ],
+    "16.11 Contact-sheet render (windowed, fog per frame, outside the repo)": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678398
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796314012027
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316050277
+      }
+    ],
+    "16.12 Re-run `tools/audio/mix_prologue.py`": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678439
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796314012837
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796314208550
+      }
+    ],
+    "16.13 Export, scan the pack and check the budgets": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678487
+      },
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316051023
+      }
+    ],
+    "16.14 Publish from a clean tree (the Orchestrator)": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678531
+      }
+    ],
+    "16.15 Docs, including `docs/progress.md`": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678575
+      }
+    ],
+    "16.16 Push `feature/prologue-sound` and fast-forward `gh-pages`": [
+      {
+        "executionId": "48568753-1da4-4a84-aa45-035132bd5ed3",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796308678622
+      }
     ]
   }
 }
