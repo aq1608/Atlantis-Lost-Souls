@@ -229,6 +229,9 @@ static func exterior_sea_code() -> String:
 		"BREAK_HALF_LENGTH": _num(SinkingMath.BREAK_HALF_LENGTH_M),
 		"SURGE_R0": _num(SinkingMath.SURGE_R0_M),
 		"SURGE_R1": _num(SinkingMath.SURGE_R1_M),
+		"CAP_CELL": _num(SinkingMath.CAP_CELL_M),
+		"CAP_FLICKER_HZ": _num(SinkingMath.FOAM_FLICKER_HZ),
+		"CAP_COVERAGE": _num(SinkingMath.CAP_COVERAGE),
 	}
 	var code: String = SinkingShaders.EXTERIOR_SEA_TEMPLATE
 	for key: String in tokens:

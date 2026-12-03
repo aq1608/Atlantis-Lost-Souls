@@ -177,7 +177,7 @@ func test_whitecaps_are_rare_specks_on_crest_tops_only() -> void:
 					assert_bool(SinkingMath.wave_norm(x, z, t) >= SinkingMath.cap_threshold(t))
 					. is_true()
 				)
-				assert_bool(SinkingMath.cap_speck(x, z, t) >= SinkingMath.CAP_SPECK_MIN).is_true()
+				assert_bool(SinkingMath.cap_speck(x, z, t) < SinkingMath.CAP_COVERAGE).is_true()
 	assert_int(caps).is_greater(0)
 	assert_bool(float(caps) / float(total) < 0.08).is_true()
 	assert_bool(SinkingMath.is_whitecap(0.0, 0.0, 0.0)).is_false()

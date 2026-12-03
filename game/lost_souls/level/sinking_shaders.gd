@@ -112,6 +112,11 @@ float swell_norm(vec2 ac) {
 	return env * @NEAR_WEIGHT@ * near_wave + far_weight * far_wave;
 }
 
+float cell_hash(vec3 cell, float flicker_step) {
+	vec3 shifted = cell + vec3(flicker_step * 17.0, 0.0, 0.0);
+	return fract(sin(dot(shifted, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+}
+
 float hump(float u) {
 	float w = 1.0 - u * u;
 	return abs(u) >= 1.0 ? 0.0 : w * w;
@@ -156,8 +161,9 @@ void fragment() {
 	vec3 sea_rgb = mix(trough_color.rgb, crest_color.rgb, tint);
 	vec3 base = FRONT_FACING ? sea_rgb : sea_rgb * back_face_dim;
 	float n = swell_norm(vec2(dot(world_xz, VIEW_AXIS), dot(world_xz, CROSS_AXIS)));
-	float speck = sin(world_xz.x * 2.9 + elapsed * 1.1) * sin(world_xz.y * 3.3 - elapsed * 0.8);
-	float cap = FRONT_FACING ? step(cap_threshold, n) * step(0.3, speck) : 0.0;
+	vec3 cap_cell = vec3(floor(world_xz.x / @CAP_CELL@), 0.0, floor(world_xz.y / @CAP_CELL@));
+	float speck = cell_hash(cap_cell, floor(elapsed * @CAP_FLICKER_HZ@));
+	float cap = FRONT_FACING ? step(cap_threshold, n) * step(speck, @CAP_COVERAGE@ - 0.000001) : 0.0;
 	ALBEDO = mix(base, moon_color.rgb, band);
 	ALBEDO = mix(ALBEDO, foam_color.rgb, cap) * (1.0 - fog_amount);
 	EMISSION = ps1_fog_color.rgb * fog_amount + moon_color.rgb * band * 0.35 * (1.0 - fog_amount);

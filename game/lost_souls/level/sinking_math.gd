@@ -71,8 +71,10 @@ const SWELL_AMPLITUDE_END_M: float = 3.6
 const CREST_END: float = 0.6
 const CAP_THRESHOLD_CALM: float = 1.0
 const CAP_THRESHOLD_ROUGH: float = 0.7
-## Whitecap specks: a fine second pattern (about 2 m across) that a crest must also pass.
-const CAP_SPECK_MIN: float = 0.3
+## Whitecap specks: hashed world cells of CAP_CELL_M, a fraction CAP_COVERAGE of them white,
+## redrawn at the foam flicker rate. A crest top must also land on a white cell.
+const CAP_CELL_M: float = 0.4
+const CAP_COVERAGE: float = 0.3
 ## Swell: crests run across the View_Axis (31 m apart) and travel toward the camera at 11 m/s.
 const SWELL_K: float = 0.2
 const SWELL_W: float = 2.2
@@ -405,14 +407,15 @@ static func cap_threshold(t: float) -> float:
 	return lerpf(CAP_THRESHOLD_CALM, CAP_THRESHOLD_ROUGH, sea_ramp(t))
 
 
-## Mirror of the sea shader speck pattern, in [-1, 1]. Fixed in space, drifting with t.
+## Mirror of the exterior sea shader speck hash, in [0, 1): one value per CAP_CELL_M world cell.
 static func cap_speck(x: float, z: float, t: float) -> float:
-	return sin(x * 2.9 + t * 1.1) * sin(z * 3.3 - t * 0.8)
+	var cell: Vector3 = Vector3(floorf(x / CAP_CELL_M), 0.0, floorf(z / CAP_CELL_M))
+	return foam_hash(cell, floorf(t * FOAM_FLICKER_HZ))
 
 
-## Mirror of the sea shader whitecap: a crest top (wave at the threshold) that is also a speck.
+## Mirror of the sea shader whitecap: a crest top (wave at the threshold) on a white speck cell.
 static func is_whitecap(x: float, z: float, t: float) -> bool:
-	return wave_norm(x, z, t) >= cap_threshold(t) and cap_speck(x, z, t) >= CAP_SPECK_MIN
+	return wave_norm(x, z, t) >= cap_threshold(t) and cap_speck(x, z, t) < CAP_COVERAGE
 
 
 ## (v + c (2 v^2 - 1)) / (1 + c): |result| <= 1 for v in [-1, 1] and c in [0, 1].
