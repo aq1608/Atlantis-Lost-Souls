@@ -64,17 +64,44 @@ const BUBBLE_EMIT_STEP_S: float = 0.15
 const BUBBLE_RISE_MPS: float = 1.5
 const BUBBLE_SWAY_M: float = 0.3
 const FOAM_COUNT: int = 5
-## Sea: calm values (kept) and the rough values reached at SINK_END_S.
+## Sea: calm values (kept) and the rough values reached at SWELL_END_S (task 16).
 const WAVE_AMPLITUDE_M: float = 0.8
-const WAVE_AMPLITUDE_END_M: float = 1.6
-const CREST_END: float = 0.4
+const SWELL_END_S: float = 12.0
+const SWELL_AMPLITUDE_END_M: float = 3.6
+const CREST_END: float = 0.6
 const CAP_THRESHOLD_CALM: float = 1.0
 const CAP_THRESHOLD_ROUGH: float = 0.7
 ## Whitecap specks: a fine second pattern (about 2 m across) that a crest must also pass.
 const CAP_SPECK_MIN: float = 0.3
-## Side of the sea plane and its cells per side (SinkingShot reads both).
+## Swell: crests run across the View_Axis (31 m apart) and travel toward the camera at 11 m/s.
+const SWELL_K: float = 0.2
+const SWELL_W: float = 2.2
+const SWELL_NEAR_WEIGHT: float = 0.8
+const SWELL_ENV_MIN: float = 0.25
+const SWELL_ENV_R0_M: float = 14.0
+const SWELL_ENV_R1_M: float = 40.0
+## Cross swell that bends the horizon; weighted 0 near the ship and HORIZON_WEIGHT far away.
+const HORIZON_K: float = 0.035
+const HORIZON_WEIGHT: float = 0.8
+const HORIZON_R0_M: float = 40.0
+const HORIZON_R1_M: float = 120.0
+const HORIZON_SAMPLE_M: float = 150.0
+const HORIZON_POINTS: int = 129
+## View-aligned grid: a runs along VIEW_AXIS (toward the camera), c along CROSS_AXIS.
+const VIEW_AXIS: Vector2 = Vector2(0.7071067811865476, 0.7071067811865476)
+const CROSS_AXIS: Vector2 = Vector2(-0.7071067811865476, 0.7071067811865476)
+const SEA_A_NODES: Array[float] = [
+	-200.0, -120.0, -60.0, -30.0, -18.0, -10.0, -4.0, 2.0, 8.0, 14.0, 20.0, 28.0, 40.0, 80.0, 200.0
+]
+const SEA_C_NODES: Array[float] = [-200.0, -90.0, -30.0, 0.0, 30.0, 90.0, 200.0]
+## Side of the sea plane (the grid spans -200 .. 200 on both axes).
 const SEA_SIZE_M: float = 400.0
-const SEA_CELLS: int = 6
+## Deck heights in the ship's own frame.
+const MAIN_DECK_LOCAL_Y_M: float = 2.4
+const TOP_DECK_LOCAL_Y_M: float = 5.2
+## Sea tint: trough and crest colours mixed by sea_tint.
+const SEA_TROUGH_COLOR: Color = Color(0.10, 0.14, 0.20)
+const SEA_CREST_COLOR: Color = Color(0.34, 0.44, 0.56)
 ## Foam quads: lift above the drawn sea, side at scale 1.0, and the |z| path inboard.
 const FOAM_LIFT_M: float = 0.05
 const FOAM_SIZE_M: float = 2.5
@@ -318,12 +345,17 @@ static func sea_ramp(t: float) -> float:
 	return smoother((t - SINK_START_S) / (SINK_END_S - SINK_START_S))
 
 
+## 0.0 up to SINK_START_S, 1.0 from SWELL_END_S, smoother in between.
+static func swell_ramp(t: float) -> float:
+	return smoother((t - SINK_START_S) / (SWELL_END_S - SINK_START_S))
+
+
 static func wave_amplitude(t: float) -> float:
-	return lerpf(WAVE_AMPLITUDE_M, WAVE_AMPLITUDE_END_M, sea_ramp(t))
+	return lerpf(WAVE_AMPLITUDE_M, SWELL_AMPLITUDE_END_M, swell_ramp(t))
 
 
 static func crest_sharpness(t: float) -> float:
-	return lerpf(0.0, CREST_END, sea_ramp(t))
+	return lerpf(0.0, CREST_END, swell_ramp(t))
 
 
 static func cap_threshold(t: float) -> float:
@@ -335,7 +367,7 @@ static func cap_speck(x: float, z: float, t: float) -> float:
 	return sin(x * 2.9 + t * 1.1) * sin(z * 3.3 - t * 0.8)
 
 
-## Mirror of the sea shader whitecap: a crest top (wave value at the threshold) that is also a speck.
+## Mirror of the sea shader whitecap: a crest top (wave at the threshold) that is also a speck.
 static func is_whitecap(x: float, z: float, t: float) -> bool:
 	return wave_norm(x, z, t) >= cap_threshold(t) and cap_speck(x, z, t) >= CAP_SPECK_MIN
 
@@ -346,30 +378,90 @@ static func crest_shape(v: float, c: float) -> float:
 	return (v + c * (2.0 * v * v - 1.0)) / (1.0 + c)
 
 
-## Mirror of the sea shader wave, in [-1, 1].
+## (a, c) of a world point: along the View_Axis and across it.
+static func sea_ac(x: float, z: float) -> Vector2:
+	return Vector2(x * VIEW_AXIS.x + z * VIEW_AXIS.y, x * CROSS_AXIS.x + z * CROSS_AXIS.y)
+
+
+## World (x, z) of the point (a, c); the inverse of sea_ac.
+static func sea_xz(a: float, c: float) -> Vector2:
+	return Vector2(a * VIEW_AXIS.x + c * CROSS_AXIS.x, a * VIEW_AXIS.y + c * CROSS_AXIS.y)
+
+
+## Mirror of the exterior sea shader swell, in [-1, 1]. Near the ship a swell along a (travelling
+## toward the camera) with weight at most 0.8; far away that weight falls to 0.2 and a fixed cross
+## swell along c rises to 0.8, so the two weights never add up to more than 1.
 static func wave_norm(x: float, z: float, t: float) -> float:
-	var c: float = crest_sharpness(t)
-	return 0.5 * (_shape_x(x, t, c) + _shape_z(z, t, c))
+	var cs: float = crest_sharpness(t)
+	var ac: Vector2 = sea_ac(x, z)
+	var r: float = sqrt(x * x + z * z)
+	var env: float = lerpf(SWELL_ENV_MIN, 1.0, 1.0 - smoothstep(SWELL_ENV_R0_M, SWELL_ENV_R1_M, r))
+	var near: float = crest_shape(sin(SWELL_K * ac.x - SWELL_W * t), cs)
+	var far: float = crest_shape(sin(HORIZON_K * ac.y), cs)
+	var far_weight: float = smoothstep(HORIZON_R0_M, HORIZON_R1_M, r) * HORIZON_WEIGHT
+	return env * SWELL_NEAR_WEIGHT * near + far_weight * far
 
 
-## Mirror of the sea shader wave, |h| <= wave_amplitude(t).
+## The Swell only, |h| <= wave_amplitude(t). Breakers and the surge come with sea_node_height.
 static func wave_height(x: float, z: float, elapsed: float) -> float:
 	return wave_amplitude(elapsed) * wave_norm(x, z, elapsed)
 
 
-## Height of the drawn plane: the four grid nodes of the cell, interpolated. The wave is a sum of
-## an x term and a z term, so this is exact for either triangle split. Equals wave_height at nodes.
+## Height of grid node (i, j): i indexes SEA_A_NODES, j indexes SEA_C_NODES.
+static func sea_node_height(i: int, j: int, t: float) -> float:
+	var xz: Vector2 = sea_xz(SEA_A_NODES[i], SEA_C_NODES[j])
+	return wave_height(xz.x, xz.y, t)
+
+
+## Height of the drawn PlaneMesh: node heights interpolated over the triangle of the cell that
+## holds (x, z). The split follows the PlaneMesh index order (diagonal u + v = 1, u along i).
 static func sea_mesh_height(x: float, z: float, t: float) -> float:
-	var c: float = crest_sharpness(t)
-	var cell: float = SEA_SIZE_M / float(SEA_CELLS)
-	var half: float = SEA_SIZE_M * 0.5
-	var kx: int = clampi(int(floor((x + half) / cell)), 0, SEA_CELLS - 1)
-	var kz: int = clampi(int(floor((z + half) / cell)), 0, SEA_CELLS - 1)
-	var x0: float = -half + float(kx) * cell
-	var z0: float = -half + float(kz) * cell
-	var fx: float = lerpf(_shape_x(x0, t, c), _shape_x(x0 + cell, t, c), (x - x0) / cell)
-	var fz: float = lerpf(_shape_z(z0, t, c), _shape_z(z0 + cell, t, c), (z - z0) / cell)
-	return wave_amplitude(t) * 0.5 * (fx + fz)
+	var ac: Vector2 = sea_ac(x, z)
+	var i: int = _node_cell(SEA_A_NODES, ac.x)
+	var j: int = _node_cell(SEA_C_NODES, ac.y)
+	var u: float = clampf((ac.x - SEA_A_NODES[i]) / (SEA_A_NODES[i + 1] - SEA_A_NODES[i]), 0.0, 1.0)
+	var v: float = clampf((ac.y - SEA_C_NODES[j]) / (SEA_C_NODES[j + 1] - SEA_C_NODES[j]), 0.0, 1.0)
+	var h00: float = sea_node_height(i, j, t)
+	var h10: float = sea_node_height(i + 1, j, t)
+	var h01: float = sea_node_height(i, j + 1, t)
+	if u + v <= 1.0:
+		return h00 + u * (h10 - h00) + v * (h01 - h00)
+	var h11: float = sea_node_height(i + 1, j + 1, t)
+	return h11 + (1.0 - u) * (h01 - h11) + (1.0 - v) * (h10 - h11)
+
+
+## Sea tint 0.0 (trough) .. 1.0 (crest), non-decreasing in the height h.
+static func sea_tint(h: float, t: float) -> float:
+	return clampf((h / maxf(wave_amplitude(t), 0.01) + 1.0) * 0.5, 0.0, 1.0)
+
+
+## Peak-to-peak sea_mesh_height over HORIZON_POINTS points on the segment HORIZON_SAMPLE_M from
+## the camera along its horizontal view direction, across it, as wide as the horizontal view.
+static func horizon_waviness(t: float) -> float:
+	var cam: Dictionary = camera_pose(t)
+	var pos: Vector3 = cam["position"]
+	var tgt: Vector3 = cam["target"]
+	var dir: Vector2 = Vector2(tgt.x - pos.x, tgt.z - pos.z).normalized()
+	var side: Vector2 = Vector2(-dir.y, dir.x)
+	var centre: Vector2 = Vector2(pos.x, pos.z) + dir * HORIZON_SAMPLE_M
+	var half: float = HORIZON_SAMPLE_M * tan(deg_to_rad(CAMERA_FOV_DEG * 0.5)) * 4.0 / 3.0
+	var lo: float = INF
+	var hi: float = -INF
+	for n: int in range(HORIZON_POINTS):
+		var k: float = lerpf(-half, half, float(n) / float(HORIZON_POINTS - 1))
+		var p: Vector2 = centre + side * k
+		var h: float = sea_mesh_height(p.x, p.y, t)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+	return hi - lo
+
+
+## Higher end of the main deck, world y: the larger y of the two ends of the deck centre line.
+static func main_deck_y(t: float) -> float:
+	var xf: Transform3D = ship_transform(t)
+	var bow: Vector3 = xf * Vector3(SHIP_HALF_LENGTH_M, MAIN_DECK_LOCAL_Y_M, 0.0)
+	var stern: Vector3 = xf * Vector3(-SHIP_HALF_LENGTH_M, MAIN_DECK_LOCAL_Y_M, 0.0)
+	return maxf(bow.y, stern.y)
 
 
 ## Foam quad scale: 0.0 outside FOAM_START_S .. FOAM_END_S; inside it grows with the sinking and
@@ -394,12 +486,13 @@ static func _foam_u(t: float) -> float:
 	return clampf((t - SINK_START_S) / (SINK_END_S - SINK_START_S), 0.0, 1.0)
 
 
-static func _shape_x(x: float, t: float, c: float) -> float:
-	return crest_shape(sin(x * 0.21 + t * 0.9), c)
-
-
-static func _shape_z(z: float, t: float, c: float) -> float:
-	return crest_shape(sin(z * 0.17 + t * 0.7), c)
+## Index i of the cell [nodes[i], nodes[i + 1]) that holds v, clamped to the grid.
+static func _node_cell(nodes: Array[float], v: float) -> int:
+	var last: int = nodes.size() - 2
+	for i: int in range(last):
+		if v < nodes[i + 1]:
+			return i
+	return last
 
 
 static func _fog_value(key: String, t: float) -> float:

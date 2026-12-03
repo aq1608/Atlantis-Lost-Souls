@@ -9,28 +9,35 @@ const FUZZER_ITERATIONS: int = 500
 const EPS: float = 1e-9
 
 
-## Wave height at the four nodes of the cell holding (x, z), as {x0, z0, h00, h10, h01, h11}.
-static func _cell_nodes(x: float, z: float, t: float) -> Dictionary:
-	var cell: float = SinkingMath.SEA_SIZE_M / float(SinkingMath.SEA_CELLS)
-	var half: float = SinkingMath.SEA_SIZE_M * 0.5
-	var kx: int = clampi(int(floor((x + half) / cell)), 0, SinkingMath.SEA_CELLS - 1)
-	var kz: int = clampi(int(floor((z + half) / cell)), 0, SinkingMath.SEA_CELLS - 1)
-	var x0: float = -half + float(kx) * cell
-	var z0: float = -half + float(kz) * cell
-	return {
-		"x0": x0,
-		"z0": z0,
-		"cell": cell,
-		"h00": SinkingMath.wave_height(x0, z0, t),
-		"h10": SinkingMath.wave_height(x0 + cell, z0, t),
-		"h01": SinkingMath.wave_height(x0, z0 + cell, t),
-		"h11": SinkingMath.wave_height(x0 + cell, z0 + cell, t),
-	}
+## Index of the cell of `nodes` that holds v, found without SinkingMath's private helper.
+static func _cell_of(nodes: Array[float], v: float) -> int:
+	var found: int = 0
+	for i: int in range(nodes.size() - 1):
+		if v >= nodes[i]:
+			found = i
+	return found
 
 
-# Feature: prologue-sound, Property 26: The sea grows rougher and stays bounded
-# Validates: Requirements 25.1, 25.2, 25.3
-func test_the_sea_grows_rougher_and_stays_bounded(
+## The interpolation of the three node heights of the PlaneMesh triangle that holds (a, c).
+static func _triangle_height(a: float, c: float, t: float) -> float:
+	var i: int = _cell_of(SinkingMath.SEA_A_NODES, a)
+	var j: int = _cell_of(SinkingMath.SEA_C_NODES, c)
+	var da: float = SinkingMath.SEA_A_NODES[i + 1] - SinkingMath.SEA_A_NODES[i]
+	var dc: float = SinkingMath.SEA_C_NODES[j + 1] - SinkingMath.SEA_C_NODES[j]
+	var u: float = (a - SinkingMath.SEA_A_NODES[i]) / da
+	var v: float = (c - SinkingMath.SEA_C_NODES[j]) / dc
+	var h00: float = SinkingMath.sea_node_height(i, j, t)
+	var h10: float = SinkingMath.sea_node_height(i + 1, j, t)
+	var h01: float = SinkingMath.sea_node_height(i, j + 1, t)
+	var h11: float = SinkingMath.sea_node_height(i + 1, j + 1, t)
+	if u + v <= 1.0:
+		return h00 * (1.0 - u - v) + h10 * u + h01 * v
+	return h11 * (u + v - 1.0) + h01 * (1.0 - u) + h10 * (1.0 - v)
+
+
+# Feature: prologue-sound, Property 31: The swells grow and stay bounded
+# Validates: Requirements 29.1, 29.2, 29.3, 29.12
+func test_the_swells_grow_and_stay_bounded(
 	fuzzer := FloatFuzzer.new(-2.0, 24.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
 	fuzzer_seed := FUZZER_SEED,
@@ -48,11 +55,12 @@ func test_the_sea_grows_rougher_and_stays_bounded(
 	assert_float(SinkingMath.wave_amplitude(minf(a, 8.0))).is_equal(0.8)
 	assert_float(SinkingMath.crest_sharpness(minf(a, 8.0))).is_equal(0.0)
 	assert_float(SinkingMath.cap_threshold(minf(a, 8.0))).is_equal(1.0)
-	assert_float(SinkingMath.wave_amplitude(maxf(b, 16.0))).is_equal_approx(1.6, EPS)
-	assert_float(SinkingMath.crest_sharpness(maxf(b, 16.0))).is_equal_approx(0.4, EPS)
+	assert_float(SinkingMath.wave_amplitude(maxf(b, 12.0))).is_equal_approx(3.6, EPS)
+	assert_float(SinkingMath.crest_sharpness(maxf(b, 12.0))).is_equal_approx(0.6, EPS)
 	assert_float(SinkingMath.cap_threshold(maxf(b, 16.0))).is_equal_approx(0.7, EPS)
 	var x: float = fuzzer.next_value() * 20.0
 	var z: float = fuzzer.next_value() * 20.0
+	assert_bool(absf(SinkingMath.wave_norm(x, z, a)) <= 1.0 + EPS).is_true()
 	var h: float = absf(SinkingMath.wave_height(x, z, a))
 	assert_bool(h <= SinkingMath.wave_amplitude(a) + EPS).is_true()
 	var v: float = fuzzer.next_value() / 12.0 - 1.0
@@ -87,11 +95,13 @@ func test_the_foam_grows_and_never_sinks_into_the_sea(
 		assert_float(SinkingMath.foam_scale(i, t1)).is_greater(0.0)
 	var pos: Vector3 = SinkingMath.foam_position(i, t1)
 	var floor_y: float = SinkingMath.sea_mesh_height(pos.x, pos.z, t1) + SinkingMath.FOAM_LIFT_M
-	assert_bool(pos.y >= floor_y - EPS).is_true()
+	# pos is a Vector3 (32-bit floats), floor_y is a 64-bit float: allow the 32-bit rounding.
+	assert_bool(pos.y >= floor_y - 1e-5).is_true()
 
 
-# Validates: Requirements 25.6, 25.7
-func test_sea_mesh_height_is_exact_at_the_nodes_and_between(
+# Feature: prologue-sound, Property 33: The mirror height is the drawn grid
+# Validates: Requirements 29.5, 29.6, 31.6
+func test_sea_mesh_height_matches_the_drawn_grid(
 	fuzzer := FloatFuzzer.new(-199.0, 199.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
 	fuzzer_seed := FUZZER_SEED,
@@ -99,32 +109,26 @@ func test_sea_mesh_height_is_exact_at_the_nodes_and_between(
 	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
 	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
 	seed(FUZZER_SEED)
-	var x: float = fuzzer.next_value()
-	var z: float = fuzzer.next_value()
+	var a: float = fuzzer.next_value()
+	var c: float = fuzzer.next_value()
 	var t: float = absf(fuzzer.next_value()) / 199.0 * 20.0
-	var n: Dictionary = _cell_nodes(x, z, t)
-	var cell: float = n["cell"]
-	var fx: float = (x - float(n["x0"])) / cell
-	var fz: float = (z - float(n["z0"])) / cell
-	var bilinear: float = (
-		(1.0 - fx) * (1.0 - fz) * float(n["h00"])
-		+ fx * (1.0 - fz) * float(n["h10"])
-		+ (1.0 - fx) * fz * float(n["h01"])
-		+ fx * fz * float(n["h11"])
-	)
-	assert_float(SinkingMath.sea_mesh_height(x, z, t)).is_equal_approx(bilinear, 1e-6)
-	var nx: float = float(n["x0"])
-	var nz: float = float(n["z0"])
-	assert_float(SinkingMath.sea_mesh_height(nx, nz, t)).is_equal_approx(
-		SinkingMath.wave_height(nx, nz, t), 1e-6
+	var xz: Vector2 = SinkingMath.sea_xz(a, c)
+	var drawn: float = SinkingMath.sea_mesh_height(xz.x, xz.y, t)
+	assert_float(drawn).is_equal_approx(_triangle_height(a, c, t), 1e-6)
+	var i: int = int(absf(a)) % SinkingMath.SEA_A_NODES.size()
+	var j: int = int(absf(c)) % SinkingMath.SEA_C_NODES.size()
+	var node: Vector2 = SinkingMath.sea_xz(SinkingMath.SEA_A_NODES[i], SinkingMath.SEA_C_NODES[j])
+	assert_float(SinkingMath.sea_mesh_height(node.x, node.y, t)).is_equal_approx(
+		SinkingMath.sea_node_height(i, j, t), 1e-6
 	)
 
 
-# Validates: Requirements 25.1, 25.2, 25.3
+# Validates: Requirements 29.1, 29.2, 29.3
 func test_constants_state_the_calm_and_rough_values() -> void:
 	assert_float(SinkingMath.WAVE_AMPLITUDE_M).is_equal(0.8)
-	assert_float(SinkingMath.WAVE_AMPLITUDE_END_M).is_equal(1.6)
-	assert_float(SinkingMath.CREST_END).is_equal(0.4)
+	assert_float(SinkingMath.SWELL_AMPLITUDE_END_M).is_equal(3.6)
+	assert_float(SinkingMath.CREST_END).is_equal(0.6)
+	assert_float(SinkingMath.SWELL_END_S).is_equal(12.0)
 	assert_float(SinkingMath.CAP_THRESHOLD_CALM).is_equal(1.0)
 	assert_float(SinkingMath.CAP_THRESHOLD_ROUGH).is_equal(0.7)
 	assert_float(SinkingMath.SINK_START_S).is_equal(8.0)

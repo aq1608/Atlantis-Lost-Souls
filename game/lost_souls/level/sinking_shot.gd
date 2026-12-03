@@ -12,7 +12,8 @@ const WINDOWS_PER_SIDE: int = 5
 const CLIFF_COUNT: int = 7
 const GROUND_SIZE_M: float = 240.0
 const SEA_SIZE_M: float = SinkingMath.SEA_SIZE_M
-const SEA_SUBDIVIDE: int = SinkingMath.SEA_CELLS - 1
+## Literal 5 until task 16.8 replaces the plane with the 14 by 6 Sea_Grid.
+const SEA_SUBDIVIDE: int = 5
 const CAMERA_FAR_M: float = 500.0
 
 ## Night colours: desaturated, every channel at most 0.85, no bright red or yellow.
