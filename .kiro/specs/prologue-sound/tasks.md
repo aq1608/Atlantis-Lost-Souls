@@ -524,7 +524,7 @@ Repo gotchas carried from the prior specs:
     - Lint: none. Run: the git checks. Commit: as stated.
     - _Requirements: 28.5, 28.6_
 
-- [ ] 16. Change request 3: swells that engulf the ship (Req 29 to 36)
+- [x] 16. Change request 3: swells that engulf the ship (Req 29 to 36)
   - A Chrome check of commit `e55eefd` found the sea far too calm from 8 s to 16 s. The exterior shot gets big swells on a view-aligned grid, a wavy horizon, a height tint, three Breakers with Wash, Hull_Spray, and a Final_Surge that closes over her before `UNDERWATER_S`. The deck shot and the sound do not change. Tasks 1 to 15 are history and are not edited. Each sub-task has its own commit, no `*` marker, and names the suites that must stay green. See `design.md`, section "Change request 3 (task 16)", for every number, name and replaced test.
   - All the conventions of the plan header apply (tabs, static typing, functions under 40 lines, the lint, run and import recipes, one Godot at a time, stage named paths only). Headless helper scripts end with `quit()`, never use `-d`, live in `%TEMP%` and are deleted after use.
   - [x] 16.1 Baseline, the deck fixture and Group T (before any game change)
@@ -614,7 +614,7 @@ Repo gotchas carried from the prior specs:
     - Match the existing line endings; check that `git diff` shows only the intended lines. Do not edit `README.md`, `product.md` or the steering files. Run `git grep -n "@"` over the three docs diffs and confirm no email address was added.
     - Lint: none (markdown). Run: the checks above. Commit: `docs(prologue-sound): change request 3, sizes and row G`.
     - _Requirements: 36.6, 36.7_
-  - [-] 16.16 Push `feature/prologue-sound` and fast-forward `gh-pages`
+  - [x] 16.16 Push `feature/prologue-sound` and fast-forward `gh-pages`
     - Run `git fetch origin`. Check `git merge-base --is-ancestor origin/main feature/prologue-sound` and, if `origin/feature/prologue-sound` exists, `git merge-base --is-ancestor origin/feature/prologue-sound feature/prologue-sound`; if either fails, stop and report both tips. Run `git push origin refs/heads/feature/prologue-sound:refs/heads/feature/prologue-sound`.
     - For `gh-pages`: check `git merge-base --is-ancestor origin/gh-pages gh-pages`; if it fails, stop and report both tips. Run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`. Never run `git push` without a refspec, never push `main`, no `--force`, no `--force-with-lease`, no `+` refspec, no pull request, no other branch.
     - Add the push results (tips before and after for each branch) and the final commit hash to the task 16 entry of `docs/progress.md`, commit it (`docs(prologue-sound): push result for task 16`) and push `feature/prologue-sound` again with the same refspec. Report to the user: the final commit hash, the whole-suite test count, the triangle total, the hiding numbers, the contact sheet path, the mix peak, the sizes and growth, and every NOT VERIFIED item. If the sandbox blocks a push, report that and leave it to the Orchestrator.
