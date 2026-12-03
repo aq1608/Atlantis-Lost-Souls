@@ -1803,6 +1803,30 @@ Tests replaced one for one: `test_sea_swell.gd` node count 105 to 132, triangles
 
 Limit seen in the frames: the four cliff boxes stand across the middle of the view at 87 to 142 m, so the far horizon shows only to the left and right of them; in the middle the sea edge runs along the foot of the cliffs.
 
+### Breakers, spray and glare tuning (task 16.9 follow-up 2)
+
+A frame check of the exterior shot found a glaring pale wall at 16.0 s (mean luminance 46 against 20 to 27 around it), breakers that read as a ragged band at the waterline, spray that could not be seen and a hull that only seemed to go lower. Only constants and the shading of the exterior shot changed. `SEA_SHADER_CODE` is unchanged, the exterior stays at 794 triangles, and every shot is still a pure function of `t`.
+
+| Constant | Before | After | Why |
+|---|---|---|---|
+| `SEA_CREST_COLOR` | (0.50, 0.62, 0.76) | (0.26, 0.34, 0.44) | the surge saturated the tint to a lit pale blue; crest minus trough luminance is still 0.19 (test needs 0.15) |
+| `SEA_TINT_GAIN` | 1.8 | 1.2 | the tint reaches the crest colour later |
+| `SHADE_GAIN`, `SHADE_MAX` | 2.2, 1.8 | 1.6, 1.3 | slope shading no longer doubles the face brightness |
+| `BREAK_HEIGHT_M` | 1.6, 2.0, 2.6 | 3.0, 3.6, 4.2 | the crest rises over the deck |
+| `BREAK_LIP_M` | 0.8 | 1.4 | lip above the crest point |
+| `BREAK_CREST_OVER_DECK_M` (new) | none | 2.0 | `breaker_crest_y` is at least `main_deck_y + 2.0 life` before the lip, so the white line passes over the top deck at the hit (5.26, 4.09 and 3.26 m world height against a hull top of 5.46, 4.29 and 2.10 m) |
+| `BREAK_FACE_M`, `BREAK_LIP_DEPTH_M`, `BREAK_LIP_ANGLE_RAD` | 2.0, 1.5, 30 deg | 3.2, 2.0, 15 deg | taller face, flatter and longer lip |
+| `BREAKER_COVERAGE` | 0.55 | 0.55 | unchanged |
+| `WASH_SIZE_M`, `WASH_MAX_A_M`, `WASH_HOLD_S` | (16, 4), 2.0, 1.5 | (20, 5), 5.0, 1.8 | the wash trails farther and stays on deck longer |
+| `WASH_COVERAGE` | 0.40 | 0.30 | the hull shows through the wash |
+| `SPRAY_SIZE_M`, `SPRAY_RISE_M`, `SPRAY_LIFE_S` | 1.6, 4.0, 0.8 | 2.4, 5.0, 1.1 | bigger and higher bursts |
+| `SPRAY_TALL_RATIO` (new) | none | 2.0 | spray quads are twice as tall as wide (`facing * Basis.from_scale`, so the quad still faces the camera) |
+| `SPRAY_COVERAGE`, `SPRAY_COLOR` (new) | 0.60, `FOAM_COLOR` | 0.50, (0.96, 0.98, 1.0) | sparser, crisp and whiter |
+| `HILL_AMPLITUDE_M` | 7.5 | 15.0 | the horizon sides are wavier from 10 s |
+
+Measured after the change (`SinkingMath`): Horizon_Waviness 1.08, 4.26, 5.51, 6.82, 7.80, 8.73, 9.66 m at 8, 10, 11, 12, 13, 14, 15 s, and 10.60 m at 16 s, non-decreasing over the 0.5 s steps. Silhouette peaks of 0.5 deg: 2 at 10 s, 3 from 12 s (peak to peak 1.61 deg at 10 s, 2.29 deg at 12 s). Lower_Half_Point hidden at 77 of 105 samples (73.3 percent) from 11.0 to 14.5 s, with 4 state changes. Windowed frame mean luminance: 24.8 at 16.0 s (was 46.0), 32.3 at 13.5 s (was 42.0), and no frame from 10 to 16 s above 32.3 (the 13 s frame was 34.6).
+
+Not solved: the breaker foam reads as a white band with a lip over the ship, not as a curl; the spray bursts read as tall white blocks above the band; the hull reappears under the foam at about 11.7 s and 12.25 to 12.75 s, but only as the top deck and cabin, because the ship has sunk 2.1 to 2.6 m by then.
 ### Sound (task 16)
 
 No crash cue is added. The measurement (2026-12-03, a prototype in `%TEMP%` that imports `tools/audio/mix_prologue.py`, deleted afterwards):
