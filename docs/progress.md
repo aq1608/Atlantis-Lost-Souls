@@ -482,3 +482,12 @@ This one entry replaces the partial entries recorded for 7819ed0 / e127347 (swel
 #### Not verified
 - Chrome check of this build, frame rate, balance by ear, Day 1 audio after the prologue.
 - Firefox: deferred by the user; not tested yet.
+
+### Docs: repository history corrected
+- The README History section was wrong. The repository was created on 13 November 2026, during the hackathon, and did not exist before it.
+- The first commit (2c168bb) brought in work begun earlier in the hackathon: the Kiro brief, docs.md, the PS1 surface shaders and ps1_math.gd, which Claude wrote.
+- Commit 0dc82eb reworded the README and the three places that repeated the claim: .kiro/steering/hackathon.md, kiro-brief.md, and requirement 504 in the web-export-and-addon-release spec.
+- Other "pre-existing" wording in docs/kiro-usage.md and the ps1-renderer-core spec refers to the shaders predating that spec, not the repository, so it was left.
+- No history was rewritten.
+- The suite has 716 tests, 0 failures and 0 orphans.
+- No gh-pages publish was needed, since this is docs only.
