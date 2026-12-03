@@ -1496,3 +1496,383 @@ Frames (21): the 17 of task 14 (deck 0.0, 1.5, 3.0, 4.5, 5.9; exterior 6.0, 7.0,
 | 26 Waves | `PrologueSound`; `prologue_surf.ogg` | Property 24; Group A2 | 15.11, 15.12, 15.13 |
 | 27 Fade | `PrologueInfo` and `Prologue` | Property 28; Groups L2, O | 15.9, 15.10 |
 | 28 Tests, docs, publication | Tests; contact sheet | the whole suite | 15.14 to 15.19 |
+
+## Change request 3 (task 16): swells that engulf the ship
+
+A Chrome check of commit `e55eefd` found the sea still far too calm from 8 s to 16 s: a flat plane with the ship sliding into it. This section supersedes the sea amplitude 1.6 m and crest 0.4 of task 15, the 6 by 6 cell sea plane, the horizon quad of the exterior shot, the seven cliff boxes, the 14 village lights, the ten windows per deck and the 792 total. Everything else stands, including `sea_ramp(t)`, `cap_threshold(t)`, the whitecap speck rule (`CAP_THRESHOLD_ROUGH` 0.7, `CAP_SPECK_MIN` 0.3), the camera, the fog, the rain, the fade and every sound.
+
+Files touched: `sinking_math.gd`, `sinking_shot.gd`, tests. New: `game/tests/export_deck_fixture.gd`, `game/tests/fixtures/deck_shot_e55eefd.json`, `game/tests/fixtures/sea_shader_e55eefd.txt`, five test suites. Not touched: `deck_shot.gd`, `deck_shot.tscn`, `deck_math.gd`, `rain_layer.gd`, `sinking_shot.tscn`, `prologue.gd`, `prologue_info.gd`, `prologue_sound.gd`, `prologue_audio.gd`, every `.ogg` and `.import`, `tools/audio/*`, `game/addons/`, `product.md`.
+
+Every number below was measured on 2026-12-03 with headless Godot 4.7.2 scripts in `%TEMP%` (deleted afterwards) on the code of `b9f383b` (the same game code as `e55eefd`), or with a GDScript prototype of the new sea in `%TEMP%`. The prototype values are starting values. The tests assert the relations of Requirements 29 to 33, so the implementing task may tune a constant as long as every relation holds.
+
+### Decisions (task 16)
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | A separate shader string for the exterior sea; `SEA_SHADER_CODE` stays byte for byte | The deck reads `SinkingShot.SEA_SHADER_CODE`. With the string untouched, "the deck is unchanged" is proved by string equality with the `e55eefd` text, `test_deck_shot.gd` stays valid as it is, and the deck pays no extra vertex work. Default-off uniforms in one shared string were rejected: the exterior wave is a different function (view-aligned grid, envelope, breakers, surge, tint), and one wrong default would change the deck with no test failing. |
+| 2 | The exterior sea is a 14 by 6 `PlaneMesh` whose vertices the shader moves onto a non-uniform grid aligned to the View_Axis | Rows 6 m apart near the ship give the swells real shape; cells up to 120 m far away cost little. It stays a `PrimitiveMesh`, so `count_triangles` and `test_only_primitive_meshes_and_no_imported_assets` keep working. The `PlaneMesh` is 1 m by 1 m, so the node gets a `custom_aabb` or the renderer would cull it. A radial grid was rejected: it needs an `ArrayMesh` and 16 sectors already cost 272 triangles. |
+| 3 | The swell crests run across the View_Axis and travel toward the camera | A crest parallel to the grid rows keeps its height on the mesh. A swell turned 25 degrees off the rows lost the crest between the nodes (drawn 0.2 m against 2.1 m exact on the sight line at 12 s) and never hid the hull. |
+| 4 | The horizon waviness comes from a cross swell that grows with the distance from the ship | The near swell only moves the far edge up and down as a whole. A cross term across `c`, weighted 0 near the ship and 0.8 beyond 120 m, bends the edge. It is fixed in space, so the waviness rises with the amplitude alone. |
+| 5 | The horizon quad is removed | It is a flat bright strip at z = -200 m, the straight line on the right of the `e55eefd` frames. The moving edge of the grid is the horizon now. |
+| 6 | Breakers, Wash and Hull_Spray are `MultiMesh` quads placed by pure functions of t | The same pattern as the foam, bubbles and bolt. No `Tween`, `Timer` or `TIME`. |
+| 7 | Every white-water mesh uses a new Foam_Shader with 0.25 m world-space cells and `discard` | The lesson of task 15: large flat white areas read as pale blobs. Cells of 0.25 m are about 2 pixels at 32 m in the 320 by 240 view, like the rain. Hard edges come from `discard`, not alpha. The five existing foam quads switch to it as well; their 2.5 m white squares were the same kind of blob. |
+| 8 | The Exterior_Budget stays the total of all nodes, and triangles are freed instead | The cap test sums every node whatever its visibility. A per-phase budget would let the 324 underwater-only triangles (city 276, bubbles 48) drop out of the surface count, but it is a different rule. Freeing is enough: total 786. |
+| 9 | No crash one-shot | Not cheap. See "Sound (task 16)". |
+
+### Measured: groups, visibility and the budget rule
+
+`SinkingShot.triangle_counts()` on `b9f383b`: ship 20, decks 48, lifeboats 60, funnel_mast 48, windows 80, cliffs 84, ground 2, water 84 (sea 72, horizon 2, foam 10), village 28, stars 10, city 276, bubbles 48, bolt 4, total 792.
+
+Visibility was measured by testing every mesh node and every `MultiMesh` instance AABB against the camera frustum (60 degrees vertical, 4:3, near 0.05 m, far 500 m) every 0.25 s, and then reasoning about occlusion where the frustum is not enough:
+
+| Group | Tris | In the frustum 6.0 to 16.5 s | Actually drawn 6.0 to 16.5 s | From 16.5 s |
+|---|---|---|---|---|
+| ship, decks, lifeboats, funnel_mast | 176 | yes | yes | yes |
+| windows | 80 | all 40 quads | the 20 quads on the camera side only. The 20 far-side quads face -z (`Basis(UP, PI)`); `ps1_surface` is `cull_back`; the camera `z` is at least 16.0 m at every t (measured over 0 to 20 s) and the ship is 2 m wide, so those 40 triangles are never drawn | the same |
+| cliffs | 84 | yes | 87 to 142 m from the camera with fog 30 to 160 m, so 45 to 85 percent fogged | hidden (`visible = false`) |
+| ground | 2 | yes | no: under the opaque sea while the camera is above it | yes |
+| water (sea, horizon, foam) | 84 | yes | yes (foam from 8.0 s) | yes |
+| village | 28 | all 14 quads | yes, small and fogged | hidden |
+| stars | 10 | yes | yes | hidden |
+| city | 276 | 10 of 13 nodes from about 16 s (Block4, Column2, Column3 only after 16.5 s) | no: 26 m under the opaque sea | yes |
+| bubbles | 48 | yes | no: scale 0.0001 until their emit time (16.5 s and later) | yes |
+| bolt | 4 | yes | only while `lightning(t) >= 0.5` (7.5 to 7.6 s) | no |
+
+The budget is the total of all nodes. 324 triangles (city 276 and bubbles 48, 41 percent of 792) are drawn only under water but count against the same 800. So does the never-drawn half of the windows.
+
+Primitive counts measured with `SinkingShot.mesh_triangles`: `CylinderMesh` radial 6 has 36 triangles with `rings` 1 and 24 with `rings` 0 (radial 5: 30 and 20; radial 4: 24 and 16). `rings` only subdivides the side, so `rings` 0 looks the same. A `PlaneMesh` of 14 by 6 cells (subdivide 13 and 5) has 105 vertices and 168 triangles.
+
+`PlaneMesh` triangle split (measured from `get_mesh_arrays()`): each cell with corners `(x0, z0)` to `(x1, z1)` has the triangles `(x1, z1), (x0, z1), (x1, z0)` and `(x0, z1), (x0, z0), (x1, z0)`, so the diagonal runs from `(x0, z1)` to `(x1, z0)`. In cell coordinates `u`, `v` (0 to 1 along x and z) the split is the line `u + v = 1`.
+
+### Camera, hull and crest geometry
+
+From `SinkingMath` (unchanged): the camera is at (24, 3.6, 24) at 8 s, (23, 3.3, 23) at 12 s, (22.2, 3.06, 22.2) at 14 s and (22, 3, 22) at 16 s, 31 to 34 m from the ship axis on the diagonal `x = z`, which is the View_Axis. `ship_y` is 0.0 at 8 s, -0.46 at 10 s, -1.82 at 12 s, -4.11 at 14 s, -5.59 at 15 s, -6.42 at 15.5 s and -7.30 at 16 s. `hull_top_y` is 6.0, 5.64, 4.66, 2.76, 1.36, 0.54 and -0.34 at the same times.
+
+The top deck in the ship frame is at `TOP_DECK_LOCAL_Y_M` 5.2 (hull top 2.4 plus four decks of 0.7) and the main deck at `MAIN_DECK_LOCAL_Y_M` 2.4. At 12 s the top deck on the camera side is at 3.38 m, so the Lower_Half_Point is at 1.69 m. The sight line from the camera (3.3 m) to that point drops 1.6 m over about 31 m: 6 m in front of the hull it is at 2.0 m. A crest therefore has to rise about 2 m close to the hull to hide the lower half, and more the further out it is. With the task 15 sea (1.6 m at 16 s, 66.7 m cells) the drawn crest never reached that height.
+
+The prototype (the model below, the `PlaneMesh` split of the previous section, 30 samples per second):
+
+| Measure | Prototype result | Requirement |
+|---|---|---|
+| Lower_Half_Point hidden, 11.0 to 14.5 s | 69 percent of the samples, 7 state changes; first hidden at about 10.6 s; hidden 10.6 to 12.2 s, shown 12.2 to 13.4 s with short hides, hidden from about 13.6 s as she settles | 29.1: 25 to 85 percent, at least 4 changes |
+| All four Hull_Top_Corners hidden from then to 16.5 s | from 14.73 s (last visible sample 14.70 s); without the Final_Surge from 15.03 s | 33.2: a `t_close` in [14.0, 16.0] |
+| Camera above the drawn sea, 6.0 to 16.0 s | at least 1.78 m | 29.11: at least 1.0 m |
+| Horizon_Waviness at 8, 10, 12, 14, 16 s | 1.05, 2.23, 3.14, 3.16, 3.17 m; the 0.5 s sequence from 8 to 16 s is non-decreasing | 29.4: non-decreasing, 16 s at least 2.5 x 8 s (3.0 x), 12 s at least 2.0 m |
+| Largest drawn sea height within 20 m of the ship along the View_Axis at 8, 10, 12, 14, 16 s | 0.64, 2.60, 2.88, 2.01, 5.83 m | none |
+| Largest `|wave_norm|` on a 2 m grid out to 200 m | 1.000 | 29.3: at most 1.0 |
+| Largest `|exact - drawn|` within 39 m of the ship | 2.92 m | none: everything that sits on the sea uses `sea_mesh_height` |
+
+For comparison, the task 15 sea with only a larger amplitude (2.4 m at 16 s, nodes every 12 m near the ship) hid the lower half at 32 percent of the samples from 12 s to 15 s with one state change and the hull top only from 16.23 s. A larger amplitude alone does not make the crests rise and fall in front of the hull.
+
+### `SinkingMath` additions and changes
+
+```gdscript
+## Exterior swell (task 16). wave_amplitude and crest_sharpness ramp over SINK_START_S .. SWELL_END_S.
+const SWELL_END_S: float = 12.0
+const SWELL_AMPLITUDE_END_M: float = 3.6     # was WAVE_AMPLITUDE_END_M 1.6 (removed)
+const CREST_END: float = 0.6                 # was 0.4
+const SWELL_K: float = 0.2                   # rad per metre along the View_Axis (31 m crest to crest)
+const SWELL_W: float = 2.2                   # rad per second (2.9 s period, 11 m/s toward the camera)
+const SWELL_NEAR_WEIGHT: float = 0.8
+const SWELL_ENV_MIN: float = 0.25
+const SWELL_ENV_R0_M: float = 14.0
+const SWELL_ENV_R1_M: float = 40.0
+const HORIZON_K: float = 0.035               # rad per metre across the View_Axis (180 m)
+const HORIZON_WEIGHT: float = 0.8
+const HORIZON_R0_M: float = 40.0
+const HORIZON_R1_M: float = 120.0
+const HORIZON_SAMPLE_M: float = 150.0
+## View-aligned grid. a is along VIEW_AXIS (toward the camera), c along CROSS_AXIS.
+const VIEW_AXIS: Vector2 = Vector2(0.70710678, 0.70710678)
+const CROSS_AXIS: Vector2 = Vector2(-0.70710678, 0.70710678)
+const SEA_A_NODES: Array[float] = [-200.0, -120.0, -60.0, -30.0, -18.0, -10.0, -4.0, 2.0, 8.0,
+	14.0, 20.0, 28.0, 40.0, 80.0, 200.0]
+const SEA_C_NODES: Array[float] = [-200.0, -90.0, -30.0, 0.0, 30.0, 90.0, 200.0]
+const SEA_SIZE_M: float = 400.0              # kept: the grid spans -200 .. 200 on both axes
+## SEA_CELLS is removed (replaced by the two node arrays).
+const MAIN_DECK_LOCAL_Y_M: float = 2.4
+const TOP_DECK_LOCAL_Y_M: float = 5.2
+## Breakers: hit = the crest line crosses the ship axis (a = 0).
+const BREAK_HIT_S: Array[float] = [10.5, 12.5, 14.5]
+const BREAK_HEIGHT_M: Array[float] = [1.6, 2.0, 2.6]
+const BREAK_SPEED_MPS: float = 8.0
+const BREAK_HALF_LENGTH_M: float = 6.0       # hump half length along a
+const BREAK_HALF_WIDTH_M: float = 18.0       # full height for |c| <= 18
+const BREAK_FADE_WIDTH_M: float = 40.0       # 0.0 for |c| >= 40
+const BREAK_WINDOW_S: float = 1.5            # life 0.0 outside hit +- 1.5 s
+const BREAK_RISE_S: float = 1.0              # life rises over hit - 1.5 .. hit - 0.5
+const BREAK_FALL_START_S: float = 0.75       # life falls over hit + 0.75 .. hit + 1.5
+const BREAK_LIP_M: float = 0.8
+const BREAKER_QUADS: int = 6                 # 3 along the crest x (face, lip)
+const BREAK_FACE_M: float = 2.0
+const BREAK_LIP_DEPTH_M: float = 1.5
+## Wash: two flat quads per breaker behind the crest, held over the ship.
+const WASH_QUADS: int = 2
+const WASH_GAP_M: float = 3.0
+const WASH_MAX_A_M: float = 2.0
+const WASH_HOLD_S: float = 1.5
+const WASH_FADE_S: float = 0.5
+const WASH_SIZE_M: Vector2 = Vector2(16.0, 4.0)
+## Hull spray: one burst per breaker hit, on the camera side of the hull.
+const SPRAY_BURST_COUNT: int = 6
+const SPRAY_DELAY_S: float = 0.15
+const SPRAY_LIFE_S: float = 0.8
+const SPRAY_RISE_M: float = 4.0
+const SPRAY_SIZE_M: float = 1.6
+## Final surge around the ship.
+const SURGE_HEIGHT_M: float = 3.0
+const SURGE_START_S: float = 14.6
+const SURGE_RISE_S: float = 1.2
+const SURGE_R0_M: float = 16.0
+const SURGE_R1_M: float = 30.0
+## Foam cells (Foam_Shader mirror).
+const FOAM_CELL_M: float = 0.25
+const FOAM_FLICKER_HZ: float = 6.0
+## Sea tint.
+const SEA_TROUGH_COLOR: Color = Color(0.10, 0.14, 0.20)
+const SEA_CREST_COLOR: Color = Color(0.34, 0.44, 0.56)
+```
+
+Functions (all static, typed, pure, each under 40 lines; `ss(a, b, v)` is the GLSL `smoothstep` Hermite, `hump(u) = (1 - u^2)^2` for `|u| < 1`, else 0):
+
+| Function | Rule |
+|---|---|
+| `swell_ramp(t)` | `smoother((t - SINK_START_S) / (SWELL_END_S - SINK_START_S))` |
+| `wave_amplitude(t)` | `lerp(WAVE_AMPLITUDE_M, SWELL_AMPLITUDE_END_M, swell_ramp(t))` (0.8 to 3.6) |
+| `crest_sharpness(t)` | `lerp(0.0, CREST_END, swell_ramp(t))` |
+| `sea_ac(x, z)` / `sea_xz(a, c)` | `(dot(xz, VIEW_AXIS), dot(xz, CROSS_AXIS))` and the inverse |
+| `wave_norm(x, z, t)` | `env(r) * SWELL_NEAR_WEIGHT * crest_shape(sin(SWELL_K a - SWELL_W t), cs) + ss(HORIZON_R0_M, HORIZON_R1_M, r) * HORIZON_WEIGHT * crest_shape(sin(HORIZON_K c), cs)`, with `r = length(x, z)`, `env(r) = lerp(SWELL_ENV_MIN, 1, 1 - ss(SWELL_ENV_R0_M, SWELL_ENV_R1_M, r))`, `cs = crest_sharpness(t)`. The near weight is at most 0.25 x 0.8 = 0.2 where the far weight is above 0.0, so `|wave_norm| <= 1` |
+| `wave_height(x, z, t)` | `wave_amplitude(t) * wave_norm(x, z, t)` (the Swell; `|h| <= wave_amplitude`) |
+| `breaker_life(k, t)` | `ss(hit - 1.5, hit - 0.5, t) * (1 - ss(hit + 0.75, hit + 1.5, t))`, 0.0 outside hit plus or minus `BREAK_WINDOW_S` |
+| `breaker_centre_a(k, t)` | `(t - BREAK_HIT_S[k]) * BREAK_SPEED_MPS` |
+| `breaker_height(a, c, t)` | `sum_k BREAK_HEIGHT_M[k] * breaker_life(k, t) * hump((a - centre_k) / BREAK_HALF_LENGTH_M) * (1 - ss(BREAK_HALF_WIDTH_M, BREAK_FADE_WIDTH_M, |c|))` |
+| `surge_height(r, t)` | `SURGE_HEIGHT_M * smoother((t - SURGE_START_S) / SURGE_RISE_S) * (1 - ss(SURGE_R0_M, SURGE_R1_M, r))` |
+| `sea_node_height(i, j, t)` | `wave_height + breaker_height + surge_height` at node `(SEA_A_NODES[i], SEA_C_NODES[j])` |
+| `sea_mesh_height(x, z, t)` | find the cell `(i, j)` of `(a, c)` (clamped to the grid), `u`, `v` in it; if `u + v <= 1`: `h00 + u (h10 - h00) + v (h01 - h00)`, else `h11 + (1 - u)(h01 - h11) + (1 - v)(h10 - h11)` (the `PlaneMesh` split). Index `i` runs along the plane's local x, `j` along its local z |
+| `sea_tint(h, t)` | `clamp((h / max(wave_amplitude(t), 0.01) + 1) / 2, 0, 1)` |
+| `horizon_waviness(t)` | peak-to-peak of `sea_mesh_height` over the 129 points of the Horizon_Waviness segment |
+| `main_deck_y(t)` | the larger `y` of `ship_transform(t) * (+-SHIP_HALF_LENGTH_M, MAIN_DECK_LOCAL_Y_M, 0)` |
+| `breaker_crest_y(k, t)` | `max(sea_mesh_height at the centre line point (centre_k, 0), main_deck_y(t)) + BREAK_LIP_M * breaker_life(k, t)` |
+| `breaker_quad_transform(k, q, t)` | quad `q` (0 to 5): segment `q % 3` centred at `c` = -12, 0, 12 (12 m wide); row `q / 3`: 0 = face (`BREAK_FACE_M` high, tilted 60 degrees from the horizontal, facing +a, top edge on the crest line), 1 = lip (`BREAK_LIP_DEPTH_M` deep, from the crest line forward and 30 degrees down). Height scaled by the life; scale 0.001 when the life is 0.0 |
+| `wash_life(k, t)` | 1.0 on [hit - 0.2, hit + `WASH_HOLD_S`], then down to 0.0 over `WASH_FADE_S`; 0.0 before hit - 0.2 |
+| `wash_quad_transform(k, j, t)` | flat `WASH_SIZE_M` quad at `a = min(centre_k - WASH_GAP_M (j + 1), WASH_MAX_A_M)`, `c = 0`, `y = max(sea_mesh_height, main_deck_y) + FOAM_LIFT_M`; scale 0.001 when the life is 0.0 |
+| `spray_burst_scale(i, t)` | for the burst whose age `u = t - (hit_k + SPRAY_DELAY_S)` is in [0, `SPRAY_LIFE_S`): `SPRAY_SIZE_M * sin(PI u / SPRAY_LIFE_S)`; else 0.0. The hits are 2 s apart, so bursts never overlap |
+| `spray_burst_position(i, t)` | `ship_transform(t) * (lerp(-9, 9, i / 5), MAIN_DECK_LOCAL_Y_M - 1.0 + SPRAY_RISE_M * smoother(u / SPRAY_LIFE_S), SHIP_BEAM_M / 2 + 0.3)` |
+| `foam_hash(cell: Vector3, step: float)` | `fract(sin(dot(cell + Vector3(step * 17.0, 0, 0), Vector3(12.9898, 78.233, 37.719))) * 43758.5453)` |
+| `foam_cell_on(p, t, coverage)` | `foam_hash(floor(p / FOAM_CELL_M), floor(t * FOAM_FLICKER_HZ)) < coverage` |
+| `sight_clearance(p, t)` | Sight_Clearance from `camera_pose(t).position` to `p`, 160 points |
+| `lower_half_point(t)`, `hull_top_corners(t)` | the glossary points |
+
+`is_whitecap(x, z, t)` keeps its rule; it now reads the new `wave_norm`. `foam_position` and `foam_scale` keep their rules; `foam_position` reads the new `sea_mesh_height`. `wave_height` is the Swell only; the Breakers and the Final_Surge are in `sea_node_height` and `sea_mesh_height`.
+
+The shader evaluates the Swell, Breakers and Final_Surge only at the 105 grid nodes, as the GDScript mirror does, so `sea_mesh_height` is exactly the drawn surface up to float precision. The CPU passes the time-dependent factors as uniforms (amplitude, crest, the three Breaker centres and heights x life, the surge factor). The shader holds only the spatial formula, as the task 15 sea did.
+
+### `SinkingShot` changes
+
+- `EXTERIOR_SEA_TEMPLATE: String` and `static func exterior_sea_code() -> String`, which formats `SEA_A_NODES`, `SEA_C_NODES`, `VIEW_AXIS`, `CROSS_AXIS` and the swell, envelope, horizon, breaker and surge shape constants into the template (`%.4f`), so the numbers are written once, in `SinkingMath`. `SEA_SHADER_CODE` is not touched.
+- The template, in outline (same globals, render mode and snap as `SEA_SHADER_CODE`):
+
+```glsl
+uniform float elapsed = 0.0;
+uniform float wave_amp = 0.8;
+uniform float crest : hint_range(0.0, 1.0) = 0.0;
+uniform float cap_threshold = 1.0;
+uniform float surge = 0.0;          // SURGE_HEIGHT_M x smoother(...)
+uniform vec3 breaker_a;             // the three centres along a
+uniform vec3 breaker_h;             // BREAK_HEIGHT_M[k] x breaker_life(k, t)
+uniform vec4 trough_color : source_color;
+uniform vec4 crest_color : source_color;
+uniform vec4 foam_color : source_color;
+uniform vec4 moon_color : source_color;
+uniform vec2 moon_dir;
+uniform float back_face_dim : hint_range(0.0, 1.0) = 0.25;
+uniform float fog_mix = 1.0;
+const float A_NODES[15] = float[](%s);
+const float C_NODES[7] = float[](%s);
+varying float tint;
+varying float fog_amount;
+varying vec2 world_xz;
+float shape(float v) { return (v + crest * (2.0 * v * v - 1.0)) / (1.0 + crest); }
+float swell_norm(vec2 ac) { /* env, near swell along a, far cross swell along c */ }
+float sea_height(vec2 ac) { /* wave_amp * swell_norm + breakers (hump) + surge (radial) */ }
+void vertex() {
+	int i = int(round((VERTEX.x + 0.5) * 14.0));
+	int j = int(round((VERTEX.z + 0.5) * 6.0));
+	vec2 ac = vec2(A_NODES[i], C_NODES[j]);
+	float h = sea_height(ac);
+	vec2 xz = VIEW_AXIS * ac.x + CROSS_AXIS * ac.y;
+	VERTEX = vec3(xz.x, h, xz.y);
+	tint = clamp((h / max(wave_amp, 0.01) + 1.0) * 0.5, 0.0, 1.0);
+	/* view_pos, clip, the PS1 snap, POSITION, world_xz, fog_amount as in SEA_SHADER_CODE */
+}
+void fragment() {
+	/* moon band as in SEA_SHADER_CODE */
+	float band = FRONT_FACING ? moon_band : 0.0;
+	vec3 sea_rgb = mix(trough_color.rgb, crest_color.rgb, tint);
+	vec3 base = FRONT_FACING ? sea_rgb : sea_rgb * back_face_dim;
+	float n = swell_norm(vec2(dot(world_xz, VIEW_AXIS), dot(world_xz, CROSS_AXIS)));
+	float speck = sin(world_xz.x * 2.9 + elapsed * 1.1) * sin(world_xz.y * 3.3 - elapsed * 0.8);
+	float cap = FRONT_FACING ? step(cap_threshold, n) * step(0.3, speck) : 0.0;
+	ALBEDO = mix(base, moon_color.rgb, band);
+	ALBEDO = mix(ALBEDO, foam_color.rgb, cap) * (1.0 - fog_amount);
+	EMISSION = ps1_fog_color.rgb * fog_amount + moon_color.rgb * band * 0.35 * (1.0 - fog_amount);
+	ROUGHNESS = 1.0;
+}
+```
+
+  The tint is a per-vertex varying, interpolated like Gouraud shading on the PS1. The lines `float band = FRONT_FACING ? moon_band : 0.0;`, `ALBEDO = mix(base, moon_color.rgb, band)`, `moon_color.rgb * band` and the `back_face_dim` branch are kept as text, so `test_sinking_sea_underside.gd` reads them in both strings. Whitecaps use the new `wave_norm` and the unchanged speck and threshold.
+- `_build_water()`: `PlaneMesh` size (1, 1), `subdivide_width` 13, `subdivide_depth` 5, the exterior material (fog_mix 0.35 as now, `trough_color` and `crest_color` from `SinkingMath`), and on the `MeshInstance3D` `custom_aabb = AABB(Vector3(-300, -15, -300), Vector3(600, 40, 600))`. No horizon quad. The foam `MultiMesh` keeps its 5 instances and switches to a Foam_Shader material.
+- `_apply_sea(t)` writes `elapsed`, `wave_amp`, `crest`, `cap_threshold`, `surge`, `breaker_a` and `breaker_h` from `SinkingMath` to the one sea material. `_sea_materials` holds only that material.
+- `FOAM_SHADER_CODE`: spatial, `cull_disabled, unshaded, fog_disabled`, the snap and fog globals; uniforms `elapsed`, `coverage`, `foam_color`; varying world position; fragment `if (!(hash(floor(world_pos / 0.25), floor(elapsed * 6.0)) < coverage)) { discard; }`, `ALBEDO = foam_color.rgb * (1.0 - fog_amount)`, `EMISSION = ps1_fog_color.rgb * fog_amount`. No `smoothstep`, no `ALPHA`, no `TIME`. The cell size and flicker rate are formatted from `SinkingMath` as for the sea. One material per group with its own `coverage`: Breakers 0.55, Wash 0.40, Hull_Spray 0.60, foam 0.45.
+- `_build_breakers()`, `_build_wash()`, `_build_hull_spray()`: three new groups (`Breakers`, `Wash`, `HullSpray` nodes, children of the shot), each one `MultiMesh` of unit `QuadMesh` instances (18, 6 and 6). `_place_breakers(t)`, `_place_wash(t)`, `_place_hull_spray(t)` set the transforms from `SinkingMath`; the spray quads face the camera as the bubbles do. Called from `set_time` through a helper, so `set_time` stays under 40 lines. All three are hidden from `UNDERWATER_S`, like the cliffs.
+- Frees: the funnel and the five columns get `rings = 0`; `_build_deck_windows` places only the `WINDOWS_PER_SIDE` quads on the camera side (`MultiMesh` of 5); `_build_cliffs` builds one box per stack, `Vector3(w, low_h + up_h, 14)`, centred at half that height on the seabed, colour `CLIFF_BASE_COLOR` (`CLIFF_TOP_COLOR`, `_upper_transform`, `_upper_size` and `CLIFF_COUNT` are removed); `VILLAGE_COUNT` 8 and `VILLAGE_PER_STACK` [2, 2, 2, 2] on the top edge of each stack box.
+- `triangle_counts()` returns sixteen groups (the thirteen and `breakers`, `wash`, `hull_spray`).
+
+### Triangle budget (task 16)
+
+| Group | Old | New | Change | Where the triangles came from |
+|---|---|---|---|---|
+| ship | 20 | 20 | 0 | |
+| decks | 48 | 48 | 0 | |
+| lifeboats | 60 | 60 | 0 | Kept. The two far-side boxes are mostly behind deck 1, but that is not proven for every t, so they stay. |
+| funnel_mast | 48 | 36 | -12 | funnel `rings` 1 to 0, same shape |
+| windows | 80 | 40 | -40 | the far-side quads, never drawn (back faces, camera `z` at least 16 m) |
+| cliffs | 84 | 48 | -36 | three upper boxes; each stack is one box of the old full height, 87 to 142 m away in 45 to 85 percent fog |
+| ground | 2 | 2 | 0 | |
+| water | 84 | 178 | +94 | sea 72 to 168 (+96); horizon quad -2; foam 10 kept |
+| village | 28 | 16 | -12 | 14 to 8 lights, small and fogged |
+| stars | 10 | 10 | 0 | |
+| city | 276 | 216 | -60 | five columns `rings` 1 to 0, same shape; drawn only under water but counted |
+| bubbles | 48 | 48 | 0 | |
+| bolt | 4 | 4 | 0 | |
+| breakers (new) | 0 | 36 | +36 | 3 x 6 quads |
+| wash (new) | 0 | 12 | +12 | 3 x 2 quads |
+| hull_spray (new) | 0 | 12 | +12 | 6 quads |
+| **Total** | **792** | **786** | **-6** | freed 234 (162 from unseen or barely seen parts, 72 from the old sea plane), added 228 (sea 168, breakers 36, wash 12, spray 12); 14 below the cap |
+
+Intermediate totals, for the tasks that change the table step by step: after the frees (16.7) 632; after the sea grid and the horizon removal (16.8) 726; after the Breakers, Wash and Hull_Spray (16.9) 786.
+
+### Sound (task 16)
+
+No crash cue is added. The measurement (2026-12-03, a prototype in `%TEMP%` that imports `tools/audio/mix_prologue.py`, deleted afterwards):
+
+- The whole-prologue worst case without a crash is -1.36 dBFS, as recorded in task 15 (`MIX_PEAK_DBFS` -1.34, margin 0.34 dB).
+- The only allowed source, `prologue_surf.ogg`, is soft-limited. Its loudest 1.2 s (20 ms fade-in, 0.6 s fade-out) has a peak of -8.60 dBFS and an RMS of -19.59 dBFS, the same RMS as the surf bed it would play over. At a gain of 0.35, 0.5 or 0.7 at 10.4, 12.4 and 14.4 s the worst case stays -1.36 dBFS, because the added sound is no louder than the bed and would not be heard as a crash. At a gain of 1.0, where it starts to stand out, the worst case rises to -1.26 dBFS at 14.67 s, a margin of 0.26 dB.
+- The cost: the one-shot model plays each cue once (Requirement 4.3), so three hits need three cues or a re-trigger rule; then `prologue_sound.gd`, `prologue_audio.gd`, `mix_prologue.py`, `export_prologue_mix_fixture.gd`, the fixture JSON, `test_prologue_sound.gd`, `test_prologue_audio.gd`, `test_prologue_mix.gd` and the docs all change, and the mix margin shrinks to 0.26 dB for a sound that is barely distinct from the bed.
+
+So the crash is not cheap. The levels fixture, `MIX_PEAK_DBFS` and every sound file stay as they are. Task 16.12 re-runs `mix_prologue.py` without `--write` to confirm -1.36 dBFS and exit code 0.
+
+### Deck shot unchanged (Requirement 30)
+
+Task 16.1 runs before any game change. It adds `game/tests/export_deck_fixture.gd` (`extends SceneTree`, run with `godot --headless --path game --script res://tests/export_deck_fixture.gd`, ending with `quit()`). It instantiates `deck_shot.tscn` in a `SubViewport` and, for t = 0.0 to 6.0 s every 0.25 s, records the camera transform, the sea uniforms `elapsed`, `wave_amp` and `albedo_color`, and the transforms of the 4 sheets, 8 spray quads and the foam quads. It writes them to `game/tests/fixtures/deck_shot_e55eefd.json` through `res://` (the only file write, done once by the export tool and never by the game). It also writes `SinkingShot.SEA_SHADER_CODE` to `game/tests/fixtures/sea_shader_e55eefd.txt`. The test compares the shader text after normalising `\r\n` to `\n`, so a CRLF checkout cannot fail it. `git diff --quiet e55eefd -- game/lost_souls/level/deck_shot.gd game/lost_souls/level/deck_shot.tscn game/lost_souls/level/deck_math.gd game/lost_souls/level/rain_layer.gd` is a step of tasks 16.10 and 16.15.
+
+### Correctness Properties (task 16)
+
+Properties 1 to 30 stand, except: Property 26 (the sea grows rougher, 1.6 m and 0.4) is replaced by Property 31, and the node-exactness part of Property 27 reads the new `sea_mesh_height` (its foam relations stand). Each property below is one fuzzed test (seed 42, 500 iterations) tagged `# Feature: prologue-sound, Property N: <text>`, unless it says otherwise.
+
+### Property 31: The swells grow and stay bounded
+*For any* two times `a <= b`, `wave_amplitude(b) >= wave_amplitude(a)` and `crest_sharpness(b) >= crest_sharpness(a)`; the values are 0.8 and 0.0 up to `SINK_START_S` and 3.6 and 0.6 from `SWELL_END_S`; `cap_threshold` is unchanged (1.0 to 0.7 over `sea_ramp`); and *for any* `x`, `z`, `t`, `|wave_norm(x, z, t)| <= 1` and `|wave_height(x, z, t)| <= wave_amplitude(t)`.
+**Validates: Requirements 29.1, 29.2, 29.3, 29.12**
+
+### Property 32: The horizon gets wavier
+*For any* two indices `m <= n` of the sample times 8.0 + 0.5 k (k = 0 to 16), `horizon_waviness` at `n` is at least its value at `m` minus 1e-6; and `horizon_waviness(16.0) >= 2.5 * horizon_waviness(8.0)` and `horizon_waviness(12.0) >= 2.0`.
+**Validates: Requirements 29.4**
+
+### Property 33: The mirror height is the drawn grid
+*For any* `x`, `z` in [-199, 199] and `t` in [0, 20], `sea_mesh_height(x, z, t)` equals the linear interpolation over the `PlaneMesh` triangle (split `u + v = 1`) of the three `sea_node_height` values of the cell that holds `sea_ac(x, z)`, within 1e-6, and equals `sea_node_height(i, j, t)` at every node. A second, scene-free check builds a `PlaneMesh` (1 by 1, subdivide 13 and 5), maps each vertex to its node and compares the interpolation over its real index triangles with `sea_mesh_height` at the triangle centroids.
+**Validates: Requirements 29.5, 29.6, 31.6**
+
+### Property 34: The tint follows the height
+*For any* `t` and two heights `h1 <= h2`, `0 <= sea_tint(h1, t) <= sea_tint(h2, t) <= 1`; and the luminance of `SEA_CREST_COLOR` minus that of `SEA_TROUGH_COLOR` is at least 0.15.
+**Validates: Requirements 29.7**
+
+### Property 35: Breakers cross the deck on time
+*For any* `k` in 0 to 2 and `t`, `breaker_life(k, t)` lies in [0, 1], is 0.0 when `|t - BREAK_HIT_S[k]| >= BREAK_WINDOW_S` and 1.0 at the hit; `breaker_centre_a(k, t)` is strictly increasing in `t` and 0.0 at the hit; and at `t = BREAK_HIT_S[k]`, `breaker_crest_y(k, t)` is above `main_deck_y(t)` and above `sea_mesh_height` at the centre.
+**Validates: Requirements 31.1, 31.2, 31.3, 31.5**
+
+### Property 36: Wash stays on top
+*For any* `k`, `j` and `t` with `wash_life(k, t) > 0`, the wash quad origin `y` is at least `max(sea_mesh_height, main_deck_y(t)) + FOAM_LIFT_M - 1e-6` at its `x`, `z`; `wash_life(k, t)` is 1.0 at `BREAK_HIT_S[k] + 1.0`.
+**Validates: Requirements 31.7**
+
+### Property 37: Foam cells are on or off at the asked density
+*For any* `t` in [0, 20], coverage in [0.2, 0.8] and patch origin, the share of `foam_cell_on` over a 40 by 40 cell patch lies within 0.1 of the coverage, and `foam_cell_on` returns the same value for every point inside one cell at the same flicker step.
+**Validates: Requirements 31.8, 31.9**
+
+### Property 38: Spray bursts only after a hit, on the camera side, rising
+*For any* `i` and `t`, `spray_burst_scale(i, t) > 0` only when `t - (BREAK_HIT_S[k] + SPRAY_DELAY_S)` lies in (0, `SPRAY_LIFE_S`) for some `k`; then the position in the ship frame has `z >= SHIP_BEAM_M / 2`, and for two ages `u1 < u2` of the same burst its `y` (ship frame) at `u2` is at least at `u1`.
+**Validates: Requirements 32.1, 32.2**
+
+### Property 39: The final surge is bounded and only rises
+*For any* `r >= 0` and two times `a <= b`, `0 <= surge_height(r, a) <= surge_height(r, b) <= SURGE_HEIGHT_M`; it is 0.0 for `t <= SURGE_START_S` and for `r >= SURGE_R1_M`.
+**Validates: Requirements 33.4**
+
+Example tests (exhaustive over the Sample_Clock, not fuzzed): the hide and show of the Lower_Half_Point (33.1), the final close (33.2), the visible ship at 8.0 s (33.3), the camera clearance (29.11), with a guard that proves `sight_clearance` reports a wall placed on the line as hidden and an empty line as clear.
+
+### Tests replaced and changed (task 16, one for one; none is weakened)
+
+| File | Old test or assertion | Disposition |
+|---|---|---|
+| `test_sinking_shot.gd` (19 tests) | `GROUP_COUNTS` (13 groups), `GROUP_SUM` 792, used by `test_total_triangles_within_the_cap` and `test_group_triangles_within_the_table` | The new table (16 groups, 786) at the end of 16.9 (632 after 16.7, 726 after 16.8). The guards stay: +12 for an extra box, +32 for ten quads and then over the cap (818 > 800) |
+| | `test_every_material_uses_the_ps1_surface_shader_except_the_sea` (two sea meshes, both `SEA_SHADER_CODE`, `Water/Horizon` exists) | Renamed `..._except_the_sea_and_the_foam`: one sea mesh with `exterior_sea_code()`, every foam-group mesh with `FOAM_SHADER_CODE`, `Water/Horizon` absent, every other mesh `ps1_surface` |
+| | `test_water_plane_is_double_sided_with_a_wave_shader` (6 by 6 cells, 72 triangles, horizon quad at z < -100) | Renamed `test_exterior_sea_is_a_view_axis_grid_with_its_own_shader`: subdivide 13 and 5, 168 triangles, `custom_aabb` holds (-200, -200) to (200, 200), `cull_disabled`, `uniform float elapsed`, no horizon |
+| | `test_sea_shader_uses_the_elapsed_uniform_and_the_snap` | Same assertions for `SEA_SHADER_CODE` and, added, for `exterior_sea_code()` |
+| | `test_shot_has_its_own_camera_light_and_environment` (sea colour from the `SEA_SHADER_CODE` default) | The sea colour is `SEA_TROUGH_COLOR`; the luminance difference to the sky stays at least 0.1 |
+| | `test_drowned_city_is_complete` (`city` 276) | `city` 216, and every column `CylinderMesh` has `radial_segments` 6 and `rings` 0 |
+| | `test_ship_has_four_decks_and_windows_on_every_deck` (10 window quads per deck) | 5 per deck, every quad at ship-frame `z` above 0.0, same height rule |
+| | `test_cliffs_are_irregular_and_graded` (7 boxes, dark below, light above) | Renamed `test_cliffs_are_irregular_one_box_per_stack`: 4 boxes, at least 3 yaws and 3 heights, each top at `SEABED_Y + low_h + up_h`; the star assertions stay |
+| | `test_village_lights_on_the_rim_without_omni_lights` (10 to 20 lights, on `CliffUp`) | `VILLAGE_COUNT` 8, two per stack within 1.0 m of the top of `CliffLow%d`; no omni or spot light |
+| | `_assert_funnel_mast_and_colours` | Adds `rings` 0 for the funnel; the other assertions stay |
+| `test_sinking_shot_weather.gd` (13 tests) | `test_rain_adds_no_triangle` (792, 13 groups) | 786 and 16 groups (632 and 13 after 16.7, 726 after 16.8) |
+| | `test_sea_uniforms_follow_the_clock` (three uniforms, horizon `wave_amp` 0.0 and its clock) | The seven uniforms equal their `SinkingMath` values at 7.5, 8.0, 10.5, 12.0, 14.5, 16.0 and 18.0 s; `Water/Horizon` absent |
+| | `test_exterior_total_stays_792_with_the_rough_sea` | Renamed `test_exterior_total_stays_786_with_the_swells`, times 0.0, 8.0, 10.5, 12.5, 14.5, 16.0 and 18.0 s |
+| `test_sinking_sea_underside.gd` (3 tests) | `test_back_face_dim_is_at_most_035` (nodes `Sea` and `Horizon`) | `Sea` only, plus `Horizon` absent; the value rules stay |
+| | `test_sea_shader_has_the_back_face_branch` (`SEA_SHADER_CODE`) | Runs on both strings; the injection guard runs on both |
+| `test_sea_rough.gd` (7 tests) | Property 26 `test_the_sea_grows_rougher_and_stays_bounded` | Replaced in place by Property 31 `test_the_swells_grow_and_stay_bounded` |
+| | `test_sea_mesh_height_is_exact_at_the_nodes_and_between` (uniform 6 by 6 cells, `_cell_nodes`) | Replaced in place by Property 33 `test_sea_mesh_height_matches_the_drawn_grid` |
+| | `test_constants_state_the_calm_and_rough_values` (1.6, 0.4) | 3.6, 0.6 and `SWELL_END_S` 12.0; 0.8, 1.0, 0.7, 8.0, 16.0, 16.5 stay |
+| `test_prologue_fade_flow.gd`, `test_sinking_math.gd`, `test_sea_rough.gd` (foam, whitecap and rain tests), `test_prologue_shots.gd`, `test_prologue_sound_flow.gd` | read `sea_material()`, `wave_height`, `sea_mesh_height`, `is_whitecap` | Run to confirm green. A failure is reported, not loosened; a literal changes only with a row here |
+
+`test_deck_shot.gd` is not changed: it asserts `SEA_SHADER_CODE` on the deck sea, which stays true.
+
+### New test groups (task 16)
+
+| Group | File | Tests |
+|---|---|---|
+| T | `test_deck_unchanged.gd` (16.1) | `test_sea_shader_code_equals_the_e55eefd_text`; `test_deck_shot_matches_the_e55eefd_fixture` (every recorded time and value within 1e-5) |
+| P | `test_sea_swell.gd` (pure) | Property 32; Property 34; `test_swell_constants_state_the_request` (0.8, 3.6, 0.6, 8.0, 12.0, 150 m, 105 nodes, 168 triangles); `test_sea_grid_nodes_are_ordered_and_dense_near_the_ship` (strictly increasing, span 400 m, every `a` step from -18 m to 20 m at most 8 m); `test_plane_mesh_split_matches_the_mirror` (the second half of Property 33); `test_camera_stays_a_metre_above_the_sea` |
+| Q | `test_sea_breakers.gd` (pure) | Property 35; Property 36; Property 37; Property 38; Property 39; `test_break_hits_start_near_10_s_and_end_before_the_dive`; `test_breakers_reach_across_the_deck` (at the hit the crest line spans `|c| <= BREAK_HALF_WIDTH_M`, which covers the 28 m ship on the diagonal) |
+| R | `test_sinking_engulf.gd` (pure) | `test_sight_clearance_sees_a_wall_and_a_clear_line`; `test_crests_hide_and_show_the_lower_half_from_11_s`; `test_last_crest_closes_over_her_before_the_dive`; `test_she_is_visible_when_the_sinking_starts` |
+| S | `test_sinking_shot_sea.gd` (scene) | `test_breaker_quads_follow_sinking_math`; `test_wash_quads_follow_sinking_math`; `test_hull_spray_quads_follow_sinking_math_and_face_the_camera`; `test_foam_shader_is_hard_edged` (contains `discard`, no `smoothstep`, no `ALPHA`, no `TIME`; every foam-group material uses it); `test_exterior_budget_is_at_most_800_at_every_second` (0 to 20 s every 0.5 s and the three hits); `test_foam_groups_hide_under_water`; `test_exterior_sea_code_holds_the_grid_constants` |
+
+Net new tests: 2 + 6 + 7 + 4 + 7 = 26. Property 31 and Property 33 replace two tests in place, so they add none. The Mix_Peak test (Requirement 36.1) is the existing `test_measured_worst_case_mix_peak_is_at_most_minus_1_dbfs`, unchanged.
+
+### Windowed contact sheet (task 16)
+
+Same script pattern as task 15 (`%TEMP%\prologue_contact\contact.gd`), copied to a new folder `%TEMP%\prologue_contact3`. It drives the PS1 fog for every frame from `SinkingMath.fog_near`, `fog_far` and the flash colour before each capture, as the task 15 script does. Frames (14): context 6.0, 7.5, 16.5, 18.0 s and the request 8, 9, 10, 11, 12, 13, 14, 15, 15.5, 16 s. Output: `frame_<t>.png`, `contact_sheet.png` (5 columns), `report.txt` with the mean luminance. The report also lists, for each frame from 8 s to 16 s, the numbers from `SinkingMath` at that t: Horizon_Waviness, whether the Lower_Half_Point is hidden, how many Hull_Top_Corners are hidden, and which Breakers have a life above 0.0. It says nothing about how the frames look. Run windowed with `--rendering-driver opengl3`, never `--headless`, with no other Godot instance running.
+
+### Risks (task 16)
+
+| Risk | Handling |
+|---|---|
+| The prototype numbers move once the shader is real (float precision, `round()` of the vertex index) | The tests read the mirror functions, which share the node rule. The index uses `round((VERTEX.x + 0.5) * 14.0)` on exact `PlaneMesh` positions (multiples of 1/14), and `test_plane_mesh_split_matches_the_mirror` checks the mapping on the real arrays. |
+| A crest hides the hull at fewer than 25 percent or more than 85 percent of the samples after tuning | `SWELL_K`, `SWELL_W`, `SWELL_AMPLITUDE_END_M` and `BREAK_HEIGHT_M` are the tuning knobs; Group R fails until the relation holds. |
+| The camera passes through a crest between 16.0 s and 16.5 s as it descends | Accepted (the camera dives at 16.5 s); the clearance requirement covers 6.0 to 16.0 s. The contact sheet shows 16.0 and 16.5 s. |
+| The breaker quads pass through the superstructure boxes | Intended: the water washes through the decks. The picture is the user's check. |
+| A Foam_Shader cell flicker at 6 Hz | Small specks, not a flash; no area changes brightness as a whole. Noted for the user's photosensitivity check. |
+| The hash in the shader differs from the GDScript mirror on some GPUs (`sin` precision) | The tests check the CPU statistics (density, cell constancy); the look is the user's check. |
+| The far-side lifeboats may show through gaps | They are kept, so nothing changes there. |
+| Removing the horizon quad leaves a gap at the edge of the grid against the sky | The edge is at 200 m, beyond the fog far of 160 m, so it has the fog colour. Checked by the contact sheet, not by a test. |
+| Real browser look and frame rate | NOT VERIFIED; row G of `docs/web-build.md`. Firefox is NOT VERIFIED (deferred by the user, not tested yet). |
+
+### Traceability (task 16)
+
+| Requirement | Design section | Tests | Tasks |
+|---|---|---|---|
+| 29 Swells, horizon | `SinkingMath` additions; `SinkingShot` changes | Properties 31 to 34; Groups P, S | 16.2, 16.3, 16.8 |
+| 30 Deck unchanged | Deck shot unchanged | Group T; `test_deck_shot.gd` | 16.1, 16.10 |
+| 31 Breakers, Wash, Foam_Shader | `SinkingMath` additions; `SinkingShot` changes | Properties 35 to 37; Groups Q, S | 16.4, 16.5, 16.9 |
+| 32 Hull_Spray | `SinkingMath` additions | Property 38; Groups Q, S | 16.4, 16.5, 16.9 |
+| 33 Under a crest | Camera, hull and crest geometry | Property 39 (Group Q); Group R | 16.4, 16.6 |
+| 34 Budget | Measured groups; Triangle budget | Groups S; replaced tests | 16.7, 16.8, 16.9 |
+| 35 Sound | Sound (task 16) | `test_prologue_mix.gd`; `mix_prologue.py` | 16.12 |
+| 36 Tests, docs, publication | Contact sheet; Risks | the whole suite | 16.10 to 16.16 |
