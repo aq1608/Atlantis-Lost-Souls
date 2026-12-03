@@ -870,6 +870,304 @@
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796231734568
       }
+    ],
+    "15.1 Baseline and the `1a2d75e` thunder measurement": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234113291
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234122562
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234453283
+      }
+    ],
+    "15.2 Python helpers: `soft_limit`, `low_shelf`, window report, and the self-test": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234113499
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234453445
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234507450
+      }
+    ],
+    "15.3 Recipes, `--check`, and the two files": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234113683
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234507973
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234637220
+      }
+    ],
+    "15.4 Import the surf file, credits, and the file tests": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234113850
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234637813
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234757817
+      }
+    ],
+    "15.5 `SinkingMath`: the rougher sea, the foam and `sea_mesh_height`": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234114045
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234757944
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234922260
+      }
+    ],
+    "15.6 `SinkingMath`: the rain fade": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234114214
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234758173
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234923037
+      }
+    ],
+    "15.7 Write Group M: `game/tests/test_sea_rough.gd`": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234114403
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234923648
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235012928
+      }
+    ],
+    "15.8 `SinkingShot`: the sea shader, the uniforms and the foam": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234114598
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235013612
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235168791
+      }
+    ],
+    "15.9 `PrologueInfo`: the fade constants and functions, with their tests": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234114734
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235169541
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235252355
+      }
+    ],
+    "15.10 `Prologue`: the black overlay, the hidden shot, and the flow tests": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234114901
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235251953
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235407650
+      }
+    ],
+    "15.11 `PrologueSound`: thunder, duck, rain, waves and surf": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234115042
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235408292
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235758999
+      }
+    ],
+    "15.12 `PrologueAudio`: the surf player": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234115197
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235758523
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235838821
+      }
+    ],
+    "15.13 Write Group N: `game/tests/test_prologue_sound_storm.gd`": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234115347
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235838429
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235953705
+      }
+    ],
+    "15.14 Run the whole suite": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234115480
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796235953011
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796236075783
+      }
+    ],
+    "15.15 Contact-sheet render (windowed, outside the repo)": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234115624
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796236075121
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796236463273
+      }
+    ],
+    "15.16 Export, scan the pack and check the budgets": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234115783
+      },
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796236463443
+      },
+      {
+        "executionId": "7a5c4cc0-3ddc-4eda-8aa7-b748d8e42274",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796302740048
+      }
+    ],
+    "15.17 Publish from a clean tree (the Orchestrator)": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234115930
+      },
+      {
+        "executionId": "7a5c4cc0-3ddc-4eda-8aa7-b748d8e42274",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796302745902
+      }
+    ],
+    "15.18 Docs, including `docs/progress.md`": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234116066
+      }
+    ],
+    "15.19 Push `feature/prologue-sound` and fast-forward `gh-pages`": [
+      {
+        "executionId": "1b63ffb0-25d3-47b3-bffc-0c863d63b561",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796234116213
+      }
     ]
   }
 }

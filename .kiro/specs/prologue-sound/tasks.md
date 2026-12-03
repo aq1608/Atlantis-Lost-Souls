@@ -412,112 +412,112 @@ Repo gotchas carried from the prior specs:
 
 - [ ] 15. Change request 2: louder thunder, rain to the end, rougher sea, fade to black (Req 22 to 28)
   - Chrome check of commit `1a2d75e` led to four changes: thunder clearly louder, rain sound until the rain disappears, rougher waves while she goes down (picture and sound) and a fade to black before the text. Tasks 1 to 14 are history and are not edited. Each sub-task has its own commit, no `*` marker, and names the suites that must stay green. See `design.md`, section "Change request 2 (task 15)", for every number.
-  - [ ] 15.1 Baseline and the `1a2d75e` thunder measurement
+  - [x] 15.1 Baseline and the `1a2d75e` thunder measurement
     - Run `git fetch origin`, `git branch --show-current` (expect `feature/prologue-sound`) and `git status --porcelain` (empty, or stop and report). Run the whole suite once with the run recipe and record the total B15 (659 after task 14), 0 failures, 0 orphans. Delete the log and `game/reports/`.
     - Extract the thunder file of `1a2d75e` with `git show 1a2d75e:game/lost_souls/audio/prologue_thunder.ogg` into `%TEMP%\ps_design\old_thunder.ogg` (a temporary file outside the repo) and measure the RMS of the window 1.0 s to 3.5 s with the helpers of the script. Expect -23.63 dBFS (design); record the played value -23.13 dBFS (+3.0 dB gain, level 0.75). If it differs by more than 0.1 dB, stop and report.
     - Lint: none. Run: the whole suite. Commit: none.
     - _Requirements: 22.6_
-  - [ ] 15.2 Python helpers: `soft_limit`, `low_shelf`, window report, and the self-test
+  - [x] 15.2 Python helpers: `soft_limit`, `low_shelf`, window report, and the self-test
     - Edit `tools/audio/process_prologue_audio.py`. Add `soft_limit(x, k)` (`tanh(k * x / max|x|) / tanh(k)`), `low_shelf(x, sr, fc, gain_db)` (RBJ biquad, one pass through `scipy.signal.lfilter`) and `window_report(x, sr, windows)` (peak and RMS per `(start, end)` window). Add the constants `THUNDER_SOFT_K` 2.0, `THUNDER_CEILING_DB` -10.5, `THUNDER_WINDOW_RMS_MIN_DBFS` -24.13 and `THUNDER_WINDOWS` (0.0 to 0.95, 0.95 to 2.25, 2.25 to 6.0, 1.0 to 3.5).
     - Extend `--selftest`: `soft_limit` keeps the peak at most 1.0, is monotone and, after `gain_to_peak(-10.5)`, has a peak of -10.5 within 0.01 dB; `low_shelf` raises 50 Hz by 6 dB within 1 dB and 4 kHz by at most 0.5 dB. Keep every function under 40 lines and every line under 100 characters.
     - Lint: `python -m py_compile tools/audio/process_prologue_audio.py`. Run: `python tools/audio/process_prologue_audio.py --selftest` (exit 0).
     - Commit: `feat(prologue-sound): soft limiter and low shelf helpers`.
     - _Requirements: 23.1, 23.2, 23.4_
-  - [ ] 15.3 Recipes, `--check`, and the two files
+  - [x] 15.3 Recipes, `--check`, and the two files
     - Edit the same file. `make_thunder` drops the exponential decay and follows the recipe of the design (crack 1.0 s into the file, 5 ms fade-in, `soft_limit`, 1.0 s fade-out, `gain_to_peak(THUNDER_CEILING_DB)`, write, decode, trim once so the decoded peak is -10.5 within 0.05 dB). Add `make_surf` (the loudest 12 s window of `VistulaShort.mp3` with a 1 s RMS spread of at most 6 dB, `low_shelf` +6 dB at 250 Hz, `crossfade_loop(x, sr, 10.0, 1.0)`, `gain_to_rms` to the reference, `limit_peak(-1.0)`) and its `SPECS` row (loop, 10.0 s plus or minus 0.25). `--check`: the thunder rule becomes decoded peak within 0.1 dB of -10.5 and RMS 1.0 s to 3.5 s at least -24.13 dBFS; the surf follows the loop rules. The build prints the four thunder windows and the surf peak and RMS.
     - Run `python tools/audio/process_prologue_audio.py` and then `--check` (exit 0). Copy the report. Compare with the design: thunder decoded peak -10.5 plus or minus 0.1, RMS 1.0 s to 3.5 s at least -24.13 (prototype -20.43), surf RMS -20.06 plus or minus 1.5. Compute the played-RMS gain over `1a2d75e` (file window RMS + 6.0 + 0.0 - (-23.13)); it must be at least 5.0 dB, else change `THUNDER_SOFT_K` in this task and re-run. Compute the combined bound at 7.5 s from the measured numbers (design table: rain -14.63, waves -23.01, thunder = measured crack-window peak + 6.0) and confirm at most -1.0 dBFS. Record every measured window value for task 15.11.
     - Run `git diff --name-only -- game/lost_souls/audio` and confirm only `prologue_thunder.ogg` changed and `prologue_surf.ogg` is new; the Day 1 files, `audio_manager.gd` and the other four prologue files are unchanged. Confirm the two files together are at most 200,000 bytes.
     - Lint: `python -m py_compile`. Run: `--selftest`, the build, `--check`.
     - Commit: `feat(prologue-sound): louder thunder and the surf layer`. Stage the script and the two `.ogg` files.
     - _Requirements: 22.3, 22.6, 23.1 to 23.4, 23.7, 23.8_
-  - [ ] 15.4 Import the surf file, credits, and the file tests
+  - [x] 15.4 Import the surf file, credits, and the file tests
     - Run the import recipe twice. Edit only `prologue_surf.ogg.import`: `loop=true`. Confirm `prologue_thunder.ogg.import` still says `loop=false` and no other `.import` changed. Run the import again.
     - Edit `game/lost_souls/audio/CREDITS.md`: add one row for `prologue_surf.ogg` (RandomMind, `https://opengameart.org/content/sea-and-river-wave-sounds (VistulaShort.mp3)`, CC0, modifications: loudest steady 12 s window, mono, +6 dB low shelf at 250 Hz, 1.0 s equal-power crossfade into a 10.0 s loop, normalised to the RMS of the Day 1 bed). In the thunder row change only the last sentence to "Thunder is 6.0 s with the crack 1.0 s in, a soft limiter and a 1.0 s fade-out"; keep the attribution text of Requirement 10.2 character for character. Match the CRLF endings.
     - Edit `game/tests/test_prologue_files.gd` and `game/tests/test_credits_coverage.gd` as the design table lists (rename `test_the_five_files_...` to `test_the_six_files_...`, add the surf row to `LOOPS` and `LENGTHS`, add the name to `PROLOGUE_FILES`).
     - Lint: formatter then linter on both tests. Run: `test_prologue_files.gd` and `test_credits_coverage.gd`.
     - Commit: `feat(prologue-sound): import and credit the surf layer`. Stage the `.import` files, `CREDITS.md` and the two tests.
     - _Requirements: 23.5, 23.6, 28.1_
-  - [ ] 15.5 `SinkingMath`: the rougher sea, the foam and `sea_mesh_height`
+  - [x] 15.5 `SinkingMath`: the rougher sea, the foam and `sea_mesh_height`
     - Edit `game/lost_souls/level/sinking_math.gd` as in "`SinkingMath` additions": the constants (`WAVE_AMPLITUDE_END_M`, `CREST_END`, `CAP_THRESHOLD_CALM`, `CAP_THRESHOLD_ROUGH`, `SEA_SIZE_M`, `SEA_CELLS`, `FOAM_LIFT_M`, `FOAM_SIZE_M`, `FOAM_Z_OUT_M`, `FOAM_Z_IN_M`), `FOAM_END_S` set to `UNDERWATER_S`, and the functions `sea_ramp`, `wave_amplitude`, `crest_sharpness`, `cap_threshold`, `crest_shape`, `wave_norm`, `wave_height` (now `wave_amplitude(t) * wave_norm`), `sea_mesh_height`, `foam_scale` and `foam_position`. Every function is pure and under 40 lines. `ship_transform`, `camera_pose` and the fog keys stay as they are.
     - Edit `game/tests/test_sinking_math.gd` (20 tests, the gdlint limit): the two replacements of the design table, one for one.
     - Lint: formatter then linter on both files. Run: `test_sinking_math.gd`, `test_sinking_camera_timing.gd`, `test_sinking_strike.gd`, `test_sinking_lightning.gd` (green; the rain fade changes in 15.6).
     - Commit: `feat(prologue-sound): SinkingMath rougher sea, foam and sea mesh height`.
     - _Requirements: 25.1, 25.2, 25.3, 25.6, 25.7, 25.9_
-  - [ ] 15.6 `SinkingMath`: the rain fade
+  - [x] 15.6 `SinkingMath`: the rain fade
     - Edit `sinking_math.gd`: add `RAIN_FADE_OUT_S` 0.3 and change `rain_strength(t)` to the fade of the design (fade-in, 1.0, linear fall ending at `UNDERWATER_S`, 0.0 from `UNDERWATER_S`). Update the comment above it.
     - Edit `game/tests/test_sinking_lightning.gd`: the two rain-strength tests as the design table lists (relations at `UNDERWATER_S - RAIN_FADE_OUT_S`, a value in (0, 1) between, 0.0 from `UNDERWATER_S`).
     - Lint: formatter then linter on both files. Run: `test_sinking_lightning.gd`, `test_sinking_math.gd`, `test_sinking_shot_weather.gd`, `test_prologue_shots.gd` (green).
     - Commit: `feat(prologue-sound): rain strength fades over one shared constant`.
     - _Requirements: 24.1, 24.5_
-  - [ ] 15.7 Write Group M: `game/tests/test_sea_rough.gd`
+  - [x] 15.7 Write Group M: `game/tests/test_sea_rough.gd`
     - Create the suite (`FUZZER_SEED := 42`, `FUZZER_ITERATIONS := 500`) with the six tests of the design table: Property 26, Property 27, `test_sea_mesh_height_is_exact_at_the_nodes_and_between`, `test_constants_state_the_calm_and_rough_values` (0.8, 1.6, 0.0, 0.4, 1.0, 0.35, 8.0, 16.0, 16.5), `test_rain_strength_fades_over_the_shared_constant`, `test_foam_position_moves_inboard_while_she_settles`. Tag each property `# Feature: prologue-sound, Property N: <text>`.
     - Lint: formatter then linter. Run: this suite (6 tests, 0 failures, 0 orphans), `test_sinking_math.gd`.
     - Commit: `test(prologue-sound): the rougher sea (Group M)`.
     - _Requirements: 24.1, 25.1 to 25.3, 25.6, 25.7, 28.2_
-  - [ ] 15.8 `SinkingShot`: the sea shader, the uniforms and the foam
+  - [x] 15.8 `SinkingShot`: the sea shader, the uniforms and the foam
     - Edit `game/lost_souls/level/sinking_shot.gd` as in "`SinkingShot` changes": the shader (`crest`, `cap_threshold`, `shape`, vertex wave, fragment whitecap, no `TIME`), `_apply_sea(t)` called from `set_time` (the three uniforms on the sea material only), `_place_foam` with `FOAM_SIZE_M` and `foam_position`, `SEA_SIZE_M` and the subdivide count read from `SinkingMath`, and the accessors `sea_material()` and `foam_node(i)`. Do not add a mesh; the group table and the 792 total stay.
     - Edit `game/tests/test_sinking_shot.gd` (19 tests, one for one: the foam test) and `game/tests/test_sinking_shot_weather.gd` (add the three Group M2 tests; 13 tests).
     - Lint: formatter then linter on every edited file. Run: `test_sinking_shot.gd`, `test_sinking_shot_weather.gd`, `test_sinking_sea_underside.gd`, `test_sinking_camera_timing.gd`, `test_sea_rough.gd`, `test_deck_shot.gd` (green).
     - Commit: `feat(prologue-sound): rougher sea shader and washing foam in the sinking shot`.
     - _Requirements: 25.4, 25.5, 25.6, 25.7, 25.8, 25.9, 28.2_
-  - [ ] 15.9 `PrologueInfo`: the fade constants and functions, with their tests
+  - [x] 15.9 `PrologueInfo`: the fade constants and functions, with their tests
     - Edit `game/lost_souls/ui/prologue_info.gd`: `FADE_START_S`, `FADE_END_S`, `fade_alpha(elapsed)` and `shot_visible_at(elapsed)` as in the design. Update the header comment with the fade.
     - Edit `game/tests/test_prologue_info.gd` (12 tests): add Property 28, `test_fade_constants_state_the_request` and `test_fade_is_pure_and_clamped` (15 tests). Keep every existing assertion.
     - Lint: formatter then linter on both files. Run: `test_prologue_info.gd`, `test_prologue_properties.gd`, `test_prologue_flow.gd`.
     - Commit: `feat(prologue-sound): PrologueInfo fade to black`.
     - _Requirements: 27.1, 27.2_
-  - [ ] 15.10 `Prologue`: the black overlay, the hidden shot, and the flow tests
+  - [x] 15.10 `Prologue`: the black overlay, the hidden shot, and the flow tests
     - Edit `game/lost_souls/ui/prologue.gd` as in "`PrologueInfo` and `Prologue` (fade)": `_fade_black` built in `_build_viewport()`, set in `_update_visuals()`, the viewport hidden and the shot and fog calls skipped from `FADE_END_S`, freed in `_free_shot()`, accessors `fade_black()` and `shot_visible()`. No `Tween`, no `Timer`, no animation node. Keep every function under 40 lines.
     - Create `game/tests/test_prologue_fade_flow.gd` (extends `res://tests/prologue_flow_base.gd`) with the four Group O tests.
     - Lint: formatter then linter. Run: `test_prologue_fade_flow.gd`, `test_prologue_shots.gd`, `test_prologue_flow.gd`, `test_prologue_flow_view.gd`, `test_prologue_gating.gd`, `test_prologue_gating_view.gd`, `test_prologue_layout.gd`, `test_prologue_forbidden_names.gd`, `test_day_line.gd`, `test_prologue_sound_flow.gd` (green). Add a row to the design table for any literal that a run shows is a time of the old picture.
     - Commit: `feat(prologue-sound): fade the underwater shot to black before the text`.
     - _Requirements: 27.3 to 27.8, 28.2_
-  - [ ] 15.11 `PrologueSound`: thunder, duck, rain, waves and surf
+  - [x] 15.11 `PrologueSound`: thunder, duck, rain, waves and surf
     - Edit `game/lost_souls/audio/prologue_sound.gd` as in "`PrologueSound` after the change": the new constants and the measured file values from 15.3 (the design numbers are the prototype), `CUE_SURF` in `LOOP_CUES`, the rules of the level table (rain from `SinkingMath.rain_strength`, waves ramp, surf), the three thunder windows in `peak_bound_dbfs` and `rms_estimate_dbfs`, `RAIN_EXTERIOR` removed. Update the file comments (remove the "was 1.0" and "-3 dB" text). Keep every function under 40 lines.
     - Edit `game/tests/test_prologue_sound.gd` (17 tests, limit 20): the five replacements of the design table, one for one. Edit `game/tests/test_prologue_audio.gd` (`LEVEL_CUES` gains `&"surf"`).
     - Lint: formatter then linter on every edited file. Run: `test_prologue_sound.gd`, `test_prologue_audio.gd`, `test_prologue_files.gd` (green; the `PrologueAudio` table row comes in 15.12, so a cue-table test may need the row first: if `test_prologue_audio.gd` fails only on the missing surf row, say so in the commit message).
     - Commit: `feat(prologue-sound): louder thunder, deeper duck, rain to the end, rougher waves`.
     - _Requirements: 22.1, 22.2, 22.4, 22.5, 24.2 to 24.6, 26.1 to 26.3, 26.6_
-  - [ ] 15.12 `PrologueAudio`: the surf player
+  - [x] 15.12 `PrologueAudio`: the surf player
     - Edit `game/lost_souls/audio/prologue_audio.gd`: one `CUE_TABLE` row for `&"surf"` (name `Surf`, `prologue_surf.ogg`, bus `Ambience`, loop true). Nothing else changes; no bus or effect call. Add `test_surf_player_loops_on_the_ambience_bus_and_stops_after_the_dive` to `test_prologue_audio.gd`.
     - Lint: formatter then linter on both files. Run: `test_prologue_audio.gd`, `test_prologue_sound.gd`, `test_prologue_sound_flow.gd`, `test_prologue_files.gd`, `test_audio_hull_groan.gd` (green).
     - Commit: `feat(prologue-sound): PrologueAudio plays the surf layer`.
     - _Requirements: 26.4, 26.5, 22.1_
-  - [ ] 15.13 Write Group N: `game/tests/test_prologue_sound_storm.gd`
+  - [x] 15.13 Write Group N: `game/tests/test_prologue_sound_storm.gd`
     - Create the suite (`FUZZER_SEED := 42`, `FUZZER_ITERATIONS := 500`) with the nine tests of the design table (Properties 23, 24 and 25 plus the six named tests). The combined-bound test reads the bus volumes of `Master`, `Ambience` and `SFX` with `AudioServer.get_bus_volume_db` and prints the bound at 7.5 s in its failure message; `OLD_PLAYED_RMS_DBFS` is the constant -23.13 with a comment naming commit `1a2d75e`.
     - Lint: formatter then linter. Run: this suite (9 tests, 0 failures, 0 orphans), `test_prologue_sound.gd`.
     - Commit: `test(prologue-sound): thunder, rain and wave levels (Group N)`.
     - _Requirements: 22.1 to 22.6, 24.2 to 24.5, 26.1 to 26.3, 28.2_
-  - [ ] 15.14 Run the whole suite
+  - [x] 15.14 Run the whole suite
     - Run the whole suite with the run recipe. Expect B15 plus 26 new tests, 0 failures, 0 orphans; read the log in full. For a failure not named in the design table: read the test, confirm the cause is a time or level of the old values, fix it by reading the new constants (never by loosening an assertion), add a row to the design table and commit it as `test(prologue-sound): fix <file> for change request 2`; any other cause: stop and report. Delete the log and `game/reports/`.
     - Run `git diff origin/main --name-only -- game/addons game/lost_souls/audio/audio_manager.gd game/lost_souls/audio/audio_logic.gd game/default_bus_layout.tres`; it must be empty. Run `git status --porcelain`; it must be empty.
     - Lint: none. Run: the whole suite. Commit: none unless a fix was needed.
     - _Requirements: 28.1, 28.2_
-  - [ ] 15.15 Contact-sheet render (windowed, outside the repo)
+  - [x] 15.15 Contact-sheet render (windowed, outside the repo)
     - Copy `%TEMP%\prologue_contact\contact.gd` to `%TEMP%\prologue_contact2\contact.gd` and extend it as in "Windowed contact sheet (task 15)": 21 frames, the fade multiplied on 18.0, 18.75 and 19.5 s, a raw render at 19.9 s and a black frame at 20.0 s. Check `python -c "import PIL, numpy"` first.
     - Run from the repo root with the console Godot, a visible window and the real renderer: `& $env:GODOT_BIN --path game --rendering-driver opengl3 --resolution 640x480 --script "$env:TEMP\prologue_contact2\contact.gd"`. Never pass `--headless`; run no other Godot instance; redirect the output to a log in `cmd` and read it with the file reader.
     - Report the full path of `contact_sheet.png`, the 21 file names and the mean luminance of each frame; check numerically that luminance(18.75) is about half of the raw render, and luminance(19.5) and luminance(20.0) are 0. Say nothing about whether the frames look good. No PNG is copied into the repo. Run `git status --porcelain`; it must be empty.
     - Lint: none. Run: the render. Commit: none.
     - _Requirements: 28.3_
-  - [ ] 15.16 Export, scan the pack and check the budgets
+  - [x] 15.16 Export, scan the pack and check the budgets
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2 (see `docs/web-build.md`). Expect exit 0, no forbidden fragment in the pack scan, and the budgets holding (total 50 MB, `index.pck` 8 MB, zip 15 MB provisional).
     - Search `build/web/index.pck` for `prologue_surf` and `prologue_thunder`; if one is absent, stop and report. Record `index.pck`, `build/web/` and the zip sizes and the growth against the last publication (pck 878,316 B, total 40,727,693 B, zip 10,882,699 B) in bytes and percent.
     - Run `git status --porcelain`; the export must leave no tracked change.
     - Lint: none. Run: the export script. Commit: none unless an `.import` or `.uid` changed (then `chore(prologue-sound): refresh import state`).
     - _Requirements: 23.7, 28.4_
-  - [ ] 15.17 Publish from a clean tree (the Orchestrator)
+  - [-] 15.17 Publish from a clean tree (the Orchestrator)
     - Run `git add -- game/addons game/lost_souls game/tests .kiro tools` and commit anything staged (`chore(prologue-sound): refresh import state`). Run `git status --porcelain`; it must be empty or stop. Run `tools/publish_web.ps1 -DryRun`.
     - The Orchestrator runs `tools/publish_web.ps1` from that clean tree and confirms one new `gh-pages` commit labelled `Publish web build from <short hash>` with no `-dirty` suffix. The Agent does not run the script and does not edit `gh-pages` by hand. If the sandbox blocks the publish, report that and leave it to the Orchestrator.
     - Lint: none. Run: the dry run. Commit: none.
     - _Requirements: 28.5_
-  - [ ] 15.18 Docs, including `docs/progress.md`
+  - [~] 15.18 Docs, including `docs/progress.md`
     - `docs/web-build.md`: add a republish row (sizes and growth from 15.16) and update row G of the browser checklist for the new sounds and pictures (thunder crack loudness, rain until the picture ends, rougher waves and white water over the decks, fade to black before the text, the drone through the fade). Chrome NOT VERIFIED, Firefox NOT VERIFIED (deferred by the user); mark neither as checked.
     - `docs/progress.md`: add a session entry "Spec: prologue-sound task 15 (change request 2 built; real-browser check NOT VERIFIED)" with the goal, the decisions of the design table, the thunder arithmetic with the measured numbers (file peak, played peak, bound at 7.5 s, played RMS gain over `1a2d75e`), the decision that the Peak_Bound is asserted only before 8.0 s with the unasserted maximum, the rain fade decision (deck level until 16.2 s), the replaced tests by file and name, the whole-suite total from 15.14, the contact sheet path and luminances from 15.15, the pack scan, the sizes and growth, the publish result and the NOT VERIFIED list (loudness balance by ear, the `tanh` distortion by ear, the look of the whitecaps and the foam, the camera crossing the rougher sea, the fade in the browser, the frame rate, Chrome and Firefox).
     - `docs/kiro-usage.md`: add one bullet: Kiro built task 15 of the prologue-sound spec (louder thunder and surf file, rain to the end, rougher sea and foam, fade to black, and the tests); Claude wrote no code for it unless a `ccr-` branch is recorded.
     - Match the existing line endings; check `git diff` shows only the intended lines. Do not edit `README.md`, `product.md` or the steering files. Run `git grep -n "@"` over the three docs diffs and confirm no email address was added.
     - Lint: none (markdown). Run: the checks above. Commit: `docs(prologue-sound): change request 2, sizes and row G`.
     - _Requirements: 28.6, 28.7_
-  - [ ] 15.19 Push `feature/prologue-sound` and fast-forward `gh-pages`
+  - [~] 15.19 Push `feature/prologue-sound` and fast-forward `gh-pages`
     - Run `git fetch origin`. Check `git merge-base --is-ancestor origin/main feature/prologue-sound`; if it fails, stop and report both tips (no merge, no reset). If `origin/feature/prologue-sound` exists, check `git merge-base --is-ancestor origin/feature/prologue-sound feature/prologue-sound`; if it fails, stop and report. Run `git push origin refs/heads/feature/prologue-sound:refs/heads/feature/prologue-sound`.
     - For `gh-pages`: check `git merge-base --is-ancestor origin/gh-pages gh-pages` (a fast-forward); if it fails, stop and report both tips. Run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`. Never run `git push` without a refspec, never push `main`, use no `--force`, no `--force-with-lease` and no `+` refspec, open no pull request, and push no other branch.
     - Add the push results (tips before and after for each branch) and the final commit hash to the new `docs/progress.md` entry, commit it (`docs(prologue-sound): push result for task 15`) and push `feature/prologue-sound` again with the same explicit refspec. Report to the user: the final commit hash, the whole-suite test count, the Peak_Bound at 7.5 s, the thunder gain over `1a2d75e` in dB, the contact sheet path, the sizes and growth, and every NOT VERIFIED item. If the sandbox blocks a push, report that and leave it to the Orchestrator.
