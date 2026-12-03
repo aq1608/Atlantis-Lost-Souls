@@ -413,13 +413,13 @@ This requirement supersedes Requirements 19.4 (gain 3.0 dB), 19.5 (duck depth) a
 
 #### Acceptance Criteria
 
-1. THE PrologueSound SHALL define `THUNDER_MAX` as 1.0 and `THUNDER_GAIN_DB` as 6.0, and THE PrologueAudio SHALL add `THUNDER_GAIN_DB` to the volume of the thunder player in `_base_db`.
+1. THE PrologueSound SHALL define `THUNDER_MAX` as 1.0 and `THUNDER_GAIN_DB` as 3.8 (headroom fix; it was 6.0), and THE PrologueAudio SHALL add `THUNDER_GAIN_DB` to the volume of the thunder player through `PrologueSound.base_db`. THE PrologueSound SHALL define `GROAN_PROLOGUE_DB` (minus 6.0) and add it to `AudioManager.GROAN_VOLUME_DB` for the groan player in `base_db`; `AudioManager.GROAN_VOLUME_DB` SHALL stay minus 10.0.
 2. THE PrologueSound SHALL define `DUCK_DB` as minus 6.0 with the window of the first build unchanged (`DUCK_START_S` 7.4 s, 0.1 s down, `DUCK_END_S` 9.0 s, 0.5 s up), so that `duck_gain(t)` equals 0.5012 within 0.001 from `STRIKE_S` to `DUCK_END_S` minus `DUCK_UP_S`.
 3. THE thunder Prologue_File SHALL have a decoded peak of minus 10.5 dBFS within 0.1 dB (the Thunder_Ceiling).
-4. THE PrologueSound SHALL return a Peak_Bound of at most minus 1.0 dBFS at every t from `STRIKE_S` up to, but not including, `SINK_START_S`, and below 0.0 dBFS at every t from `THUNDER_START_S` up to, but not including, `SINK_START_S`.
+4. THE PrologueSound SHALL return a Peak_Bound of at most minus 1.0 dBFS (`PEAK_BOUND_LIMIT_DBFS`) at every t from 0.0 to `TOTAL_S`, including the end of the thunder tail window, the sinking and the drone fade-out, and the test SHALL assert it on a dense grid and with fuzzed times (headroom fix; it covered only the time before `SINK_START_S`).
 5. THE PrologueSound SHALL return an RMS estimate of at most minus 10.0 dBFS at every t from 0.0 to `TOTAL_S`.
 6. THE thunder cue, as played, SHALL have an RMS over 7.5 s to 10.0 s that is at least 5.0 dB above the value of commit `1a2d75e` (minus 23.13 dBFS), where the played RMS is the RMS of the file window 1.0 s to 3.5 s plus `THUNDER_GAIN_DB` plus the dB value of `THUNDER_MAX`.
-7. THE docs SHALL record the Peak_Bound at 7.5 s and the thunder gain in dB, both measured from the committed files, and SHALL record the Peak_Bound from `SINK_START_S` on as a worst case that is not asserted.
+7. THE docs SHALL record the Peak_Bound at 7.5 s and the thunder gain in dB, both measured from the committed files, and SHALL record the worst Peak_Bound over 0 to `TOTAL_S` with its time.
 
 ### Requirement 23: Offline thunder and surf files (task 15)
 
@@ -446,7 +446,7 @@ This requirement supersedes the exterior rain level of Requirement 19.3 (`RAIN_E
 
 1. THE SinkingMath SHALL define the constant `RAIN_FADE_OUT_S` as 0.3 and SHALL return a `rain_strength(t)` that equals 1.0 from `RAIN_FADE_IN_S` to `UNDERWATER_S` minus `RAIN_FADE_OUT_S`, falls linearly to 0.0 at `UNDERWATER_S`, and is 0.0 from `UNDERWATER_S` on.
 2. THE PrologueSound SHALL return a `rain` Level equal to `RAIN_MAX` times `SinkingMath.rain_strength(t)` times `duck_gain(t)` for every t.
-3. WHILE the Prologue_Clock is from `RAIN_FADE_IN_S` to `UNDERWATER_S` minus `RAIN_FADE_OUT_S`, THE PrologueSound SHALL return a `rain` Level equal to `RAIN_MAX` times `duck_gain(t)`, so that the Level is `RAIN_MAX` (0.6) outside the duck window and does not drop at the Cut.
+3. WHILE the Prologue_Clock is from `RAIN_FADE_IN_S` to `UNDERWATER_S` minus `RAIN_FADE_OUT_S`, THE PrologueSound SHALL return a `rain` Level equal to `RAIN_MAX` times `duck_gain(t)`, so that the Level is `RAIN_MAX` (0.25 after the headroom fix) outside the duck window and does not drop at the Cut.
 4. THE PrologueSound SHALL return a `rain` Level of 0.0 from `UNDERWATER_S` on.
 5. THE project SHALL define the rain fade length in one constant, `SinkingMath.RAIN_FADE_OUT_S`, and THE PrologueSound SHALL define no `RAIN_EXTERIOR` and no second rain fade constant.
 6. THE PrologueSound SHALL keep the fade-out of the waves, the surf and the thunder at `UNDERWATER_S` over `OUTDOOR_FADE_OUT_S` (0.3 s) as in the first build.
@@ -477,8 +477,8 @@ This requirement supersedes the constant `WAVES_EXTERIOR` hold of Requirement 19
 
 #### Acceptance Criteria
 
-1. THE PrologueSound SHALL return a `waves` Level that equals `WAVES_EXTERIOR` times `duck_gain(t)` from `CUT_S` plus `CUT_BED_FADE_S` to `SINK_START_S`, rises to `WAVES_SINK_END` (0.95, the deck level) at `SINK_END_S` along a smoother-step curve, and never decreases from `SINK_START_S` to `SINK_END_S`.
-2. THE PrologueSound SHALL define a seventh Cue `surf` (a Loop_Cue) with a Level of 0.0 up to `SINK_START_S`, a Level that rises to `SURF_MAX` (0.7) at `SINK_END_S` along the same curve and never decreases between, and no Duck_Gain.
+1. THE PrologueSound SHALL return a `waves` Level that equals `WAVES_EXTERIOR` times `duck_gain(t)` from `CUT_S` plus `CUT_BED_FADE_S` to `SINK_START_S`, rises to `WAVES_SINK_END` (0.25 after the headroom fix) at `SINK_END_S` along a smoother-step curve, and never decreases from `SINK_START_S` to `SINK_END_S`.
+2. THE PrologueSound SHALL define a seventh Cue `surf` (a Loop_Cue) with a Level of 0.0 up to `SINK_START_S`, a Level that rises to `SURF_MAX` (0.25 after the headroom fix) at `SINK_END_S` along the same curve and never decreases between, and no Duck_Gain.
 3. THE PrologueSound SHALL fade the `surf` Level to 0.0 at `UNDERWATER_S` plus `OUTDOOR_FADE_OUT_S` and SHALL keep it at 0.0 afterwards, as for the `waves` Level.
 4. WHEN the Title_Click calls `Prologue.begin()`, THE PrologueAudio SHALL create a seventh player named `Surf` on the `Ambience` bus and start it at silence with the other Loop_Cues.
 5. IF `prologue_surf.ogg` is missing, THEN THE PrologueAudio SHALL play nothing for the `surf` Cue, raise no error and warn at most once.
@@ -506,7 +506,7 @@ This requirement supersedes the constant `WAVES_EXTERIOR` hold of Requirement 19
 #### Acceptance Criteria
 
 1. THE test suite SHALL replace every existing test that asserts a superseded value (`THUNDER_MAX` 0.75, `THUNDER_GAIN_DB` 3.0, `DUCK_DB` minus 3.0, `RAIN_EXTERIOR`, the sea amplitude 0.8, the peak bound range and the five-file list), one for one, as the design table lists, and no replaced assertion SHALL be weakened.
-2. THE test suite SHALL cover: the thunder gain and `THUNDER_MAX` values, the duck depth, the thunder file peak constant at or below minus 1 dBFS and at the Thunder_Ceiling, the combined Peak_Bound at 7.5 s, the thunder RMS gain of at least 5 dB, the rain Level at the deck level until the fade and equal to the visual fade, a single rain fade constant, the waves, surf and sea amplitude rising monotonically from 8.0 s to 16.0 s, at most 800 exterior triangles, a black screen from 19.5 s to the text, and no frame of the underwater view from 19.5 s.
+2. THE test suite SHALL cover: the thunder gain and `THUNDER_MAX` values, the duck depth, the thunder file peak constant at or below minus 1 dBFS and at the Thunder_Ceiling, the combined Peak_Bound at most minus 1.0 dBFS over 0 to `TOTAL_S`, the thunder RMS gain of at least 5 dB, the rain Level at the deck level until the fade and equal to the visual fade, a single rain fade constant, the waves, surf and sea amplitude rising monotonically from 8.0 s to 16.0 s, at most 800 exterior triangles, a black screen from 19.5 s to the text, and no frame of the underwater view from 19.5 s.
 3. THE Agent SHALL render a contact sheet of 21 frames (the 17 frames of task 14 and 15.5, 18.75, 19.5 and 20.0 s) in a windowed `opengl3` run, SHALL report the path and the mean luminance of each frame, and SHALL say nothing about how the frames look.
 4. THE Agent SHALL re-export the web build, scan the pack and record the sizes and the growth against the previous publication (pck 878,316 bytes, total 40,727,693 bytes, zip 10,882,699 bytes).
 5. THE Orchestrator SHALL run `tools/publish_web.ps1` from a clean tree, and THE Agent SHALL push `feature/prologue-sound` with an explicit refspec and fast-forward `gh-pages` with an explicit refspec, never push `main`, use no force and open no pull request.

@@ -1176,7 +1176,7 @@ This section supersedes the numbers of the sections above wherever they differ: 
 |---|---|---|
 | 1 | The thunder gain is +6.0 dB with `THUNDER_MAX` 1.0, and the file is processed to a peak of -10.5 dBFS, not -1 dBFS | A file at -1 dBFS plus 6 dB would peak at +5 dBFS. The hard targets are the combined peak bound at 7.5 s (at most -1 dBFS) and +5 dB of RMS. See "Thunder arithmetic". |
 | 2 | The "louder tail" is made by a `tanh` soft limiter (k = 2.0) in the file, with the 0.5 s exponential decay removed | The decay of the first build cut the rumble after the crack. The limiter lifts the rumble against the crack, so the RMS rises while the peak stays at the ceiling. |
-| 3 | The Peak_Bound is asserted only before `SINK_START_S` (8.0 s), not to `TOTAL_S` | The deck-level rain (0.6) and the rising waves, surf and groan make the worst case sum of file peaks exceed 0 dBFS from 8.0 s on. The sum assumes every peak coincides. The RMS estimate stays asserted at every t. See "Peak bound". |
+| 3 | The Peak_Bound is asserted at most -1.0 dBFS over the whole prologue, 0 to `TOTAL_S` (revised in the headroom fix; the first build asserted it only before 8.0 s) | The first build left the worst case, up to +5.5 dBFS, unasserted. That is not shippable. The levels are lowered until the bound holds. See "Headroom fix". |
 | 4 | The rain Level is `RAIN_MAX` x `SinkingMath.rain_strength(t)` x `duck_gain(t)`, and the rain picture and the rain sound fade over the last `RAIN_FADE_OUT_S` before `UNDERWATER_S` | One function and one constant, so sound and picture cannot drift apart. The rain picture must stay 0.0 from `UNDERWATER_S` on (Requirement 17.14), so the fade ends at `UNDERWATER_S` and does not start there. The deck level therefore holds until 16.2 s, 0.3 s shorter than the request. A fade that starts at `UNDERWATER_S` would draw rain streaks under water until 16.8 s. |
 | 5 | A second wave layer `prologue_surf.ogg` is added | It is cheap: 77,127 bytes in the prototype (about 9 percent of the 878,316 byte pack, 1 percent of the 8 MB budget), no new processing step beyond a low-shelf filter, one table row in `PrologueAudio`, the same CC0 source. A louder `waves` alone would be only louder, not rougher. |
 | 6 | The crest is sharpened with a zero-mean second harmonic in the vertex and in the fragment, and the white comes from per-pixel whitecaps | The sea plane has 6 x 6 cells of 66.7 m. Its vertices cannot show a 30 m crest, and extra triangles are not free (exterior at 792 of 800). The per-pixel wave value costs no triangle. |
@@ -1257,7 +1257,37 @@ Played, the three windows peak at -10.27, -4.50 and -5.21 dBFS. Surf (prototype)
 | 12.0 | rain -8.63, waves -5.72, surf -15.33, thunder tail -5.21, groan -13.26 | +5.23 | -18.9 |
 | 16.0 | rain -8.63, waves -0.98, surf -9.31, groan -13.26 | +5.22 | -17.65 |
 
-The maximum from 8.0 s on is +5.81 dBFS (at 12.5 s). This is the same kind of unasserted worst case as the deck mix (+4.7 dBFS at 4.0 s) recorded in task 14: it assumes the peaks of rain, waves, surf, groan and thunder coincide, and the files have crest factors of 16 to 20 dB. Property 13 of task 14 (below 0 dBFS to `TOTAL_S`) is therefore replaced by Property 25: at most -1.0 dBFS from `STRIKE_S` to `SINK_START_S`, below 0.0 dBFS from `THUNDER_START_S` to `SINK_START_S`, and an RMS estimate of at most -10.0 dBFS at every t (the maximum is -12.1 dBFS). A limiter or a lower rain would restore the all-t guarantee; the request fixes the rain at 0.6 and allows no bus effect, so this is the stated trade-off. The loudness balance from 8.0 s on is the user's check by ear.
+The table above is the first build (the levels before the headroom fix). Its worst case was not limited to the +0.58 dBFS at 8.0 s: the maximum was about +5.5 dBFS (at 12.5 s, the end of the thunder tail), and the deck shot reached +4.7 dBFS at 4.0 s. The assumption that every peak coincides is deliberately pessimistic, but the requirement is a bound over the whole prologue, so the levels were lowered. See "Headroom fix".
+
+### Headroom fix (peak bound at most -1.0 dBFS for 0 to 37 s)
+
+The bound is `PEAK_BOUND_LIMIT_DBFS` (-1.0) at every t from 0 to `TOTAL_S`, drone fade-out at 33 to 36 s included. Only gains change: no limiter, no bus change, no file change. `AudioManager.GROAN_VOLUME_DB` stays -10 (Day 1 uses it). The groan gets a prologue-only extra gain `GROAN_PROLOGUE_DB`, applied through the new public `PrologueSound.base_db(cue)` that `PrologueAudio` also uses (one place, no duplicate).
+
+The thunder tail window (-12.39 dBFS, 8.75 to 12.5 s) is the binding constraint: with it at the played +3.8 dB (-8.59 dBFS, 0.371 linear) the rain, groan, waves and surf share 0.52 of the 0.8913 budget at 12.5 s, where the waves and surf are 60 percent up their rise. The first attempt, lowering only the groan, the sink-end waves and the surf, could not reach -1.0 because the deck rain (0.6) alone is 0.37. A rain, deck-waves and horn reduction was needed as well.
+
+| Constant | Before | After | Reason |
+|---|---|---|---|
+| `GROAN_PROLOGUE_DB` | (none) | -6.0 | Groan played at -16 dB, peak -19.26 dBFS |
+| `THUNDER_GAIN_DB` | 6.0 | 3.8 | Tail -8.59 instead of -6.39 dBFS. Played RMS gain over `1a2d75e` is 3.8 + 1.38 = +5.18 dB (was +7.38; the request needs +5.0) |
+| `RAIN_MAX` | 0.6 | 0.25 | Deck level kept to the fade at 16.2 s, now lower |
+| `WAVES_DECK_START` / `WAVES_DECK_END` | 0.8 / 0.95 | 0.3 / 0.4 | Deck shot with the horn and the rain |
+| `HORN_MAX` | 0.7 | 0.45 | 0.3 to 4.8 s |
+| `WAVES_EXTERIOR` | 0.15 | 0.08 | Hold from 6.5 s to the sinking |
+| `WAVES_SINK_END` | `WAVES_DECK_END` (0.95) | 0.25 | Still rises monotonically 8 to 16 s (Property 24) |
+| `SURF_MAX` | 0.7 | 0.25 | Still rises monotonically 8 to 16 s |
+
+Worst case after the fix (computed from the measured file peaks, 1 ms grid over 0 to 37 s, bus volumes 0 dB; the GDScript tests assert it on a 10 ms grid plus the tail end and 500 fuzzed times):
+
+| Region | Worst time | Bound (dBFS) |
+|---|---|---|
+| **Whole prologue** | **12.499 s (end of the thunder tail window)** | **-1.08** |
+| Deck shot, 0 to 6.0 s | 4.799 s (horn, waves, rain) | -1.58 |
+| 6.5 to 12.4 s | 12.399 s | -1.15 |
+| Crack, 7.5 s | | -4.75 (was -1.37) |
+| 12.5 to 37 s | 16.2 s (rain at the top of its fade) | -4.18 |
+| Drone fade-out, 33 to 37 s | 33.0 s | -12.16 |
+
+Thunder crack played peak: -10.47 + 3.8 = -6.67 dBFS (was -4.47). The crack is quieter in the bound but the RMS gain, which sets the perceived loudness, still passes the +5 dB request. The first-build +0.58 dBFS at 8.0 s is now -3.25 dBFS. The loudness balance is the user's check by ear: the beds are 8 to 12 dB lower than in the first build.
 
 ### `PrologueSound` after the change
 
@@ -1265,12 +1295,14 @@ The maximum from 8.0 s on is +5.81 dBFS (at 12.5 s). This is the same kind of un
 const CUE_SURF: StringName = &"surf"
 const LOOP_CUES: Array[StringName] = [CUE_WAVES, CUE_RAIN, CUE_SURF, CUE_DRONE]
 const THUNDER_MAX: float = 1.0          # was 0.75
-const THUNDER_GAIN_DB: float = 6.0      # was 3.0
+const THUNDER_GAIN_DB: float = 3.8      # was 3.0, then 6.0, lowered by the headroom fix
+const GROAN_PROLOGUE_DB: float = -6.0   # prologue-only, on top of GROAN_VOLUME_DB
+const PEAK_BOUND_LIMIT_DBFS: float = -1.0
 const DUCK_DB: float = -6.0             # was -3.0, window unchanged
-const WAVES_EXTERIOR: float = 0.15      # hold from the cut fade to SINK_START_S
-const WAVES_SINK_END: float = WAVES_DECK_END   # 0.95 at SINK_END_S
-const SURF_MAX: float = 0.7
-# RAIN_EXTERIOR is removed. RAIN_MAX 0.6 stays.
+const WAVES_EXTERIOR: float = 0.08      # hold from the cut fade to SINK_START_S
+const WAVES_SINK_END: float = 0.25      # at SINK_END_S
+const SURF_MAX: float = 0.25
+# RAIN_EXTERIOR is removed. RAIN_MAX is 0.25 (was 0.6), HORN_MAX 0.45, deck waves 0.3 to 0.4.
 const THUNDER_CRACK_FROM_FILE_S: float = 0.95
 const THUNDER_TAIL_IN_FILE_S: float = 2.25   # was 1.5
 ```
@@ -1375,7 +1407,7 @@ Properties 1 to 22 stand, except: Property 12 reads its lower bound from `db_to_
 **Validates: Requirements 26.1 to 26.3**
 
 ### Property 25: The thunder crack stays under the combined bound
-*For any* `t` in [`THUNDER_START_S`, `SINK_START_S`), `peak_bound_dbfs(t, bus_db)` is below 0.0; *for any* `t` in [`STRIKE_S`, `SINK_START_S`) it is at most -1.0; and *for any* `t` in [0.0, `TOTAL_S`] the `rms_estimate_dbfs(t)` is at most -10.0.
+*For any* `t` in [0.0, `TOTAL_S`], `peak_bound_dbfs(t, bus_db)` is at most `PEAK_BOUND_LIMIT_DBFS` (-1.0), including the end of the thunder tail window and the drone fade-out; and *for any* `t` in [0.0, `TOTAL_S`] the `rms_estimate_dbfs(t)` is at most -10.0.
 **Validates: Requirements 22.4, 22.5**
 
 ### Property 26: The sea grows rougher and stays bounded
@@ -1394,9 +1426,9 @@ Properties 1 to 22 stand, except: Property 12 reads its lower bound from `db_to_
 
 | File | Old test or assertion | Disposition |
 |---|---|---|
-| `test_prologue_sound.gd` | `test_timeline_constants_follow_the_prologue_timeline`: `RAIN_EXTERIOR < RAIN_MAX`; `THUNDER_GAIN_DB == 3.0`; `THUNDER_MAX <= 0.75` | Replaced by `WAVES_SINK_END > WAVES_EXTERIOR`; `THUNDER_GAIN_DB == 6.0`; `THUNDER_MAX == 1.0`; the other assertions stay |
+| `test_prologue_sound.gd` | `test_timeline_constants_follow_the_prologue_timeline`: `RAIN_EXTERIOR < RAIN_MAX`; `THUNDER_GAIN_DB == 3.0`; `THUNDER_MAX <= 0.75` | Replaced by `WAVES_SINK_END > WAVES_EXTERIOR`; `THUNDER_GAIN_DB == 3.8`; `THUNDER_MAX == 1.0`; the other assertions stay |
 | | Property 12 `test_duck_is_a_bounded_multiplier_on_waves_and_rain_only`: beds `WAVES_EXTERIOR * duck` and `RAIN_EXTERIOR * duck` for t in 6.5 to 16.49 | Same relation for t in 6.5 to `SINK_START_S`, rain `RAIN_MAX * duck`; the lower bound already reads `DUCK_DB` |
-| | Property 13 `test_peak_bound_is_below_zero_from_the_thunder_start` (bound below 0 over 6.5 to 37 s) | Replaced by Property 25 (`test_peak_bound_holds_through_the_crack`): below 0 on 6.5 to 8.0 s, at most -1.0 on 7.5 to 8.0 s; the RMS estimate assertion stays over the whole run |
+| | Property 13 `test_peak_bound_is_below_zero_from_the_thunder_start` (bound below 0 over 6.5 to 37 s) | Replaced by Property 25 (`test_peak_bound_holds_through_the_crack`): at most -1.0 on a 10 ms grid over 0 to 37 s and at the end of the thunder tail (headroom fix; it was below 0 on 6.5 to 8.0 s); the RMS estimate assertion stays |
 | | `test_duck_window_matches_the_request`: `low = 0.7079`, mid 0.8540 | `low = db_to_linear(DUCK_DB)` (0.5012), mid 0.7506; the window times stay |
 | | `test_exterior_beds_follow_the_cut`: rain equals `RAIN_EXTERIOR` | Rain equals `RAIN_MAX`, waves equal `WAVES_EXTERIOR`, for t in 6.5 to 7.4 s |
 | `test_prologue_audio.gd` | `LEVEL_CUES` list; loops over `CUE_TABLE` | `LEVEL_CUES` gains `&"surf"`; the loops follow the table; `test_thunder_gain_is_applied_in_base_db` reads the constants and is unchanged |
@@ -1415,7 +1447,7 @@ Values that appear only in history text stay as they are: the thunder file peak 
 | Group | File | Tests |
 |---|---|---|
 | M | `test_sea_rough.gd` (pure) | Property 26; Property 27; `test_sea_mesh_height_is_exact_at_the_nodes_and_between`; `test_constants_state_the_calm_and_rough_values`; `test_rain_strength_fades_over_the_shared_constant`; `test_foam_position_moves_inboard_while_she_settles` |
-| N | `test_prologue_sound_storm.gd` (pure) | Property 23; Property 24; Property 25; `test_thunder_constants_are_the_requested_values` (1.0, 6.0, duck -6.0 with the window times of the first build); `test_thunder_file_peak_constant_is_at_the_ceiling_and_below_minus_1` (the constant -10.5 and at most -1.0, since gdUnit4 cannot decode Ogg samples; the Python `--check` measures the file); `test_combined_peak_at_the_strike_is_at_most_minus_1` (reports the number, bus volumes read from `AudioServer`); `test_thunder_rms_gain_over_1a2d75e_is_at_least_5_db` (constant `OLD_PLAYED_RMS_DBFS` -23.13, the new played RMS from the file window constant); `test_rain_fade_has_one_shared_constant` (reads both sources for `RAIN_FADE_OUT_S`, no `RAIN_EXTERIOR`); `test_surf_has_no_duck_and_no_level_before_the_sinking` |
+| N | `test_prologue_sound_storm.gd` (pure) | Property 23; Property 24; Property 25; `test_thunder_constants_are_the_requested_values` (1.0, 3.8, groan prologue gain below 0 with `GROAN_VOLUME_DB` still -10, duck -6.0 with the window times of the first build); `test_thunder_file_peak_constant_is_at_the_ceiling_and_below_minus_1` (the constant -10.5 and at most -1.0, since gdUnit4 cannot decode Ogg samples; the Python `--check` measures the file); `test_combined_peak_at_the_strike_is_at_most_minus_1` (reports the number, bus volumes read from `AudioServer`); `test_thunder_rms_gain_over_1a2d75e_is_at_least_5_db` (constant `OLD_PLAYED_RMS_DBFS` -23.13, the new played RMS from the file window constant); `test_rain_fade_has_one_shared_constant` (reads both sources for `RAIN_FADE_OUT_S`, no `RAIN_EXTERIOR`); `test_surf_has_no_duck_and_no_level_before_the_sinking` |
 | O | `test_prologue_fade_flow.gd` (extends `prologue_flow_base.gd`) | `test_screen_fades_between_18_and_19_5`; `test_black_screen_and_no_underwater_frame_from_19_5` (the viewport is hidden, the overlay alpha is 1.0, the exterior camera and the sea uniforms do not change between 19.5 s and 20.0 s); `test_skip_during_the_fade_frees_everything`; `test_text_starts_at_20_seconds_after_the_black_screen` (also the drone Level is above 0.0 at 19.0, 19.5 and 20.0 s) |
 | M2 | `test_sinking_shot_weather.gd` (10 tests, limit 20) | `test_sea_uniforms_follow_the_clock` (the three uniforms equal the functions at 7.5, 8.0, 12.0, 16.0 and 18.0 s; the horizon amplitude stays 0.0); `test_foam_is_never_below_the_drawn_sea` (builds the node heights from the `PlaneMesh` arrays of the sea and checks the quad centre y); `test_exterior_total_stays_792_with_the_rough_sea` |
 | L2 | `test_prologue_info.gd` (12 tests) | Property 28 (`test_fade_is_a_monotone_ramp_and_the_shot_ends_with_it`); `test_fade_constants_state_the_request` (18.0, 19.5, 20.0, black for 0.5 s); `test_fade_is_pure_and_clamped` |
@@ -1431,7 +1463,7 @@ Frames (21): the 17 of task 14 (deck 0.0, 1.5, 3.0, 4.5, 5.9; exterior 6.0, 7.0,
 
 | Risk | Handling |
 |---|---|
-| The Peak_Bound is above 0 dBFS from 8.0 s on (up to +5.8 dBFS) | Stated above. Asserted only before 8.0 s. The RMS estimate is asserted. The loudness balance by ear is the user's check. |
+| The Peak_Bound was above 0 dBFS from 8.0 s on (up to +5.5 dBFS) | Fixed by the headroom fix: at most -1.08 dBFS over 0 to 37 s, asserted. The beds are 8 to 12 dB quieter; the loudness balance by ear is the user's check. |
 | The thunder is distorted by the `tanh` limiter | `k` 2.0 is moderate; `k` is one constant; the user tunes it by ear. The `--check` floor (-24.13 dBFS) and ceiling stay. |
 | The rain Level holds the deck level until 16.2 s, not 16.5 s | Decision 4. Changing the window to start at `UNDERWATER_S` needs the rain picture to run to 16.8 s. |
 | The surf file adds a seventh loop and about 77 KB | Measured in 15.16; the budget is 8 MB. |
