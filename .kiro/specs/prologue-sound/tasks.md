@@ -621,6 +621,29 @@ Repo gotchas carried from the prior specs:
     - Lint: none. Run: the git checks. Commit: as stated.
     - _Requirements: 36.5, 36.6_
 
+- [x] 17. Docs: correct the repository history claim
+  - Docs only. No commit history rewrite. The root README must say that the repository was created during the hackathon and that the first commit brought in work begun earlier in the hackathon.
+  - [x] 17.1 Correct the README History section and the three repeated claims
+    - Replace the body of the History section in the root `README.md` with exactly: "This repository was created on 13 November 2026, during the hackathon. Everything in it was made during the hackathon. The first commit (2c168bb) brought in work begun earlier in the hackathon, before the repository was set up: the Kiro brief, docs.md, the PS1 surface shaders and ps1_math.gd (the shaders and ps1_math.gd were written by Claude, see docs/kiro-usage.md). Everything else was built in this repository afterwards."
+    - Reword the three repeated claims to say: "the root README states that the repository was created during the hackathon and that the first commit brought in work begun earlier in the hackathon". The three places are `.kiro/steering/hackathon.md` line 12, `kiro-brief.md` line 251 and `.kiro/specs/web-export-and-addon-release/requirements.md` line 504.
+    - Search the repository (for example `git grep -n -i "existed before"` and close variants) for any other wording that means the same claim and reword it the same way. `game/tests/test_deck_shot.gd` line 10 means something else and stays unchanged.
+    - Match the existing line endings of each file. Check that `git diff` shows only the intended lines.
+    - Lint: none (markdown). Run: the checks above. Commit: one commit, stage named paths only.
+    - _Requirements: 14.1_
+  - [x] 17.2 Run the whole suite
+    - Run the whole suite with the run recipe. Expect the same total and 0 failures, 0 orphans as before this task. Delete the log and `game/reports/`.
+    - Lint: none. Run: the whole suite. Commit: none (nothing changes).
+    - _Requirements: 11.8_
+  - [x] 17.3 Update `docs/progress.md`
+    - Add a session entry for task 17: the wording change, the files touched, the search result for other "existed before" wording, and the whole-suite result from 17.2. Match the existing line endings.
+    - Lint: none. Run: `git diff` shows only the intended lines. Commit: `docs(prologue-sound): correct the repository history claim`.
+    - _Requirements: 11.8_
+  - [x] 17.4 Push `feature/prologue-sound` only
+    - Run `git fetch origin`. Check `git merge-base --is-ancestor origin/feature/prologue-sound feature/prologue-sound` if the remote branch exists; if it fails, stop and report both tips. Run `git push origin refs/heads/feature/prologue-sound:refs/heads/feature/prologue-sound`.
+    - No `gh-pages` publish (docs only). Never push `main`, no `--force`, no `+` refspec, no pull request.
+    - Lint: none. Run: the git checks. Commit: none.
+    - _Requirements: 14.1_
+
 ## Notes
 
 - **No optional tasks.** Every test sub-task is required and none is marked with `*`. The Python `--selftest` and `--check` are required steps of tasks 2.1 to 2.3.
@@ -734,7 +757,11 @@ Repo gotchas carried from the prior specs:
     { "id": 77, "tasks": ["16.13"] },
     { "id": 78, "tasks": ["16.14"] },
     { "id": 79, "tasks": ["16.15"] },
-    { "id": 80, "tasks": ["16.16"] }
+    { "id": 80, "tasks": ["16.16"] },
+    { "id": 81, "tasks": ["17.1"] },
+    { "id": 82, "tasks": ["17.2"] },
+    { "id": 83, "tasks": ["17.3"] },
+    { "id": 84, "tasks": ["17.4"] }
   ]
 }
 ```

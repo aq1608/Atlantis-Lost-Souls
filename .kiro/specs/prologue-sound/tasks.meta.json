@@ -1514,6 +1514,81 @@
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796316225266
       }
+    ],
+    "17.1 Correct the README History section and the three repeated claims": [
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316687349
+      },
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316694554
+      },
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316780390
+      }
+    ],
+    "17.2 Run the whole suite": [
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316687418
+      },
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316780835
+      },
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316907960
+      }
+    ],
+    "17.3 Update `docs/progress.md`": [
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316687513
+      },
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316908572
+      },
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316958818
+      }
+    ],
+    "17.4 Push `feature/prologue-sound` only": [
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316687605
+      },
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316959812
+      },
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316961307
+      }
+    ],
+    "17. Docs: correct the repository history claim": [
+      {
+        "executionId": "7bd6f4bb-414d-430d-a929-2aa57e80cfc2",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796316961368
+      }
     ]
   }
 }
