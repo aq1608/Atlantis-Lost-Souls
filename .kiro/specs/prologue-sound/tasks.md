@@ -661,6 +661,24 @@ Repo gotchas carried from the prior specs:
     - Lint: none. Run: `git diff` shows only the intended lines.
     - _Requirements: 11.8_
 
+- [x] 19. Docs: record the v1.0.0 Chrome result and the dropped Firefox test
+  - [x] 19.1 Update docs/web-build.md and docs/progress.md
+    - The user checked the v1.0.0 build (gh-pages `da88e97`) in Chrome and reports "looks OK". Record exactly that, with no fps numbers and no per-item results.
+    - Firefox is dropped by the user and was not tested. Record it as dropped, never as checked.
+    - Older spec task text stays as history; do not edit tasks 1 to 18 or the older docs entries beyond the new lines.
+    - Match the existing line endings. Stage `docs/web-build.md` and `docs/progress.md` only.
+    - Lint: none. Run: `git diff` shows only the intended lines.
+    - _Requirements: 11.8, 14.1_
+  - [x] 19.2 Run the whole suite and restore any .import files the run changes
+    - Run the whole suite with the run recipe. Expect 0 failures and 0 orphans. Delete the log and `game/reports/`.
+    - Run `git status --porcelain`; restore every `.import` file the run changed with `git checkout -- <path>` (named paths only). Only the two docs files may remain modified.
+    - Lint: none. Run: the whole suite. Commit: none.
+    - _Requirements: 11.8_
+  - [x] 19.3 Commit as one docs commit and push feature/release-v1.0.0 only
+    - Stage `docs/web-build.md` and `docs/progress.md` by name and make one docs commit.
+    - Push only `refs/heads/feature/release-v1.0.0:refs/heads/feature/release-v1.0.0`. Never push `main`, never force, no `+` refspec, no pull request.
+    - Lint: none. Run: `git status --porcelain` is clean apart from `audio_src/` ignore rules.
+    - _Requirements: 11.8_
 ## Notes
 
 - **No optional tasks.** Every test sub-task is required and none is marked with `*`. The Python `--selftest` and `--check` are required steps of tasks 2.1 to 2.3.
@@ -781,7 +799,10 @@ Repo gotchas carried from the prior specs:
     { "id": 84, "tasks": ["17.4"] },
     { "id": 85, "tasks": ["18.1"] },
     { "id": 86, "tasks": ["18.2"] },
-    { "id": 87, "tasks": ["18.3"] }
+    { "id": 87, "tasks": ["18.3"] },
+    { "id": 88, "tasks": ["19.1"] },
+    { "id": 89, "tasks": ["19.2"] },
+    { "id": 90, "tasks": ["19.3"] }
   ]
 }
 ```

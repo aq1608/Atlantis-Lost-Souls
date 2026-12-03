@@ -1647,6 +1647,64 @@
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796317796709
       }
+    ],
+    "19.1 Update docs/web-build.md and docs/progress.md": [
+      {
+        "executionId": "3a282d64-73d0-48a1-91c3-71351e7e555c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796318340822
+      },
+      {
+        "executionId": "3a282d64-73d0-48a1-91c3-71351e7e555c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796318348642
+      },
+      {
+        "executionId": "3a282d64-73d0-48a1-91c3-71351e7e555c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796318500071
+      }
+    ],
+    "19.2 Run the whole suite and restore any .import files the run changes": [
+      {
+        "executionId": "3a282d64-73d0-48a1-91c3-71351e7e555c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796318340916
+      },
+      {
+        "executionId": "3a282d64-73d0-48a1-91c3-71351e7e555c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796318500212
+      },
+      {
+        "executionId": "3a282d64-73d0-48a1-91c3-71351e7e555c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796318625402
+      }
+    ],
+    "19.3 Commit as one docs commit and push feature/release-v1.0.0 only": [
+      {
+        "executionId": "3a282d64-73d0-48a1-91c3-71351e7e555c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796318341021
+      },
+      {
+        "executionId": "3a282d64-73d0-48a1-91c3-71351e7e555c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796318622896
+      },
+      {
+        "executionId": "3a282d64-73d0-48a1-91c3-71351e7e555c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796318623915
+      }
+    ],
+    "19. Docs: record the v1.0.0 Chrome result and the dropped Firefox test": [
+      {
+        "executionId": "3a282d64-73d0-48a1-91c3-71351e7e555c",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796318625471
+      }
     ]
   }
 }
