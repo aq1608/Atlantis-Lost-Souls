@@ -414,3 +414,8 @@
 #### Not verified
 - The two shots in one viewport, the hitch at the cut, the sound balance by ear, the photosensitivity of the flash plus the window flicker, the frame rate, Day 1 audio after the prologue, and the new opening shot in a browser.
 - Chrome: NOT VERIFIED. Firefox: deferred by the user; not tested yet.
+
+## Session: prologue-sound headroom fix (feature/prologue-sound)
+- Peak_Bound (sum of file peaks of active cues) is now at most -1.0 dBFS over 0 to 37 s; worst case -1.08 dBFS at 12.499 s (end of the thunder tail window). The first build reached about +5.5 dBFS (+0.58 at 8.0 s).
+- Pure gain changes: GROAN_PROLOGUE_DB -6 (AudioManager.GROAN_VOLUME_DB unchanged), THUNDER_GAIN_DB 6.0 to 3.8 (RMS gain over 1a2d75e +5.18 dB), RAIN_MAX 0.25, deck waves 0.3 to 0.4, HORN_MAX 0.45, WAVES_EXTERIOR 0.08, WAVES_SINK_END 0.25, SURF_MAX 0.25. Beds are 8 to 12 dB quieter; balance by ear NOT VERIFIED.
+- Tests: peak bound asserted on a 10 ms grid over 0 to 37 s and with fuzzed times. Specs: design.md Headroom fix, requirements 22, 24, 26, 28.
