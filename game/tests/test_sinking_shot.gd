@@ -1,7 +1,8 @@
 # Feature: prologue-sound -- exterior shot triangle guard and content (Task 14.11, Req 17, 18, 21).
 # Triangles come from the real mesh arrays at runtime, MultiMesh instances included.
-# Measured (task 16.8): ship 20, decks 48, lifeboats 60, funnel_mast 36, windows 40, cliffs 48,
-# ground 2, water 178, village 16, stars 10, city 216, bubbles 48, bolt 4 = 726 of the 800 cap.
+# Measured (task 16.9): ship 20, decks 48, lifeboats 60, funnel_mast 36, windows 40, cliffs 48,
+# ground 2, water 178, village 16, stars 10, city 216, bubbles 48, bolt 4, breakers 36, wash 12,
+# hull_spray 12 = 786 of the 800 cap.
 extends GdUnitTestSuite
 
 ## Fixed fuzzer seed so every property run is reproducible.
@@ -13,7 +14,7 @@ const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/sinking_shot.tsc
 const SURFACE_SHADER_PATH: String = "res://addons/ps1_resurrect/shaders/ps1_surface.gdshader"
 const SHOT_SCRIPT_PATH: String = "res://lost_souls/level/sinking_shot.gd"
 
-## Measured group counts (the design table). Their sum is 726.
+## Measured group counts (the design table). Their sum is 786.
 const GROUP_COUNTS: Dictionary = {
 	"ship": 20,
 	"decks": 48,
@@ -28,8 +29,11 @@ const GROUP_COUNTS: Dictionary = {
 	"city": 216,
 	"bubbles": 48,
 	"bolt": 4,
+	"breakers": 36,
+	"wash": 12,
+	"hull_spray": 12,
 }
-const GROUP_SUM: int = 726
+const GROUP_SUM: int = 786
 const POSE_TIMES: Array[float] = [0.0, 3.5, 7.5, 8.0, 12.0, 16.0, 20.0]
 ## Seconds after a bubble's emit time at which the tests sample it.
 const BUBBLE_MARGIN_S: float = 0.5
@@ -149,7 +153,7 @@ func test_total_triangles_within_the_cap() -> void:
 	assert_bool(_within_cap(shot)).is_true()
 
 
-# Requirements 20.20, 20.30: the thirteen groups as measured.
+# Requirements 20.20, 20.30, 34.1: the sixteen groups as measured.
 func test_group_triangles_within_the_table() -> void:
 	var shot: SinkingShot = _make_shot()
 	var counts: Dictionary = shot.triangle_counts()
@@ -212,20 +216,25 @@ func test_only_primitive_meshes_and_no_imported_assets() -> void:
 		assert_object(inst.material_override).is_null()
 
 
-# Requirement 20.21: the sea shader is the only non-PS1 shader.
-func test_every_material_uses_the_ps1_surface_shader_except_the_sea() -> void:
+# Requirement 20.21: the sea shader and the Foam_Shader are the only non-PS1 shaders.
+func test_every_material_uses_the_ps1_surface_shader_except_the_sea_and_the_foam() -> void:
 	var shot: SinkingShot = _make_shot()
 	var sea_meshes: int = 0
+	var foam_meshes: int = 0
 	for mesh: Mesh in _all_meshes(shot):
 		var mat: ShaderMaterial = mesh.material as ShaderMaterial
 		assert_object(mat).is_not_null()
 		if mat.shader.resource_path == SURFACE_SHADER_PATH:
 			continue
-		sea_meshes += 1
-		assert_str(mat.shader.code).is_equal(SinkingShot.exterior_sea_code())
 		assert_str(mat.shader.code).contains("ps1_snap_enabled")
-	# The sea plane alone: the horizon quad is gone (task 16.8).
+		if mat.shader.code == SinkingShot.FOAM_SHADER_CODE:
+			foam_meshes += 1
+		else:
+			sea_meshes += 1
+			assert_str(mat.shader.code).is_equal(SinkingShot.exterior_sea_code())
+	# The sea plane alone: the horizon quad is gone (task 16.8). Foam, Breakers, Wash, spray.
 	assert_int(sea_meshes).is_equal(1)
+	assert_int(foam_meshes).is_equal(4)
 	assert_object(shot.get_node("Water/Sea")).is_not_null()
 	assert_object(shot.get_node_or_null("Water/Horizon")).is_null()
 

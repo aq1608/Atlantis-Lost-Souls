@@ -109,169 +109,14 @@ const BACK_FACE_DIM: float = 0.25
 ## Sky and fog colour at the peak of the lightning (weather only; windows never read it).
 const SKY_FLASH_COLOR: Color = Color(0.28, 0.34, 0.46)
 const FOG_FLASH_COLOR: Color = Color(0.80, 0.86, 0.94)
+const SEA_SHADER_CODE: String = SinkingShaders.SEA
+const FOAM_SHADER_CODE: String = SinkingShaders.FOAM
 
-## The sea: the addon's snap and fog lines, a vertex wave from `elapsed` (no TIME, so the shot is
-## deterministic), a Moon strip, double-sided. wave_amp mirrors SinkingMath.wave_height.
-const SEA_SHADER_CODE: String = """
-shader_type spatial;
-render_mode cull_disabled, vertex_lighting, specular_disabled, fog_disabled;
-global uniform bool ps1_snap_enabled;
-global uniform vec2 ps1_snap_resolution;
-global uniform bool ps1_fog_enabled;
-global uniform vec4 ps1_fog_color : source_color;
-global uniform float ps1_fog_near;
-global uniform float ps1_fog_far;
-uniform float elapsed = 0.0;
-uniform float wave_amp = 0.4;
-uniform float crest : hint_range(0.0, 1.0) = 0.0;
-uniform float cap_threshold = 1.0;
-uniform vec4 foam_color : source_color = vec4(0.80, 0.84, 0.88, 1.0);
-uniform float fog_mix = 1.0;
-uniform vec4 albedo_color : source_color = vec4(0.22, 0.30, 0.40, 1.0);
-uniform vec4 moon_color : source_color = vec4(0.80, 0.88, 0.95, 1.0);
-uniform vec2 moon_dir = vec2(-0.7, -0.7);
-uniform float back_face_dim : hint_range(0.0, 1.0) = 0.25;
-varying float fog_amount;
-varying vec2 world_xz;
-
-float shape(float v) {
-	return (v + crest * (2.0 * v * v - 1.0)) / (1.0 + crest);
-}
-
-void vertex() {
-	VERTEX.y += wave_amp * (shape(sin(VERTEX.x * 0.21 + elapsed * 0.9))
-		+ shape(sin(VERTEX.z * 0.17 + elapsed * 0.7))) * 0.5;
-	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
-	vec4 clip = PROJECTION_MATRIX * view_pos;
-	if (ps1_snap_enabled && clip.w > 0.0) {
-		vec2 half_res = ps1_snap_resolution * 0.5;
-		clip.xy = floor(clip.xy / clip.w * half_res + 0.5) / half_res * clip.w;
-	}
-	POSITION = clip;
-	world_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
-	float range = max(ps1_fog_far - ps1_fog_near, 0.0001);
-	float fog = clamp((-view_pos.z - ps1_fog_near) / range, 0.0, 1.0);
-	fog_amount = (ps1_fog_enabled ? fog : 0.0) * fog_mix;
-}
-
-void fragment() {
-	vec2 dir = world_xz / max(length(world_xz), 1.0);
-	vec2 moon = normalize(moon_dir);
-	vec2 perp = vec2(-moon.y, moon.x);
-	float moon_band = (1.0 - smoothstep(0.0, 0.3, abs(dot(dir, perp)))) * step(0.0, dot(dir, moon));
-	float band = FRONT_FACING ? moon_band : 0.0;
-	vec3 base = FRONT_FACING ? albedo_color.rgb : albedo_color.rgb * back_face_dim;
-	float n = 0.5 * (shape(sin(world_xz.x * 0.21 + elapsed * 0.9))
-		+ shape(sin(world_xz.y * 0.17 + elapsed * 0.7)));
-	float speck = sin(world_xz.x * 2.9 + elapsed * 1.1) * sin(world_xz.y * 3.3 - elapsed * 0.8);
-	float cap = FRONT_FACING ? step(cap_threshold, n) * step(0.3, speck) : 0.0;
-	ALBEDO = mix(base, moon_color.rgb, band);
-	ALBEDO = mix(ALBEDO, foam_color.rgb, cap) * (1.0 - fog_amount);
-	EMISSION = ps1_fog_color.rgb * fog_amount + moon_color.rgb * band * 0.35 * (1.0 - fog_amount);
-	ROUGHNESS = 1.0;
-}
-"""
-
-## The exterior sea (task 16.8): the Sea_Grid vertices are mapped to the nodes of SinkingMath, the
-## height is the Swell plus the Breakers plus the Final_Surge, and the tint is chosen per vertex
-## from the height (dark troughs, lighter crests). Every @NAME@ is filled by exterior_sea_code().
-## Pure function of the uniforms: no TIME.
-const EXTERIOR_SEA_TEMPLATE: String = """
-shader_type spatial;
-render_mode cull_disabled, vertex_lighting, specular_disabled, fog_disabled;
-global uniform bool ps1_snap_enabled;
-global uniform vec2 ps1_snap_resolution;
-global uniform bool ps1_fog_enabled;
-global uniform vec4 ps1_fog_color : source_color;
-global uniform float ps1_fog_near;
-global uniform float ps1_fog_far;
-uniform float elapsed = 0.0;
-uniform float wave_amp = 0.8;
-uniform float crest : hint_range(0.0, 1.0) = 0.0;
-uniform float cap_threshold = 1.0;
-uniform float surge = 0.0;
-uniform vec3 breaker_a = vec3(0.0);
-uniform vec3 breaker_h = vec3(0.0);
-uniform vec4 trough_color : source_color = vec4(0.10, 0.14, 0.20, 1.0);
-uniform vec4 crest_color : source_color = vec4(0.34, 0.44, 0.56, 1.0);
-uniform vec4 foam_color : source_color = vec4(0.80, 0.84, 0.88, 1.0);
-uniform vec4 moon_color : source_color = vec4(0.80, 0.88, 0.95, 1.0);
-uniform vec2 moon_dir = vec2(-0.7, -0.7);
-uniform float back_face_dim : hint_range(0.0, 1.0) = 0.25;
-uniform float fog_mix = 1.0;
-const float A_NODES[@A_COUNT@] = float[](@A_NODES@);
-const float C_NODES[@C_COUNT@] = float[](@C_NODES@);
-const vec2 VIEW_AXIS = vec2(@VIEW_X@, @VIEW_Y@);
-const vec2 CROSS_AXIS = vec2(@CROSS_X@, @CROSS_Y@);
-varying float tint;
-varying float fog_amount;
-varying vec2 world_xz;
-
-float shape(float v) {
-	return (v + crest * (2.0 * v * v - 1.0)) / (1.0 + crest);
-}
-
-float swell_norm(vec2 ac) {
-	float r = length(ac);
-	float env = mix(@ENV_MIN@, 1.0, 1.0 - smoothstep(@ENV_R0@, @ENV_R1@, r));
-	float near_wave = shape(sin(@SWELL_K@ * ac.x - @SWELL_W@ * elapsed));
-	float far_wave = shape(sin(@HORIZON_K@ * ac.y));
-	float far_weight = smoothstep(@HORIZON_R0@, @HORIZON_R1@, r) * @HORIZON_WEIGHT@;
-	return env * @NEAR_WEIGHT@ * near_wave + far_weight * far_wave;
-}
-
-float hump(float u) {
-	float w = 1.0 - u * u;
-	return abs(u) >= 1.0 ? 0.0 : w * w;
-}
-
-float sea_height(vec2 ac) {
-	float across = 1.0 - smoothstep(@BREAK_W0@, @BREAK_W1@, abs(ac.y));
-	float total = wave_amp * swell_norm(ac);
-	for (int k = 0; k < 3; k++) {
-		total += breaker_h[k] * hump((ac.x - breaker_a[k]) / @BREAK_HALF_LENGTH@) * across;
-	}
-	return total + surge * (1.0 - smoothstep(@SURGE_R0@, @SURGE_R1@, length(ac)));
-}
-
-void vertex() {
-	int i = int(round((VERTEX.x + 0.5) * @A_CELLS@.0));
-	int j = int(round((VERTEX.z + 0.5) * @C_CELLS@.0));
-	vec2 ac = vec2(A_NODES[i], C_NODES[j]);
-	float h = sea_height(ac);
-	vec2 xz = VIEW_AXIS * ac.x + CROSS_AXIS * ac.y;
-	VERTEX = vec3(xz.x, h, xz.y);
-	tint = clamp((h / max(wave_amp, 0.01) + 1.0) * 0.5, 0.0, 1.0);
-	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
-	vec4 clip = PROJECTION_MATRIX * view_pos;
-	if (ps1_snap_enabled && clip.w > 0.0) {
-		vec2 half_res = ps1_snap_resolution * 0.5;
-		clip.xy = floor(clip.xy / clip.w * half_res + 0.5) / half_res * clip.w;
-	}
-	POSITION = clip;
-	world_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
-	float range = max(ps1_fog_far - ps1_fog_near, 0.0001);
-	float fog = clamp((-view_pos.z - ps1_fog_near) / range, 0.0, 1.0);
-	fog_amount = (ps1_fog_enabled ? fog : 0.0) * fog_mix;
-}
-
-void fragment() {
-	vec2 dir = world_xz / max(length(world_xz), 1.0);
-	vec2 moon = normalize(moon_dir);
-	vec2 perp = vec2(-moon.y, moon.x);
-	float moon_band = (1.0 - smoothstep(0.0, 0.3, abs(dot(dir, perp)))) * step(0.0, dot(dir, moon));
-	float band = FRONT_FACING ? moon_band : 0.0;
-	vec3 sea_rgb = mix(trough_color.rgb, crest_color.rgb, tint);
-	vec3 base = FRONT_FACING ? sea_rgb : sea_rgb * back_face_dim;
-	float n = swell_norm(vec2(dot(world_xz, VIEW_AXIS), dot(world_xz, CROSS_AXIS)));
-	float speck = sin(world_xz.x * 2.9 + elapsed * 1.1) * sin(world_xz.y * 3.3 - elapsed * 0.8);
-	float cap = FRONT_FACING ? step(cap_threshold, n) * step(0.3, speck) : 0.0;
-	ALBEDO = mix(base, moon_color.rgb, band);
-	ALBEDO = mix(ALBEDO, foam_color.rgb, cap) * (1.0 - fog_amount);
-	EMISSION = ps1_fog_color.rgb * fog_amount + moon_color.rgb * band * 0.35 * (1.0 - fog_amount);
-	ROUGHNESS = 1.0;
-}
-"""
+## Share of the cells of each white-water group that are white.
+const BREAKER_COVERAGE: float = 0.55
+const WASH_COVERAGE: float = 0.40
+const SPRAY_COVERAGE: float = 0.60
+const FOAM_COVERAGE: float = 0.45
 
 var _rain: RainLayer
 var _environment: Environment
@@ -289,7 +134,16 @@ var _windows: Node3D
 var _village: Node3D
 var _stars: Node3D
 var _water: Node3D
+var _foam_shader: Shader
+var _foam_materials: Array[ShaderMaterial] = []
 var _foam_multimesh: MultiMesh
+var _foam_node: MultiMeshInstance3D
+var _breakers: Node3D
+var _breaker_multimesh: MultiMesh
+var _wash: Node3D
+var _wash_multimesh: MultiMesh
+var _hull_spray: Node3D
+var _spray_multimesh: MultiMesh
 var _bubble_multimesh: MultiMesh
 var _bolt: Node3D
 
@@ -314,6 +168,9 @@ func _ready() -> void:
 	_build_ground()
 	_build_water()
 	_build_foam()
+	_build_breakers()
+	_build_wash()
+	_build_hull_spray()
 	_build_city()
 	_build_bubbles()
 	_build_bolt()
@@ -373,7 +230,7 @@ static func exterior_sea_code() -> String:
 		"SURGE_R0": _num(SinkingMath.SURGE_R0_M),
 		"SURGE_R1": _num(SinkingMath.SURGE_R1_M),
 	}
-	var code: String = EXTERIOR_SEA_TEMPLATE
+	var code: String = SinkingShaders.EXTERIOR_SEA_TEMPLATE
 	for key: String in tokens:
 		code = code.replace("@%s@" % key, str(tokens[key]))
 	return code
@@ -431,13 +288,13 @@ func set_time(t: float) -> void:
 	_cliffs.visible = t < SinkingMath.UNDERWATER_S
 	_village.visible = t < SinkingMath.UNDERWATER_S
 	_stars.visible = t < SinkingMath.UNDERWATER_S
-	_place_foam(t)
+	_place_white_water(t)
 	_place_bubbles(t)
 	_place_bolt(t)
 	_apply_weather(t)
 
 
-## Triangles per group, the thirteen groups of the design table (total 726 after task 16.8).
+## Triangles per group, the sixteen groups of the design table (total 786 after task 16.9).
 func triangle_counts() -> Dictionary:
 	return {
 		"ship": count_triangles(_hull),
@@ -453,6 +310,9 @@ func triangle_counts() -> Dictionary:
 		"city": count_triangles(_city),
 		"bubbles": count_triangles(_bubbles),
 		"bolt": count_triangles(_bolt),
+		"breakers": count_triangles(_breakers),
+		"wash": count_triangles(_wash),
+		"hull_spray": count_triangles(_hull_spray),
 	}
 
 
@@ -762,10 +622,60 @@ func _new_sea_material() -> ShaderMaterial:
 	return mat
 
 
+## A material of the Foam_Shader for one white-water group, with the group's cell coverage.
+func _foam_material(coverage: float) -> ShaderMaterial:
+	if _foam_shader == null:
+		_foam_shader = Shader.new()
+		_foam_shader.code = FOAM_SHADER_CODE
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = _foam_shader
+	mat.set_shader_parameter("coverage", coverage)
+	mat.set_shader_parameter("foam_color", FOAM_COLOR)
+	_foam_materials.append(mat)
+	return mat
+
+
 ## Five flat quads on the waterline; they show only from the fast roll to FOAM_END_S.
 func _build_foam() -> void:
 	_foam_multimesh = _add_multi(
-		_water, "FoamQuads", _quad(1.0, 1.0), FOAM_COUNT, _material(FOAM_COLOR)
+		_water, "FoamQuads", _quad(1.0, 1.0), FOAM_COUNT, _foam_material(FOAM_COVERAGE)
+	)
+	_foam_node = _water.get_node("FoamQuads") as MultiMeshInstance3D
+
+
+## Three Breakers of six unit quads each (face and lip, three segments across the crest).
+func _build_breakers() -> void:
+	_breakers = _container(self, "Breakers")
+	_breaker_multimesh = _add_multi(
+		_breakers,
+		"BreakerQuads",
+		_quad(1.0, 1.0),
+		SinkingMath.BREAK_HIT_S.size() * SinkingMath.BREAKER_QUADS,
+		_foam_material(BREAKER_COVERAGE)
+	)
+
+
+## Two flat quads behind each Breaker.
+func _build_wash() -> void:
+	_wash = _container(self, "Wash")
+	_wash_multimesh = _add_multi(
+		_wash,
+		"WashQuads",
+		_quad(1.0, 1.0),
+		SinkingMath.BREAK_HIT_S.size() * SinkingMath.WASH_QUADS,
+		_foam_material(WASH_COVERAGE)
+	)
+
+
+## One burst of six quads along the hull; the bursts of the three hits reuse them.
+func _build_hull_spray() -> void:
+	_hull_spray = _container(self, "HullSpray")
+	_spray_multimesh = _add_multi(
+		_hull_spray,
+		"SprayQuads",
+		_quad(1.0, 1.0),
+		SinkingMath.SPRAY_BURST_COUNT,
+		_foam_material(SPRAY_COVERAGE)
 	)
 
 
@@ -887,6 +797,49 @@ func sea_material() -> ShaderMaterial:
 ## World transform of foam quad i (read from the MultiMesh).
 func foam_node(i: int) -> Transform3D:
 	return _foam_multimesh.get_instance_transform(i)
+
+
+## All white water at t: the flicker clock, the three groups and the five foam quads. Everything is
+## hidden from UNDERWATER_S, like the cliffs.
+func _place_white_water(t: float) -> void:
+	var above: bool = t < SinkingMath.UNDERWATER_S
+	for mat: ShaderMaterial in _foam_materials:
+		mat.set_shader_parameter("elapsed", t)
+	_foam_node.visible = above
+	_breakers.visible = above
+	_wash.visible = above
+	_hull_spray.visible = above
+	_place_foam(t)
+	_place_breakers(t)
+	_place_wash(t)
+	_place_hull_spray(t)
+
+
+func _place_breakers(t: float) -> void:
+	for k: int in range(SinkingMath.BREAK_HIT_S.size()):
+		for q: int in range(SinkingMath.BREAKER_QUADS):
+			var index: int = k * SinkingMath.BREAKER_QUADS + q
+			_breaker_multimesh.set_instance_transform(
+				index, SinkingMath.breaker_quad_transform(k, q, t)
+			)
+
+
+func _place_wash(t: float) -> void:
+	for k: int in range(SinkingMath.BREAK_HIT_S.size()):
+		for j: int in range(SinkingMath.WASH_QUADS):
+			var index: int = k * SinkingMath.WASH_QUADS + j
+			_wash_multimesh.set_instance_transform(index, SinkingMath.wash_quad_transform(k, j, t))
+
+
+## Spray quads face the camera like the bubbles; scale QUAD_HIDDEN_SCALE when no burst is alive.
+func _place_hull_spray(t: float) -> void:
+	var facing: Basis = _camera.transform.basis
+	for i: int in range(SinkingMath.SPRAY_BURST_COUNT):
+		var s: float = maxf(SinkingMath.spray_burst_scale(i, t), SinkingMath.QUAD_HIDDEN_SCALE)
+		var xform: Transform3D = Transform3D(
+			facing.scaled(Vector3(s, s, s)), SinkingMath.spray_burst_position(i, t)
+		)
+		_spray_multimesh.set_instance_transform(i, xform)
 
 
 func _place_foam(t: float) -> void:
