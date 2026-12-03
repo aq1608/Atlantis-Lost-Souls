@@ -6,15 +6,17 @@ extends Node3D
 
 const SURFACE_SHADER: Shader = preload("res://addons/ps1_resurrect/shaders/ps1_surface.gdshader")
 const BUBBLE_COUNT: int = SinkingMath.BUBBLE_COUNT
+## Sides of a drowned column (drawn only under water; 5 sides is 20 triangles).
+const COLUMN_SIDES: int = 5
 const FOAM_COUNT: int = SinkingMath.FOAM_COUNT
 const VILLAGE_COUNT: int = 8
 const WINDOWS_PER_SIDE: int = 5
 const GROUND_SIZE_M: float = 240.0
 const SEA_SIZE_M: float = SinkingMath.SEA_SIZE_M
 const CAMERA_FAR_M: float = 500.0
-## The Sea_Grid is a 1 by 1 PlaneMesh with 14 by 6 cells; the shader maps each vertex to a node.
-const SEA_SUBDIVIDE_WIDTH: int = 13
-const SEA_SUBDIVIDE_DEPTH: int = 5
+## The Sea_Grid is a 1 by 1 PlaneMesh with 10 by 11 cells; the shader maps each vertex to a node.
+const SEA_SUBDIVIDE_WIDTH: int = 10
+const SEA_SUBDIVIDE_DEPTH: int = 9
 const SEA_FOG_MIX: float = 0.35
 ## The grid is stretched in the shader, so the culling box is set by hand.
 const SEA_AABB: AABB = AABB(Vector3(-300.0, -15.0, -300.0), Vector3(600.0, 40.0, 600.0))
@@ -43,7 +45,8 @@ const DECK_LENGTHS: Array[float] = [20.0, 18.0, 16.0, 14.0]
 const DECK_WIDTHS: Array[float] = [3.6, 3.4, 3.2, 3.0]
 const DECK_HEIGHT: float = 0.7
 const DECK_CENTRE_X: float = -3.0
-const BOAT_X: Array[float] = [-9.0, -6.0, -3.0, 0.0, 3.0]
+## Camera-side lifeboats only: the two far-side boxes are hidden behind the decks at every t.
+const BOAT_X: Array[float] = [-9.0, -3.0, 3.0]
 
 ## One cliff box per entry: arc angle, yaw wobble, height (low_h + up_h), width.
 const CLIFF_STACKS: Array[Dictionary] = [
@@ -203,7 +206,17 @@ func window_color(deck: int) -> Color:
 ## EXTERIOR_SEA_TEMPLATE with every number taken from SinkingMath (six decimals), so each
 ## number is written once and the shader cannot drift from the GDScript mirror.
 static func exterior_sea_code() -> String:
-	var tokens: Dictionary = {
+	var tokens: Dictionary = _grid_tokens()
+	tokens.merge(_hill_tokens())
+	tokens.merge(_wave_tokens())
+	var code: String = SinkingShaders.EXTERIOR_SEA_TEMPLATE
+	for key: String in tokens:
+		code = code.replace("@%s@" % key, str(tokens[key]))
+	return code
+
+
+static func _grid_tokens() -> Dictionary:
+	return {
 		"A_COUNT": str(SinkingMath.SEA_A_NODES.size()),
 		"C_COUNT": str(SinkingMath.SEA_C_NODES.size()),
 		"A_CELLS": str(SinkingMath.SEA_A_NODES.size() - 1),
@@ -214,6 +227,37 @@ static func exterior_sea_code() -> String:
 		"VIEW_Y": _num(SinkingMath.VIEW_AXIS.y),
 		"CROSS_X": _num(SinkingMath.CROSS_AXIS.x),
 		"CROSS_Y": _num(SinkingMath.CROSS_AXIS.y),
+	}
+
+
+## The hills and the slope shading (every constant of the hill_waves and slope_shade mirrors).
+static func _hill_tokens() -> Dictionary:
+	return {
+		"HILL_DRIFT0": _num(SinkingMath.HILL_DRIFT_R0_M),
+		"HILL_DRIFT1": _num(SinkingMath.HILL_DRIFT_R1_M),
+		"HILL_LAT0": _num(SinkingMath.HILL_LAT_C0_M),
+		"HILL_LAT1": _num(SinkingMath.HILL_LAT_C1_M),
+		"HILL_IN0": _num(SinkingMath.HILL_IN_R0_M),
+		"HILL_IN1": _num(SinkingMath.HILL_IN_R1_M),
+		"HILL_OUT0": _num(SinkingMath.HILL_OUT_R0_M),
+		"HILL_OUT1": _num(SinkingMath.HILL_OUT_R1_M),
+		"HILL_KC": _num(SinkingMath.HILL_KC),
+		"HILL_C_SPEED": _num(SinkingMath.HILL_C_SPEED),
+		"HILL_KA": _num(SinkingMath.HILL_KA),
+		"HILL_A_SPEED": _num(SinkingMath.HILL_A_SPEED),
+		"HILL_A_DEPTH": _num(SinkingMath.HILL_A_DEPTH),
+		"TINT_GAIN": _num(SinkingMath.SEA_TINT_GAIN),
+		"SLOPE_STEP": _num(SinkingMath.SLOPE_STEP_M),
+		"LIGHT_H": _num(SinkingMath.LIGHT_H),
+		"LIGHT_Y": _num(SinkingMath.LIGHT_Y),
+		"SHADE_GAIN": _num(SinkingMath.SHADE_GAIN),
+		"SHADE_MIN": _num(SinkingMath.SHADE_MIN),
+		"SHADE_MAX": _num(SinkingMath.SHADE_MAX),
+	}
+
+
+static func _wave_tokens() -> Dictionary:
+	return {
 		"ENV_MIN": _num(SinkingMath.SWELL_ENV_MIN),
 		"ENV_R0": _num(SinkingMath.SWELL_ENV_R0_M),
 		"ENV_R1": _num(SinkingMath.SWELL_ENV_R1_M),
@@ -233,10 +277,6 @@ static func exterior_sea_code() -> String:
 		"CAP_FLICKER_HZ": _num(SinkingMath.FOAM_FLICKER_HZ),
 		"CAP_COVERAGE": _num(SinkingMath.CAP_COVERAGE),
 	}
-	var code: String = SinkingShaders.EXTERIOR_SEA_TEMPLATE
-	for key: String in tokens:
-		code = code.replace("@%s@" % key, str(tokens[key]))
-	return code
 
 
 static func _num(value: float) -> String:
@@ -514,8 +554,7 @@ func _build_lifeboats() -> void:
 		_lifeboats, "LifeboatBoxes", box, BOAT_X.size(), _material(BOAT_COLOR)
 	)
 	for i: int in range(BOAT_X.size()):
-		var side: float = 1.0 if i % 2 == 0 else -1.0
-		var pos: Vector3 = Vector3(BOAT_X[i], _hull_top() + 0.3, side * 1.95)
+		var pos: Vector3 = Vector3(BOAT_X[i], _hull_top() + 0.3, 1.95)
 		multi.set_instance_transform(i, Transform3D(Basis.IDENTITY, pos))
 
 
@@ -700,7 +739,7 @@ func _add_column(label: String, height: float, xform: Transform3D) -> void:
 	cyl.top_radius = 0.6
 	cyl.bottom_radius = 0.8
 	cyl.height = height
-	cyl.radial_segments = 6
+	cyl.radial_segments = COLUMN_SIDES
 	cyl.rings = 0
 	_add_mesh(_city, label, cyl, STONE_COLOR, xform)
 
@@ -776,7 +815,7 @@ func _place_bolt(t: float) -> void:
 		(_bolt.get_child(i) as MeshInstance3D).transform = Transform3D(basis, mid)
 
 
-## The seven time-dependent uniforms of the one sea material, all from SinkingMath.
+## The eight time-dependent uniforms of the one sea material, all from SinkingMath.
 func _apply_sea(t: float) -> void:
 	var sea: ShaderMaterial = _sea_materials[0]
 	var centres: Vector3 = Vector3.ZERO
@@ -786,6 +825,7 @@ func _apply_sea(t: float) -> void:
 		heights[k] = SinkingMath.BREAK_HEIGHT_M[k] * SinkingMath.breaker_life(k, t)
 	sea.set_shader_parameter("elapsed", t)
 	sea.set_shader_parameter("wave_amp", SinkingMath.wave_amplitude(t))
+	sea.set_shader_parameter("hill_amp", SinkingMath.hill_amplitude(t))
 	sea.set_shader_parameter("crest", SinkingMath.crest_sharpness(t))
 	sea.set_shader_parameter("cap_threshold", SinkingMath.cap_threshold(t))
 	sea.set_shader_parameter("surge", SinkingMath.surge_height(0.0, t))

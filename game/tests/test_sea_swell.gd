@@ -72,9 +72,9 @@ func test_swell_constants_state_the_request() -> void:
 	assert_float(SinkingMath.SWELL_END_S).is_equal(12.0)
 	assert_float(SinkingMath.HORIZON_SAMPLE_M).is_equal(150.0)
 	var nodes: int = SinkingMath.SEA_A_NODES.size() * SinkingMath.SEA_C_NODES.size()
-	assert_int(nodes).is_equal(105)
+	assert_int(nodes).is_equal(132)
 	var cells: int = (SinkingMath.SEA_A_NODES.size() - 1) * (SinkingMath.SEA_C_NODES.size() - 1)
-	assert_int(cells * 2).is_equal(168)
+	assert_int(cells * 2).is_equal(220)
 
 
 func test_sea_grid_nodes_are_ordered_and_dense_near_the_ship() -> void:
@@ -84,10 +84,10 @@ func test_sea_grid_nodes_are_ordered_and_dense_near_the_ship() -> void:
 		assert_float(nodes[nodes.size() - 1] - nodes[0]).is_equal(SinkingMath.SEA_SIZE_M)
 	var a_nodes: Array[float] = SinkingMath.SEA_A_NODES
 	for i: int in range(a_nodes.size() - 1):
-		if a_nodes[i] >= -18.0 and a_nodes[i + 1] <= 20.0:
-			assert_bool(a_nodes[i + 1] - a_nodes[i] <= 8.0).is_true()
-	assert_bool(a_nodes.has(-18.0)).is_true()
-	assert_bool(a_nodes.has(20.0)).is_true()
+		if a_nodes[i] >= -20.0 and a_nodes[i + 1] <= 30.0:
+			assert_bool(a_nodes[i + 1] - a_nodes[i] <= 10.0).is_true()
+	assert_bool(a_nodes.has(-20.0)).is_true()
+	assert_bool(a_nodes.has(30.0)).is_true()
 
 
 # Feature: prologue-sound, Property 33 (second half): the PlaneMesh split matches the mirror
@@ -102,7 +102,7 @@ func test_plane_mesh_split_matches_the_mirror() -> void:
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var na: int = SinkingMath.SEA_A_NODES.size() - 1
 	var nc: int = SinkingMath.SEA_C_NODES.size() - 1
-	assert_int(indices.size() / 3).is_equal(168)
+	assert_int(indices.size() / 3).is_equal(220)
 	for t: float in [0.0, 8.0, 10.5, 12.0, 14.5, 16.0, 18.0]:
 		for tri: int in range(indices.size() / 3):
 			_assert_triangle(verts, indices, tri, na, nc, t)
@@ -139,3 +139,56 @@ func test_camera_stays_a_metre_above_the_sea() -> void:
 		var pos: Vector3 = SinkingMath.camera_pose(t)["position"]
 		lowest = minf(lowest, pos.y - SinkingMath.sea_mesh_height(pos.x, pos.z, t))
 	assert_bool(lowest >= 1.0).is_true()
+
+
+# Feature: prologue-sound, Property 40: The slope shading mirrors the lit faces of the hills
+# Validates: Requirements 29.7
+func test_slope_shading_lights_the_faces_toward_the_moon(
+	fuzzer := FloatFuzzer.new(-150.0, 150.0),
+	time_fuzzer := FloatFuzzer.new(8.0, 16.0),
+	fuzzer_iterations := FUZZER_ITERATIONS,
+	fuzzer_seed := FUZZER_SEED,
+) -> void:
+	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
+	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
+	seed(FUZZER_SEED)
+	var x: float = fuzzer.next_value()
+	var z: float = fuzzer.next_value()
+	var t: float = time_fuzzer.next_value()
+	var g: Vector2 = SinkingMath.swell_slope(x, z, t)
+	var shade: float = SinkingMath.sea_shade(x, z, t)
+	assert_float(shade).is_between(SinkingMath.SHADE_MIN, SinkingMath.SHADE_MAX)
+	assert_float(shade).is_equal_approx(SinkingMath.slope_shade(g), EPS)
+	# A face rising toward the moon is darker than flat; a face falling toward it is lighter.
+	var toward: Vector2 = SinkingMath.MOON_DIR * 0.3
+	assert_float(SinkingMath.slope_shade(Vector2.ZERO)).is_equal_approx(1.0, EPS)
+	assert_bool(SinkingMath.slope_shade(-toward) > 1.0).is_true()
+	assert_bool(SinkingMath.slope_shade(toward) < 1.0).is_true()
+	# The slope is the gradient of the lit surface: a 0.1 m step along it matches the dot product.
+	var ac: Vector2 = SinkingMath.sea_ac(x, z)
+	var step: Vector2 = Vector2(0.1, 0.0)
+	var dh: float = (
+		SinkingMath.swell_surface(ac.x + 0.1, ac.y, t)
+		- SinkingMath.swell_surface(ac.x - 0.1, ac.y, t)
+	)
+	var along: float = g.dot(SinkingMath.VIEW_AXIS)
+	assert_float(dh / (2.0 * step.x)).is_equal_approx(along, 0.05 + 0.05 * absf(along))
+
+
+# The horizon is a wavy line: at least 3 silhouette bumps of 0.5 degrees across the view from 12 s
+# to 13 s, and none of that before the sinking.
+func test_horizon_silhouette_has_several_bumps() -> void:
+	for t: float in [12.0, 12.5, 13.0]:
+		var profile: PackedFloat32Array = SinkingMath.horizon_profile(t, 41)
+		var peaks: int = SinkingMath.profile_peaks(profile, SinkingMath.HORIZON_PEAK_SWING_DEG)
+		assert_int(peaks).is_greater_equal(3)
+	var calm: PackedFloat32Array = SinkingMath.horizon_profile(SinkingMath.SINK_START_S, 41)
+	assert_int(SinkingMath.profile_peaks(calm, SinkingMath.HORIZON_PEAK_SWING_DEG)).is_equal(1)
+	assert_bool(SinkingShot.exterior_sea_code().contains("@")).is_false()
+
+
+func test_profile_peaks_counts_bumps_with_hysteresis() -> void:
+	var flat: PackedFloat32Array = PackedFloat32Array([0.0, 0.1, 0.0, 0.1, 0.0])
+	assert_int(SinkingMath.profile_peaks(flat, 0.5)).is_equal(1)
+	var three: PackedFloat32Array = PackedFloat32Array([0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0])
+	assert_int(SinkingMath.profile_peaks(three, 0.5)).is_equal(3)

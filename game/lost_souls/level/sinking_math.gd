@@ -89,13 +89,55 @@ const HORIZON_R0_M: float = 40.0
 const HORIZON_R1_M: float = 120.0
 const HORIZON_SAMPLE_M: float = 150.0
 const HORIZON_POINTS: int = 129
+## Silhouette rays (horizon_profile): distance sampled and steps along each ray.
+const HORIZON_RAY_MAX_M: float = 230.0
+const HORIZON_RAY_STEPS: int = 96
 ## View-aligned grid: a runs along VIEW_AXIS (toward the camera), c along CROSS_AXIS.
 const VIEW_AXIS: Vector2 = Vector2(0.7071067811865476, 0.7071067811865476)
 const CROSS_AXIS: Vector2 = Vector2(-0.7071067811865476, 0.7071067811865476)
+## 10 cells along a (rows 8 m apart near the ship, wide apart far away) by 11 across (24 m apart
+## around the ship, 30 to 70 m far out), so the horizon is a polyline of 11 segments.
 const SEA_A_NODES: Array[float] = [
-	-200.0, -120.0, -60.0, -30.0, -18.0, -10.0, -4.0, 2.0, 8.0, 14.0, 20.0, 28.0, 40.0, 80.0, 200.0
+	-200.0, -120.0, -66.0, -36.0, -20.0, -10.0, -2.0, 6.0, 14.0, 22.0, 30.0, 200.0
 ]
-const SEA_C_NODES: Array[float] = [-200.0, -90.0, -30.0, 0.0, 30.0, 90.0, 200.0]
+const SEA_C_NODES: Array[float] = [
+	-200.0, -130.0, -90.0, -60.0, -30.0, 0.0, 30.0, 60.0, 90.0, 130.0, 200.0
+]
+## Hills (change request 3, round 2): big swells added to the node heights on top of the Swell
+## (not part of wave_norm, so the Swell bounds stay). Ridges run along the View_Axis and drift
+## across it near the ship; they are 0.0 within HILL_IN_R0_M of the ship axis and inside the sight
+## corridor |c| < HILL_LAT_C0_M, so the near crests that hide the hull stay those of the Swell and
+## Breakers. HILL_OUT is past the grid edge: the far hills carry the wavy horizon.
+const HILL_AMPLITUDE_M: float = 7.5
+const HILL_KC: float = 0.07
+const HILL_C_SPEED: float = 0.3
+const HILL_KA: float = 0.06
+const HILL_A_SPEED: float = 0.5
+const HILL_A_DEPTH: float = 0.3
+## The drift fades to 0.0 between HILL_DRIFT_R0_M and HILL_DRIFT_R1_M, so the far hills stay put.
+const HILL_DRIFT_R0_M: float = 60.0
+const HILL_DRIFT_R1_M: float = 90.0
+## The hills are also 0.0 inside the sight corridor |c| < HILL_LAT_C0_M (the camera and the hull).
+const HILL_LAT_C0_M: float = 12.0
+const HILL_LAT_C1_M: float = 24.0
+const HILL_IN_R0_M: float = 25.0
+const HILL_IN_R1_M: float = 40.0
+const HILL_OUT_R0_M: float = 300.0
+const HILL_OUT_R1_M: float = 400.0
+## Slope shading: the moon direction on the sea (the shader uniform default), the light vector
+## (LIGHT_H across, LIGHT_Y up, unit length), the gain on the Lambert difference to a flat sea.
+const MOON_DIR: Vector2 = Vector2(-0.7071067811865476, -0.7071067811865476)
+const LIGHT_H: float = 0.8
+const LIGHT_Y: float = 0.6
+const SHADE_GAIN: float = 2.2
+const SHADE_MIN: float = 0.3
+const SHADE_MAX: float = 1.8
+## Trough-to-crest tint: the height is divided by wave_amplitude / SEA_TINT_GAIN,
+## so the tint reaches the crest colour at 1 / SEA_TINT_GAIN of the swell amplitude.
+const SEA_TINT_GAIN: float = 1.8
+const SLOPE_STEP_M: float = 1.0
+## The silhouette peaks of the horizon must stand this far (degrees) above the dip between them.
+const HORIZON_PEAK_SWING_DEG: float = 0.5
 ## Side of the sea plane (the grid spans -200 .. 200 on both axes).
 const SEA_SIZE_M: float = 400.0
 ## Deck heights in the ship's own frame.
@@ -103,7 +145,7 @@ const MAIN_DECK_LOCAL_Y_M: float = 2.4
 const TOP_DECK_LOCAL_Y_M: float = 5.2
 ## Sea tint: trough and crest colours mixed by sea_tint.
 const SEA_TROUGH_COLOR: Color = Color(0.10, 0.14, 0.20)
-const SEA_CREST_COLOR: Color = Color(0.34, 0.44, 0.56)
+const SEA_CREST_COLOR: Color = Color(0.50, 0.62, 0.76)
 ## Breakers: BREAK_HIT_S is when the crest line crosses the ship axis (a = 0).
 const BREAK_HIT_S: Array[float] = [10.5, 12.5, 14.5]
 const BREAK_HEIGHT_M: Array[float] = [1.6, 2.0, 2.6]
@@ -459,7 +501,61 @@ static func sea_node_height(i: int, j: int, t: float) -> float:
 	var a: float = SEA_A_NODES[i]
 	var c: float = SEA_C_NODES[j]
 	var xz: Vector2 = sea_xz(a, c)
-	return wave_height(xz.x, xz.y, t) + breaker_height(a, c, t) + surge_height(xz.length(), t)
+	return swell_surface(a, c, t) + breaker_height(a, c, t) + surge_height(xz.length(), t)
+
+
+## Hill height at (a, c): HILL_AMPLITUDE_M ramped like the swell, times the ring window, times a
+## slow variation along a (0.7 .. 1.0), times a crest-shaped ridge across c that drifts at
+## HILL_C_SPEED.
+static func hill_height(a: float, c: float, t: float) -> float:
+	var r: float = sqrt(a * a + c * c)
+	var window: float = smoothstep(HILL_IN_R0_M, HILL_IN_R1_M, r)
+	window *= 1.0 - smoothstep(HILL_OUT_R0_M, HILL_OUT_R1_M, r)
+	window *= smoothstep(HILL_LAT_C0_M, HILL_LAT_C1_M, absf(c))
+	if window <= 0.0:
+		return 0.0
+	var drift: float = 1.0 - smoothstep(HILL_DRIFT_R0_M, HILL_DRIFT_R1_M, r)
+	var ridge: float = crest_shape(sin(HILL_KC * c - HILL_C_SPEED * t * drift), crest_sharpness(t))
+	var along: float = (
+		1.0 - HILL_A_DEPTH + HILL_A_DEPTH * sin(HILL_KA * a - HILL_A_SPEED * t * drift)
+	)
+	return hill_amplitude(t) * window * along * ridge
+
+
+## HILL_AMPLITUDE_M ramped linearly: 0.0 up to SINK_START_S, full from SINK_END_S. Still growing
+## after SWELL_END_S, so the static far hills keep the horizon getting wavier to the end.
+static func hill_amplitude(t: float) -> float:
+	return HILL_AMPLITUDE_M * clampf((t - SINK_START_S) / (SINK_END_S - SINK_START_S), 0.0, 1.0)
+
+
+## The smooth sea the fragment shader lights: the Swell plus the hills (no Breakers, no surge).
+static func swell_surface(a: float, c: float, t: float) -> float:
+	var xz: Vector2 = sea_xz(a, c)
+	return wave_height(xz.x, xz.y, t) + hill_height(a, c, t)
+
+
+## Gradient of swell_surface in world (x, z): central differences of SLOPE_STEP_M along a and c, the
+## same four samples the sea fragment shader takes.
+static func swell_slope(x: float, z: float, t: float) -> Vector2:
+	var ac: Vector2 = sea_ac(x, z)
+	var e: float = SLOPE_STEP_M
+	var da: float = swell_surface(ac.x + e, ac.y, t) - swell_surface(ac.x - e, ac.y, t)
+	var dc: float = swell_surface(ac.x, ac.y + e, t) - swell_surface(ac.x, ac.y - e, t)
+	return (VIEW_AXIS * da + CROSS_AXIS * dc) / (2.0 * e)
+
+
+## Brightness factor of a sea face with world slope g, lit from the moon: 1.0 on a flat sea,
+## lower when the face turns away from the moon, higher when it turns toward it.
+static func slope_shade(g: Vector2) -> float:
+	var n: Vector3 = Vector3(-g.x, 1.0, -g.y).normalized()
+	var light: Vector3 = Vector3(MOON_DIR.x * LIGHT_H, LIGHT_Y, MOON_DIR.y * LIGHT_H).normalized()
+	var lit: float = clampf(n.dot(light), 0.0, 1.0)
+	return clampf(1.0 + SHADE_GAIN * (lit - light.y), SHADE_MIN, SHADE_MAX)
+
+
+## Brightness factor of the sea at (x, z): slope_shade of swell_slope.
+static func sea_shade(x: float, z: float, t: float) -> float:
+	return slope_shade(swell_slope(x, z, t))
 
 
 ## Height of the drawn PlaneMesh: node heights interpolated over the triangle of the cell that
@@ -481,7 +577,7 @@ static func sea_mesh_height(x: float, z: float, t: float) -> float:
 
 ## Sea tint 0.0 (trough) .. 1.0 (crest), non-decreasing in the height h.
 static func sea_tint(h: float, t: float) -> float:
-	return clampf((h / maxf(wave_amplitude(t), 0.01) + 1.0) * 0.5, 0.0, 1.0)
+	return clampf((SEA_TINT_GAIN * h / maxf(wave_amplitude(t), 0.01) + 1.0) * 0.5, 0.0, 1.0)
 
 
 ## Peak-to-peak sea_mesh_height over HORIZON_POINTS points on the segment HORIZON_SAMPLE_M from
@@ -503,6 +599,48 @@ static func horizon_waviness(t: float) -> float:
 		lo = minf(lo, h)
 		hi = maxf(hi, h)
 	return hi - lo
+
+
+## The sea silhouette seen by the camera: for each of `columns` directions across the horizontal
+## field of view, the highest elevation angle in degrees of the drawn sea (sea_mesh_height) along
+## that ground ray, sampled HORIZON_RAY_STEPS times out to HORIZON_RAY_MAX_M.
+static func horizon_profile(t: float, columns: int) -> PackedFloat32Array:
+	var cam: Dictionary = camera_pose(t)
+	var pos: Vector3 = cam["position"]
+	var tgt: Vector3 = cam["target"]
+	var dir: Vector2 = Vector2(tgt.x - pos.x, tgt.z - pos.z).normalized()
+	var half: float = atan(tan(deg_to_rad(CAMERA_FOV_DEG * 0.5)) * 4.0 / 3.0)
+	var out: PackedFloat32Array = PackedFloat32Array()
+	for n: int in range(columns):
+		var ray: Vector2 = dir.rotated(lerpf(-half, half, float(n) / float(columns - 1)))
+		var best: float = -90.0
+		for s: int in range(1, HORIZON_RAY_STEPS + 1):
+			var dist: float = HORIZON_RAY_MAX_M * float(s) / float(HORIZON_RAY_STEPS)
+			var p: Vector2 = Vector2(pos.x, pos.z) + ray * dist
+			best = maxf(best, rad_to_deg(atan2(sea_mesh_height(p.x, p.y, t) - pos.y, dist)))
+		out.append(best)
+	return out
+
+
+## Number of local maxima of `profile` that stand at least `swing` above the lowest value between
+## them and the next maximum or the ends (a zig-zag filter with hysteresis `swing`).
+static func profile_peaks(profile: PackedFloat32Array, swing: float) -> int:
+	var peaks: int = 0
+	var rising: bool = true
+	var extreme: float = profile[0]
+	for v: float in profile:
+		if rising and v > extreme:
+			extreme = v
+		elif rising and v < extreme - swing:
+			peaks += 1
+			rising = false
+			extreme = v
+		elif not rising and v < extreme:
+			extreme = v
+		elif not rising and v > extreme + swing:
+			rising = true
+			extreme = v
+	return peaks + (1 if rising else 0)
 
 
 ## Higher end of the main deck, world y: the larger y of the two ends of the deck centre line.

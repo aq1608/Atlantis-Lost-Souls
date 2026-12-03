@@ -113,7 +113,7 @@ func test_foam_shader_is_hard_edged() -> void:
 		assert_float(float(mat.get_shader_parameter("coverage"))).is_between(0.2, 0.8)
 
 
-# Requirements 34.1, 34.6, 36.1: the sum of every node stays at 786, at most 800, at every second
+# Requirements 34.1, 34.6, 36.1: the sum of every node stays at 794, at most 800, at every second
 # and at the three hits.
 func test_exterior_budget_is_at_most_800_at_every_second() -> void:
 	var shot: SinkingShot = _make_shot()
@@ -124,7 +124,7 @@ func test_exterior_budget_is_at_most_800_at_every_second() -> void:
 		times.append(hit)
 	for t: float in times:
 		shot.set_time(t)
-		assert_int(shot.triangle_total()).is_equal(786)
+		assert_int(shot.triangle_total()).is_equal(794)
 		assert_int(shot.triangle_total()).is_less_equal(SinkingMath.MAX_TRIANGLES)
 	assert_int(shot.triangle_counts().size()).is_equal(16)
 

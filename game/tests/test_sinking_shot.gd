@@ -1,8 +1,8 @@
 # Feature: prologue-sound -- exterior shot triangle guard and content (Task 14.11, Req 17, 18, 21).
 # Triangles come from the real mesh arrays at runtime, MultiMesh instances included.
-# Measured (task 16.9): ship 20, decks 48, lifeboats 60, funnel_mast 36, windows 40, cliffs 48,
-# ground 2, water 178, village 16, stars 10, city 216, bubbles 48, bolt 4, breakers 36, wash 12,
-# hull_spray 12 = 786 of the 800 cap.
+# Measured (task 16.12): ship 20, decks 48, lifeboats 36, funnel_mast 36, windows 40, cliffs 48,
+# ground 2, water 230, village 16, stars 10, city 196, bubbles 48, bolt 4, breakers 36, wash 12,
+# hull_spray 12 = 794 of the 800 cap.
 extends GdUnitTestSuite
 
 ## Fixed fuzzer seed so every property run is reproducible.
@@ -14,26 +14,26 @@ const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/sinking_shot.tsc
 const SURFACE_SHADER_PATH: String = "res://addons/ps1_resurrect/shaders/ps1_surface.gdshader"
 const SHOT_SCRIPT_PATH: String = "res://lost_souls/level/sinking_shot.gd"
 
-## Measured group counts (the design table). Their sum is 786.
+## Measured group counts (the design table). Their sum is 794.
 const GROUP_COUNTS: Dictionary = {
 	"ship": 20,
 	"decks": 48,
-	"lifeboats": 60,
+	"lifeboats": 36,
 	"funnel_mast": 36,
 	"windows": 40,
 	"cliffs": 48,
 	"ground": 2,
-	"water": 178,
+	"water": 230,
 	"village": 16,
 	"stars": 10,
-	"city": 216,
+	"city": 196,
 	"bubbles": 48,
 	"bolt": 4,
 	"breakers": 36,
 	"wash": 12,
 	"hull_spray": 12,
 }
-const GROUP_SUM: int = 786
+const GROUP_SUM: int = 794
 const POSE_TIMES: Array[float] = [0.0, 3.5, 7.5, 8.0, 12.0, 16.0, 20.0]
 ## Seconds after a bubble's emit time at which the tests sample it.
 const BUBBLE_MARGIN_S: float = 0.5
@@ -248,7 +248,7 @@ func test_water_plane_is_double_sided_with_a_wave_shader() -> void:
 	assert_vector(plane.size).is_equal(Vector2.ONE)
 	assert_int(plane.subdivide_width + 1).is_equal(SinkingMath.SEA_A_NODES.size() - 1)
 	assert_int(plane.subdivide_depth + 1).is_equal(SinkingMath.SEA_C_NODES.size() - 1)
-	assert_int(SinkingShot.mesh_triangles(plane)).is_equal(14 * 6 * 2)
+	assert_int(SinkingShot.mesh_triangles(plane)).is_equal(11 * 10 * 2)
 	assert_vector(sea.custom_aabb.size).is_equal(Vector3(600.0, 40.0, 600.0))
 	var shader: Shader = (plane.material as ShaderMaterial).shader
 	assert_str(shader.code).contains("cull_disabled")
@@ -326,11 +326,11 @@ func test_drowned_city_is_complete() -> void:
 	assert_int(_count_of(city, "BoxMesh")).is_equal(8)
 	assert_int(_mesh_nodes(city).size()).is_equal(13)
 	assert_int(_multi_nodes(city).size()).is_equal(0)
-	assert_int(int(shot.triangle_counts()["city"])).is_equal(216)
+	assert_int(int(shot.triangle_counts()["city"])).is_equal(196)
 	for node: MeshInstance3D in _mesh_nodes(city):
 		var column: CylinderMesh = node.mesh as CylinderMesh
 		if column != null:
-			assert_int(column.radial_segments).is_equal(6)
+			assert_int(column.radial_segments).is_equal(5)
 			assert_int(column.rings).is_equal(0)
 
 
@@ -361,7 +361,7 @@ func test_ship_is_long_and_narrow_with_funnel_mast_and_lifeboats() -> void:
 	var ratio: float = (hull.size.x + bow.size.y) / hull.size.z
 	assert_float(ratio).is_between(6.5, 7.5)
 	var boats: MultiMesh = _multi_of(shot, "Ship/Lifeboats/LifeboatBoxes")
-	assert_int(boats.instance_count).is_equal(5)
+	assert_int(boats.instance_count).is_equal(3)
 	assert_object(boats.mesh).is_instanceof(BoxMesh)
 	var orange: Color = _albedo(boats.mesh)
 	assert_bool(orange.r > orange.g and orange.g > orange.b and orange.b < 0.2).is_true()

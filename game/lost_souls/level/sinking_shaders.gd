@@ -81,6 +81,7 @@ uniform float elapsed = 0.0;
 uniform float wave_amp = 0.8;
 uniform float crest : hint_range(0.0, 1.0) = 0.0;
 uniform float cap_threshold = 1.0;
+uniform float hill_amp = 0.0;
 uniform float surge = 0.0;
 uniform vec3 breaker_a = vec3(0.0);
 uniform vec3 breaker_h = vec3(0.0);
@@ -95,7 +96,7 @@ const float A_NODES[@A_COUNT@] = float[](@A_NODES@);
 const float C_NODES[@C_COUNT@] = float[](@C_NODES@);
 const vec2 VIEW_AXIS = vec2(@VIEW_X@, @VIEW_Y@);
 const vec2 CROSS_AXIS = vec2(@CROSS_X@, @CROSS_Y@);
-varying float tint;
+varying float extra_h;
 varying float fog_amount;
 varying vec2 world_xz;
 
@@ -122,23 +123,53 @@ float hump(float u) {
 	return abs(u) >= 1.0 ? 0.0 : w * w;
 }
 
-float sea_height(vec2 ac) {
+float hill_waves(vec2 ac) {
+	float r = length(ac);
+	float window = smoothstep(@HILL_IN0@, @HILL_IN1@, r);
+	window *= 1.0 - smoothstep(@HILL_OUT0@, @HILL_OUT1@, r);
+	window *= smoothstep(@HILL_LAT0@, @HILL_LAT1@, abs(ac.y));
+	float drift = 1.0 - smoothstep(@HILL_DRIFT0@, @HILL_DRIFT1@, r);
+	float ridge = shape(sin(@HILL_KC@ * ac.y - @HILL_C_SPEED@ * elapsed * drift));
+	float wobble = sin(@HILL_KA@ * ac.x - @HILL_A_SPEED@ * elapsed * drift);
+	float along = 1.0 - @HILL_A_DEPTH@ + @HILL_A_DEPTH@ * wobble;
+	return hill_amp * window * along * ridge;
+}
+
+float swell_surface(vec2 ac) {
+	return wave_amp * swell_norm(ac) + hill_waves(ac);
+}
+
+float extra_height(vec2 ac) {
 	float across = 1.0 - smoothstep(@BREAK_W0@, @BREAK_W1@, abs(ac.y));
-	float total = wave_amp * swell_norm(ac);
+	float total = 0.0;
 	for (int k = 0; k < 3; k++) {
 		total += breaker_h[k] * hump((ac.x - breaker_a[k]) / @BREAK_HALF_LENGTH@) * across;
 	}
 	return total + surge * (1.0 - smoothstep(@SURGE_R0@, @SURGE_R1@, length(ac)));
 }
 
+vec2 swell_slope(vec2 ac) {
+	float e = @SLOPE_STEP@;
+	float da = swell_surface(ac + vec2(e, 0.0)) - swell_surface(ac - vec2(e, 0.0));
+	float dc = swell_surface(ac + vec2(0.0, e)) - swell_surface(ac - vec2(0.0, e));
+	return (VIEW_AXIS * da + CROSS_AXIS * dc) / (2.0 * e);
+}
+
+float slope_shade(vec2 g, vec2 moon) {
+	vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
+	vec3 light = normalize(vec3(moon.x * @LIGHT_H@, @LIGHT_Y@, moon.y * @LIGHT_H@));
+	float lit = clamp(dot(n, light), 0.0, 1.0);
+	return clamp(1.0 + @SHADE_GAIN@ * (lit - light.y), @SHADE_MIN@, @SHADE_MAX@);
+}
+
 void vertex() {
 	int i = int(round((VERTEX.x + 0.5) * @A_CELLS@.0));
 	int j = int(round((VERTEX.z + 0.5) * @C_CELLS@.0));
 	vec2 ac = vec2(A_NODES[i], C_NODES[j]);
-	float h = sea_height(ac);
+	extra_h = extra_height(ac);
+	float h = swell_surface(ac) + extra_h;
 	vec2 xz = VIEW_AXIS * ac.x + CROSS_AXIS * ac.y;
 	VERTEX = vec3(xz.x, h, xz.y);
-	tint = clamp((h / max(wave_amp, 0.01) + 1.0) * 0.5, 0.0, 1.0);
 	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	vec4 clip = PROJECTION_MATRIX * view_pos;
 	if (ps1_snap_enabled && clip.w > 0.0) {
@@ -158,9 +189,13 @@ void fragment() {
 	vec2 perp = vec2(-moon.y, moon.x);
 	float moon_band = (1.0 - smoothstep(0.0, 0.3, abs(dot(dir, perp)))) * step(0.0, dot(dir, moon));
 	float band = FRONT_FACING ? moon_band : 0.0;
-	vec3 sea_rgb = mix(trough_color.rgb, crest_color.rgb, tint);
+	vec2 ac = vec2(dot(world_xz, VIEW_AXIS), dot(world_xz, CROSS_AXIS));
+	float h = swell_surface(ac) + extra_h;
+	float tint = clamp((@TINT_GAIN@ * h / max(wave_amp, 0.01) + 1.0) * 0.5, 0.0, 1.0);
+	float shade = slope_shade(swell_slope(ac), moon);
+	vec3 sea_rgb = mix(trough_color.rgb, crest_color.rgb, tint) * shade;
 	vec3 base = FRONT_FACING ? sea_rgb : sea_rgb * back_face_dim;
-	float n = swell_norm(vec2(dot(world_xz, VIEW_AXIS), dot(world_xz, CROSS_AXIS)));
+	float n = swell_norm(ac);
 	vec3 cap_cell = vec3(floor(world_xz.x / @CAP_CELL@), 0.0, floor(world_xz.y / @CAP_CELL@));
 	float speck = cell_hash(cap_cell, floor(elapsed * @CAP_FLICKER_HZ@));
 	float cap = FRONT_FACING ? step(cap_threshold, n) * step(speck, @CAP_COVERAGE@ - 0.000001) : 0.0;
