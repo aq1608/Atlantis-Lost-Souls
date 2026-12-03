@@ -410,7 +410,7 @@ Repo gotchas carried from the prior specs:
     - Lint: none. Run: the git checks. Commit: as stated.
     - _Requirements: 21.5, 21.6_
 
-- [ ] 15. Change request 2: louder thunder, rain to the end, rougher sea, fade to black (Req 22 to 28)
+- [x] 15. Change request 2: louder thunder, rain to the end, rougher sea, fade to black (Req 22 to 28)
   - Chrome check of commit `1a2d75e` led to four changes: thunder clearly louder, rain sound until the rain disappears, rougher waves while she goes down (picture and sound) and a fade to black before the text. Tasks 1 to 14 are history and are not edited. Each sub-task has its own commit, no `*` marker, and names the suites that must stay green. See `design.md`, section "Change request 2 (task 15)", for every number.
   - [x] 15.1 Baseline and the `1a2d75e` thunder measurement
     - Run `git fetch origin`, `git branch --show-current` (expect `feature/prologue-sound`) and `git status --porcelain` (empty, or stop and report). Run the whole suite once with the run recipe and record the total B15 (659 after task 14), 0 failures, 0 orphans. Delete the log and `game/reports/`.
@@ -517,7 +517,7 @@ Repo gotchas carried from the prior specs:
     - Match the existing line endings; check `git diff` shows only the intended lines. Do not edit `README.md`, `product.md` or the steering files. Run `git grep -n "@"` over the three docs diffs and confirm no email address was added.
     - Lint: none (markdown). Run: the checks above. Commit: `docs(prologue-sound): change request 2, sizes and row G`.
     - _Requirements: 28.6, 28.7_
-  - [-] 15.19 Push `feature/prologue-sound` and fast-forward `gh-pages`
+  - [x] 15.19 Push `feature/prologue-sound` and fast-forward `gh-pages`
     - Run `git fetch origin`. Check `git merge-base --is-ancestor origin/main feature/prologue-sound`; if it fails, stop and report both tips (no merge, no reset). If `origin/feature/prologue-sound` exists, check `git merge-base --is-ancestor origin/feature/prologue-sound feature/prologue-sound`; if it fails, stop and report. Run `git push origin refs/heads/feature/prologue-sound:refs/heads/feature/prologue-sound`.
     - For `gh-pages`: check `git merge-base --is-ancestor origin/gh-pages gh-pages` (a fast-forward); if it fails, stop and report both tips. Run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`. Never run `git push` without a refspec, never push `main`, use no `--force`, no `--force-with-lease` and no `+` refspec, open no pull request, and push no other branch.
     - Add the push results (tips before and after for each branch) and the final commit hash to the new `docs/progress.md` entry, commit it (`docs(prologue-sound): push result for task 15`) and push `feature/prologue-sound` again with the same explicit refspec. Report to the user: the final commit hash, the whole-suite test count, the Peak_Bound at 7.5 s, the thunder gain over `1a2d75e` in dB, the contact sheet path, the sizes and growth, and every NOT VERIFIED item. If the sandbox blocks a push, report that and leave it to the Orchestrator.
