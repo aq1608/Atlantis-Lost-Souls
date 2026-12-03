@@ -597,24 +597,24 @@ Repo gotchas carried from the prior specs:
     - Run `C:\Users\lophiiformes\AppData\Local\Programs\Python\Python312\python.exe tools/audio/mix_prologue.py` from the repo root, without `--write`. Expect exit 0 and a worst case of -1.36 dBFS (sample) at or below `MIX_PEAK_DBFS` -1.34 and the -1.0 limit. If the result differs from task 15 by more than 0.01 dB, stop and report (no audio input changed). Run `git status --porcelain` (empty).
     - Lint: none. Run: the script. Commit: none.
     - _Requirements: 35.3, 35.4_
-  - [-] 16.13 Export, scan the pack and check the budgets
+  - [x] 16.13 Export, scan the pack and check the budgets
     - Run `tools/export_web.ps1` with `GODOT_PATH` set to the console Godot 4.7.2. Expect exit 0, no forbidden fragment in the pack scan and the budgets holding (total 50 MB, `index.pck` 8 MB, zip 15 MB provisional). Record `index.pck`, `build/web/` and zip sizes in bytes and the growth against the previous publication (pck 985,800 bytes, total 38.94 MB, zip 10.47 MB) in bytes or MB and percent.
     - Run `git status --porcelain`; the export must leave no tracked change.
     - Lint: none. Run: the export script. Commit: none unless an `.import` or `.uid` changed (then `chore(prologue-sound): refresh import state`).
     - _Requirements: 36.4_
-  - [~] 16.14 Publish from a clean tree (the Orchestrator)
+  - [x] 16.14 Publish from a clean tree (the Orchestrator)
     - Run `git status --porcelain`; it must be empty or stop. Run `tools/publish_web.ps1 -DryRun`.
     - The Orchestrator runs `tools/publish_web.ps1` from that clean tree and confirms one new `gh-pages` commit labelled `Publish web build from <short hash>` with no `-dirty` suffix. The Agent does not run the script and does not edit `gh-pages` by hand. If the sandbox blocks the publish, report that and leave it to the Orchestrator.
     - Lint: none. Run: the dry run. Commit: none.
     - _Requirements: 36.5_
-  - [~] 16.15 Docs, including `docs/progress.md`
+  - [x] 16.15 Docs, including `docs/progress.md`
     - `docs/web-build.md`: a republish row (sizes and growth from 16.13), and row G of the browser checklist for the new sea (swells and a wavy horizon from 8 s, the hull hidden and shown by crests from about 11 s, three breaking waves with fine foam at about 10.5, 12.5 and 14.5 s, spray up the hull, the last crest over her before 16.5 s, the deck shot unchanged, the frame rate). Chrome NOT VERIFIED; Firefox NOT VERIFIED (deferred by the user, not tested yet). Mark neither as checked.
     - `docs/progress.md`: a session entry "Spec: prologue-sound task 16 (change request 3 built; real-browser check NOT VERIFIED)" with the goal, the decisions table, the measured groups and the visibility table, the budget table (792 to 786), the hiding numbers from 16.6, the waviness numbers, the crash decision and its measurement, the replaced tests by file and name, the whole-suite total from 16.10, the contact sheet path and numbers from 16.11, the mix result from 16.12, the pack scan, sizes and growth, the publish result, and the NOT VERIFIED list (the look of the swells, breakers and foam, the frame rate, Chrome and Firefox).
     - `docs/kiro-usage.md`: one bullet: Kiro built task 16 of the prologue-sound spec (swells, breakers, wash, spray, the triangle frees, and the tests); Claude wrote no code for it unless a `ccr-` branch is recorded.
     - Match the existing line endings; check that `git diff` shows only the intended lines. Do not edit `README.md`, `product.md` or the steering files. Run `git grep -n "@"` over the three docs diffs and confirm no email address was added.
     - Lint: none (markdown). Run: the checks above. Commit: `docs(prologue-sound): change request 3, sizes and row G`.
     - _Requirements: 36.6, 36.7_
-  - [~] 16.16 Push `feature/prologue-sound` and fast-forward `gh-pages`
+  - [-] 16.16 Push `feature/prologue-sound` and fast-forward `gh-pages`
     - Run `git fetch origin`. Check `git merge-base --is-ancestor origin/main feature/prologue-sound` and, if `origin/feature/prologue-sound` exists, `git merge-base --is-ancestor origin/feature/prologue-sound feature/prologue-sound`; if either fails, stop and report both tips. Run `git push origin refs/heads/feature/prologue-sound:refs/heads/feature/prologue-sound`.
     - For `gh-pages`: check `git merge-base --is-ancestor origin/gh-pages gh-pages`; if it fails, stop and report both tips. Run `git push origin refs/heads/gh-pages:refs/heads/gh-pages`. Never run `git push` without a refspec, never push `main`, no `--force`, no `--force-with-lease`, no `+` refspec, no pull request, no other branch.
     - Add the push results (tips before and after for each branch) and the final commit hash to the task 16 entry of `docs/progress.md`, commit it (`docs(prologue-sound): push result for task 16`) and push `feature/prologue-sound` again with the same refspec. Report to the user: the final commit hash, the whole-suite test count, the triangle total, the hiding numbers, the contact sheet path, the mix peak, the sizes and growth, and every NOT VERIFIED item. If the sandbox blocks a push, report that and leave it to the Orchestrator.
