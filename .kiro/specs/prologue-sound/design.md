@@ -93,14 +93,14 @@ sequenceDiagram
 
 ```
 Day1Scene (day1_scene.gd)                      edit: _show_corridor starts the audio
-└─ Prologue (CanvasLayer 30, prologue.gd)      edit: owns PrologueAudio, update, stop, flash fog
-   ├─ PrologueAudio (Node, NEW)                 six AudioStreamPlayer children, made in begin()
-   └─ Root/PS1Viewport (own world)              existing
-      └─ SubViewport 320x240
-         └─ SinkingShot (sinking_shot.gd)       edit: RainLayer, sky flash, Environment copy
-            ├─ RainLayer (CanvasLayer, NEW)
-            │  └─ Rain (ColorRect + ShaderMaterial)
-            └─ (existing ship, sea, cliffs ...)
+â””â”€ Prologue (CanvasLayer 30, prologue.gd)      edit: owns PrologueAudio, update, stop, flash fog
+   â”œâ”€ PrologueAudio (Node, NEW)                 six AudioStreamPlayer children, made in begin()
+   â””â”€ Root/PS1Viewport (own world)              existing
+      â””â”€ SubViewport 320x240
+         â””â”€ SinkingShot (sinking_shot.gd)       edit: RainLayer, sky flash, Environment copy
+            â”œâ”€ RainLayer (CanvasLayer, NEW)
+            â”‚  â””â”€ Rain (ColorRect + ShaderMaterial)
+            â””â”€ (existing ship, sea, cliffs ...)
 ```
 
 ## Components and Interfaces
@@ -1803,30 +1803,24 @@ Tests replaced one for one: `test_sea_swell.gd` node count 105 to 132, triangles
 
 Limit seen in the frames: the four cliff boxes stand across the middle of the view at 87 to 142 m, so the far horizon shows only to the left and right of them; in the middle the sea edge runs along the foot of the cliffs.
 
-### Breakers, spray and glare tuning (task 16.9 follow-up 2)
+### Breakers, spray and glare tuning (task 16.9 follow-up 2, partly reverted)
 
-A frame check of the exterior shot found a glaring pale wall at 16.0 s (mean luminance 46 against 20 to 27 around it), breakers that read as a ragged band at the waterline, spray that could not be seen and a hull that only seemed to go lower. Only constants and the shading of the exterior shot changed. `SEA_SHADER_CODE` is unchanged, the exterior stays at 794 triangles, and every shot is still a pure function of `t`.
+A frame check of the exterior shot found a glaring pale wall at 16.0 s (mean luminance 46 against 20 to 27 around it). Round 2 changed the glare constants and also enlarged the breakers, wash and spray. The user judged the larger breaker and spray quads to read as static rectangles, and decided to ship the e127347 breakers with only the 16 s fix. A later commit restored the breaker, wash and spray constants and code to their e127347 values and kept the glare fix. `SEA_SHADER_CODE` is unchanged, the exterior stays at 794 triangles, and every shot is still a pure function of `t`. Thresholds are unchanged.
 
-| Constant | Before | After | Why |
+Kept (the 16 s fix and the waviness):
+
+| Constant | Before | Now | Why |
 |---|---|---|---|
 | `SEA_CREST_COLOR` | (0.50, 0.62, 0.76) | (0.26, 0.34, 0.44) | the surge saturated the tint to a lit pale blue; crest minus trough luminance is still 0.19 (test needs 0.15) |
 | `SEA_TINT_GAIN` | 1.8 | 1.2 | the tint reaches the crest colour later |
 | `SHADE_GAIN`, `SHADE_MAX` | 2.2, 1.8 | 1.6, 1.3 | slope shading no longer doubles the face brightness |
-| `BREAK_HEIGHT_M` | 1.6, 2.0, 2.6 | 3.0, 3.6, 4.2 | the crest rises over the deck |
-| `BREAK_LIP_M` | 0.8 | 1.4 | lip above the crest point |
-| `BREAK_CREST_OVER_DECK_M` (new) | none | 2.0 | `breaker_crest_y` is at least `main_deck_y + 2.0 life` before the lip, so the white line passes over the top deck at the hit (5.26, 4.09 and 3.26 m world height against a hull top of 5.46, 4.29 and 2.10 m) |
-| `BREAK_FACE_M`, `BREAK_LIP_DEPTH_M`, `BREAK_LIP_ANGLE_RAD` | 2.0, 1.5, 30 deg | 3.2, 2.0, 15 deg | taller face, flatter and longer lip |
-| `BREAKER_COVERAGE` | 0.55 | 0.55 | unchanged |
-| `WASH_SIZE_M`, `WASH_MAX_A_M`, `WASH_HOLD_S` | (16, 4), 2.0, 1.5 | (20, 5), 5.0, 1.8 | the wash trails farther and stays on deck longer |
-| `WASH_COVERAGE` | 0.40 | 0.30 | the hull shows through the wash |
-| `SPRAY_SIZE_M`, `SPRAY_RISE_M`, `SPRAY_LIFE_S` | 1.6, 4.0, 0.8 | 2.4, 5.0, 1.1 | bigger and higher bursts |
-| `SPRAY_TALL_RATIO` (new) | none | 2.0 | spray quads are twice as tall as wide (`facing * Basis.from_scale`, so the quad still faces the camera) |
-| `SPRAY_COVERAGE`, `SPRAY_COLOR` (new) | 0.60, `FOAM_COLOR` | 0.50, (0.96, 0.98, 1.0) | sparser, crisp and whiter |
-| `HILL_AMPLITUDE_M` | 7.5 | 15.0 | the horizon sides are wavier from 10 s |
+| `HILL_AMPLITUDE_M` | 7.5 | 15.0 | independent of the breakers (they add their own height); kept because Group P stays green and the horizon is wavier from 10 s |
 
-Measured after the change (`SinkingMath`): Horizon_Waviness 1.08, 4.26, 5.51, 6.82, 7.80, 8.73, 9.66 m at 8, 10, 11, 12, 13, 14, 15 s, and 10.60 m at 16 s, non-decreasing over the 0.5 s steps. Silhouette peaks of 0.5 deg: 2 at 10 s, 3 from 12 s (peak to peak 1.61 deg at 10 s, 2.29 deg at 12 s). Lower_Half_Point hidden at 77 of 105 samples (73.3 percent) from 11.0 to 14.5 s, with 4 state changes. Windowed frame mean luminance: 24.8 at 16.0 s (was 46.0), 32.3 at 13.5 s (was 42.0), and no frame from 10 to 16 s above 32.3 (the 13 s frame was 34.6).
+Reverted to the e127347 values (the table above in "Breakers" lists them): `BREAK_HEIGHT_M` 1.6, 2.0, 2.6; `BREAK_LIP_M` 0.8; `BREAK_FACE_M` 2.0; `BREAK_LIP_DEPTH_M` 1.5; `BREAK_LIP_ANGLE_RAD` 30 degrees; `WASH_SIZE_M` (16, 4); `WASH_MAX_A_M` 2.0; `WASH_HOLD_S` 1.5; `WASH_COVERAGE` 0.40; `SPRAY_SIZE_M` 1.6; `SPRAY_RISE_M` 4.0; `SPRAY_LIFE_S` 0.8; `SPRAY_COVERAGE` 0.60; spray colour back to `FOAM_COLOR`. Removed: `BREAK_CREST_OVER_DECK_M` (`breaker_crest_y` is again `max(sea_mesh_height, main_deck_y) + BREAK_LIP_M * life`), `SPRAY_TALL_RATIO` and `SPRAY_COLOR` (spray quads are square again). `BREAKER_COVERAGE` stays 0.55 and the foam coverage list in `test_sinking_shot_sea.gd` is [0.45, 0.55, 0.40, 0.60] again.
 
-Not solved: the breaker foam reads as a white band with a lip over the ship, not as a curl; the spray bursts read as tall white blocks above the band; the hull reappears under the foam at about 11.7 s and 12.25 to 12.75 s, but only as the top deck and cabin, because the ship has sunk 2.1 to 2.6 m by then.
+Measured: windowed frame mean luminance 24.8 at 16.0 s (was 46.0), 26.9 at 13.5 s, 22.3 at 13.0 s, and 13.0 to 22.3 for the other frames from 10 to 16 s. Underwater frames: 2.7 at 16.5 s and 4.7 at 18.0 s (dark, unchanged by this round). In the frames the breakers are thin speckled white bands at the waterline from 10 to 13.5 s, with no large white rectangles. Whole suite 716 tests, 0 failures.
+
+Not solved: the breaker foam reads as a white band, not a curl; the hull is mostly hidden by the sea and breakers from 11 s.
 ### Sound (task 16)
 
 No crash cue is added. The measurement (2026-12-03, a prototype in `%TEMP%` that imports `tools/audio/mix_prologue.py`, deleted afterwards):

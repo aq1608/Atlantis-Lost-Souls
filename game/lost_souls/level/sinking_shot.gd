@@ -117,10 +117,8 @@ const FOAM_SHADER_CODE: String = SinkingShaders.FOAM
 
 ## Share of the cells of each white-water group that are white.
 const BREAKER_COVERAGE: float = 0.55
-const WASH_COVERAGE: float = 0.30
-const SPRAY_COVERAGE: float = 0.50
-## Spray is whiter than the other white water.
-const SPRAY_COLOR: Color = Color(0.96, 0.98, 1.0)
+const WASH_COVERAGE: float = 0.40
+const SPRAY_COVERAGE: float = 0.60
 const FOAM_COVERAGE: float = 0.45
 
 var _rain: RainLayer
@@ -667,14 +665,14 @@ func _new_sea_material() -> ShaderMaterial:
 
 
 ## A material of the Foam_Shader for one white-water group, with the group's cell coverage.
-func _foam_material(coverage: float, color: Color = FOAM_COLOR) -> ShaderMaterial:
+func _foam_material(coverage: float) -> ShaderMaterial:
 	if _foam_shader == null:
 		_foam_shader = Shader.new()
 		_foam_shader.code = FOAM_SHADER_CODE
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = _foam_shader
 	mat.set_shader_parameter("coverage", coverage)
-	mat.set_shader_parameter("foam_color", color)
+	mat.set_shader_parameter("foam_color", FOAM_COLOR)
 	_foam_materials.append(mat)
 	return mat
 
@@ -719,7 +717,7 @@ func _build_hull_spray() -> void:
 		"SprayQuads",
 		_quad(1.0, 1.0),
 		SinkingMath.SPRAY_BURST_COUNT,
-		_foam_material(SPRAY_COVERAGE, SPRAY_COLOR)
+		_foam_material(SPRAY_COVERAGE)
 	)
 
 
@@ -881,9 +879,8 @@ func _place_hull_spray(t: float) -> void:
 	var facing: Basis = _camera.transform.basis
 	for i: int in range(SinkingMath.SPRAY_BURST_COUNT):
 		var s: float = maxf(SinkingMath.spray_burst_scale(i, t), SinkingMath.QUAD_HIDDEN_SCALE)
-		var plume: Vector3 = Vector3(s, s * SinkingMath.SPRAY_TALL_RATIO, s)
 		var xform: Transform3D = Transform3D(
-			facing * Basis.from_scale(plume), SinkingMath.spray_burst_position(i, t)
+			facing.scaled(Vector3(s, s, s)), SinkingMath.spray_burst_position(i, t)
 		)
 		_spray_multimesh.set_instance_transform(i, xform)
 

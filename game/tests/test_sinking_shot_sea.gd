@@ -101,7 +101,7 @@ func test_foam_shader_is_hard_edged() -> void:
 	assert_str(code).contains("floor(elapsed * %.6f)" % SinkingMath.FOAM_FLICKER_HZ)
 	assert_bool(code.contains("%")).is_false()
 	var shot: SinkingShot = _make_shot()
-	var coverages: Array[float] = [0.45, 0.55, 0.30, 0.50]
+	var coverages: Array[float] = [0.45, 0.55, 0.40, 0.60]
 	for i: int in range(FOAM_GROUP_PATHS.size()):
 		var mat: ShaderMaterial = (
 			_multi_of(shot, FOAM_GROUP_PATHS[i]).mesh.material as ShaderMaterial

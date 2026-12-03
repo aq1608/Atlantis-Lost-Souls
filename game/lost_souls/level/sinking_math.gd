@@ -148,7 +148,7 @@ const SEA_TROUGH_COLOR: Color = Color(0.10, 0.14, 0.20)
 const SEA_CREST_COLOR: Color = Color(0.26, 0.34, 0.44)
 ## Breakers: BREAK_HIT_S is when the crest line crosses the ship axis (a = 0).
 const BREAK_HIT_S: Array[float] = [10.5, 12.5, 14.5]
-const BREAK_HEIGHT_M: Array[float] = [3.0, 3.6, 4.2]
+const BREAK_HEIGHT_M: Array[float] = [1.6, 2.0, 2.6]
 const BREAK_SPEED_MPS: float = 8.0
 const BREAK_HALF_LENGTH_M: float = 6.0
 const BREAK_HALF_WIDTH_M: float = 18.0
@@ -156,32 +156,28 @@ const BREAK_FADE_WIDTH_M: float = 40.0
 const BREAK_WINDOW_S: float = 1.5
 const BREAK_RISE_S: float = 1.0
 const BREAK_FALL_START_S: float = 0.75
-const BREAK_LIP_M: float = 1.4
-## At a life of 1.0 the crest line stands this far above the main deck (level with the top deck).
-const BREAK_CREST_OVER_DECK_M: float = 2.0
+const BREAK_LIP_M: float = 0.8
 const BREAKER_QUADS: int = 6
 const BREAK_SEGMENT_M: float = 12.0
-const BREAK_FACE_M: float = 3.2
+const BREAK_FACE_M: float = 2.0
 const BREAK_FACE_ANGLE_RAD: float = PI / 3.0
-const BREAK_LIP_DEPTH_M: float = 2.0
-const BREAK_LIP_ANGLE_RAD: float = PI / 12.0
+const BREAK_LIP_DEPTH_M: float = 1.5
+const BREAK_LIP_ANGLE_RAD: float = PI / 6.0
 const QUAD_HIDDEN_SCALE: float = 0.001
 ## Wash: flat quads that trail behind each crest and are held over the ship.
 const WASH_QUADS: int = 2
 const WASH_GAP_M: float = 3.0
-const WASH_MAX_A_M: float = 5.0
+const WASH_MAX_A_M: float = 2.0
 const WASH_LEAD_S: float = 0.2
-const WASH_HOLD_S: float = 1.8
+const WASH_HOLD_S: float = 1.5
 const WASH_FADE_S: float = 0.5
-const WASH_SIZE_M: Vector2 = Vector2(20.0, 5.0)
+const WASH_SIZE_M: Vector2 = Vector2(16.0, 4.0)
 ## Hull spray: one burst per breaker hit on the camera side of the hull.
 const SPRAY_BURST_COUNT: int = 6
 const SPRAY_DELAY_S: float = 0.15
-const SPRAY_LIFE_S: float = 1.1
-const SPRAY_RISE_M: float = 5.0
-const SPRAY_SIZE_M: float = 2.4
-## Spray quads are this many times taller than wide, so a burst reads as a rising plume.
-const SPRAY_TALL_RATIO: float = 2.0
+const SPRAY_LIFE_S: float = 0.8
+const SPRAY_RISE_M: float = 4.0
+const SPRAY_SIZE_M: float = 1.6
 ## Final surge around the ship.
 const SURGE_HEIGHT_M: float = 3.0
 const SURGE_START_S: float = 14.6
@@ -706,8 +702,7 @@ static func breaker_height(a: float, c: float, t: float) -> float:
 ## World y of the crest line of Breaker k at its centre line: above the drawn sea and the main deck.
 static func breaker_crest_y(k: int, t: float) -> float:
 	var xz: Vector2 = sea_xz(breaker_centre_a(k, t), 0.0)
-	var over_deck: float = main_deck_y(t) + BREAK_CREST_OVER_DECK_M * breaker_life(k, t)
-	var base: float = maxf(sea_mesh_height(xz.x, xz.y, t), over_deck)
+	var base: float = maxf(sea_mesh_height(xz.x, xz.y, t), main_deck_y(t))
 	return base + BREAK_LIP_M * breaker_life(k, t)
 
 
