@@ -27,14 +27,6 @@ static func _span(unit: float, from: float, to: float) -> float:
 	return lerpf(from, to, unit)
 
 
-## The bus volume the thunder plays through: Master plus the louder of Ambience and SFX.
-static func _bus_db() -> float:
-	var master: float = AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Master"))
-	var ambience: float = AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Ambience"))
-	var sfx: float = AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"SFX"))
-	return master + maxf(ambience, sfx)
-
-
 # Feature: prologue-sound, Property 23: The rain sound follows the rain picture
 # Validates: Requirements 24.1 to 24.4
 func test_rain_sound_follows_the_rain_picture(
@@ -96,9 +88,9 @@ func test_waves_surf_and_sea_rise_over_the_sinking(
 	assert_float(_level(PrologueSound.CUE_SURF, PrologueSound.OUTDOOR_END_S)).is_equal(0.0)
 
 
-# Feature: prologue-sound, Property 25: The thunder crack stays under the combined bound
+# Feature: prologue-sound, Property 25: The estimated RMS stays at or below -10 dBFS
 # Validates: Requirements 22.4, 22.5
-func test_peak_bound_holds_through_the_crack(
+func test_rms_estimate_holds_through_the_crack(
 	fuzzer := FloatFuzzer.new(0.0, 1.0),
 	fuzzer_iterations := FUZZER_ITERATIONS,
 	fuzzer_seed := FUZZER_SEED,
@@ -106,25 +98,16 @@ func test_peak_bound_holds_through_the_crack(
 	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
 	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
 	seed(FUZZER_SEED)
-	var limit: float = PrologueSound.PEAK_BOUND_LIMIT_DBFS
-	var t: float = _span(fuzzer.next_value(), 0.0, PrologueInfo.TOTAL_S)
-	assert_float(PrologueSound.peak_bound_dbfs(t)).is_less_equal(limit)
-	var thunder_end: float = PrologueSound.THUNDER_START_S + PrologueSound.THUNDER_FILE_S
-	var tail: float = _span(fuzzer.next_value(), thunder_end - 1.0, thunder_end - 0.0001)
-	assert_float(PrologueSound.peak_bound_dbfs(tail)).is_less_equal(limit)
-	var strike: float = _span(fuzzer.next_value(), SinkingMath.STRIKE_S, SinkingMath.SINK_START_S)
-	assert_float(PrologueSound.peak_bound_dbfs(strike)).is_less_equal(limit)
 	var any: float = _span(fuzzer.next_value(), 0.0, PrologueInfo.TOTAL_S)
 	assert_float(PrologueSound.rms_estimate_dbfs(any)).is_less_equal(-10.0)
 
 
 func test_thunder_constants_are_the_requested_values() -> void:
 	assert_float(PrologueSound.THUNDER_MAX).is_equal(1.0)
-	assert_float(PrologueSound.THUNDER_GAIN_DB).is_equal(3.8)
-	assert_float(PrologueSound.GROAN_PROLOGUE_DB).is_less(0.0)
+	assert_float(PrologueSound.THUNDER_GAIN_DB).is_equal(6.0)
 	assert_float(AudioManager.GROAN_VOLUME_DB).is_equal(-10.0)
 	var groan: float = PrologueSound.base_db(PrologueSound.CUE_GROAN)
-	assert_float(groan).is_equal(AudioManager.GROAN_VOLUME_DB + PrologueSound.GROAN_PROLOGUE_DB)
+	assert_float(groan).is_equal(AudioManager.GROAN_VOLUME_DB)
 	assert_float(PrologueSound.DUCK_DB).is_equal(-6.0)
 	assert_float(PrologueSound.DUCK_START_S).is_equal_approx(SinkingMath.STRIKE_S - 0.1, EPS)
 	assert_float(PrologueSound.DUCK_DOWN_S).is_equal(0.1)
@@ -140,12 +123,6 @@ func test_thunder_file_peak_constant_is_at_the_ceiling_and_below_minus_1() -> vo
 	var peak: float = PrologueSound.FILE_PEAK_DBFS[PrologueSound.CUE_THUNDER]
 	assert_float(peak).is_equal_approx(THUNDER_CEILING_DB, THUNDER_CEILING_TOLERANCE_DB)
 	assert_float(peak).is_less_equal(-1.0)
-
-
-func test_combined_peak_at_the_strike_is_at_most_minus_1() -> void:
-	var bound: float = PrologueSound.peak_bound_dbfs(SinkingMath.STRIKE_S, _bus_db())
-	var message: String = "combined peak bound at 7.5 s: %.2f dBFS" % bound
-	assert_float(bound).override_failure_message(message).is_less_equal(-1.0)
 
 
 func test_thunder_rms_gain_over_1a2d75e_is_at_least_5_db() -> void:

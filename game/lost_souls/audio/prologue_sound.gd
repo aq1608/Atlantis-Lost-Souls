@@ -30,27 +30,24 @@ const DRONE_FADE_OUT_START_S: float = PrologueInfo.SINKING_S + 13.0
 const DRONE_END_S: float = PrologueInfo.SINKING_S + PrologueInfo.DAY_START_S
 
 ## Starting levels, tuned by ear later. The tests assert order and bounds, never these values.
-const WAVES_DECK_START: float = 0.3
-const WAVES_DECK_END: float = 0.4
+const WAVES_DECK_START: float = 0.8
+const WAVES_DECK_END: float = 0.95
 ## Exterior wave bed after the cut, held until the sinking starts. Quiet so the thunder crack
-## keeps its headroom below the combined bound.
-const WAVES_EXTERIOR: float = 0.08
+## keeps its headroom.
+const WAVES_EXTERIOR: float = 0.15
 ## Wave level at SINK_END_S: the waves rise over the sinking (the surf layer rises with them).
-## Lower than the deck level: the Peak_Bound at the end of the thunder tail (12.5 s) limits it.
-const WAVES_SINK_END: float = 0.25
-const RAIN_MAX: float = 0.25
-const SURF_MAX: float = 0.25
+const WAVES_SINK_END: float = WAVES_DECK_END
+const RAIN_MAX: float = 0.6
+const SURF_MAX: float = 0.7
 const CUT_BED_FADE_S: float = 0.5
-const HORN_MAX: float = 0.45
+const HORN_MAX: float = 0.7
 const THUNDER_MAX: float = 1.0
-## Player gain added to the thunder (PrologueAudio._base_db). The file peaks at -10.5 dBFS.
-## 3.8 dB keeps the played RMS 5.18 dB above commit 1a2d75e (Requirement 22.6 asks for 5.0).
-const THUNDER_GAIN_DB: float = 3.8
-## Prologue-only gain added to the hull groan on top of AudioManager.GROAN_VOLUME_DB, which
-## Day 1 also uses and which stays -10 dB. Keeps the groan inside the Peak_Bound.
-const GROAN_PROLOGUE_DB: float = -6.0
-## The Peak_Bound is at most this over the whole prologue, 0 to TOTAL_S.
-const PEAK_BOUND_LIMIT_DBFS: float = -1.0
+## Player gain added to the thunder (base_db). The file peaks at -10.5 dBFS.
+const THUNDER_GAIN_DB: float = 6.0
+## Worst-case sample peak of the whole prologue mix, 0 to TOTAL_S, in dBFS. Written by
+## tools/audio/mix_prologue.py --write; test_prologue_mix keeps it at or below MIX_LIMIT_DBFS.
+const MIX_PEAK_DBFS: float = -1.34
+const MIX_LIMIT_DBFS: float = -1.0
 const DRONE_SHOT_MAX: float = 0.8
 const DRONE_TEXT_MAX: float = 0.35
 
@@ -66,18 +63,18 @@ const DUCK_DB: float = -6.0
 ## tools/audio/process_prologue_audio.py reports the same windows. The thunder row holds the
 ## crack window, 0.95 .. 2.25 s of the file; the other two windows have their own constants.
 const FILE_PEAK_DBFS: Dictionary = {
-	CUE_WAVES: -0.53,
-	CUE_RAIN: -4.19,
-	CUE_SURF: -6.38,
+	CUE_WAVES: -8.09,
+	CUE_RAIN: -8.93,
+	CUE_SURF: -8.60,
 	CUE_THUNDER: -10.47,
 	CUE_HORN: -3.28,
 	CUE_GROAN: -3.26,
 	CUE_DRONE: -8.11,
 }
 const FILE_RMS_DBFS: Dictionary = {
-	CUE_WAVES: -20.23,
-	CUE_RAIN: -20.18,
-	CUE_SURF: -20.24,
+	CUE_WAVES: -20.54,
+	CUE_RAIN: -19.75,
+	CUE_SURF: -19.44,
 	CUE_THUNDER: -19.55,
 	CUE_HORN: -14.98,
 	CUE_GROAN: -24.74,
@@ -88,10 +85,10 @@ const THUNDER_CRACK_FROM_FILE_S: float = 0.95
 const THUNDER_TAIL_IN_FILE_S: float = 2.25
 const THUNDER_PRE_PEAK_DBFS: float = -17.89
 const THUNDER_PRE_RMS_DBFS: float = -39.63
-const THUNDER_TAIL_PEAK_DBFS: float = -12.39
-const THUNDER_TAIL_RMS_DBFS: float = -30.29
+const THUNDER_TAIL_PEAK_DBFS: float = -17.51
+const THUNDER_TAIL_RMS_DBFS: float = -31.27
 ## RMS of the file window 1.0 .. 3.5 s of the file.
-const THUNDER_WINDOW_RMS_DBFS: float = -21.75
+const THUNDER_WINDOW_RMS_DBFS: float = -21.90
 
 
 ## One Level (0.0 .. 1.0) per cue for the clock t, clamped to 0.0 .. PrologueInfo.TOTAL_S.
@@ -164,24 +161,6 @@ static func to_db(level: float) -> float:
 	return maxf(linear_to_db(clampf(level, 0.0, 1.0)), SILENT_DB)
 
 
-## Worst case peak in dBFS at t: every active cue's file peak adds up as if all coincided.
-## bus_db is the summed Ambience/SFX and Master volume. SILENT_DB when nothing is active.
-static func peak_bound_dbfs(t: float, bus_db: float = 0.0) -> float:
-	var c: float = clampf(t, 0.0, PrologueInfo.TOTAL_S)
-	var lv: Dictionary = levels(c)
-	var total: float = 0.0
-	for cue: StringName in lv:
-		if not _is_active(cue, c, lv[cue]):
-			continue
-		var peak: float = FILE_PEAK_DBFS[cue]
-		if cue == CUE_THUNDER:
-			peak = _thunder_window(c - THUNDER_START_S)[0]
-		total += db_to_linear(peak + base_db(cue) + to_db(lv[cue]) + bus_db)
-	if total <= 0.0:
-		return SILENT_DB
-	return linear_to_db(total)
-
-
 ## Estimated RMS in dBFS at t: the cue powers add. SILENT_DB when nothing is active.
 static func rms_estimate_dbfs(t: float) -> float:
 	var c: float = clampf(t, 0.0, PrologueInfo.TOTAL_S)
@@ -227,7 +206,7 @@ static func _thunder_window(f: float) -> Array[float]:
 static func base_db(cue: StringName) -> float:
 	match cue:
 		CUE_GROAN:
-			return AudioManager.GROAN_VOLUME_DB + GROAN_PROLOGUE_DB
+			return AudioManager.GROAN_VOLUME_DB
 		CUE_THUNDER:
 			return THUNDER_GAIN_DB
 	return 0.0
