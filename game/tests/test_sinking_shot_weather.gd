@@ -66,7 +66,7 @@ func test_rain_adds_no_triangle() -> void:
 	var shot: SinkingShot = _make_shot()
 	for t: float in [0.0, 2.0, 7.5, 9.0]:
 		shot.set_time(t)
-		assert_int(shot.triangle_total()).is_equal(792)
+		assert_int(shot.triangle_total()).is_equal(632)
 		assert_int(shot.triangle_total()).is_less_equal(SinkingMath.MAX_TRIANGLES)
 	assert_int(shot.triangle_counts().size()).is_equal(13)
 
@@ -229,9 +229,9 @@ func test_foam_is_never_below_the_drawn_sea() -> void:
 
 
 # Requirement 25.9: the rougher sea adds no triangle.
-func test_exterior_total_stays_792_with_the_rough_sea() -> void:
+func test_exterior_total_stays_632_with_the_rough_sea() -> void:
 	var shot: SinkingShot = _make_shot()
 	for t: float in [0.0, 8.0, 12.0, 16.0, 18.0]:
 		shot.set_time(t)
-		assert_int(shot.triangle_total()).is_equal(792)
+		assert_int(shot.triangle_total()).is_equal(632)
 		assert_int(shot.triangle_total()).is_less_equal(SinkingMath.MAX_TRIANGLES)

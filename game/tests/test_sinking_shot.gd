@@ -1,7 +1,7 @@
 # Feature: prologue-sound -- exterior shot triangle guard and content (Task 14.11, Req 17, 18, 21).
 # Triangles come from the real mesh arrays at runtime, MultiMesh instances included.
-# Measured: ship 20, decks 48, lifeboats 60, funnel_mast 48, windows 80, cliffs 84, ground 2,
-# water 84, village 28, stars 10, city 276, bubbles 48, bolt 4 = 792 of the 800 cap.
+# Measured (task 16.7): ship 20, decks 48, lifeboats 60, funnel_mast 36, windows 40, cliffs 48,
+# ground 2, water 84, village 16, stars 10, city 216, bubbles 48, bolt 4 = 632 of the 800 cap.
 extends GdUnitTestSuite
 
 ## Fixed fuzzer seed so every property run is reproducible.
@@ -13,23 +13,23 @@ const SHOT_SCENE: PackedScene = preload("res://lost_souls/level/sinking_shot.tsc
 const SURFACE_SHADER_PATH: String = "res://addons/ps1_resurrect/shaders/ps1_surface.gdshader"
 const SHOT_SCRIPT_PATH: String = "res://lost_souls/level/sinking_shot.gd"
 
-## Measured group counts (the design table). Their sum is 792.
+## Measured group counts (the design table). Their sum is 632.
 const GROUP_COUNTS: Dictionary = {
 	"ship": 20,
 	"decks": 48,
 	"lifeboats": 60,
-	"funnel_mast": 48,
-	"windows": 80,
-	"cliffs": 84,
+	"funnel_mast": 36,
+	"windows": 40,
+	"cliffs": 48,
 	"ground": 2,
 	"water": 84,
-	"village": 28,
+	"village": 16,
 	"stars": 10,
-	"city": 276,
+	"city": 216,
 	"bubbles": 48,
 	"bolt": 4,
 }
-const GROUP_SUM: int = 792
+const GROUP_SUM: int = 632
 const POSE_TIMES: Array[float] = [0.0, 3.5, 7.5, 8.0, 12.0, 16.0, 20.0]
 ## Seconds after a bubble's emit time at which the tests sample it.
 const BUBBLE_MARGIN_S: float = 0.5
@@ -141,9 +141,9 @@ func test_total_triangles_within_the_cap() -> void:
 	extra.mesh = BoxMesh.new()
 	copy.get_node("Cliffs").add_child(extra)
 	assert_int(copy.triangle_total()).is_equal(GROUP_SUM + 12)
-	# Guard 2: an extra MultiMesh of 10 quads pushes the total over the cap and fails the check.
-	copy.get_node("Bubbles").add_child(_multi_quads(10))
-	assert_int(copy.triangle_total()).is_equal(GROUP_SUM + 32)
+	# Guard 2: an extra MultiMesh of 100 quads (+212 with the box) pushes the total over the cap.
+	copy.get_node("Bubbles").add_child(_multi_quads(100))
+	assert_int(copy.triangle_total()).is_equal(GROUP_SUM + 212)
 	assert_int(copy.triangle_total()).is_greater(SinkingMath.MAX_TRIANGLES)
 	assert_bool(_within_cap(copy)).is_false()
 	assert_bool(_within_cap(shot)).is_true()
@@ -322,7 +322,12 @@ func test_drowned_city_is_complete() -> void:
 	assert_int(_count_of(city, "BoxMesh")).is_equal(8)
 	assert_int(_mesh_nodes(city).size()).is_equal(13)
 	assert_int(_multi_nodes(city).size()).is_equal(0)
-	assert_int(int(shot.triangle_counts()["city"])).is_equal(276)
+	assert_int(int(shot.triangle_counts()["city"])).is_equal(216)
+	for node: MeshInstance3D in _mesh_nodes(city):
+		var column: CylinderMesh = node.mesh as CylinderMesh
+		if column != null:
+			assert_int(column.radial_segments).is_equal(6)
+			assert_int(column.rings).is_equal(0)
 
 
 # Requirement 20.22: four decks, and a window strip on every deck.
@@ -335,9 +340,11 @@ func test_ship_has_four_decks_and_windows_on_every_deck() -> void:
 	for d: int in range(SinkingMath.DECK_COUNT):
 		var deck: MeshInstance3D = decks.get_node("Deck%d" % d) as MeshInstance3D
 		var multi: MultiMesh = _multi_of(shot, "Ship/Windows/Windows%d" % d)
-		assert_int(multi.instance_count).is_equal(10)
+		assert_int(multi.instance_count).is_equal(SinkingShot.WINDOWS_PER_SIDE)
+		assert_int(multi.instance_count).is_equal(5)
 		assert_object(multi.mesh).is_instanceof(QuadMesh)
 		for k: int in range(multi.instance_count):
+			assert_float(multi.get_instance_transform(k).origin.z).is_greater(0.0)
 			var y: float = multi.get_instance_transform(k).origin.y
 			assert_float(absf(y - deck.position.y)).is_less_equal(SinkingShot.DECK_HEIGHT * 0.5)
 
@@ -370,6 +377,7 @@ func _assert_funnel_mast_and_colours(shot: SinkingShot, hull: BoxMesh) -> void:
 		(shot.get_node("Ship/FunnelMast/Funnel") as MeshInstance3D).mesh as CylinderMesh
 	)
 	assert_float(funnel.bottom_radius * 2.0).is_less(hull.size.z * 0.6)
+	assert_int(funnel.rings).is_equal(0)
 	var mast: BoxMesh = (shot.get_node("Ship/FunnelMast/Mast") as MeshInstance3D).mesh as BoxMesh
 	assert_float(mast.size.y).is_greater(mast.size.x * 5.0)
 	assert_int(_count_of(shot.get_node("Ship/FunnelMast"), "CylinderMesh")).is_equal(1)
@@ -458,27 +466,28 @@ func test_bubbles_in_world_space() -> void:
 	assert_float(bubble_move * 3.0).is_less(camera_move)
 
 
-# Requirement 20.25: seven boxes in four stacks (the last stack has one box) at different yaws and
-# heights, dark below and light above in every two-box stack.
-func test_cliffs_are_irregular_and_graded() -> void:
+# Requirement 20.25: four boxes, one per stack, at different yaws and heights, each top at the
+# seabed plus low_h plus up_h.
+func test_cliffs_are_irregular_one_box_per_stack() -> void:
 	var shot: SinkingShot = _make_shot()
 	var cliffs: Node = shot.get_node("Cliffs")
-	assert_int(_count_of(cliffs, "BoxMesh")).is_equal(7)
-	assert_int(_mesh_nodes(cliffs).size()).is_equal(7)
+	assert_int(_count_of(cliffs, "BoxMesh")).is_equal(4)
+	assert_int(_mesh_nodes(cliffs).size()).is_equal(4)
 	var yaws: Dictionary = {}
 	var heights: Dictionary = {}
 	for inst: MeshInstance3D in _mesh_nodes(cliffs):
 		yaws[snappedf(inst.rotation.y, 0.001)] = true
 		heights[snappedf((inst.mesh as BoxMesh).size.y, 0.001)] = true
 	assert_int(yaws.size()).is_greater_equal(3)
-	assert_int(heights.size()).is_greater_equal(3)
-	assert_object(cliffs.get_node_or_null("CliffLow3")).is_not_null()
-	assert_object(cliffs.get_node_or_null("CliffUp3")).is_null()
-	for i: int in range(3):
-		var low: MeshInstance3D = cliffs.get_node("CliffLow%d" % i) as MeshInstance3D
-		var up: MeshInstance3D = cliffs.get_node("CliffUp%d" % i) as MeshInstance3D
-		assert_float(_luma(_albedo(low.mesh))).is_less(_luma(_albedo(up.mesh)))
-		assert_float(low.position.y).is_less(up.position.y)
+	assert_int(heights.size()).is_greater_equal(2)
+	for i: int in range(SinkingShot.CLIFF_STACKS.size()):
+		var box: MeshInstance3D = cliffs.get_node("CliffLow%d" % i) as MeshInstance3D
+		assert_object(cliffs.get_node_or_null("CliffUp%d" % i)).is_null()
+		var stack: Dictionary = SinkingShot.CLIFF_STACKS[i]
+		var top: float = box.position.y + (box.mesh as BoxMesh).size.y * 0.5
+		var want: float = SinkingMath.SEABED_Y + float(stack["low_h"]) + float(stack["up_h"])
+		assert_float(top).is_equal_approx(want, 0.001)
+		_assert_color(_albedo(box.mesh), SinkingShot.CLIFF_BASE_COLOR)
 	# Stars: five quads, night colour, hidden underwater.
 	var stars: MultiMesh = _multi_of(shot, "Stars/StarQuads")
 	assert_int(stars.instance_count).is_equal(SinkingShot.STAR_COUNT)
@@ -489,21 +498,20 @@ func test_cliffs_are_irregular_and_graded() -> void:
 	assert_bool((shot.get_node("Stars") as Node3D).visible).is_false()
 
 
-# Requirement 20.26: 10 to 20 warm quads on the rim, no point lights.
+# Requirement 20.26: 8 warm quads, two per cliff box on its top edge, no point lights.
 func test_village_lights_on_the_rim_without_omni_lights() -> void:
 	var shot: SinkingShot = _make_shot()
 	var village: MultiMesh = _multi_of(shot, "Village/VillageLights")
-	assert_int(village.instance_count).is_between(10, 20)
+	assert_int(village.instance_count).is_equal(8)
 	assert_int(village.instance_count).is_equal(SinkingShot.VILLAGE_COUNT)
 	assert_object(village.mesh).is_instanceof(QuadMesh)
 	var warm: Color = _albedo(village.mesh)
 	assert_bool(warm.r > warm.b + 0.2).is_true()
 	var index: int = 0
 	for i: int in range(SinkingShot.CLIFF_STACKS.size()):
-		var last: bool = i == SinkingShot.CLIFF_STACKS.size() - 1
-		var box_name: String = ("CliffLow%d" if last else "CliffUp%d") % i
-		var up: MeshInstance3D = shot.get_node("Cliffs/%s" % box_name) as MeshInstance3D
-		var top: float = up.position.y + (up.mesh as BoxMesh).size.y * 0.5
+		assert_int(SinkingShot.VILLAGE_PER_STACK[i]).is_equal(2)
+		var box: MeshInstance3D = shot.get_node("Cliffs/CliffLow%d" % i) as MeshInstance3D
+		var top: float = box.position.y + (box.mesh as BoxMesh).size.y * 0.5
 		for j: int in range(SinkingShot.VILLAGE_PER_STACK[i]):
 			var y: float = village.get_instance_transform(index).origin.y
 			assert_float(absf(y - top)).is_less_equal(1.0)

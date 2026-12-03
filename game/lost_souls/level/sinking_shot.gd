@@ -7,9 +7,8 @@ extends Node3D
 const SURFACE_SHADER: Shader = preload("res://addons/ps1_resurrect/shaders/ps1_surface.gdshader")
 const BUBBLE_COUNT: int = SinkingMath.BUBBLE_COUNT
 const FOAM_COUNT: int = SinkingMath.FOAM_COUNT
-const VILLAGE_COUNT: int = 14
+const VILLAGE_COUNT: int = 8
 const WINDOWS_PER_SIDE: int = 5
-const CLIFF_COUNT: int = 7
 const GROUND_SIZE_M: float = 240.0
 const SEA_SIZE_M: float = SinkingMath.SEA_SIZE_M
 ## Literal 5 until task 16.8 replaces the plane with the 14 by 6 Sea_Grid.
@@ -25,7 +24,6 @@ const WINDOW_LIT_COLOR: Color = Color(0.84, 0.60, 0.30)
 const WINDOW_OUT_COLOR: Color = Color(0.03, 0.03, 0.04)
 const FOAM_COLOR: Color = Color(0.80, 0.84, 0.88)
 const CLIFF_BASE_COLOR: Color = Color(0.10, 0.12, 0.16)
-const CLIFF_TOP_COLOR: Color = Color(0.20, 0.23, 0.28)
 const VILLAGE_COLOR: Color = Color(0.70, 0.50, 0.22)
 const STONE_COLOR: Color = Color(0.50, 0.53, 0.57)
 const SEABED_COLOR: Color = Color(0.16, 0.18, 0.20)
@@ -44,7 +42,7 @@ const DECK_HEIGHT: float = 0.7
 const DECK_CENTRE_X: float = -3.0
 const BOAT_X: Array[float] = [-9.0, -6.0, -3.0, 0.0, 3.0]
 
-## One stack of two boxes per entry: arc angle, yaw wobble of each box, heights, width.
+## One cliff box per entry: arc angle, yaw wobble, height (low_h + up_h), width.
 const CLIFF_STACKS: Array[Dictionary] = [
 	{
 		"angle": 190.0,
@@ -91,7 +89,7 @@ const STAR_RADIUS_M: float = 45.0
 const STAR_COLOR: Color = Color(0.85, 0.85, 0.80)
 const STAR_ANGLES_DEG: Array[float] = [200.0, 212.0, 225.0, 238.0, 250.0]
 const STAR_ELEVATIONS_DEG: Array[float] = [14.0, 10.0, 17.0, 12.0, 9.0]
-const VILLAGE_PER_STACK: Array[int] = [4, 4, 3, 3]
+const VILLAGE_PER_STACK: Array[int] = [2, 2, 2, 2]
 
 ## Column placement on the seabed (x, z). Heights are set in _build_city().
 const COLUMNS: Array[Vector2] = [
@@ -288,7 +286,7 @@ func set_time(t: float) -> void:
 	_apply_weather(t)
 
 
-## Triangles per group, the thirteen groups of the design table (total 792).
+## Triangles per group, the thirteen groups of the design table (total 632 after task 16.7).
 func triangle_counts() -> Dictionary:
 	return {
 		"ship": count_triangles(_hull),
@@ -359,27 +357,21 @@ static func _stack_yaw(stack: Dictionary, key: String) -> float:
 	return deg_to_rad(angle + wobble)
 
 
-## World transform of the upper box of stack i.
-static func _upper_transform(i: int) -> Transform3D:
+## The full height of cliff box i (the old lower and upper heights together).
+static func _cliff_height(i: int) -> float:
 	var stack: Dictionary = CLIFF_STACKS[i]
-	var angle: float = deg_to_rad(float(stack["angle"]))
 	var low_h: float = stack["low_h"]
 	var up_h: float = stack["up_h"]
-	var radius: float = stack["r"]
-	var pos: Vector3 = Vector3(
-		sin(angle) * radius, SinkingMath.SEABED_Y + low_h + up_h * 0.5, cos(angle) * radius
-	)
-	return Transform3D(Basis(Vector3.UP, _stack_yaw(stack, "yaw_up")), pos)
+	return low_h + up_h
 
 
-## World transform of the lower box of stack i.
+## World transform of cliff box i, standing on the seabed.
 static func _lower_transform(i: int) -> Transform3D:
 	var stack: Dictionary = CLIFF_STACKS[i]
 	var angle: float = deg_to_rad(float(stack["angle"]))
-	var low_h: float = stack["low_h"]
 	var radius: float = stack["r"]
 	var pos: Vector3 = Vector3(
-		sin(angle) * radius, SinkingMath.SEABED_Y + low_h * 0.5, cos(angle) * radius
+		sin(angle) * radius, SinkingMath.SEABED_Y + _cliff_height(i) * 0.5, cos(angle) * radius
 	)
 	return Transform3D(Basis(Vector3.UP, _stack_yaw(stack, "yaw_low")), pos)
 
@@ -387,25 +379,7 @@ static func _lower_transform(i: int) -> Transform3D:
 static func _lower_size(i: int) -> Vector3:
 	var stack: Dictionary = CLIFF_STACKS[i]
 	var w: float = stack["w"]
-	var low_h: float = stack["low_h"]
-	return Vector3(w, low_h, 14.0)
-
-
-## The box whose top edge carries the village lights: the upper box, or the lower box of the last
-## stack (its upper box was cut for the triangle cap).
-static func _village_box(i: int) -> Transform3D:
-	return _lower_transform(i) if i == CLIFF_STACKS.size() - 1 else _upper_transform(i)
-
-
-static func _village_size(i: int) -> Vector3:
-	return _lower_size(i) if i == CLIFF_STACKS.size() - 1 else _upper_size(i)
-
-
-static func _upper_size(i: int) -> Vector3:
-	var stack: Dictionary = CLIFF_STACKS[i]
-	var w: float = stack["w"]
-	var up_h: float = stack["up_h"]
-	return Vector3(w * 0.7, up_h, 9.0)
+	return Vector3(w, _cliff_height(i), 14.0)
 
 
 func _material(color: Color) -> ShaderMaterial:
@@ -503,21 +477,20 @@ func _build_decks_and_windows() -> void:
 		_build_deck_windows(d)
 
 
-## One MultiMeshInstance3D per deck, WINDOWS_PER_SIDE quads on each side, its own material.
+## One MultiMeshInstance3D per deck, WINDOWS_PER_SIDE quads on the camera side (+Z), its own
+## material. The far side is never drawn (back faces).
 func _build_deck_windows(deck: int) -> void:
 	var mat: ShaderMaterial = _new_material(WINDOW_LIT_COLOR)
 	_window_materials.append(mat)
 	var multi: MultiMesh = _add_multi(
-		_windows, "Windows%d" % deck, _quad(0.9, 0.5), WINDOWS_PER_SIDE * 2, mat
+		_windows, "Windows%d" % deck, _quad(0.9, 0.5), WINDOWS_PER_SIDE, mat
 	)
 	var spacing: float = DECK_LENGTHS[deck] / float(WINDOWS_PER_SIDE + 1)
 	var half_beam: float = DECK_WIDTHS[deck] * 0.5 + 0.02
 	for k: int in range(WINDOWS_PER_SIDE):
 		var x: float = DECK_CENTRE_X + (float(k) - 2.0) * spacing
 		var front: Vector3 = Vector3(x, _deck_y(deck), half_beam)
-		var back: Vector3 = Vector3(x, _deck_y(deck), -half_beam)
 		multi.set_instance_transform(k, Transform3D(Basis.IDENTITY, front))
-		multi.set_instance_transform(WINDOWS_PER_SIDE + k, Transform3D(Basis(Vector3.UP, PI), back))
 
 
 func _build_lifeboats() -> void:
@@ -538,7 +511,7 @@ func _build_funnel_and_mast() -> void:
 	funnel.bottom_radius = 1.1
 	funnel.height = 3.0
 	funnel.radial_segments = 6
-	funnel.rings = 1
+	funnel.rings = 0
 	var funnel_pos: Vector3 = Vector3(-4.0, SinkingMath.SHIP_EXTENT_M - 1.5, 0.0)
 	_add_mesh(_funnel_mast, "Funnel", funnel, FUNNEL_COLOR, Transform3D(Basis.IDENTITY, funnel_pos))
 	var mast_pos: Vector3 = Vector3(4.0, SinkingMath.SHIP_EXTENT_M - 1.0, 0.0)
@@ -551,16 +524,13 @@ func _build_funnel_and_mast() -> void:
 	)
 
 
-## Four stacks of two boxes at different yaws and heights: darker below, lighter above.
+## Four boxes at different yaws and heights.
 func _build_cliffs() -> void:
 	for i: int in range(CLIFF_STACKS.size()):
-		var stack: Dictionary = CLIFF_STACKS[i]
 		_add_box(_cliffs, "CliffLow%d" % i, _lower_size(i), CLIFF_BASE_COLOR, _lower_transform(i))
-		if i < CLIFF_STACKS.size() - 1:
-			_add_box(_cliffs, "CliffUp%d" % i, _upper_size(i), CLIFF_TOP_COLOR, _upper_transform(i))
 
 
-## Warm quads along the top edge of each upper box, on the face toward the ship. No lights.
+## Warm quads along the top edge of each cliff box, on the face toward the ship. No lights.
 func _build_village() -> void:
 	_village = _container(self, "Village")
 	var multi: MultiMesh = _add_multi(
@@ -568,8 +538,8 @@ func _build_village() -> void:
 	)
 	var index: int = 0
 	for i: int in range(CLIFF_STACKS.size()):
-		var box: Transform3D = _village_box(i)
-		var size: Vector3 = _village_size(i)
+		var box: Transform3D = _lower_transform(i)
+		var size: Vector3 = _lower_size(i)
 		var count: int = VILLAGE_PER_STACK[i]
 		for j: int in range(count):
 			var k: float = float(j) / float(maxi(count - 1, 1))
@@ -672,7 +642,7 @@ func _add_column(label: String, height: float, xform: Transform3D) -> void:
 	cyl.bottom_radius = 0.8
 	cyl.height = height
 	cyl.radial_segments = 6
-	cyl.rings = 1
+	cyl.rings = 0
 	_add_mesh(_city, label, cyl, STONE_COLOR, xform)
 
 
