@@ -108,7 +108,7 @@ const SEA_C_NODES: Array[float] = [
 ## across it near the ship; they are 0.0 within HILL_IN_R0_M of the ship axis and inside the sight
 ## corridor |c| < HILL_LAT_C0_M, so the near crests that hide the hull stay those of the Swell and
 ## Breakers. HILL_OUT is past the grid edge: the far hills carry the wavy horizon.
-const HILL_AMPLITUDE_M: float = 7.5
+const HILL_AMPLITUDE_M: float = 15.0
 const HILL_KC: float = 0.07
 const HILL_C_SPEED: float = 0.3
 const HILL_KA: float = 0.06
@@ -129,12 +129,12 @@ const HILL_OUT_R1_M: float = 400.0
 const MOON_DIR: Vector2 = Vector2(-0.7071067811865476, -0.7071067811865476)
 const LIGHT_H: float = 0.8
 const LIGHT_Y: float = 0.6
-const SHADE_GAIN: float = 2.2
+const SHADE_GAIN: float = 1.6
 const SHADE_MIN: float = 0.3
-const SHADE_MAX: float = 1.8
+const SHADE_MAX: float = 1.3
 ## Trough-to-crest tint: the height is divided by wave_amplitude / SEA_TINT_GAIN,
 ## so the tint reaches the crest colour at 1 / SEA_TINT_GAIN of the swell amplitude.
-const SEA_TINT_GAIN: float = 1.8
+const SEA_TINT_GAIN: float = 1.2
 const SLOPE_STEP_M: float = 1.0
 ## The silhouette peaks of the horizon must stand this far (degrees) above the dip between them.
 const HORIZON_PEAK_SWING_DEG: float = 0.5
@@ -145,10 +145,10 @@ const MAIN_DECK_LOCAL_Y_M: float = 2.4
 const TOP_DECK_LOCAL_Y_M: float = 5.2
 ## Sea tint: trough and crest colours mixed by sea_tint.
 const SEA_TROUGH_COLOR: Color = Color(0.10, 0.14, 0.20)
-const SEA_CREST_COLOR: Color = Color(0.50, 0.62, 0.76)
+const SEA_CREST_COLOR: Color = Color(0.26, 0.34, 0.44)
 ## Breakers: BREAK_HIT_S is when the crest line crosses the ship axis (a = 0).
 const BREAK_HIT_S: Array[float] = [10.5, 12.5, 14.5]
-const BREAK_HEIGHT_M: Array[float] = [1.6, 2.0, 2.6]
+const BREAK_HEIGHT_M: Array[float] = [3.0, 3.6, 4.2]
 const BREAK_SPEED_MPS: float = 8.0
 const BREAK_HALF_LENGTH_M: float = 6.0
 const BREAK_HALF_WIDTH_M: float = 18.0
@@ -156,28 +156,32 @@ const BREAK_FADE_WIDTH_M: float = 40.0
 const BREAK_WINDOW_S: float = 1.5
 const BREAK_RISE_S: float = 1.0
 const BREAK_FALL_START_S: float = 0.75
-const BREAK_LIP_M: float = 0.8
+const BREAK_LIP_M: float = 1.4
+## At a life of 1.0 the crest line stands this far above the main deck (level with the top deck).
+const BREAK_CREST_OVER_DECK_M: float = 2.0
 const BREAKER_QUADS: int = 6
 const BREAK_SEGMENT_M: float = 12.0
-const BREAK_FACE_M: float = 2.0
+const BREAK_FACE_M: float = 3.2
 const BREAK_FACE_ANGLE_RAD: float = PI / 3.0
-const BREAK_LIP_DEPTH_M: float = 1.5
-const BREAK_LIP_ANGLE_RAD: float = PI / 6.0
+const BREAK_LIP_DEPTH_M: float = 2.0
+const BREAK_LIP_ANGLE_RAD: float = PI / 12.0
 const QUAD_HIDDEN_SCALE: float = 0.001
 ## Wash: flat quads that trail behind each crest and are held over the ship.
 const WASH_QUADS: int = 2
 const WASH_GAP_M: float = 3.0
-const WASH_MAX_A_M: float = 2.0
+const WASH_MAX_A_M: float = 5.0
 const WASH_LEAD_S: float = 0.2
-const WASH_HOLD_S: float = 1.5
+const WASH_HOLD_S: float = 1.8
 const WASH_FADE_S: float = 0.5
-const WASH_SIZE_M: Vector2 = Vector2(16.0, 4.0)
+const WASH_SIZE_M: Vector2 = Vector2(20.0, 5.0)
 ## Hull spray: one burst per breaker hit on the camera side of the hull.
 const SPRAY_BURST_COUNT: int = 6
 const SPRAY_DELAY_S: float = 0.15
-const SPRAY_LIFE_S: float = 0.8
-const SPRAY_RISE_M: float = 4.0
-const SPRAY_SIZE_M: float = 1.6
+const SPRAY_LIFE_S: float = 1.1
+const SPRAY_RISE_M: float = 5.0
+const SPRAY_SIZE_M: float = 2.4
+## Spray quads are this many times taller than wide, so a burst reads as a rising plume.
+const SPRAY_TALL_RATIO: float = 2.0
 ## Final surge around the ship.
 const SURGE_HEIGHT_M: float = 3.0
 const SURGE_START_S: float = 14.6
@@ -702,7 +706,8 @@ static func breaker_height(a: float, c: float, t: float) -> float:
 ## World y of the crest line of Breaker k at its centre line: above the drawn sea and the main deck.
 static func breaker_crest_y(k: int, t: float) -> float:
 	var xz: Vector2 = sea_xz(breaker_centre_a(k, t), 0.0)
-	var base: float = maxf(sea_mesh_height(xz.x, xz.y, t), main_deck_y(t))
+	var over_deck: float = main_deck_y(t) + BREAK_CREST_OVER_DECK_M * breaker_life(k, t)
+	var base: float = maxf(sea_mesh_height(xz.x, xz.y, t), over_deck)
 	return base + BREAK_LIP_M * breaker_life(k, t)
 
 
