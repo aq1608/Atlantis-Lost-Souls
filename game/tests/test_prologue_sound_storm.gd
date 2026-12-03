@@ -106,18 +106,25 @@ func test_peak_bound_holds_through_the_crack(
 	assert_int(fuzzer_iterations).is_equal(FUZZER_ITERATIONS)
 	assert_int(fuzzer_seed).is_equal(FUZZER_SEED)
 	seed(FUZZER_SEED)
-	var sink: float = SinkingMath.SINK_START_S
-	var t: float = _span(fuzzer.next_value(), PrologueSound.THUNDER_START_S, sink - 0.001)
-	assert_float(PrologueSound.peak_bound_dbfs(t)).is_less(0.0)
-	var strike: float = _span(fuzzer.next_value(), SinkingMath.STRIKE_S, sink - 0.001)
-	assert_float(PrologueSound.peak_bound_dbfs(strike)).is_less_equal(-1.0)
+	var limit: float = PrologueSound.PEAK_BOUND_LIMIT_DBFS
+	var t: float = _span(fuzzer.next_value(), 0.0, PrologueInfo.TOTAL_S)
+	assert_float(PrologueSound.peak_bound_dbfs(t)).is_less_equal(limit)
+	var thunder_end: float = PrologueSound.THUNDER_START_S + PrologueSound.THUNDER_FILE_S
+	var tail: float = _span(fuzzer.next_value(), thunder_end - 1.0, thunder_end - 0.0001)
+	assert_float(PrologueSound.peak_bound_dbfs(tail)).is_less_equal(limit)
+	var strike: float = _span(fuzzer.next_value(), SinkingMath.STRIKE_S, SinkingMath.SINK_START_S)
+	assert_float(PrologueSound.peak_bound_dbfs(strike)).is_less_equal(limit)
 	var any: float = _span(fuzzer.next_value(), 0.0, PrologueInfo.TOTAL_S)
 	assert_float(PrologueSound.rms_estimate_dbfs(any)).is_less_equal(-10.0)
 
 
 func test_thunder_constants_are_the_requested_values() -> void:
 	assert_float(PrologueSound.THUNDER_MAX).is_equal(1.0)
-	assert_float(PrologueSound.THUNDER_GAIN_DB).is_equal(6.0)
+	assert_float(PrologueSound.THUNDER_GAIN_DB).is_equal(3.8)
+	assert_float(PrologueSound.GROAN_PROLOGUE_DB).is_less(0.0)
+	assert_float(AudioManager.GROAN_VOLUME_DB).is_equal(-10.0)
+	var groan: float = PrologueSound.base_db(PrologueSound.CUE_GROAN)
+	assert_float(groan).is_equal(AudioManager.GROAN_VOLUME_DB + PrologueSound.GROAN_PROLOGUE_DB)
 	assert_float(PrologueSound.DUCK_DB).is_equal(-6.0)
 	assert_float(PrologueSound.DUCK_START_S).is_equal_approx(SinkingMath.STRIKE_S - 0.1, EPS)
 	assert_float(PrologueSound.DUCK_DOWN_S).is_equal(0.1)

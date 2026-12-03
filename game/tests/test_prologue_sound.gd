@@ -227,7 +227,7 @@ func test_timeline_constants_follow_the_prologue_timeline() -> void:
 	assert_bool(PrologueSound.DUCK_START_S < SinkingMath.STRIKE_S).is_true()
 	assert_bool(PrologueSound.WAVES_EXTERIOR < PrologueSound.WAVES_DECK_START).is_true()
 	assert_bool(PrologueSound.WAVES_SINK_END > PrologueSound.WAVES_EXTERIOR).is_true()
-	assert_float(PrologueSound.THUNDER_GAIN_DB).is_equal(6.0)
+	assert_float(PrologueSound.THUNDER_GAIN_DB).is_equal(3.8)
 	assert_float(PrologueSound.THUNDER_MAX).is_equal(1.0)
 
 
@@ -275,21 +275,21 @@ func test_peak_bound_holds_through_the_crack() -> void:
 	var bus_db: float = 0.0
 	for bus: String in ["Master", "Ambience", "SFX"]:
 		bus_db += AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus))
-	var steps: int = int(round((PrologueInfo.TOTAL_S - 6.5) / 0.05))
+	var limit: float = PrologueSound.PEAK_BOUND_LIMIT_DBFS
+	var steps: int = int(round(PrologueInfo.TOTAL_S / 0.01))
+	var worst: float = -1000.0
 	for i: int in range(steps + 1):
-		var t: float = 6.5 + float(i) * 0.05
-		var rms: float = PrologueSound.rms_estimate_dbfs(t)
-		assert_bool(rms <= -10.0).override_failure_message("rms %f at %f" % [rms, t]).is_true()
-		if t >= SinkingMath.SINK_START_S - EPS:
-			continue
+		var t: float = float(i) * 0.01
 		var peak: float = PrologueSound.peak_bound_dbfs(t, bus_db)
-		assert_bool(peak < 0.0).override_failure_message("peak %f at %f" % [peak, t]).is_true()
-		if t >= SinkingMath.STRIKE_S - EPS:
-			(
-				assert_bool(peak <= -1.0)
-				. override_failure_message("peak %f at %f" % [peak, t])
-				. is_true()
-			)
+		worst = maxf(worst, peak)
+		assert_bool(peak <= limit).override_failure_message("peak %f at %f" % [peak, t]).is_true()
+		if t >= PrologueSound.THUNDER_START_S - EPS:
+			var rms: float = PrologueSound.rms_estimate_dbfs(t)
+			assert_bool(rms <= -10.0).override_failure_message("rms %f at %f" % [rms, t]).is_true()
+	# The end of the thunder tail window is the worst time: probe just before the file ends.
+	var tail_end: float = PrologueSound.THUNDER_START_S + PrologueSound.THUNDER_FILE_S - 0.0001
+	assert_float(PrologueSound.peak_bound_dbfs(tail_end, bus_db)).is_less_equal(limit)
+	assert_float(worst).is_less_equal(limit)
 	var crack: float = PrologueSound.peak_bound_dbfs(SinkingMath.STRIKE_S, bus_db)
 	assert_bool(crack <= -1.0).override_failure_message("crack %f" % crack).is_true()
 

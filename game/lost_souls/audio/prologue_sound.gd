@@ -30,20 +30,27 @@ const DRONE_FADE_OUT_START_S: float = PrologueInfo.SINKING_S + 13.0
 const DRONE_END_S: float = PrologueInfo.SINKING_S + PrologueInfo.DAY_START_S
 
 ## Starting levels, tuned by ear later. The tests assert order and bounds, never these values.
-const WAVES_DECK_START: float = 0.8
-const WAVES_DECK_END: float = 0.95
+const WAVES_DECK_START: float = 0.3
+const WAVES_DECK_END: float = 0.4
 ## Exterior wave bed after the cut, held until the sinking starts. Quiet so the thunder crack
 ## keeps its headroom below the combined bound.
-const WAVES_EXTERIOR: float = 0.15
+const WAVES_EXTERIOR: float = 0.08
 ## Wave level at SINK_END_S: the waves rise over the sinking (the surf layer rises with them).
-const WAVES_SINK_END: float = WAVES_DECK_END
-const RAIN_MAX: float = 0.6
-const SURF_MAX: float = 0.7
+## Lower than the deck level: the Peak_Bound at the end of the thunder tail (12.5 s) limits it.
+const WAVES_SINK_END: float = 0.25
+const RAIN_MAX: float = 0.25
+const SURF_MAX: float = 0.25
 const CUT_BED_FADE_S: float = 0.5
-const HORN_MAX: float = 0.7
+const HORN_MAX: float = 0.45
 const THUNDER_MAX: float = 1.0
 ## Player gain added to the thunder (PrologueAudio._base_db). The file peaks at -10.5 dBFS.
-const THUNDER_GAIN_DB: float = 6.0
+## 3.8 dB keeps the played RMS 5.18 dB above commit 1a2d75e (Requirement 22.6 asks for 5.0).
+const THUNDER_GAIN_DB: float = 3.8
+## Prologue-only gain added to the hull groan on top of AudioManager.GROAN_VOLUME_DB, which
+## Day 1 also uses and which stays -10 dB. Keeps the groan inside the Peak_Bound.
+const GROAN_PROLOGUE_DB: float = -6.0
+## The Peak_Bound is at most this over the whole prologue, 0 to TOTAL_S.
+const PEAK_BOUND_LIMIT_DBFS: float = -1.0
 const DRONE_SHOT_MAX: float = 0.8
 const DRONE_TEXT_MAX: float = 0.35
 
@@ -169,7 +176,7 @@ static func peak_bound_dbfs(t: float, bus_db: float = 0.0) -> float:
 		var peak: float = FILE_PEAK_DBFS[cue]
 		if cue == CUE_THUNDER:
 			peak = _thunder_window(c - THUNDER_START_S)[0]
-		total += db_to_linear(peak + _base_db(cue) + to_db(lv[cue]) + bus_db)
+		total += db_to_linear(peak + base_db(cue) + to_db(lv[cue]) + bus_db)
 	if total <= 0.0:
 		return SILENT_DB
 	return linear_to_db(total)
@@ -186,7 +193,7 @@ static func rms_estimate_dbfs(t: float) -> float:
 		var rms: float = FILE_RMS_DBFS[cue]
 		if cue == CUE_THUNDER:
 			rms = _thunder_window(c - THUNDER_START_S)[1]
-		power += db_to_linear(rms + _base_db(cue) + to_db(lv[cue])) ** 2.0
+		power += db_to_linear(rms + base_db(cue) + to_db(lv[cue])) ** 2.0
 	if power <= 0.0:
 		return SILENT_DB
 	return linear_to_db(sqrt(power))
@@ -216,10 +223,11 @@ static func _thunder_window(f: float) -> Array[float]:
 	return [THUNDER_TAIL_PEAK_DBFS, THUNDER_TAIL_RMS_DBFS]
 
 
-static func _base_db(cue: StringName) -> float:
+## Player gain of a cue before its Level: the groan and the thunder only. PrologueAudio uses it.
+static func base_db(cue: StringName) -> float:
 	match cue:
 		CUE_GROAN:
-			return AudioManager.GROAN_VOLUME_DB
+			return AudioManager.GROAN_VOLUME_DB + GROAN_PROLOGUE_DB
 		CUE_THUNDER:
 			return THUNDER_GAIN_DB
 	return 0.0

@@ -122,7 +122,7 @@ func test_thunder_gain_is_applied_in_base_db() -> void:
 	assert_float(thunder).is_equal_approx(expected, 0.01)
 	_run_to(audio, PrologueSound.GROAN_START_S, SinkingMath.STRIKE_S + STEP_S)
 	assert_float(audio.player_of(&"groan").volume_db).is_equal_approx(
-		AudioManager.GROAN_VOLUME_DB, 0.01
+		AudioManager.GROAN_VOLUME_DB + PrologueSound.GROAN_PROLOGUE_DB, 0.01
 	)
 	var waves: float = PrologueSound.to_db(float(PrologueSound.levels(8.0)[&"waves"]))
 	assert_float(audio.player_of(&"waves").volume_db).is_equal_approx(waves, 0.01)
@@ -139,7 +139,8 @@ func test_groan_plays_once_at_groan_s_while_the_manager_is_idle() -> void:
 	assert_int(audio.play_count(&"groan")).is_equal(1)
 	assert_object(player.stream).is_equal(AudioManager.resolve_stream(&"hull_groan"))
 	assert_str(String(player.bus)).is_equal("SFX")
-	assert_float(player.volume_db).is_equal_approx(AudioManager.GROAN_VOLUME_DB, 0.01)
+	var expected: float = AudioManager.GROAN_VOLUME_DB + PrologueSound.GROAN_PROLOGUE_DB
+	assert_float(player.volume_db).is_equal_approx(expected, 0.01)
 	assert_int(AudioManager.play_count(&"hull_groan")).is_equal(0)
 
 

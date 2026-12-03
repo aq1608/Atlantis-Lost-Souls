@@ -75,7 +75,7 @@ func begin() -> void:
 	_ensure_players()
 	for cue: StringName in CUE_TABLE:
 		var player: AudioStreamPlayer = _players[cue]
-		player.volume_db = _base_db(cue) + PrologueSound.SILENT_DB
+		player.volume_db = PrologueSound.base_db(cue) + PrologueSound.SILENT_DB
 	for cue: StringName in PrologueSound.LOOP_CUES:
 		_start(cue)
 	_active = true
@@ -92,7 +92,7 @@ func update(t: float) -> void:
 	for cue: StringName in CUE_TABLE:
 		var player: AudioStreamPlayer = _players[cue]
 		var level: float = float(levels.get(cue, 0.0))
-		player.volume_db = _base_db(cue) + PrologueSound.to_db(level)
+		player.volume_db = PrologueSound.base_db(cue) + PrologueSound.to_db(level)
 		if PrologueSound.end_time(cue) <= t and player.playing:
 			player.stop()
 	_previous_t = t
@@ -138,15 +138,6 @@ func player_of(cue: StringName) -> AudioStreamPlayer:
 ## Test seam: replaces a cue's file path. Use before begin().
 func set_cue_path(cue: StringName, path: String) -> void:
 	_path_overrides[cue] = path
-
-
-func _base_db(cue: StringName) -> float:
-	match cue:
-		PrologueSound.CUE_GROAN:
-			return AudioManager.GROAN_VOLUME_DB
-		PrologueSound.CUE_THUNDER:
-			return PrologueSound.THUNDER_GAIN_DB
-	return 0.0
 
 
 func _ensure_players() -> void:
