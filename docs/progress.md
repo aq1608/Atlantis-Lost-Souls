@@ -498,10 +498,11 @@ This one entry replaces the partial entries recorded for 7819ed0 / e127347 (swel
   - The suite run touched 8 .import files. Seven changed only in line endings. ship_rust_trim.png.import had its uid regenerated (uid://by70l8qx2paej to uid://ci1fktsgudpmp). All eight were restored to HEAD, and nothing was committed from the run.
 - An annotated tag v1.0.0 was created on f61761d and pushed (tag object 7656213). No force, and no existing tag was moved.
 - gh-pages (da88e97) already serves this build (published from f7b2004, same game/ files), so no rebuild was needed.
-- Still NOT VERIFIED:
-  - the Chrome check of the change request 3 build (the user's last Chrome check was e55eefd);
+- Browser check: the user checked the v1.0.0 build (gh-pages da88e97) in Chrome and reported that it looks OK. This was an overall check of the whole build, not item by item, and no frame rate number was reported.
+- Firefox: dropped by the user. It was never tested for this release.
+- Still NOT VERIFIED (the Chrome check did not explicitly cover them):
   - the frame rate;
   - the balance by ear;
   - Day 1 audio after the prologue.
-  - Firefox: deferred by the user; not tested yet.
-- Note: the earlier plan said the tag would come after the user's browser checklist passed. The user asked for the tag now.
+- Note: the tag was created and pushed before the browser check, at the user's request. The Chrome check of da88e97 happened afterwards and found it OK.
+- docs/web-build.md was updated to match: the Chrome cells of rows C, D, E, F and G are recorded as the user's overall check, and every Firefox cell and statement now says dropped by the user, not tested.
