@@ -449,12 +449,4 @@
 ### Spec: prologue-sound task 16.9 follow-up 2 (glare fix kept, larger breakers reverted; real-browser check NOT VERIFIED)
 - Reverted the larger breaker, wash and spray quads of 9796d35 to their e127347 values (heights, lip, face, wash size and reach, spray size, rise, life, coverage; removed BREAK_CREST_OVER_DECK_M, SPRAY_TALL_RATIO, SPRAY_COLOR). Reason: the user judged them to read as static rectangles.
 - Kept the 16 s glare fix (darker crest colour, SEA_TINT_GAIN 1.2, SHADE_GAIN 1.6 / SHADE_MAX 1.3) and hills 15 m. 16.0 s frame luminance 46.0 to 24.8; underwater frames 2.7 (16.5 s) and 4.7 (18.0 s), dark.
-- Triangles 794 (cap 800). Whole suite 716 tests, 0 failures. Frames outside the repo: `%TEMP%\prologue_contact`.### Spec: prologue-sound task 16.9 follow-up (the swells read as hills; real-browser check NOT VERIFIED)
-- Exterior sea only: grid 11 x 10 cells (220 triangles), static far hills plus drifting near hills off the sight corridor, per-fragment height tint and moon slope shading, lighter crest colour. All mirrored in SinkingMath and tested (Property 40, silhouette bumps).
-- Measured: horizon silhouette 3 bumps of 0.5 deg at 12 s (was 1); Horizon_Waviness 1.08 to 6.82 m over 8 to 16 s; lower half hidden 67.6 percent with 4 changes over 11 to 14.5 s; t_close 14.80 s; camera clearance 1.71 m.
-- Triangles 786 to 794 (sea +52, far-side lifeboats -24, column sides 6 to 5 -20). Details in design.md, "Making the swells read".
-- Frames (outside the repo): `%TEMP%\prologue_check\frame_8.0.png` to `frame_15.5.png`. The cliffs hide the middle of the far horizon.
-### Spec: prologue-sound task 16.9 follow-up 2 (breakers, spray, glare; real-browser check NOT VERIFIED)
-- Exterior shot only; constants and shading. 16.0 s frame luminance 46.0 to 24.8; no frame from 10 to 16 s above 32.3. Breaker crest now passes over the top deck at each hit; spray quads taller and whiter; hills 7.5 to 15 m.
-- Not solved: breakers read as a white band with a lip, not a curl; spray reads as tall blocks above the band; the hull reappears at 11.7 s and 12.25 to 12.75 s but only as the top deck and cabin. Details in design.md, "Breakers, spray and glare tuning".
-- Triangles 794 (cap 800). Frames outside the repo: `%TEMP%\prologue_contact`.
+- Triangles 794 (cap 800). Whole suite 716 tests, 0 failures. Frames outside the repo: `%TEMP%\prologue_contact`.
