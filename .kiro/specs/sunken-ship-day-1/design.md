@@ -928,8 +928,10 @@ Day1Hud (CanvasLayer, layer 10)
 ```
 
 `CluePage` uses `texture_filter = TEXTURE_FILTER_NEAREST` (value 1), `expand_mode = EXPAND_IGNORE_SIZE`,
-`stretch_mode = STRETCH_SCALE` and a 48 x 80 `ImageTexture` from `NotePaper.build(48, 80, CLUE_SEED)`
-made in `_ready`. A `TextureRect` is chosen over a `StyleBoxTexture` because it scales one texture to
+`stretch_mode = STRETCH_SCALE` and a 48 x 80 `ImageTexture` from `NotePaper.build_base(48, 80, CLUE_SEED)`
+(`NotePaper.PAGE_SIZE`) made in `_ready`. The page uses the base layer (paper, stain, torn corner) and not
+`build`, because the scribble rows struck through the letter in the task 14.16 render check; the letter
+takes the place of the scribbles. Only the 3D `Clue_Sheet` uses `build` with the scribble rows (Req 12.20, 12.42). A `TextureRect` is chosen over a `StyleBoxTexture` because it scales one texture to
 any page size without nine-patch margins, and its alpha-0 pixels leave the torn corner see-through to
 the dim. The 48 x 80 image has aspect 0.6 against the page's 0.5897, so pixels are 1.7% off square, which
 nearest filtering hides. `ClueLetter` sets `texture_filter = TEXTURE_FILTER_LINEAR` explicitly. Without
@@ -1270,7 +1272,8 @@ and texture rules; the summed triangle count of `ClueObject` and its descendants
 `test_clue_page.gd`: the node tree (dim, page, letter, no Label or Button inside `ClueDisplay`); dim
 colour `(0, 0, 0, 0.45)`, `mouse_filter` IGNORE, and its child index is below the page's; page size and
 position at 1152 x 648 and 1920 x 1080 (within 1%); rotation -1.5 within 0.1 degrees; `texture_filter`
-nearest on the page; letter `bbcode_enabled`, default colour equals `INK_COLOUR`, font resource path ends
+nearest on the page; the page texture image equals `NotePaper.build_base(48, 80, CLUE_SEED)` byte for byte
+and differs from `NotePaper.build(48, 80, CLUE_SEED)`; letter `bbcode_enabled`, default colour equals `INK_COLOUR`, font resource path ends
 in `Caveat[wght].ttf`; the CLUE_BBCODE word match and tag checks (only the two phrases inside colour
 tags, alpha 40%); default `show_clue()` shows the letter and `show_clue("x [b]y")` shows the literal
 text; flag and visibility rules of Req 12.34, 12.35; tween timings by `custom_step` as described; rapid
@@ -1320,7 +1323,7 @@ record the new total.
 | 12.15, 12.16 | `Pin` cylinder, `SheetBack` | `test_clue_note_scene.gd` |
 | 12.17, 12.18 | 72 of 84 triangles, progress notes | `test_clue_note_scene.gd`, `docs/progress.md` |
 | 12.19, 12.21 | `ClueLayout.page_rect`, `rotation_degrees = -1.5` | Property 15, `test_clue_page.gd` |
-| 12.20 | `TextureRect`, nearest filter | `test_clue_page.gd` |
+| 12.20 | `TextureRect`, nearest filter, `NotePaper.build_base` texture | `test_clue_page.gd` |
 | 12.22 to 12.24 | Ink colour, Caveat font, `RichTextLabel` with BBCode | `test_clue_page.gd`, Property 17 |
 | 12.23 | `font_size`, fit gate | Property 16, fit gate test |
 | 12.25 to 12.29 | `CLUE_BBCODE`, word match, fade tags | `test_clue_page.gd` |

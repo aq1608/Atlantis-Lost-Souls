@@ -65,7 +65,7 @@ func _ready() -> void:
 	_interact_prompt.visible = false
 	_clue_display.visible = false
 	_clue_page.texture = ImageTexture.create_from_image(
-		NotePaper.build(48, 80, NotePaper.CLUE_SEED)
+		NotePaper.build_base(48, 80, NotePaper.CLUE_SEED)
 	)
 	_clue_letter.text = CLUE_BBCODE
 	get_viewport().size_changed.connect(_on_viewport_resized)

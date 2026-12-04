@@ -256,7 +256,7 @@ The `sunken-ship-day-1` feature is the **Day 1 level and content spec** of the K
 **B. The note when read**
 
 19. WHILE the Clue_Display is open, THE Clue_Page SHALL be centred on the screen with a width of 46% of the window height (tolerance 1%) and a height of 78% of the window height (tolerance 1%), measured at 1152 by 648 and at 1920 by 1080.
-20. THE Clue_Page SHALL be drawn with the Note_Paper image scaled up with nearest filtering (`StyleBoxTexture` or `TextureRect`).
+20. THE Clue_Page SHALL be drawn with the Note_Paper base layer, meaning the yellowed paper, the stain and the Torn_Corner without the scribble rows, scaled up with nearest filtering (`StyleBoxTexture` or `TextureRect`).
 21. THE Clue_Page SHALL be rotated by -1.5 degrees (tolerance 0.1 degrees).
 22. THE Clue_Page letter SHALL use the Ink_Colour as its text colour and the Caveat_Font as its font.
 23. THE Clue_Page letter SHALL use a font size of at least 22 px at a window height of 648, scaled in proportion to the window height, such that the full letter fits inside the Clue_Page without clipping or scrolling at 1152 by 648 and at 1920 by 1080.
@@ -284,7 +284,7 @@ The `sunken-ship-day-1` feature is the **Day 1 level and content spec** of the K
 
 40. THE Note_Paper class SHALL provide static functions that build the paper `Image` from a size and an integer seed, with no scene access, no autoload access, no file read and no network call.
 41. THE Clue_Sheet and the Clue_Page SHALL both build their texture through Note_Paper with a fixed seed, with no texture file downloaded.
-42. THE Note_Paper image SHALL show a yellowed off-white base, a brownish water stain, a Torn_Corner and 6 to 8 rows of scribble lines that are darker than the base, with every opaque pixel inside the Paper_Colour_Range.
+42. THE Note_Paper image SHALL show a yellowed off-white base, a brownish water stain, a Torn_Corner and, in the Clue_Sheet image, 6 to 8 rows of scribble lines that are darker than the base, with every opaque pixel inside the Paper_Colour_Range.
 43. THE Note_Paper image SHALL contain no legible text, such that the scribble rows are line strokes and not glyphs (checked visually).
 44. FOR ALL sizes in the tested range (see Open Question 4) and 500 or more seeds drawn with a fixed fuzzer seed, THE Note_Paper image SHALL have exactly the requested width and height.
 45. FOR ALL sizes and seeds in the tested range, with 500 or more iterations, building the Note_Paper image twice with the same seed and size SHALL produce byte-identical image data.
@@ -305,3 +305,7 @@ The `sunken-ship-day-1` feature is the **Day 1 level and content spec** of the K
 2. **Alpha cutout in `ps1_surface.gdshader`.** The shader has no `discard` and no alpha output, and the addon may not change. The design phase must decide how the Torn_Corner appears on the Clue_Sheet (for example a mesh with the corner cut off, or a transparency setting on the material that needs no shader change) and how it stays within the triangle budget of criterion 17.
 3. **Crew Room wall plane.** The Clue_Object position stays `(52.0, 1.3, -3.96)`, so the design phase must read the wall surface position from the scene and offset the sheet mesh locally to meet criteria 10 and 11.
 4. **Tested range for Note_Paper.** The earlier text left "tested range" undefined. This version assumes widths and heights of 16 to 128 pixels inclusive, always including 64 by 80. The design phase must confirm or change this range and fix the `Paper_Colour_Range` bounds.
+
+#### Resolved Decisions
+
+1. **Clue_Page uses the base layer only.** The render check of task 14.16 showed that the scribble rows of the full Note_Paper image strike through the letter on the Clue_Page at 1152 by 648, crossing lines such as "Water came through" and "This was no accident.", which breaks the legibility of criterion 4.9. The Clue_Page therefore uses the same Note_Paper generator and seed but only the base layer (`NotePaper.build_base`), and the handwritten letter takes the place of the scribbles. The Clue_Sheet keeps the full image with the scribble rows.

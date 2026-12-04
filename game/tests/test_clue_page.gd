@@ -157,6 +157,14 @@ func test_page_rotation_filter_and_letter_style() -> void:
 	assert_bool(font.resource_path.ends_with("Caveat[wght].ttf")).is_true()
 
 
+func test_page_texture_is_scribble_free_base_paper() -> void:
+	var hud: Day1Hud = await _spawn_hud()
+	var page: TextureRect = hud.get_node("ClueDisplay/CluePage") as TextureRect
+	var data: PackedByteArray = page.texture.get_image().get_data()
+	var base: PackedByteArray = NotePaper.build_base(48, 80, NotePaper.CLUE_SEED).get_data()
+	var inked: PackedByteArray = NotePaper.build(48, 80, NotePaper.CLUE_SEED).get_data()
+	assert_bool(data == base).is_true()
+	assert_bool(data == inked).is_false()
 func test_default_show_clue_shows_letter_and_other_text_is_escaped() -> void:
 	var hud: Day1Hud = await _spawn_hud()
 	var letter: RichTextLabel = hud.get_node("ClueDisplay/CluePage/ClueLetter") as RichTextLabel
