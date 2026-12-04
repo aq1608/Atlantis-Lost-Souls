@@ -659,3 +659,674 @@ property-based testing.
 | 11.3 no game symbol in addon | — | code review |
 | 11.4 poll actions; forward raw via _input | `is_action_just_pressed`; `_input` look | code review |
 | 11.5 single-threaded web-export safe | pure logic, no threads | eye-check (browser) |
+
+## Clue note presentation (Requirement 12, task 14)
+
+Requirement 12 replaces the black `BoxMesh_clue` slab and the black `ClueDisplay` panel with a stained
+paper sheet pinned to the Crew Room wall and, when read, a handwritten paper page. It supersedes
+Requirement 4.9 only where they differ. This section only adds. No earlier section changes, the addon
+is untouched (Req 12.7), and the public HUD contract (`show_clue(text)`, `hide_clue()`,
+`is_clue_open()`, `CLUE_TEXT`) is kept (Req 12.1, 12.2).
+
+### Measurements (taken from the code on `feature/clue-note`)
+
+All numbers below were read from the real scene and engine with headless Godot 4.7.2 scripts that were
+deleted afterwards. The font itself could not be measured: a download of the Caveat file was blocked in
+this session, so the fit analysis uses published Caveat metrics and a gate test (see
+[Font size and fit](#font-size-and-fit)).
+
+| Item | Measured value |
+|---|---|
+| Old `BoxMesh_clue` | size (0.4, 0.5, 0.04), `subdivide_width/height/depth` = 2, 2, 1, **84 triangles** from the mesh arrays |
+| `ClueObject` today | `MeshInstance3D` at (52.0, 1.3, -3.96), group `clue`, no children, no script |
+| Crew Room wall behind it | `Room_Crew/Wall_z00Mesh`, `BoxMesh_11` size (10.4, 3.0, 0.2) centred at (52.0, 1.5, -4.1) |
+| Wall surface facing the room | plane **z = -4.0**, normal **+Z** (the room is on the +Z side), thickness 0.2 m (outer face z = -4.2), spans x 46.8 to 57.2 |
+| Old gap | box back face at z = -3.98, so 0.02 m off the wall, front face at -3.94 |
+| `Omni_ClueLamp` | (52.0, 2.3, -3.3), 1.2 m from the sheet centre, light reaches the sheet at about 56 degrees from its normal |
+| `ps1_surface.gdshader` | `shader_type spatial`, `render_mode vertex_lighting, cull_back, diffuse_lambert, specular_disabled, fog_disabled` |
+| Shader uniforms (include file) | `albedo_texture` (`source_color, filter_nearest, repeat_enable`), `albedo_color`, `uv_scale`, `uv_offset`, `use_vertex_color`, **`alpha_cutout`** |
+| Alpha in the shader | no alpha output, but `if (alpha_cutout && col.a < 0.5) discard;` exists and the level's `ShaderMaterial_note` already sets `alpha_cutout = false` |
+| `PlaneMesh` `FACE_Z`, size (0.3, 0.4) | normal (0, 0, +1), UV (0,0) top-left to (1,1) bottom-right, so the image is upright and not mirrored seen from +Z. `center_offset` (0, 0, -0.025) moves the AABB to z -0.025. |
+| Triangles | `PlaneMesh` subdivide (w, d) = (2, 3) gives 24, (3, 4) gives 40, `QuadMesh` 2, `CylinderMesh` radial 6 rings 0 gives 24, `SphereMesh` 6 x 2 gives 36, box 12 |
+| Window | no `window/size` or stretch setting, so the viewport is the window (1152 x 648 by default) |
+| Existing pck | `index.pck` 1,005,160 bytes (budget 8 MB), total 38.96 MB (budget 50 MB) |
+| `Tween.custom_step` | on a paused tween created at least one frame earlier, `custom_step(0.125)` moves a 0.25 s tween to exactly half (alpha 0.5, y 12.0 of 24) |
+
+### Decisions on the open questions
+
+| Open question | Decision |
+|---|---|
+| 1. Wording | The letter keeps the form the user wrote. `CLUE_TEXT` is not changed. The word check is a position-aware comparison (see [CLUE_BBCODE](#clue_bbcode-and-the-word-match)). |
+| 2. Torn-corner alpha | Use the shader's existing `alpha_cutout` uniform. No shader change, no cut geometry, no extra triangles. |
+| 3. Wall plane and offset | Wall face is z = -4.0. The main sheet's back face sits at z = -3.982 (gap 0.018 m) through `PlaneMesh.center_offset = (0, 0, -0.022)`. |
+| 4. Tested range | Confirmed: widths and heights 16 to 128 inclusive, always including 64 x 80. The Paper_Colour_Range is fixed below. |
+
+### Components and files
+
+| New or changed file | Role |
+|---|---|
+| `game/lost_souls/ui/note_paper.gd` (new) | `class_name NotePaper`, pure static paper image builder |
+| `game/lost_souls/ui/clue_layout.gd` (new) | `class_name ClueLayout`, pure static page geometry, font size and BBCode escape |
+| `game/lost_souls/level/clue_note.gd` (new) | `class_name ClueNote`, script on `ClueObject`, builds the two sheet textures at load |
+| `game/lost_souls/ui/day1_hud.gd`, `day1_hud.tscn` (changed) | page, dim, letter, open and close tweens |
+| `game/lost_souls/level/day1_level.tscn` (changed) | new `ClueObject` sheet, back sheet and pin, `BoxMesh_clue` removed |
+| `game/lost_souls/fonts/Caveat[wght].ttf`, `OFL.txt`, `CREDITS.md` (new) | font, licence, credit |
+| `README.md` (changed) | one credits row |
+
+`ClueLayout` is not asked for by the requirements. It exists because the testing rule says any pure
+logic gets a test before a scene uses it, and the page size, the font size and the BBCode escape are
+pure arithmetic and string work that must not hide inside a `CanvasLayer` script.
+
+### NotePaper (pure, static)
+
+`class_name NotePaper extends RefCounted`. No scene, autoload, file or network access (Req 12.40). The
+parameter is called `paper_seed` because `seed` is a built-in GDScript function name.
+
+```gdscript
+class_name NotePaper
+extends RefCounted
+## Builds the stained, torn paper image in code. Pure: same arguments, same bytes.
+
+const MIN_SIZE: int = 16                       # tested range, inclusive (Open Question 4)
+const MAX_SIZE: int = 128
+const SHEET_SIZE: Vector2i = Vector2i(64, 80)  # 3D sheet texture (Req 12.13)
+const PAGE_SIZE: Vector2i = Vector2i(48, 80)   # HUD page texture, same 0.6 aspect as the page
+const CLUE_SEED: int = 1983                    # front sheet and HUD page, tear in the bottom-left
+const CLUE_BACK_SEED: int = 2003               # back sheet, tear in the bottom-right
+# Paper_Colour_Range, 8-bit, inclusive, every opaque pixel (Req 12.42, 12.46)
+const PAPER_MIN: Vector3i = Vector3i(96, 82, 56)
+const PAPER_MAX: Vector3i = Vector3i(248, 236, 196)
+
+static func build(width: int, height: int, paper_seed: int) -> Image
+static func build_base(width: int, height: int, paper_seed: int) -> Image   # no scribbles
+static func is_torn(x: int, y: int, width: int, height: int, paper_seed: int) -> bool
+static func tear_corner(paper_seed: int) -> int            # 0 TL, 1 TR, 2 BL, 3 BR
+static func tear_size(width: int, height: int) -> int
+static func stain_strength(x: int, y: int, width: int, height: int, paper_seed: int) -> float
+static func scribble_rows(width: int, height: int, paper_seed: int) -> PackedInt32Array
+static func scribble_dashes(width: int, height: int, paper_seed: int) -> Array[Rect2i]
+static func base_colour(x: int, y: int, width: int, height: int, paper_seed: int) -> Vector3i
+static func ink_over(colour: Vector3i) -> Vector3i
+static func in_paper_range(r: int, g: int, b: int) -> bool
+```
+
+**Determinism.** Per-pixel noise uses an integer hash, so a pixel does not depend on any earlier pixel
+and `is_torn` is a standalone predicate. The hash is
+`h = ((a & M) * 374761393 + (b & M) * 668265263 + (c & M) * 2246822519) & M`, then
+`h = ((h ^ (h >> 13)) * 1274126177) & M`, result `h ^ (h >> 16)`, with `M = 0xFFFFFFFF`. The scribble
+dash layout uses one `RandomNumberGenerator` with `rng.seed = paper_seed`, created inside the function.
+No global RNG, no clock.
+
+**Algorithm, in layer order.**
+
+1. **Base.** Yellowed off-white `(236, 222, 182)` plus one noise value `n` in -4..+4 added to all three
+   channels, `n = hash(x, y, seed) % 9 - 4` (low amplitude, about 2%).
+2. **Water stain.** Centre `cx = w * (0.3 + 0.4 * u1)`, `cy = h * (0.35 + 0.4 * u2)` with `u1`, `u2` from
+   the hash in 0..1. Radius `r = 0.28 * min(w, h)`, `d = distance / r`. Strength
+   `s = clamp(0.55 * ring + 0.35 * max(0, 1 - d), 0, 0.6)` with
+   `ring = max(0, 1 - |d - 1| / 0.2)`. This gives a darker ring with a fainter filled interior. The
+   pixel is `lerp(base + n, (150, 108, 60), s)`, rounded.
+3. **Scribble rows.** `n_rows = 6 + hash(seed, 31, 3) % 3`, so 6, 7 or 8. Row y values are spread
+   evenly from `round(0.16 h)` to `round(0.86 h)`. Each row is a run of random dashes: start at
+   `margin + 0..2` (margin `max(1, round(0.1 w))`), dash length 2..6 px, gap 1..3 px, an occasional
+   one-pixel up or down wobble per dash, and with 30% probability the row ends early. A dash is a
+   1 px tall `Rect2i`, never a glyph. Each non-torn dash pixel becomes
+   `lerp(pixel, (80, 68, 52), 0.55)`.
+4. **Torn corner.** `tear_corner = hash(seed, 7, 1) % 4`. With `(dx, dy)` the pixel's distance from that
+   corner, `is_torn = dx + dy + jag < tear_size`, where `jag = hash(dx - dy + 256, 11, seed) % 5 - 2`
+   (-2..+2) makes the edge ragged and `tear_size = max(3, round(0.22 * min(w, h)))`. A torn pixel has
+   alpha 0, every other pixel has alpha 255. At the corner pixel `dx + dy = 0` and `jag <= 2 < 3 <=
+   tear_size`, so the corner pixel is always torn for every size and seed.
+
+**Format.** The image is built from a `PackedByteArray` with
+`Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, data)`: RGBA8, no mipmaps (Req 12.13). Each
+function is under 40 lines and typed.
+
+**Paper_Colour_Range (resolves part of Open Question 4).** Per channel, inclusive, 8-bit:
+
+| Channel | Min | Max | Observed over 500 random sizes and seeds |
+|---|---|---|---|
+| R | 96 | 248 | 106 to 240 |
+| G | 82 | 236 | 91 to 226 |
+| B | 56 | 196 | 70 to 186 |
+
+The bounds leave at least 8 levels of margin on each side of what was measured. They are written as
+8-bit integers and compared with `Color.r8/g8/b8`, so no float rounding enters the tests. "Darker than
+the base" is checked per pixel (ink over a pixel against the same pixel without ink, by luminance), not
+against a global threshold, because the darkest stained paper is darker than the lightest inked paper.
+Property 14 states that check.
+
+**Prototype result.** The algorithm above was run as a throw-away script over 500 random widths and
+heights in 16..128 with random seeds (fixed generator seed 12345): 0 size or format failures, 0
+determinism failures, 0 alpha values other than 0 or 255, 0 alpha-0 pixels outside `is_torn`, 0 builds of
+64 x 80 or larger without a torn pixel, 0 scribble row counts outside 6 to 8, 0 scribble pixels not
+darker than the same pixel without scribbles. The smallest torn area seen was 7 pixels and the largest
+3.0% of the image. Cost on the desktop: 128 x 128 in 27 ms, 64 x 80 in 8 ms. Seed 1983 at 64 x 80 has
+7 scribble rows, 63 dashes and 109 torn pixels (2.1%), tear in the bottom-left. The throw-away image was
+viewed: a brown ring stain, rows of dashes, a clipped corner.
+
+### The 3D note
+
+**Decision on the torn corner (Open Question 2): `alpha_cutout`.** `ps1_surface` already declares
+`uniform bool alpha_cutout` and discards fragments with alpha below 0.5, and `NotePaper` writes only
+alpha 0 or 255. Setting `shader_parameter/alpha_cutout = true` on the sheet materials cuts the torn
+corner with no addon change. Alternatives and why not:
+
+| Option | Triangles | Verdict |
+|---|---|---|
+| `alpha_cutout = true` on the existing shader | 0 extra | **Chosen.** Pixel-exact corner, matches the texture, matches how the HUD page shows the same tear |
+| Move the corner vertices of an `ArrayMesh` | 0 extra but a hand-built mesh | Cut follows the 10 cm vertex grid, not the ragged pixel edge, and needs mesh code and a test |
+| Material transparency (`StandardMaterial3D`) | 0 extra | Not possible: the sheet must use the `ps1_surface` `ShaderMaterial` (Req 12.12) |
+
+**Meshes.** Both sheets are `PlaneMesh` with `orientation = FACE_Z`, `size = (0.3, 0.4)` (Req 12.8),
+`subdivide_width = 2`, `subdivide_depth = 3`. The 3 by 4 cell grid (10 cm cells) lets vertex jitter and
+affine warp read across the sheet while keeping the count low.
+
+**Placement (Open Question 3).** `ClueObject` keeps its origin (52.0, 1.3, -3.96) (Req 12.3) and gets
+its tilt as a rotation about its own Z axis, which is the wall normal. A rotation about Z does not change
+any z value, so offsets along z are the same in local and world space.
+
+| Part | Local z | World z | Gap to wall (z = -4.0) |
+|---|---|---|---|
+| Wall surface | | -4.000 | |
+| Back sheet (`SheetBack`) | -0.028 (node position) | -3.988 | 0.012 m |
+| Front sheet (`ClueObject` mesh) | -0.022 (`PlaneMesh.center_offset`) | -3.982 | **0.018 m** (limit 0.02) |
+| Pin centre | -0.016, height 0.012 so it spans -0.022 to -0.010 | -3.976 | sits on the front sheet |
+
+The front face (+Z) faces the room and the sheet never reaches z = -4.0, so it cannot intersect the wall
+(Req 12.10, 12.11). Sheets are 0.006 m apart. Snapping in the vertex shader moves vertices sideways on
+screen but not their depth, and the sheets are read nearly head-on, so a 6 mm separation is acceptable;
+see [Risks](#risks).
+
+**Tilt (Req 12.14).** Exactly **-6.0 degrees** about Z (clockwise as seen from the room), inside the 5
+to 8 degree band. As a scene value the node transform is
+`Transform3D(0.994522, 0.104528, 0, -0.104528, 0.994522, 0, 0, 0, 1, 52.0, 1.3, -3.96)`; the smoke test
+reads back `rotation_degrees.z` and requires -6.0 within 0.01, so a wrong row-major reading is caught.
+
+**Node structure.**
+
+```
+ClueObject          MeshInstance3D  (group "clue", script clue_note.gd, class ClueNote, tilt -6 deg)
+                    mesh = PlaneMesh_clue (FACE_Z 0.3 x 0.4, 2 x 3 subdivisions, center_offset z -0.022)
+                    material = ShaderMaterial_note
+├── SheetBack       MeshInstance3D  position (0.03, -0.02, -0.028), rotation +4 deg relative (net -2 deg)
+│                   mesh = PlaneMesh_clue_back (same size and subdivisions, no center_offset)
+│                   material = ShaderMaterial_note_back
+└── Pin             MeshInstance3D  position (0, 0.17, -0.016), rotated 90 deg about X so the axis is Z
+                    mesh = CylinderMesh (radius 0.008, height 0.012, radial_segments 6, rings 0)
+                    material = ShaderMaterial_pin
+```
+
+- **Second sheet: included.** The budget allows it (table below). It is offset 0.036 m in the sheet plane
+  (`hypot(0.03, 0.02)`, inside 0.01 to 0.05, Req 12.16), same size, same shader, same texture rules.
+- **Pin.** A 6-sided cylinder, 0.016 m across and 0.012 m long (every dimension at most 0.03, Req 12.15),
+  at the top centre of the front sheet (0.03 m below its top edge). It reuses `ps1_surface` with
+  `albedo_color = (0.12, 0.12, 0.14)` (every channel at most 0.2), `alpha_cutout = false` and no texture
+  (the sampler's white default times the dark colour). The tear of the front sheet is bottom-left, so it
+  never meets the pin.
+- **Materials in the scene file.** `ShaderMaterial_note` changes from tint `(1, 0.95, 0.8)` and the gray
+  box texture to `albedo_color = (1, 1, 1, 1)`, `alpha_cutout = true`, no texture in the file (the script
+  sets it). `ShaderMaterial_note_back` is the same. `ShaderMaterial_pin` is described above. Each sheet
+  has its own material because each gets its own texture.
+- **`BoxMesh_clue` is deleted** from `day1_level.tscn` (Req 12.9).
+
+**Texture at runtime.** `ClueNote` is attached to `ClueObject`. Nothing here is an autoload (steering:
+only `GameState` and `AudioManager`).
+
+```gdscript
+class_name ClueNote
+extends MeshInstance3D
+## Gives the two clue sheets their NotePaper textures when the level loads.
+
+@onready var _back: MeshInstance3D = $SheetBack
+
+
+func _ready() -> void:
+	_apply_texture(self, NotePaper.CLUE_SEED)
+	_apply_texture(_back, NotePaper.CLUE_BACK_SEED)
+
+
+static func make_texture(paper_seed: int) -> ImageTexture:
+	var size: Vector2i = NotePaper.SHEET_SIZE
+	return ImageTexture.create_from_image(NotePaper.build(size.x, size.y, paper_seed))
+
+
+func _apply_texture(sheet: MeshInstance3D, paper_seed: int) -> void:
+	var material: ShaderMaterial = sheet.mesh.surface_get_material(0) as ShaderMaterial
+	material.set_shader_parameter("albedo_texture", make_texture(paper_seed))
+```
+
+`@onready` holds the child reference, `_ready` runs once, and nothing touches `get_node` per frame. The
+texture is a 64 x 80 `ImageTexture` with no mipmaps, and the shader's sampler is `filter_nearest`, so
+nearest filtering needs no change to the addon (Req 12.13). Two builds cost about 16 ms on the desktop.
+
+**Triangle table (Req 12.17, 12.18).**
+
+| Part | Before | After |
+|---|---|---|
+| `BoxMesh_clue` (0.4 x 0.5 x 0.04, 2/2/1) | 84 | removed |
+| Front sheet `PlaneMesh` 2 x 3 | | 24 |
+| Back sheet `PlaneMesh` 2 x 3 | | 24 |
+| Pin `CylinderMesh` radial 6, rings 0 | | 24 |
+| **Total** | **84** | **72** |
+
+72 is at most 84. The smoke test sums the triangle count of `ClueObject` and every descendant mesh from
+the mesh arrays and asserts the sum is at most 84. The progress notes record 84 and 72.
+
+### The HUD page
+
+**Node structure.** `ClueDisplay` keeps its name and its place as a child of `Day1Hud`, but changes type
+from `Panel` to a full-rectangle `Control` and becomes the container. No test references `ClueDisplay` or
+`ClueLabel` by path (the old `ClueLabel` is removed). Only `Day1Hud` reads those paths.
+
+```
+Day1Hud (CanvasLayer, layer 10)
+└── ClueDisplay   Control  full rect, mouse_filter IGNORE, visible = false
+    ├── ClueDim   ColorRect  full rect, color (0, 0, 0, 0.45), mouse_filter IGNORE   (drawn first = under the page)
+    └── CluePage  TextureRect  nearest filter, rotation -1.5 deg, mouse_filter IGNORE
+        └── ClueLetter  RichTextLabel  bbcode_enabled, Ink colour, Caveat font, linear filter
+```
+
+`CluePage` uses `texture_filter = TEXTURE_FILTER_NEAREST` (value 1), `expand_mode = EXPAND_IGNORE_SIZE`,
+`stretch_mode = STRETCH_SCALE` and a 48 x 80 `ImageTexture` from `NotePaper.build(48, 80, CLUE_SEED)`
+made in `_ready`. A `TextureRect` is chosen over a `StyleBoxTexture` because it scales one texture to
+any page size without nine-patch margins, and its alpha-0 pixels leave the torn corner see-through to
+the dim. The 48 x 80 image has aspect 0.6 against the page's 0.5897, so pixels are 1.7% off square, which
+nearest filtering hides. `ClueLetter` sets `texture_filter = TEXTURE_FILTER_LINEAR` explicitly. Without
+it the text would inherit the page's nearest filter and its glyphs would look jagged under the -1.5
+degree rotation. No close hint, button or key prompt exists (Req 12.6), so the only children are the
+dim, the page and the letter.
+
+**Sizing (Req 12.19, 12.21).** Pure, in `ClueLayout`:
+
+```gdscript
+class_name ClueLayout
+extends RefCounted
+## Pure geometry for the clue page. Heights and widths are in window pixels.
+
+const PAGE_W_PER_H: float = 0.46
+const PAGE_H_PER_H: float = 0.78
+const PAGE_TILT_DEG: float = -1.5
+const BASE_FONT_PX: int = 22      # at WINDOW_H_REF
+const WINDOW_H_REF: float = 648.0
+const MIN_FONT_PX: int = 12
+const PAD_RATIO: float = 0.06     # letter inset on all four sides, of the page width / height
+const LINE_SEP_RATIO: float = 0.14  # negative line separation, of the font size
+
+static func page_rect(window: Vector2) -> Rect2     # centred, 0.46 h x 0.78 h
+static func font_size(window_h: float) -> int       # max(MIN_FONT_PX, round(22 * h / 648))
+static func line_separation(font_px: int) -> int    # -round(0.14 * font_px)
+static func letter_margins(page: Vector2) -> Vector4   # left, top, right, bottom in px
+static func escape_bbcode(text: String) -> String
+```
+
+| Window | Page size | Page top-left | Font px | Line separation |
+|---|---|---|---|---|
+| 1152 x 648 | 298.1 x 505.4 | (426.9, 71.3) | 22 | -3 |
+| 1920 x 1080 | 496.8 x 842.4 | (711.6, 118.8) | 37 | -5 |
+
+**Resize.** `Day1Hud._ready` connects `get_viewport().size_changed` to `_on_viewport_resized`, which calls
+the public method `layout_for(window: Vector2)`. That method sets the page size and position, the
+`pivot_offset` to half the page size (so the -1.5 degree rotation turns around the page centre), the
+letter margins, the font size overrides and the line separation. `show_clue` also calls it, so a window
+change while the page is closed is picked up on the next open. A resize while a tween runs kills the
+tween and puts the page in its end state for the current flag (open: alpha 1 at rest position, closing:
+hidden). The tests call `layout_for(Vector2(1152, 648))` and `layout_for(Vector2(1920, 1080))` directly.
+A window narrower than 0.46 times its height (portrait) is not supported and the page is not clamped.
+
+**Ink and font.** `INK_COLOUR = Color(0.16, 0.11, 0.08)` (hex `291c14`) goes in as
+`theme_override_colors/default_color` on the letter. The letter uses the Caveat `FontFile` as
+`normal_font` and a `FontVariation` (base Caveat, `variation_opentype = {2003265652: 700.0}`, where
+2003265652 is the tag of `wght`) as `bold_font`. Both sizes are set through `normal_font_size` and
+`bold_font_size`.
+
+#### Font size and fit
+
+The rule is `font_px = max(12, round(22 * window_h / 648))`: 22 px at 648, 37 px at 1080, proportional
+within half a pixel (Req 12.23). Every geometry value scales with the window height, so the fit is the
+same problem at every size, differing only in rounding.
+
+**What was measured.** With Godot's built-in font, the letter at 22 px in a 238 x 424 px area needs 651 px
+over 21 lines, and does not fit. That font is much wider than Caveat, so it only shows the letter is
+long. The built-in font is not a valid proxy and the real file could not be loaded here.
+
+**What is estimated (not measured).** Published Caveat figures put the average character width at about
+0.36 em and a line height near 1.2 to 1.26 em ([Everything Fonts, Caveat](https://everythingfonts.com/font/caveat)).
+Letter text is 96, 58 and 71 characters in its three paragraphs, plus a 23 character greeting.
+
+| Window | Letter area (88% of page) | Chars per line (0.36 em, 90% wrap efficiency) | Lines | Line height after -0.14 em | Needed | Margin |
+|---|---|---|---|---|---|---|
+| 1152 x 648 | 262 x 445 px | about 30 | 12 text + 5 blank = 17 | 27.7 - 3 = 24.7 px | 420 px | 25 px (5.6%) |
+| 1920 x 1080 | 437 x 741 px | about 30 | 17 | 46.6 - 5 = 41.6 px | 707 px | 34 px (4.6%) |
+
+The margin is about one line, so the estimate does not prove the fit. It fails if the average advance
+is above about 0.38 em (the second paragraph then wraps to three lines). The fit is therefore a gate, not
+an assumption: `test_clue_page.gd` loads the real font, lays the letter out with a real
+`RichTextLabel`, and asserts `get_content_height() <= size.y` at 1152 x 648, 1280 x 720, 1920 x 1080 and
+2560 x 1440. The task that adds the font runs it first. If it fails, the tuning levers in order are:
+`PAD_RATIO` 0.06 to 0.05, `LINE_SEP_RATIO` 0.14 to 0.18, and, only with the user's agreement because it
+changes the letter's literal blank lines, shorter blank lines through `[font_size]`. The 22 px floor is
+never lowered.
+
+#### CLUE_BBCODE and the word match
+
+```gdscript
+const INK_COLOUR: Color = Color(0.16, 0.11, 0.08)
+const CLUE_BBCODE: String = (
+	"To whoever finds this \u2014\n\n"
+	+ "The Atlantis went down wrong. Fast, and [color=#291c1466]in stages,[/color] "
+	+ "like the sea was taking her a deck at a time.\n\n"
+	+ "Water came through bulkheads that were sealed an hour ago.\n\n"
+	+ "Whatever drowned the old land [color=#291c1466]under us[/color] "
+	+ "is taking the ship the same way.\n\n"
+	+ "[b]This was no accident.[/b]\n\n"
+	+ "[right]\u2014 crew[/right]"
+)
+```
+
+The lines are the eleven of Req 12.26 in order (greeting, blank, three body paragraphs separated by
+blank lines, the bold line, blank, the right-aligned signature). `#291c1466` is the ink hex `291c14`
+with alpha `66` hex = 102/255 = 40%, inside 35% to 45% (Req 12.28). Only "in stages," and "under us" sit
+inside colour tags, so "water", "bulkheads" and "no accident" take the full `default_color` (Req 12.29).
+A test builds the hex from `Color(INK_COLOUR, 0.40).to_html(true)` and checks it equals `291c1466`.
+
+**Open Question 1: confirmed.** Comparing words ignoring case and punctuation, both texts have 53 words.
+
+```
+CLUE_TEXT  (53): the atlantis went down wrong fast and in stages like the sea was taking her a deck
+                 at a time water came through bulkheads that were sealed an hour ago whatever
+                 drowned the old land under us is taking the ship the same way this was no accident
+                 crew | to whoever finds this
+CLUE_BBCODE (53): to whoever finds this | the atlantis went down wrong fast and in stages like the
+                 sea was taking her a deck at a time water came through bulkheads that were sealed
+                 an hour ago whatever drowned the old land under us is taking the ship the same way
+                 this was no accident crew
+```
+
+The `|` marks the only difference: "to whoever finds this" (4 words) moves from the tail of `CLUE_TEXT` to
+the head of the letter. So with `t` = `CLUE_TEXT` words and `l` = letter words (tags stripped, lowercased,
+non-alphanumerics removed), the test requires `l[0..3] == t[-4..-1]`, `l[4..-2] == t[0..-6]`, and
+`l[-1] == t[-5]` ("crew"). The throw-away check of exactly this rule printed `true`.
+
+**How `show_clue(text)` chooses the form.** The signature and default stay:
+
+```gdscript
+func show_clue(text: String = CLUE_TEXT) -> void:
+    _clue_letter.text = CLUE_BBCODE if text == CLUE_TEXT else ClueLayout.escape_bbcode(text)
+    ...
+```
+
+The default (and any caller passing `CLUE_TEXT`, as `day1_scene.gd` does) shows the letter. Any other
+string is shown as plain text in the ink colour: `escape_bbcode` replaces each `[` with `[lb]`, which the
+`RichTextLabel` renders as a literal `[` (checked: `a [lb]b` parses to `a [b`), so user text cannot
+inject tags.
+
+### The open and close tween
+
+`day1_scene.gd` is unchanged. In `_handle_interact_press` it still calls `_hud.show_clue()` and then
+`GameState.mark_clue_found()` in the same call, and `_hud.hide_clue()` then `notify_note_closed()`. The
+HUD never touches `GameState` (it stays a dumb view), so the "GameState flag in the same frame" of Req
+12.34 is the scene controller's existing behaviour, and the tween cannot delay it.
+
+State is a flag, not the node's visibility:
+
+```gdscript
+var _clue_open: bool = false
+var _clue_tween: Tween
+var _page_rest: Vector2
+
+func is_clue_open() -> bool:
+    return _clue_open
+
+func show_clue(text: String = CLUE_TEXT) -> void:
+    _clue_open = true
+    _kill_clue_tween()
+    _clue_letter.text = CLUE_BBCODE if text == CLUE_TEXT else ClueLayout.escape_bbcode(text)
+    layout_for(_window_size())
+    _clue_display.visible = true
+    _clue_page.position = _page_rest + Vector2(0.0, CLUE_SLIDE_PX)
+    _clue_page.modulate.a = 0.0
+    _clue_dim.modulate.a = 0.0
+    _clue_tween = create_tween().set_parallel(true)
+    _clue_tween.tween_property(_clue_page, "modulate:a", 1.0, CLUE_FADE_IN_S)
+    _clue_tween.tween_property(_clue_page, "position:y", _page_rest.y, CLUE_FADE_IN_S)
+    _clue_tween.tween_property(_clue_dim, "modulate:a", 1.0, CLUE_FADE_IN_S)
+
+func hide_clue() -> void:
+    if not _clue_open:
+        return
+    _clue_open = false
+    _kill_clue_tween()
+    _clue_tween = create_tween().set_parallel(true)
+    _clue_tween.tween_property(_clue_page, "modulate:a", 0.0, CLUE_FADE_OUT_S)
+    _clue_tween.tween_property(_clue_dim, "modulate:a", 0.0, CLUE_FADE_OUT_S)
+    _clue_tween.chain().tween_callback(_finish_clue_hide)
+```
+
+Constants: `CLUE_SLIDE_PX = 24.0`, `CLUE_FADE_IN_S = 0.25`, `CLUE_FADE_OUT_S = 0.15`. Transitions are linear
+so tests can assert the midpoint. `_finish_clue_hide` sets `_clue_display.visible = false` only if
+`_clue_open` is still false. `_kill_clue_tween` kills a valid running tween, the same pattern as the
+existing `_nudge_tween`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Closed
+    Closed --> Opening: show_clue (flag true now)
+    Opening --> Open: tween ends after 0.25 s
+    Opening --> Closing: hide_clue (flag false now)
+    Open --> Closing: hide_clue (flag false now)
+    Closing --> Closed: tween ends after 0.15 s, display hidden
+    Closing --> Opening: show_clue (old tween killed, restarts from alpha 0)
+    Closed --> Closed: hide_clue (no-op)
+```
+
+- **Rapid show and hide.** Every call kills the previous tween before it makes a new one, so two tweens
+  never fight over `modulate:a`. A `show_clue` during the fade-out restarts from alpha 0 and a 24 px
+  offset, which is a one-frame pop on a rare double press. The flag is always the last call's answer.
+- **Engine delta.** `create_tween()` is bound to the `Day1Hud` node with the default idle process mode,
+  so it advances by the engine's frame delta. No `create_timer`, no `Time` call. The HUD is never
+  paused (the scene pauses only the Player and Stalker through their `process_mode`).
+- **`show_ending` and `show_catch`** currently set `_clue_display.visible = false` directly. They call a
+  new `_close_clue_now()` instead (kill the tween, flag false, hide) so a fade-out cannot run under the
+  ending or catch screen.
+- **Placement in the file.** `test_day_line_code_uses_no_tween` fails if the word `Tween` appears
+  anywhere after `func show_day_line`. All new clue code goes above that function.
+
+**Verifying timing without waiting.** `Day1Hud` gets a read-only `clue_tween() -> Tween` accessor. A test
+waits one frame after spawning (the tween must be at least one frame old, as measured), calls
+`show_clue()`, calls `tw.pause()`, then `tw.custom_step(0.125)` and asserts page alpha 0.5, offset 12 px
+of 24 and `is_clue_open()` already true. A total of 0.23 s still has alpha below 1, and a total of 0.27 s has alpha 1
+at the rest position, which brackets 0.25 s within the 0.02 s tolerance. `hide_clue()` is checked the same way at 0.075 s (alpha 0.5, flag already false)
+and at 0.16 s (alpha 0, `ClueDisplay` hidden, dim hidden). No test sleeps.
+
+### Font
+
+| Item | Value |
+|---|---|
+| Files | `game/lost_souls/fonts/Caveat[wght].ttf` (at most 400,000 bytes, about 394 KB), `OFL.txt` (Req 12.36) |
+| Source | `ofl/caveat` in `https://github.com/google/fonts`, taken from one commit |
+| `CREDITS.md` | Caveat, Pablo Impallari, SIL OFL 1.1, `https://github.com/google/fonts/tree/main/ofl/caveat`, and the `google/fonts` commit hash. **The hash is filled in by the task that downloads the files**, from the exact commit it fetched. Nothing is downloaded by the spec work (Req 12.37). |
+| `README.md` | one row in "Credits and third-party disclosure": Caveat, Pablo Impallari, SIL OFL 1.1, `game/lost_souls/fonts/CREDITS.md` |
+
+**Import settings** (the editor writes `Caveat[wght].ttf.import`, a generated sidecar like the other
+`.import` files in the repo, not a downloaded file): antialiasing grayscale, `generate_mipmaps = false`,
+`multichannel_signed_distance_field = false`, `hinting = None` (hinting snaps glyphs to the pixel grid
+and the page is rotated -1.5 degrees, so it adds nothing), `subpixel_positioning` auto,
+`allow_system_fallback = true`, `compress = true`, no preloaded glyphs. Weight: the file's default
+instance is `wght` 400, so the normal font needs no variation setting, and bold is the `FontVariation`
+at 700 above. The names contain square brackets, so scripts that glob the file must use
+`-LiteralPath`.
+
+**Size and web export.** Adding about 394 KB to the 1,005,160 byte pck gives about 1.40 MB against the 8
+MB budget, and the 38.96 MB total grows by under 0.4 MB against 50 MB. The imported font data is
+stored in the pck as a normal resource, no export filter or preset change is needed, and the default
+theme font that Labels already use proves FreeType text works in the single-threaded build. Whether
+variable-font weight (the bold line) renders in the web template's text server is not verified, see
+[Risks](#risks).
+
+### Correctness properties for Requirement 12
+
+*A property is a characteristic or behavior that should hold true across all valid executions of a
+system. These continue the numbering of the properties above. Each runs 500 iterations at fixed fuzzer
+seed 42 with gdUnit4 fuzzers (`Fuzzers.rangei`, `FloatFuzzer`), in the style of `test_interact_math.gd`.*
+
+**Generators.** `width`, `height`: `Fuzzers.rangei(16, 128)` each. `paper_seed`: `Fuzzers.rangei(0,
+2147483647)`. For the "64 x 80 or larger" property: width 64 to 128, height 80 to 128. Window height:
+`rangei(648, 4320)` for font rules and `rangei(360, 2160)` for page rules, with window width
+`ceil(height * aspect)` and aspect from `FloatFuzzer(1.0, 3.0)`. Every property also runs a fixed
+example at 64 x 80.
+
+#### Property 9: Image size and format
+
+*For all* widths and heights in 16 to 128 and all seeds, `NotePaper.build` returns an `Image` of exactly
+that width and height, format `FORMAT_RGBA8`, with no mipmaps.
+
+**Validates: Requirements 12.13, 12.40, 12.44**
+
+#### Property 10: Same seed and size give identical bytes
+
+*For all* widths, heights and seeds, building twice with the same arguments gives byte-identical image
+data, and a different seed changes the data for at least one pixel in every 64 x 80 sample.
+
+**Validates: Requirements 12.41, 12.45**
+
+#### Property 11: Opaque pixels are fully opaque and inside the paper colour range
+
+*For all* widths, heights and seeds, every pixel with alpha above 0 has alpha 255 and R, G, B inside
+`PAPER_MIN` and `PAPER_MAX` (inclusive).
+
+**Validates: Requirements 12.42, 12.46**
+
+#### Property 12: Alpha-0 pixels are exactly the torn corner
+
+*For all* widths, heights and seeds, a pixel has alpha 0 if and only if `NotePaper.is_torn(x, y, w, h,
+seed)` is true for that pixel, and every torn pixel lies within `tear_size` of the corner chosen by
+`tear_corner(seed)` (so no alpha-0 pixel exists outside the torn corner).
+
+**Validates: Requirements 12.42, 12.47**
+
+#### Property 13: The torn corner is never empty
+
+*For all* widths 64 to 128, heights 80 to 128 and seeds, the image has at least one alpha-0 pixel. The
+test also checks the stronger fact that the corner pixel itself is torn for every size in 16 to 128.
+
+**Validates: Requirements 12.48**
+
+#### Property 14: Scribble rows are 6 to 8 and darker than the paper under them
+
+*For all* widths, heights and seeds, `scribble_rows` has 6, 7 or 8 entries, each y inside the image, and
+every non-torn pixel covered by a rectangle from `scribble_dashes` has lower luminance in `build` than at
+the same position in `build_base`, and its colour still lies in the paper colour range.
+
+**Validates: Requirements 12.42**
+
+#### Property 15: Page geometry scales with window height
+
+*For all* window heights 360 to 2160 and aspect ratios 1.0 to 3.0, `ClueLayout.page_rect` has width within
+1% of the window height of `0.46 * height`, height within 1% of `0.78 * height`, a centre within 1 px of the
+window centre, and lies inside the window.
+
+**Validates: Requirements 12.19**
+
+#### Property 16: Font size is proportional to window height and never below 22 at 648
+
+*For all* window heights 648 to 4320, `ClueLayout.font_size` is at least 22, within 0.5 px of
+`22 * height / 648`, and never decreases as the height grows.
+
+**Validates: Requirements 12.23**
+
+#### Property 17: Escaped text renders as itself
+
+*For all* strings of length 0 to 40 drawn from letters, spaces, `[`, `]`, `/`, `b`, `lb` and `color=`,
+a `RichTextLabel` with `bbcode_enabled = true` given `ClueLayout.escape_bbcode(text)` has
+`get_parsed_text()` equal to `text`. This keeps `show_clue(other_text)` free of tag injection.
+
+**Validates: Requirements 12.1, 12.24**
+
+PBT does not apply to the scene wiring, tween timing, font fit or the fixed `CLUE_BBCODE` text. Those are
+example tests below.
+
+### Tests
+
+**New files** (all under `game/tests/`, none under the addon):
+
+| File | Kind | Covers |
+|---|---|---|
+| `test_note_paper.gd` | properties 9 to 14 plus 64 x 80 examples (seed 1983 has a torn bottom-left pixel `(0, 79)`, an opaque centre pixel, 7 scribble rows, torn share between 1% and 4%) | 12.13, 12.40 to 12.48 |
+| `test_clue_layout.gd` | properties 15 to 17, example sizes 1152 x 648 and 1920 x 1080 | 12.19, 12.21, 12.23 |
+| `test_clue_note_scene.gd` | examples on the loaded level | 12.3, 12.8 to 12.18 |
+| `test_clue_page.gd` | examples on the HUD scene | 12.1, 12.2, 12.6, 12.20 to 12.35 |
+| `test_clue_font_files.gd` | file checks | 12.36, 12.38, 12.39 |
+
+`test_clue_note_scene.gd`: the level file text has no `BoxMesh_clue`; `ClueObject` is at (52, 1.3, -3.96)
+in group `clue` with a `PlaneMesh` of 0.3 x 0.4 (within 0.02); the material's shader path is
+`ps1_surface.gdshader`, `alpha_cutout` is true and the texture is a 64 x 80 `ImageTexture` whose image
+has no mipmaps; `rotation_degrees.z` is -6.0 and its absolute value is in 5 to 8; the sheet's back-face
+z minus the wall's front z (-4.0 from `Wall_z00Mesh`) is between 0 and 0.02 and the sheet's front
+normal points to +Z; the pin is a child at the sheet's top centre, every dimension at most 0.03, every
+colour channel at most 0.2; the back sheet is 0.01 to 0.05 m away in plane with the same size, shader
+and texture rules; the summed triangle count of `ClueObject` and its descendants is at most 84 (and is 72).
+
+`test_clue_page.gd`: the node tree (dim, page, letter, no Label or Button inside `ClueDisplay`); dim
+colour `(0, 0, 0, 0.45)`, `mouse_filter` IGNORE, and its child index is below the page's; page size and
+position at 1152 x 648 and 1920 x 1080 (within 1%); rotation -1.5 within 0.1 degrees; `texture_filter`
+nearest on the page; letter `bbcode_enabled`, default colour equals `INK_COLOUR`, font resource path ends
+in `Caveat[wght].ttf`; the CLUE_BBCODE word match and tag checks (only the two phrases inside colour
+tags, alpha 40%); default `show_clue()` shows the letter and `show_clue("x [b]y")` shows the literal
+text; flag and visibility rules of Req 12.34, 12.35; tween timings by `custom_step` as described; rapid
+`show, hide, show` leaves one valid tween and a true flag; `show_ending` after `show_clue` leaves the
+display hidden; the letter fits at the four window sizes (the gate).
+
+**Existing tests that change (one for one).**
+
+| Test | Change | Why |
+|---|---|---|
+| `test_ship_dressing_collision_smoke.gd`, row `"ClueObject\|52,1.3,-3.96\|ms=0.4,0.5,0.04;g=clue"` in `GAMEPLAY_ROWS` | replaced by `"ClueObject\|0.994522,0.104528,0,-0.104528,0.994522,0,0,0,1,52,1.3,-3.96\|g=clue"` | the node is tilted, so the row needs the 12-number transform form the helper already supports, and the `ms` key casts the mesh to `BoxMesh`, which would fail on a `PlaneMesh`. The mesh size moves to `test_clue_note_scene.gd` |
+
+No other existing test changes. `test_day1_smoke.gd`, `test_stalker_smoke.gd`, `test_stalker_door_smoke.gd`
+and `test_controls_card_scene.gd` read `is_clue_open()`, the `clue` group and `Day1Hud.PROMPT_READ_TEXT`,
+all unchanged and answered at once by the flag. `test_day_line.gd` stays green only because the clue
+code sits above `show_day_line`. The 716-test baseline is recorded in Req 12.49, and the progress notes
+record the new total.
+
+### Risks
+
+| Risk | Effect | Mitigation |
+|---|---|---|
+| The letter may not fit at 22 px | clipped text, breaks Req 12.23 | The estimate leaves only about 5% margin. A real-font gate test runs when the font is added, with three tuning levers ordered above |
+| Bold weight in the web template | the bold line may look regular if the web text server lacks variable-font axes | Chrome check (Req 12.50). Fallback: `FontVariation.variation_embolden` instead of the `wght` axis |
+| Font fallback boxes in the web export | missing glyphs such as the em dash | The Caveat file covers the General Punctuation block (the dash is in the letter). Req 12.50 Chrome check, and `allow_system_fallback` stays true |
+| Sheet z-fighting with the wall | flicker at grazing angles. Vertex snapping shifts vertices sideways, and on a wall seen at a steep angle that can move interpolated depth by more than the 18 mm gap | The note is read head-on inside 2 m, so this needs a grazing view. The gap is at its allowed limit (0.018). If an eye check shows flicker, raise the sheet gap to 0.02 and re-check |
+| Front and back sheet 6 mm apart | same flicker, between the two sheets | Same head-on reading. The back sheet could drop to z -0.030 for a 8 mm gap if needed |
+| Tween against the instant flag | a reader could see the page still fading while `is_clue_open()` is false, or a press during the fade-in toggling it back | The flag is the only state the controller reads and tests assert it first. A press during the fade-out reopens from alpha 0, a one-frame pop |
+| `alpha_cutout` and the post pass | the cut corner shows the wall behind, not transparency blending | Intended. The discard is hard-edged, matching PS1 colour-key transparency |
+| Stale fallback boxes in the level | an old `ShaderMaterial_note` texture reference (`gray_box_albedo.png`) left on the sheet would show a grey box texture if `ClueNote` fails to run | The scene file carries no texture, so a missing script shows a plain tinted sheet, not a stale texture. The scene test asserts the texture is an `ImageTexture` |
+| Hand-written Transform3D in the scene file | a wrong row or column order would tilt the sheet the wrong way | The smoke test reads `rotation_degrees.z` back and requires -6.0 |
+| Bracket characters in the font file name | PowerShell globbing in export and pack-scan scripts | Use `-LiteralPath`. Godot itself handles the name |
+| Rotated text in the browser | glyph edges soften at -1.5 degrees | Linear filter on the letter, hinting off. Eye check in Chrome |
+
+### Requirement 12 coverage
+
+| Requirement | Design element | Verified by |
+|---|---|---|
+| 12.1, 12.2 | `show_clue(text = CLUE_TEXT)`, `hide_clue`, `is_clue_open`, `CLUE_TEXT` kept | `test_clue_page.gd`, existing smoke tests |
+| 12.3, 12.4, 12.5 | `ClueObject` origin and group kept, `day1_scene.gd` unchanged | scene test, existing smoke tests |
+| 12.6 | no hint, button or prompt node in `ClueDisplay` | `test_clue_page.gd` |
+| 12.7 | no addon file touched | review |
+| 12.8, 12.9 | `PlaneMesh` 0.3 x 0.4, `BoxMesh_clue` deleted | `test_clue_note_scene.gd` |
+| 12.10, 12.11 | gap 0.018 m, front face +Z | `test_clue_note_scene.gd` |
+| 12.12, 12.13 | `ps1_surface` `ShaderMaterial`, 64 x 80 `ImageTexture`, nearest sampler, no mipmaps, `alpha_cutout` | `test_clue_note_scene.gd`, Property 9 |
+| 12.14 | tilt -6.0 degrees | `test_clue_note_scene.gd` |
+| 12.15, 12.16 | `Pin` cylinder, `SheetBack` | `test_clue_note_scene.gd` |
+| 12.17, 12.18 | 72 of 84 triangles, progress notes | `test_clue_note_scene.gd`, `docs/progress.md` |
+| 12.19, 12.21 | `ClueLayout.page_rect`, `rotation_degrees = -1.5` | Property 15, `test_clue_page.gd` |
+| 12.20 | `TextureRect`, nearest filter | `test_clue_page.gd` |
+| 12.22 to 12.24 | Ink colour, Caveat font, `RichTextLabel` with BBCode | `test_clue_page.gd`, Property 17 |
+| 12.23 | `font_size`, fit gate | Property 16, fit gate test |
+| 12.25 to 12.29 | `CLUE_BBCODE`, word match, fade tags | `test_clue_page.gd` |
+| 12.30, 12.31 | `ClueDim` | `test_clue_page.gd` |
+| 12.32, 12.33 | open 0.25 s and close 0.15 s tweens | `test_clue_page.gd` (`custom_step`) |
+| 12.34, 12.35 | `_clue_open` flag, `GameState` call unchanged | `test_clue_page.gd`, existing smoke tests |
+| 12.36 to 12.39 | font files, `CREDITS.md`, README row | `test_clue_font_files.gd` |
+| 12.40 to 12.48 | `NotePaper`, `PAPER_MIN`, `PAPER_MAX`, `is_torn` | Properties 9 to 14 |
+| 12.49 to 12.52 | full suite, Chrome check note, small commits, progress and usage notes | task list, `docs/progress.md`, `docs/kiro-usage.md` |
