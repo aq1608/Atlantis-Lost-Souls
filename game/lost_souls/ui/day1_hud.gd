@@ -31,8 +31,13 @@ const NUDGE_FADE_SECONDS: float = 1.0
 const ENDING_FADE_SECONDS: float = 3.0
 const HINT_TEXT: String = "Tab: PS1 settings"
 const HINT_DURATION_S: float = 5.0
+const CLUE_SLIDE_PX: float = 24.0
+const CLUE_FADE_IN_S: float = 0.25
+const CLUE_FADE_OUT_S: float = 0.15
 
 var _clue_open: bool = false
+var _clue_tween: Tween
+var _page_rest: Vector2 = Vector2.ZERO
 var _hint_elapsed: float = 0.0
 var _hint_active: bool = false
 var _day_line_elapsed: float = 0.0
@@ -85,16 +90,37 @@ func show_prompt(on: bool, text: String = "") -> void:
 ## Show the clue letter (non-blocking overlay). The default text shows the formatted letter;
 ## any other text is shown literally.
 func show_clue(text: String = CLUE_TEXT) -> void:
+	_clue_open = true
+	_kill_clue_tween()
 	_clue_letter.text = CLUE_BBCODE if text == CLUE_TEXT else ClueLayout.escape_bbcode(text)
 	layout_for(get_viewport().get_visible_rect().size)
-	_clue_open = true
+	_page_rest = _clue_page.position
+	_clue_page.position = _page_rest + Vector2(0.0, CLUE_SLIDE_PX)
+	_clue_page.modulate.a = 0.0
+	_clue_dim.modulate.a = 0.0
 	_clue_dim.visible = true
 	_clue_page.visible = true
 	_clue_display.visible = true
+	_clue_tween = create_tween().set_parallel(true)
+	_clue_tween.tween_property(_clue_page, "modulate:a", 1.0, CLUE_FADE_IN_S)
+	_clue_tween.tween_property(_clue_page, "position:y", _page_rest.y, CLUE_FADE_IN_S)
+	_clue_tween.tween_property(_clue_dim, "modulate:a", 1.0, CLUE_FADE_IN_S)
 
 
+## Fade the clue out, then hide it. The open flag drops at once.
 func hide_clue() -> void:
-	_close_clue_now()
+	if not _clue_open:
+		return
+	_clue_open = false
+	_kill_clue_tween()
+	_clue_tween = create_tween().set_parallel(true)
+	_clue_tween.tween_property(_clue_page, "modulate:a", 0.0, CLUE_FADE_OUT_S)
+	_clue_tween.tween_property(_clue_dim, "modulate:a", 0.0, CLUE_FADE_OUT_S)
+	_clue_tween.chain().tween_callback(_finish_clue_hide)
+
+
+func clue_tween() -> Tween:
+	return _clue_tween
 
 
 func is_clue_open() -> bool:
@@ -122,11 +148,31 @@ func _on_viewport_resized() -> void:
 	layout_for(get_viewport().get_visible_rect().size)
 
 
+func _kill_clue_tween() -> void:
+	if _clue_tween != null and _clue_tween.is_valid():
+		_clue_tween.kill()
+	_clue_tween = null
+
+
+func _finish_clue_hide() -> void:
+	if not _clue_open:
+		_hide_clue_nodes()
+
+
 func _close_clue_now() -> void:
 	_clue_open = false
+	_kill_clue_tween()
+	_hide_clue_nodes()
+
+
+func _hide_clue_nodes() -> void:
 	_clue_display.visible = false
 	_clue_dim.visible = false
 	_clue_page.visible = false
+	_clue_page.modulate.a = 1.0
+	_clue_dim.modulate.a = 1.0
+	if _page_rest != Vector2.ZERO:
+		_clue_page.position = _page_rest
 
 
 ## Show the exit nudge, hold briefly, then fade it out. Safe to call repeatedly.
