@@ -629,6 +629,56 @@ Repo gotchas carried from the prior specs (apply to every write):
       push.
     - _Requirements: 12.51_
 
+- [ ] 15. Change request: render-review fixes for the clue note (Req 12.34, 12.53-12.55)
+
+  - Work on branch `feature/clue-note`, one small commit per sub-task (Req 12.51). The addon is never
+    edited. Do not commit as part of the spec edit itself.
+
+  - [ ] 15.1 Hide the hint on `show_clue`, plus the test
+    - In `game/lost_souls/ui/day1_hud.gd`, make `show_clue()` call `hide_hint()`. Do not restore the
+      hint in `hide_clue()`.
+    - In `test_clue_page.gd`, call `show_hint()`, then `show_clue()`, and assert `_hint_line` is not
+      visible, and still not visible after `hide_clue()`.
+    - _Requirements: 12.53_
+
+  - [ ] 15.2 Lamp energy, paper tone and pin, then re-render
+    - Set `Omni_ClueLamp` `light_energy` 1.2 to 0.6 in the level scene (colour and range kept).
+    - Windowed render check at 1.4 m and at 2.8 m, screenshots outside the repo. Darken the
+      `NotePaper` base `(236, 222, 182)` to about `(214, 196, 150)` only if the sheet still reads near
+      white (mean blue > 0.85 x mean red), keeping it inside `PAPER_MIN` and `PAPER_MAX`.
+    - Make the pin head a distinct darker head or one size step larger, triangles unchanged or within
+      72 (and 84). Re-render the 3D note and the HUD page and report what was seen.
+    - _Requirements: 12.17, 12.54, 12.55_
+
+  - [ ] 15.3 Update the tests that cite 12.34 and the lamp energy
+    - Update the tests in `test_clue_page.gd` that cite 12.34 to the reworded criterion (HUD flag
+      only; the `GameState` flag is set by `day1_scene.gd`). Update the lamp energy in
+      `test_ship_dressing_smoke.gd` and `test_ship_dressing_collision_smoke.gd` to 0.6, and any
+      `NotePaper` test that pins the base colour if 15.2 changed it.
+    - _Requirements: 12.34, 12.54_
+
+  - [ ] 15.4 Run the whole suite
+    - Run the whole gdUnit4 suite headless with 0 failures. Record the new total. Clean up the log and
+      any `reports/` dir. Fix, never skip, a failing test.
+    - _Requirements: 12.49_
+
+  - [ ] 15.5 Local web export with the pack scan and budgets (not published)
+    - Run `tools/export_web.ps1` (local export only). Confirm the pack scan is clean, `index.pck` is at
+      most 8 MB and the total is at most 50 MB, and record the sizes. Do not publish and do not run
+      `tools/publish_web.ps1`.
+    - _Requirements: 12.36, 12.50_
+
+  - [ ] 15.6 Update `docs/progress.md`
+    - Add an entry for this session: the render-review fixes, the final lamp energy, whether the paper
+      base changed, the pin change and triangle count, the test total, the export sizes, and the Chrome
+      check as a check for the user.
+    - _Requirements: 12.49, 12.50, 12.52_
+
+  - [ ] 15.7 Push `feature/clue-note` only
+    - Confirm `git status` is clean, then `git push` the branch `feature/clue-note`. No pull request,
+      no merge, no push to `main` or `gh-pages`, no force push.
+    - _Requirements: 12.51_
+
 ## Notes
 
 - This spec has **no optional tasks** (no sub-task is marked `*`): the headless smoke test (11.1) is
@@ -696,7 +746,13 @@ Repo gotchas carried from the prior specs (apply to every write):
     { "id": 22, "tasks": ["14.16"] },
     { "id": 23, "tasks": ["14.17"] },
     { "id": 24, "tasks": ["14.18"] },
-    { "id": 25, "tasks": ["14.19"] }
+    { "id": 25, "tasks": ["14.19"] },
+    { "id": 26, "tasks": ["15.1", "15.2"] },
+    { "id": 27, "tasks": ["15.3"] },
+    { "id": 28, "tasks": ["15.4"] },
+    { "id": 29, "tasks": ["15.5"] },
+    { "id": 30, "tasks": ["15.6"] },
+    { "id": 31, "tasks": ["15.7"] }
   ]
 }
 ```
