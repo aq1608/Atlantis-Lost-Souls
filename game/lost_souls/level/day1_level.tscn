@@ -374,8 +374,8 @@ orientation = 2
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_pin"]
 material = SubResource("ShaderMaterial_pin")
-top_radius = 0.008
-bottom_radius = 0.008
+top_radius = 0.012
+bottom_radius = 0.012
 height = 0.012
 radial_segments = 6
 rings = 0
