@@ -794,6 +794,152 @@
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1796380637903
       }
+    ],
+    "15.1 Hide the hint on `show_clue`, plus the test": [
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796381688780
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796381697822
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796382902486
+      }
+    ],
+    "15.2 Lamp energy, paper tone and pin, then re-render": [
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796381688894
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796381698647
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796382379406
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796382379628
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796382669800
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796382670190
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796382901245
+      }
+    ],
+    "15.3 Update the tests that cite 12.34 and the lamp energy": [
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796381688995
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796382903316
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796383250112
+      }
+    ],
+    "15.4 Run the whole suite": [
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796381689139
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796383251046
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796383557268
+      }
+    ],
+    "15.5 Local web export with the pack scan and budgets (not published)": [
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796381689232
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796383558200
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796383583018
+      }
+    ],
+    "15.6 Update `docs/progress.md`": [
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796381689325
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796383583357
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796383620681
+      }
+    ],
+    "15.7 Push `feature/clue-note` only": [
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796381689431
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796383621682
+      },
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796383623171
+      }
+    ],
+    "15. Change request: render-review fixes for the clue note (Req 12.34, 12.53-12.55)": [
+      {
+        "executionId": "6b156fbc-3c0d-47ae-921f-bc90e10a23de",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796383623318
+      }
     ]
   }
 }
