@@ -10,6 +10,17 @@ const CLUE_TEXT: String = (
 	+ "Whatever drowned the old land under us is taking the ship the same way. "
 	+ "This was no accident. \u2014 crew, to whoever finds this"
 )
+const INK_COLOUR: Color = Color(0.16, 0.11, 0.08)
+const CLUE_BBCODE: String = (
+	"To whoever finds this \u2014\n\n"
+	+ "The Atlantis went down wrong. Fast, and [color=#291c1466]in stages,[/color] "
+	+ "like the sea was taking her a deck at a time.\n\n"
+	+ "Water came through bulkheads that were sealed an hour ago.\n\n"
+	+ "Whatever drowned the old land [color=#291c1466]under us[/color] "
+	+ "is taking the ship the same way.\n\n"
+	+ "[b]This was no accident.[/b]\n\n"
+	+ "[right]\u2014 crew[/right]"
+)
 const EXIT_NUDGE_TEXT: String = "I should find out what happened first."
 const ENDING_TEXT: String = "6 days remain"
 const PROMPT_READ_TEXT: String = "[E] Read note"
@@ -21,6 +32,7 @@ const ENDING_FADE_SECONDS: float = 3.0
 const HINT_TEXT: String = "Tab: PS1 settings"
 const HINT_DURATION_S: float = 5.0
 
+var _clue_open: bool = false
 var _hint_elapsed: float = 0.0
 var _hint_active: bool = false
 var _day_line_elapsed: float = 0.0
@@ -32,8 +44,10 @@ var _catch_started: bool = false
 var _catch_tween: Tween
 
 @onready var _interact_prompt: Label = $InteractPrompt
-@onready var _clue_display: Panel = $ClueDisplay
-@onready var _clue_label: Label = $ClueDisplay/ClueLabel
+@onready var _clue_display: Control = $ClueDisplay
+@onready var _clue_dim: ColorRect = $ClueDisplay/ClueDim
+@onready var _clue_page: TextureRect = $ClueDisplay/CluePage
+@onready var _clue_letter: RichTextLabel = $ClueDisplay/CluePage/ClueLetter
 @onready var _exit_nudge: Label = $ExitNudge
 @onready var _ending_screen: ColorRect = $EndingScreen
 @onready var _ending_label: Label = $EndingScreen/EndingLabel
@@ -45,7 +59,11 @@ var _catch_tween: Tween
 func _ready() -> void:
 	_interact_prompt.visible = false
 	_clue_display.visible = false
-	_clue_label.text = CLUE_TEXT
+	_clue_page.texture = ImageTexture.create_from_image(
+		NotePaper.build(48, 80, NotePaper.CLUE_SEED)
+	)
+	_clue_letter.text = CLUE_BBCODE
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	_exit_nudge.text = EXIT_NUDGE_TEXT
 	_exit_nudge.visible = false
 	_ending_label.text = ENDING_TEXT
@@ -64,18 +82,51 @@ func show_prompt(on: bool, text: String = "") -> void:
 	_interact_prompt.visible = on
 
 
-## Show the clue panel with the given text (non-blocking overlay).
+## Show the clue letter (non-blocking overlay). The default text shows the formatted letter;
+## any other text is shown literally.
 func show_clue(text: String = CLUE_TEXT) -> void:
-	_clue_label.text = text
+	_clue_letter.text = CLUE_BBCODE if text == CLUE_TEXT else ClueLayout.escape_bbcode(text)
+	layout_for(get_viewport().get_visible_rect().size)
+	_clue_open = true
+	_clue_dim.visible = true
+	_clue_page.visible = true
 	_clue_display.visible = true
 
 
 func hide_clue() -> void:
-	_clue_display.visible = false
+	_close_clue_now()
 
 
 func is_clue_open() -> bool:
-	return _clue_display.visible
+	return _clue_open
+
+
+## Size and place the page, letter margins, font sizes and line separation for a window size.
+func layout_for(window: Vector2) -> void:
+	var rect: Rect2 = ClueLayout.page_rect(window)
+	_clue_page.position = rect.position
+	_clue_page.size = rect.size
+	_clue_page.pivot_offset = rect.size * 0.5
+	var m: Vector4 = ClueLayout.letter_margins(rect.size)
+	_clue_letter.offset_left = m.x
+	_clue_letter.offset_top = m.y
+	_clue_letter.offset_right = -m.z
+	_clue_letter.offset_bottom = -m.w
+	var px: int = ClueLayout.font_size(window.y)
+	_clue_letter.add_theme_font_size_override("normal_font_size", px)
+	_clue_letter.add_theme_font_size_override("bold_font_size", px)
+	_clue_letter.add_theme_constant_override("line_separation", ClueLayout.line_separation(px))
+
+
+func _on_viewport_resized() -> void:
+	layout_for(get_viewport().get_visible_rect().size)
+
+
+func _close_clue_now() -> void:
+	_clue_open = false
+	_clue_display.visible = false
+	_clue_dim.visible = false
+	_clue_page.visible = false
 
 
 ## Show the exit nudge, hold briefly, then fade it out. Safe to call repeatedly.
@@ -97,7 +148,7 @@ func show_ending() -> void:
 		return
 	_ending_started = true
 	_interact_prompt.visible = false
-	_clue_display.visible = false
+	_close_clue_now()
 	_exit_nudge.visible = false
 	_ending_screen.modulate.a = 0.0
 	_ending_screen.visible = true
@@ -111,7 +162,7 @@ func show_catch(duration: float = 1.0) -> void:
 		return
 	_catch_started = true
 	_interact_prompt.visible = false
-	_clue_display.visible = false
+	_close_clue_now()
 	_exit_nudge.visible = false
 	_catch_screen.modulate.a = 0.0
 	_catch_screen.visible = true
