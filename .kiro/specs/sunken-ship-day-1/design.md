@@ -1308,6 +1308,41 @@ record the new total.
 | Bracket characters in the font file name | PowerShell globbing in export and pack-scan scripts | Use `-LiteralPath`. Godot itself handles the name |
 | Rotated text in the browser | glyph edges soften at -1.5 degrees | Linear filter on the letter, hinting off. Eye check in Chrome |
 
+### Render-review fixes (task 15)
+
+The windowed render review of task 14 found four faults. Each fix is small and local.
+
+- **Hint (Req 12.53).** `Day1Hud.show_clue()` calls `hide_hint()`, which already hides `_hint_line` and
+  stops its timer. `hide_clue()` does not restore the hint, and nothing else calls `show_hint()` on
+  close.
+- **Lamp (Req 12.54).** `Omni_ClueLamp` `light_energy` goes from 1.2 to 0.6. Colour `(1, 0.82, 0.55)`,
+  range 3.0 and attenuation 1.5 are kept. The flat-coloured sheet was blown out to white by lamp plus
+  flashlight.
+- **Paper (Req 12.54).** If the sheet still renders near white after the lamp change, darken the
+  `NotePaper` base from `(236, 222, 182)` to about `(214, 196, 150)`. The result stays inside
+  `PAPER_MIN` `(96, 82, 56)` and `PAPER_MAX` `(248, 236, 196)`, so the property bounds do not change. Only
+  tests that hard-code the base colour or the stain and scribble contrast against it are adjusted.
+  Pass criterion: mean sheet blue <= 0.85 x mean red at 1.4 m and at 2.8 m.
+- **Sheet tint (Req 12.54, task 15.2 follow-up).** The flashlight still clipped the sheet at 1.4 m (mean
+  (254.5, 253.2, 234.6), B/R 0.922). `ShaderMaterial_note` (front sheet only) sets `albedo_color` to
+  `Color(0.64, 0.62, 0.60)`. Windowed opengl3 render, inner 60% of the sheet, flashlight on, eye 1.6 m:
+  1.4 m mean (240.7, 208.4, 152.4), B/R 0.633. 2.8 m mean (173.1, 148.2, 106.3), B/R 0.615. No
+  all-channel clipping. Scribbles, stain and pin stay visible.
+  `ShaderMaterial_note_back` (back sheet) sets `albedo_color` to `Color(0.56, 0.53, 0.50)`, slightly darker
+  than the front, because untinted it showed as a white strip along the lower-right edge in the 1.4 m render.
+  `test_sheet_albedo_tint_is_warm_and_reduced` pins both tints, requires blue below red on each and the back
+  tint no brighter than the front.
+- **Pin (Req 12.55).** Give the pin head a darker material, or raise the `Pin` cylinder one size step,
+  so the head separates from the sheet at 1.4 m. The triangle count stays unchanged or within 72.
+- **Criterion 34 reworded.** `show_clue()` sets the `_clue_open` flag in the same frame. The
+  `GameState` flag is set by the `Day1_Level` script (`day1_scene.gd`), not by the HUD, which matches
+  the existing flow.
+
+**Tests.** `test_clue_page.gd` calls `show_hint()`, then `show_clue()`, then asserts `_hint_line` is not
+visible, and asserts it stays hidden after `hide_clue()`. The tests that cite 12.34 are updated so they
+assert only the HUD flag and cite the reworded wording. The two light-table tests that pin the lamp
+energy (`test_ship_dressing_smoke.gd`, `test_ship_dressing_collision_smoke.gd`) change 1.2 to 0.6.
+
 ### Requirement 12 coverage
 
 | Requirement | Design element | Verified by |
@@ -1329,7 +1364,10 @@ record the new total.
 | 12.25 to 12.29 | `CLUE_BBCODE`, word match, fade tags | `test_clue_page.gd` |
 | 12.30, 12.31 | `ClueDim` | `test_clue_page.gd` |
 | 12.32, 12.33 | open 0.25 s and close 0.15 s tweens | `test_clue_page.gd` (`custom_step`) |
-| 12.34, 12.35 | `_clue_open` flag, `GameState` call unchanged | `test_clue_page.gd`, existing smoke tests |
+| 12.34, 12.35 | `_clue_open` flag, `GameState` call stays in `day1_scene.gd` | `test_clue_page.gd`, existing smoke tests |
+| 12.53 | `show_clue()` calls `hide_hint()`, no restore | `test_clue_page.gd` |
+| 12.54 | lamp energy 0.6, `NotePaper` base darkened only if needed | windowed render check, light-table tests |
+| 12.55 | darker or larger pin head, triangles <= 72 | windowed render check, `test_clue_note_scene.gd` |
 | 12.36 to 12.39 | font files, `CREDITS.md`, README row | `test_clue_font_files.gd` |
 | 12.40 to 12.48 | `NotePaper`, `PAPER_MIN`, `PAPER_MAX`, `is_torn` | Properties 9 to 14 |
 | 12.49 to 12.52 | full suite, Chrome check note, small commits, progress and usage notes | task list, `docs/progress.md`, `docs/kiro-usage.md` |

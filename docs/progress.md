@@ -538,3 +538,34 @@ This one entry replaces the partial entries recorded for 7819ed0 / e127347 (swel
 ### Not verified
 - A user check: in Chrome, that the note is readable with no font fallback boxes.
 - The frame rate.
+
+## Spec: sunken-ship-day-1 task 15 (clue note render-review fixes)
+### Spec
+- Requirement 12.34 reworded: `show_clue` makes `is_clue_open()` true in the same frame, and the Day1_Level script sets the GameState clue flag, as before.
+- New criteria: 12.53 (hint hidden on `show_clue` and not restored), 12.54 (sheet reads yellowed at 1.4 m: mean blue <= 0.85 x mean red in the render check), 12.55 (pin visible at 1.4 m). Task 15.
+### Hint
+- `show_clue()` calls `hide_hint()`. A test was added in `test_clue_page.gd` (aed2e4f).
+### Lamp
+- `Omni_ClueLamp` light_energy 1.2 -> 0.6, colour and range kept. The two smoke tests were updated (fdf658c).
+- Measured, this alone barely changed the 1.4 m wash-out: B/R 0.973 -> 0.972, mean (254.9, 254.0, 247.7).
+### Paper
+- `NotePaper` base (236,222,182) -> (214,196,150), inside PAPER_MIN/MAX, no property bounds changed (614b97c).
+- 1.4 m B/R 0.922, still failing. The HUD page uses `build_base`, so it is darker too and still clearly readable.
+### Pin
+- Head radius 0.008 -> 0.012 (24 mm, under the 30 mm limit), colour kept. `ClueObject` is still 72 triangles (84aca77).
+### Root cause and fix
+- The player flashlight saturates the sheet up close. Fix, beyond the request: the note sheet material `albedo_color` is Color(0.64, 0.62, 0.60) (0071153) and the back sheet is Color(0.56, 0.53, 0.50) (ac522dc).
+- These use the existing `albedo_color` uniform of `ps1_surface`. No addon change and no flashlight change.
+- Measured with a new projection-based method, so not directly comparable with the earlier numbers: 1.4 m mean (240.7, 208.4, 152.4), B/R 0.633; 2.8 m mean (173.1, 148.2, 106.3), B/R 0.615.
+- The paper reads yellowed in the beam, with the scribbles, stain, pin and back sheet visible and no white strip.
+### 12.34 tests
+- No test cited the number. `test_clue_page.gd` now carries the 12.34/12.35 references (132a985).
+### Tests and export
+- Suite: 764 tests, 0 failures, 0 errors, 0 orphans (was 762).
+- Local web export (not published): pack scan clean, `index.pck` 1,267,396 B (1.21 MB of 8), total 39.21 MB, zip 10.74 MB. gh-pages is unchanged (da88e97).
+- Renders (outside the repo): `%TEMP%\clue_check\wall_1.4m_v5.png`, `wall_2.8m_v5.png`, `hud_1152_v3.png`, `hud_1920_v3.png`.
+### Unchanged
+- HUD API, `CLUE_TEXT`, `CLUE_BBCODE` and the open/close timings. Nothing under `game/addons` changed.
+### Not verified
+- A user check: in Chrome, that the note is readable with no font fallback boxes.
+- The frame rate.

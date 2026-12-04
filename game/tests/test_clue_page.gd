@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Clue page tests: font-fit gate on the real Caveat font with Day1Hud.CLUE_BBCODE, and the static
-## HUD page, dim and letter (Req 12.1, 12.2, 12.6, 12.19 to 12.31).
+## HUD page, dim and letter (Req 12.1, 12.2, 12.6, 12.19 to 12.31, 12.34, 12.35).
 
 const FONT_PATH: String = "res://lost_souls/fonts/Caveat[wght].ttf"
 const WGHT_TAG: int = 2003265652
@@ -165,6 +165,8 @@ func test_page_texture_is_scribble_free_base_paper() -> void:
 	var inked: PackedByteArray = NotePaper.build(48, 80, NotePaper.CLUE_SEED).get_data()
 	assert_bool(data == base).is_true()
 	assert_bool(data == inked).is_false()
+
+
 func test_default_show_clue_shows_letter_and_other_text_is_escaped() -> void:
 	var hud: Day1Hud = await _spawn_hud()
 	var letter: RichTextLabel = hud.get_node("ClueDisplay/CluePage/ClueLetter") as RichTextLabel
@@ -226,6 +228,10 @@ func test_only_two_phrases_are_water_damaged_at_40_percent() -> void:
 		assert_bool(Day1Hud.CLUE_BBCODE.to_lower().contains(phrase)).is_true()
 
 
+# Feature: sunken-ship-day-1, Req 12.34, 12.35
+# Validates: show_clue makes is_clue_open() true in the same frame and hide_clue makes it false at
+# once while the display fades out. The HUD only owns this flag: it never touches GameState. The
+# GameState flag is set by day1_scene.gd (covered by the interact flow in test_day1_smoke.gd).
 func test_open_and_close_flags_are_instant_display_fades_out() -> void:
 	var hud: Day1Hud = await _spawn_hud()
 	var display: Control = hud.get_node("ClueDisplay") as Control
@@ -358,3 +364,15 @@ func test_clue_tweens_use_engine_delta_not_timers() -> void:
 	var tween: Tween = hud.clue_tween()
 	assert_bool(tween.is_running()).is_true()
 	assert_bool(tween.is_valid()).is_true()
+
+
+func test_show_clue_hides_hint_and_close_does_not_restore_it() -> void:
+	var hud: Day1Hud = await _spawn_hud()
+	var hint: Label = hud.get("_hint_line") as Label
+	hud.show_hint()
+	assert_bool(hint.visible).is_true()
+	hud.show_clue()
+	assert_bool(hint.visible).is_false()
+	hud.hide_clue()
+	_finish_tween(hud)
+	assert_bool(hint.visible).is_false()

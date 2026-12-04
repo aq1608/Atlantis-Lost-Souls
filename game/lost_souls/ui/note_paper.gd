@@ -13,7 +13,7 @@ const PAPER_MIN: Vector3i = Vector3i(96, 82, 56)
 const PAPER_MAX: Vector3i = Vector3i(248, 236, 196)
 
 const _MASK: int = 0xFFFFFFFF
-const _BASE: Vector3i = Vector3i(236, 222, 182)
+const _BASE: Vector3i = Vector3i(214, 196, 150)
 const _STAIN: Vector3i = Vector3i(150, 108, 60)
 const _INK: Vector3i = Vector3i(80, 68, 52)
 const _INK_AMOUNT: float = 0.55

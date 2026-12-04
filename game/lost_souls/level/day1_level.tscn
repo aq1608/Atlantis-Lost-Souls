@@ -44,7 +44,7 @@ shader_parameter/albedo_texture = ExtResource("2_albedo")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_note"]
 render_priority = 0
 shader = ExtResource("1_shader")
-shader_parameter/albedo_color = Color(1, 1, 1, 1)
+shader_parameter/albedo_color = Color(0.64, 0.62, 0.60, 1)
 shader_parameter/uv_scale = Vector2(1, 1)
 shader_parameter/uv_offset = Vector2(0, 0)
 shader_parameter/use_vertex_color = false
@@ -53,7 +53,7 @@ shader_parameter/alpha_cutout = true
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_note_back"]
 render_priority = 0
 shader = ExtResource("1_shader")
-shader_parameter/albedo_color = Color(1, 1, 1, 1)
+shader_parameter/albedo_color = Color(0.56, 0.53, 0.5, 1)
 shader_parameter/uv_scale = Vector2(1, 1)
 shader_parameter/uv_offset = Vector2(0, 0)
 shader_parameter/use_vertex_color = false
@@ -374,8 +374,8 @@ orientation = 2
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_pin"]
 material = SubResource("ShaderMaterial_pin")
-top_radius = 0.008
-bottom_radius = 0.008
+top_radius = 0.012
+bottom_radius = 0.012
 height = 0.012
 radial_segments = 6
 rings = 0
@@ -1282,7 +1282,7 @@ mesh = SubResource("CylinderMesh_pin")
 [node name="Omni_ClueLamp" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.0, 2.3, -3.3)
 light_color = Color(1, 0.82, 0.55, 1)
-light_energy = 1.2
+light_energy = 0.6
 omni_range = 3.0
 omni_attenuation = 1.5
 

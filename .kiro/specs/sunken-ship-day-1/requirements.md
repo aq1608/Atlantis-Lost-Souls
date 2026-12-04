@@ -270,7 +270,7 @@ The `sunken-ship-day-1` feature is the **Day 1 level and content spec** of the K
 31. WHEN the Clue_Display is closed, THE Clue_Dim SHALL be hidden.
 32. WHEN `show_clue()` is called, THE Clue_Page SHALL slide up by 24 px (tolerance 2 px) and fade its opacity from 0 to 1 over 0.25 s (tolerance 0.02 s), using a tween driven by the engine delta.
 33. WHEN `hide_clue()` is called, THE Clue_Page SHALL fade its opacity from 1 to 0 over 0.15 s (tolerance 0.02 s).
-34. WHEN `show_clue()` is called, THE Day1Hud SHALL make `is_clue_open()` return `true` and set the GameState flag in the same frame, without waiting for the fade-in to end.
+34. WHEN `show_clue()` is called, THE Day1Hud SHALL make `is_clue_open()` return `true` in the same frame, without waiting for the fade-in to end; THE GameState clue flag SHALL be set by the Day1_Level script, as in the existing flow.
 35. WHEN `hide_clue()` is called, THE Day1Hud SHALL make `is_clue_open()` return `false` in the same frame, before the 0.15 s fade-out ends.
 
 **Font**
@@ -298,6 +298,12 @@ The `sunken-ship-day-1` feature is the **Day 1 level and content spec** of the K
 50. THE progress notes SHALL record, as a check for the user to run, that the web export was opened in Chrome and that the Clue_Sheet and the Clue_Page are readable and show no font fallback boxes, because the agent cannot run Chrome.
 51. THE work SHALL be split into small commits on `feature/clue-note`.
 52. WHEN the session ends, THE session SHALL update `docs/progress.md` and SHALL record the hooks and the spec work in `docs/kiro-usage.md`.
+
+**Render-review fixes (task 15)**
+
+53. WHEN `show_clue()` is called, THE Day1Hud SHALL hide the PS1 settings hint, and SHALL NOT show it again when the Clue_Display closes.
+54. WHILE the Clue_Sheet is lit by the clue lamp and the flashlight at 1.4 m, THE Clue_Sheet SHALL read as yellowed paper and not as white, such that the mean rendered colour of the sheet pixels has a blue channel at least 15% lower than the red channel (blue <= 0.85 x red) in the windowed render check (checked by the render check).
+55. THE pin SHALL be visible as a distinct pin head at 1.4 m (checked visually in the windowed render check), and THE total triangle count of the Clue_Object with its child meshes SHALL stay at or below 72 (the measured count after task 14) and at or below the 84-triangle budget of criterion 17.
 
 #### Open Questions
 
