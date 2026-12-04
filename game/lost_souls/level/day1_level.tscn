@@ -1282,7 +1282,7 @@ mesh = SubResource("CylinderMesh_pin")
 [node name="Omni_ClueLamp" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.0, 2.3, -3.3)
 light_color = Color(1, 0.82, 0.55, 1)
-light_energy = 1.2
+light_energy = 0.6
 omni_range = 3.0
 omni_attenuation = 1.5
 
