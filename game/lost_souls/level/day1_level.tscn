@@ -44,7 +44,7 @@ shader_parameter/albedo_texture = ExtResource("2_albedo")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_note"]
 render_priority = 0
 shader = ExtResource("1_shader")
-shader_parameter/albedo_color = Color(1, 1, 1, 1)
+shader_parameter/albedo_color = Color(0.64, 0.62, 0.60, 1)
 shader_parameter/uv_scale = Vector2(1, 1)
 shader_parameter/uv_offset = Vector2(0, 0)
 shader_parameter/use_vertex_color = false

@@ -19,6 +19,7 @@ const PIN_MAX_CHANNEL: float = 0.2
 const TRIANGLE_MAX: int = 84
 const TRIANGLE_EXPECTED: int = 72
 const EPS: float = 0.0001
+const SHEET_TINT: Color = Color(0.64, 0.62, 0.60, 1.0)
 const PROMPT_READ_TEXT: String = "[E] Read note"
 
 
@@ -128,6 +129,10 @@ func test_back_sheet_is_offset_in_plane_with_same_rules() -> void:
 	assert_float(wall_gap).is_between(0.0, 0.02)
 
 
+func test_sheet_albedo_tint_is_warm_and_reduced() -> void:
+	var tint: Color = _material(_clue(_level())).get_shader_parameter("albedo_color") as Color
+	assert_bool(tint.is_equal_approx(SHEET_TINT)).is_true()
+	assert_float(tint.b).is_less(tint.r)
 func test_pin_is_small_dark_and_at_top_centre() -> void:
 	var clue: MeshInstance3D = _clue(_level())
 	var pin: MeshInstance3D = clue.get_node_or_null("Pin") as MeshInstance3D

@@ -1323,6 +1323,12 @@ The windowed render review of task 14 found four faults. Each fix is small and l
   `PAPER_MIN` `(96, 82, 56)` and `PAPER_MAX` `(248, 236, 196)`, so the property bounds do not change. Only
   tests that hard-code the base colour or the stain and scribble contrast against it are adjusted.
   Pass criterion: mean sheet blue <= 0.85 x mean red at 1.4 m and at 2.8 m.
+- **Sheet tint (Req 12.54, task 15.2 follow-up).** The flashlight still clipped the sheet at 1.4 m (mean
+  (254.5, 253.2, 234.6), B/R 0.922). `ShaderMaterial_note` (front sheet only) sets `albedo_color` to
+  `Color(0.64, 0.62, 0.60)`. Windowed opengl3 render, inner 60% of the sheet, flashlight on, eye 1.6 m:
+  1.4 m mean (240.7, 208.4, 152.4), B/R 0.633. 2.8 m mean (173.1, 148.2, 106.3), B/R 0.615. No
+  all-channel clipping. Scribbles, stain and pin stay visible.
+  `test_sheet_albedo_tint_is_warm_and_reduced` pins the tint and requires blue below red.
 - **Pin (Req 12.55).** Give the pin head a darker material, or raise the `Pin` cylinder one size step,
   so the head separates from the sheet at 1.4 m. The triangle count stays unchanged or within 72.
 - **Criterion 34 reworded.** `show_clue()` sets the `_clue_open` flag in the same frame. The
