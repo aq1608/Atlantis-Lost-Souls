@@ -90,6 +90,7 @@ func show_prompt(on: bool, text: String = "") -> void:
 ## Show the clue letter (non-blocking overlay). The default text shows the formatted letter;
 ## any other text is shown literally.
 func show_clue(text: String = CLUE_TEXT) -> void:
+	hide_hint()
 	_clue_open = true
 	_kill_clue_tween()
 	_clue_letter.text = CLUE_BBCODE if text == CLUE_TEXT else ClueLayout.escape_bbcode(text)

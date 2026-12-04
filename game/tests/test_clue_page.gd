@@ -358,3 +358,15 @@ func test_clue_tweens_use_engine_delta_not_timers() -> void:
 	var tween: Tween = hud.clue_tween()
 	assert_bool(tween.is_running()).is_true()
 	assert_bool(tween.is_valid()).is_true()
+
+
+func test_show_clue_hides_hint_and_close_does_not_restore_it() -> void:
+	var hud: Day1Hud = await _spawn_hud()
+	var hint: Label = hud.get("_hint_line") as Label
+	hud.show_hint()
+	assert_bool(hint.visible).is_true()
+	hud.show_clue()
+	assert_bool(hint.visible).is_false()
+	hud.hide_clue()
+	_finish_tween(hud)
+	assert_bool(hint.visible).is_false()
