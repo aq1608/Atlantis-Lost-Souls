@@ -10,6 +10,14 @@ const WINDOWS: Array[Vector2] = [
 	Vector2(1920, 1080),
 	Vector2(2560, 1440),
 ]
+const HUD_SCENE: String = "res://lost_souls/ui/day1_hud.tscn"
+const FADE_HEX: String = "291c1466"
+const CLUE_TEXT_EXPECTED: String = (
+	"The Atlantis went down wrong \u2014 fast, and in stages, like the sea was taking her "
+	+ "a deck at a time. Water came through bulkheads that were sealed an hour ago. "
+	+ "Whatever drowned the old land under us is taking the ship the same way. "
+	+ "This was no accident. \u2014 crew, to whoever finds this"
+)
 
 
 func _build_label(window: Vector2) -> RichTextLabel:
@@ -61,15 +69,6 @@ func test_letter_fits_real_caveat_at_every_window_size() -> void:
 
 
 # ---- Static HUD page, dim and letter (task 14.12) ----
-
-const HUD_SCENE: String = "res://lost_souls/ui/day1_hud.tscn"
-const FADE_HEX: String = "291c1466"
-const CLUE_TEXT_EXPECTED: String = (
-	"The Atlantis went down wrong \u2014 fast, and in stages, like the sea was taking her "
-	+ "a deck at a time. Water came through bulkheads that were sealed an hour ago. "
-	+ "Whatever drowned the old land under us is taking the ship the same way. "
-	+ "This was no accident. \u2014 crew, to whoever finds this"
-)
 
 
 func _spawn_hud() -> Day1Hud:
@@ -128,6 +127,8 @@ func test_dim_is_black_45_full_rect_ignore_and_follows_open_state() -> void:
 	hud.show_clue()
 	assert_bool(dim.is_visible_in_tree()).is_true()
 	hud.hide_clue()
+	assert_bool(dim.is_visible_in_tree()).is_true()
+	_finish_tween(hud)
 	assert_bool(dim.is_visible_in_tree()).is_false()
 
 
@@ -217,9 +218,10 @@ func test_only_two_phrases_are_water_damaged_at_40_percent() -> void:
 		assert_bool(Day1Hud.CLUE_BBCODE.to_lower().contains(phrase)).is_true()
 
 
-func test_open_and_close_are_instant() -> void:
+func test_open_and_close_flags_are_instant_display_fades_out() -> void:
 	var hud: Day1Hud = await _spawn_hud()
 	var display: Control = hud.get_node("ClueDisplay") as Control
+	var dim: ColorRect = hud.get_node("ClueDisplay/ClueDim") as ColorRect
 	var before: bool = GameState.clue_found
 	hud.show_clue()
 	assert_bool(hud.is_clue_open()).is_true()
@@ -227,7 +229,124 @@ func test_open_and_close_are_instant() -> void:
 	assert_bool(GameState.clue_found).is_equal(before)
 	hud.hide_clue()
 	assert_bool(hud.is_clue_open()).is_false()
+	assert_bool(display.visible).is_true()
+	assert_bool(dim.visible).is_true()
+	assert_bool(GameState.clue_found).is_equal(before)
+	_finish_tween(hud)
 	assert_bool(display.visible).is_false()
+	assert_bool(hud.is_clue_open()).is_false()
 	GameState.mark_clue_found()
 	assert_bool(GameState.clue_found).is_true()
 	GameState.reset()
+
+
+# ---- Tween timing, driven by custom_step (task 14.14) ----
+
+
+## Pause the clue tween so only custom_step advances it, and return it.
+func _pause_tween(hud: Day1Hud) -> Tween:
+	var tween: Tween = hud.clue_tween()
+	assert_object(tween).is_not_null()
+	tween.pause()
+	return tween
+
+
+## Run the current clue tween to its end with no real waiting.
+func _finish_tween(hud: Day1Hud) -> void:
+	var tween: Tween = _pause_tween(hud)
+	tween.custom_step(1.0)
+
+
+func test_open_fade_and_slide_midpoint_and_end() -> void:
+	var hud: Day1Hud = await _spawn_hud()
+	var page: TextureRect = hud.get_node("ClueDisplay/CluePage") as TextureRect
+	var dim: ColorRect = hud.get_node("ClueDisplay/ClueDim") as ColorRect
+	hud.show_clue()
+	var rest_y: float = page.position.y - Day1Hud.CLUE_SLIDE_PX
+	assert_float(Day1Hud.CLUE_SLIDE_PX).is_equal(24.0)
+	assert_float(page.modulate.a).is_equal_approx(0.0, 0.001)
+	var tween: Tween = _pause_tween(hud)
+	tween.custom_step(0.125)
+	assert_bool(hud.is_clue_open()).is_true()
+	assert_float(page.modulate.a).is_equal_approx(0.5, 0.02)
+	assert_float(dim.modulate.a).is_equal_approx(0.5, 0.02)
+	assert_float(page.position.y - rest_y).is_equal_approx(12.0, 0.5)
+	tween.custom_step(0.105)
+	assert_float(page.modulate.a).is_less(1.0)
+	tween.custom_step(0.04)
+	assert_float(page.modulate.a).is_equal_approx(1.0, 0.001)
+	assert_float(dim.modulate.a).is_equal_approx(1.0, 0.001)
+	assert_float(page.position.y).is_equal_approx(rest_y, 0.01)
+	assert_bool(_display_visible(hud)).is_true()
+
+
+func _display_visible(hud: Day1Hud) -> bool:
+	return (hud.get_node("ClueDisplay") as Control).visible
+
+
+func test_close_fade_goes_1_to_0_then_hides() -> void:
+	var hud: Day1Hud = await _spawn_hud()
+	var page: TextureRect = hud.get_node("ClueDisplay/CluePage") as TextureRect
+	var dim: ColorRect = hud.get_node("ClueDisplay/ClueDim") as ColorRect
+	hud.show_clue()
+	_finish_tween(hud)
+	assert_float(page.modulate.a).is_equal_approx(1.0, 0.001)
+	hud.hide_clue()
+	assert_bool(hud.is_clue_open()).is_false()
+	var tween: Tween = _pause_tween(hud)
+	tween.custom_step(0.075)
+	assert_float(page.modulate.a).is_equal_approx(0.5, 0.02)
+	assert_float(dim.modulate.a).is_equal_approx(0.5, 0.02)
+	assert_bool(_display_visible(hud)).is_true()
+	tween.custom_step(0.085)
+	assert_bool(_display_visible(hud)).is_false()
+	assert_bool(dim.visible).is_false()
+	assert_bool(hud.is_clue_open()).is_false()
+
+
+func test_rapid_show_hide_show_leaves_page_open_visible_and_at_rest() -> void:
+	var hud: Day1Hud = await _spawn_hud()
+	var page: TextureRect = hud.get_node("ClueDisplay/CluePage") as TextureRect
+	var dim: ColorRect = hud.get_node("ClueDisplay/ClueDim") as ColorRect
+	hud.show_clue()
+	var rest_y: float = page.position.y - Day1Hud.CLUE_SLIDE_PX
+	hud.hide_clue()
+	hud.show_clue()
+	assert_bool(hud.is_clue_open()).is_true()
+	assert_bool(hud.clue_tween().is_valid()).is_true()
+	var tween: Tween = _pause_tween(hud)
+	tween.custom_step(0.3)
+	assert_bool(hud.is_clue_open()).is_true()
+	assert_bool(_display_visible(hud)).is_true()
+	assert_bool(page.visible).is_true()
+	assert_bool(dim.visible).is_true()
+	assert_float(page.modulate.a).is_equal_approx(1.0, 0.001)
+	assert_float(dim.modulate.a).is_equal_approx(1.0, 0.001)
+	assert_float(page.position.y).is_equal_approx(rest_y, 0.01)
+
+
+func test_show_ending_closes_page_instantly() -> void:
+	var hud: Day1Hud = await _spawn_hud()
+	hud.show_clue()
+	hud.show_ending()
+	assert_bool(hud.is_clue_open()).is_false()
+	assert_bool(_display_visible(hud)).is_false()
+
+
+func test_show_catch_closes_page_instantly() -> void:
+	var hud: Day1Hud = await _spawn_hud()
+	hud.show_clue()
+	hud.show_catch(1.0)
+	assert_bool(hud.is_clue_open()).is_false()
+	assert_bool(_display_visible(hud)).is_false()
+
+
+func test_clue_tweens_use_engine_delta_not_timers() -> void:
+	var source: String = FileAccess.get_file_as_string("res://lost_souls/ui/day1_hud.gd")
+	assert_str(source).is_not_empty()
+	assert_bool(source.contains("create_timer")).is_false()
+	var hud: Day1Hud = await _spawn_hud()
+	hud.show_clue()
+	var tween: Tween = hud.clue_tween()
+	assert_bool(tween.is_running()).is_true()
+	assert_bool(tween.is_valid()).is_true()
