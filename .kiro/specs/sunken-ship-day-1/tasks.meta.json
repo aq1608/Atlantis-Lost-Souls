@@ -1,5 +1,10 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "14.7 Write `test_clue_layout.gd`, Properties 15 to 17": {
+      "status": "passed",
+      "lastRunTimestamp": 1796377948714
+    }
+  },
   "executionHistory": {
     "1.1 Implement `InteractMath.is_targetable`": [
       {
@@ -438,6 +443,356 @@
         "executionId": "4a67a9e4-e033-4351-929b-1911034318d8",
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1794730335999
+      }
+    ],
+    "14.1 Baseline: fetch, check the branch, run the whole suite": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376323894
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376332318
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376632619
+      }
+    ],
+    "14.2 Download the font, add the credit, import twice": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376323955
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376633318
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376827525
+      }
+    ],
+    "14.3 Write `test_clue_font_files.gd`": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376323993
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376828234
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376927669
+      }
+    ],
+    "14.4 Implement the pure `NotePaper` module": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324054
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376838685
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376932669
+      }
+    ],
+    "14.5 Write `test_note_paper.gd`, Properties 9 to 14": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324098
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376933665
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796377622566
+      }
+    ],
+    "14.6 Implement the pure `ClueLayout` module": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324151
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376934451
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796377623547
+      }
+    ],
+    "14.7 Write `test_clue_layout.gd`, Properties 15 to 17": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324217
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796377625052
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796378007990
+      }
+    ],
+    "14.8 Font-fit gate on the real Caveat, and tuning": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324259
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796378009975
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796378134599
+      }
+    ],
+    "14.9 Build the 3D note, and update the collision smoke row in the same commit": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324307
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796377625325
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796378008985
+      }
+    ],
+    "14.10 Write `test_clue_note_scene.gd`": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324347
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796378010789
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796378133639
+      }
+    ],
+    "14.11 Build the HUD page, dim and letter (static)": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324415
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796378132614
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796378755931
+      }
+    ],
+    "14.12 Add HUD page tests to `test_clue_page.gd`": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324451
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796378756036
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796378896755
+      }
+    ],
+    "14.13 Implement the open and close tweens": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324486
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796378896867
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796379072188
+      }
+    ],
+    "14.14 Add tween timing tests with `custom_step`": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324522
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796379072294
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796379162714
+      }
+    ],
+    "14.15 Run the whole suite": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324561
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796379163368
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796379555464
+      }
+    ],
+    "14.16 Windowed render check (screenshots kept outside the repo)": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324603
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796379556409
+      },
+      {
+        "executionId": "8ec4f77b-fb3a-4cb4-8cb6-f747a86a2c7e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796379978527
+      },
+      {
+        "executionId": "8ec4f77b-fb3a-4cb4-8cb6-f747a86a2c7e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796379978806
+      },
+      {
+        "executionId": "8ec4f77b-fb3a-4cb4-8cb6-f747a86a2c7e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796380247501
+      }
+    ],
+    "14.17 Local web export with the pack scan and budgets": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324646
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796379557168
+      },
+      {
+        "executionId": "8ec4f77b-fb3a-4cb4-8cb6-f747a86a2c7e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796379978699
+      },
+      {
+        "executionId": "8ec4f77b-fb3a-4cb4-8cb6-f747a86a2c7e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796380247879
+      },
+      {
+        "executionId": "8ec4f77b-fb3a-4cb4-8cb6-f747a86a2c7e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796380289716
+      }
+    ],
+    "14.18 Update the docs": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324687
+      },
+      {
+        "executionId": "8ec4f77b-fb3a-4cb4-8cb6-f747a86a2c7e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796380290781
+      },
+      {
+        "executionId": "8ec4f77b-fb3a-4cb4-8cb6-f747a86a2c7e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796380343690
+      }
+    ],
+    "14.19 Push `feature/clue-note` only": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324726
+      },
+      {
+        "executionId": "8ec4f77b-fb3a-4cb4-8cb6-f747a86a2c7e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796380343955
+      },
+      {
+        "executionId": "8ec4f77b-fb3a-4cb4-8cb6-f747a86a2c7e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796380637799
+      }
+    ],
+    "14. Change request: the clue note reads as a real piece of paper (Req 12)": [
+      {
+        "executionId": "8ec4f77b-fb3a-4cb4-8cb6-f747a86a2c7e",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796380637903
       }
     ]
   }

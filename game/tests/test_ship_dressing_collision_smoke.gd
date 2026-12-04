@@ -123,7 +123,7 @@ const GAMEPLAY_ROWS: Array[String] = [
 	"Lights/Omni_CorridorC1|63,2.5,0|lc=0.72,0.8,0.92,1;le=0.9;rg=9;at=1.5",
 	"Lights/Omni_CorridorC2|77,2.5,0|lc=0.72,0.8,0.92,1;le=0.9;rg=9;at=1.5",
 	"Lights/Omni_Exit|86,2.5,0|lc=0.8,0.8,0.88,1;le=0.9;rg=8;at=1.5",
-	"ClueObject|52,1.3,-3.96|ms=0.4,0.5,0.04;g=clue",
+	"ClueObject|0.994522,0.104528,0,-0.104528,0.994522,0,0,0,1,52,1.3,-3.96|g=clue",
 	"Lights/Omni_ClueLamp|52,2.3,-3.3|lc=1,0.82,0.55,1;le=1.2;rg=3;at=1.5",
 	"ExitZone|86,1.5,0|ly=0;mk=1;mon=true;mbl=false;g=exit_zone",
 	"ExitZone/ExitZoneShape|0,0,0|sz=8,3,6",

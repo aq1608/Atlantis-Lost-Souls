@@ -337,3 +337,4 @@ compatible with a later submission.
 - Shader precision on mobile GPUs is not tested. Mobile is out of scope.
 - Every publish with a changed `index.wasm` adds about 40 MB to the `gh-pages` history.
 - Day 1 audio now starts at the corridor reveal inside `_process`, not on a click. Check in Chrome that Day 1 audio plays after the prologue, including after an Esc skip from the title. NOT VERIFIED.
+- The local export of feature/clue-note (task 14) was not published; gh-pages is unchanged (da88e97). The Chrome check of the clue note (readable, no font fallback boxes, frame rate) is pending. NOT VERIFIED.
