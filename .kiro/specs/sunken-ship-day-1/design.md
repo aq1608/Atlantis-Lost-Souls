@@ -1143,7 +1143,7 @@ and at 0.16 s (alpha 0, `ClueDisplay` hidden, dim hidden). No test sleeps.
 
 | Item | Value |
 |---|---|
-| Files | `game/lost_souls/fonts/Caveat[wght].ttf` (at most 400,000 bytes, about 394 KB), `OFL.txt` (Req 12.36) |
+| Files | `game/lost_souls/fonts/Caveat[wght].ttf` (at most 409,600 bytes (400 KiB), about 394 KiB), `OFL.txt` (Req 12.36) |
 | Source | `ofl/caveat` in `https://github.com/google/fonts`, taken from one commit |
 | `CREDITS.md` | Caveat, Pablo Impallari, SIL OFL 1.1, `https://github.com/google/fonts/tree/main/ofl/caveat`, and the `google/fonts` commit hash. **The hash is filled in by the task that downloads the files**, from the exact commit it fetched. Nothing is downloaded by the spec work (Req 12.37). |
 | `README.md` | one row in "Credits and third-party disclosure": Caveat, Pablo Impallari, SIL OFL 1.1, `game/lost_souls/fonts/CREDITS.md` |

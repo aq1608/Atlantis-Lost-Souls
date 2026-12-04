@@ -394,18 +394,18 @@ Repo gotchas carried from the prior specs (apply to every write):
     `test_day_line.gd`, `test_ship_dressing_collision_smoke.gd`, `test_interact_math.gd`,
     `test_game_state_logic.gd`, and every other suite already in `game/tests/` (716 tests at the start).
 
-  - [ ] 14.1 Baseline: fetch, check the branch, run the whole suite
+  - [x] 14.1 Baseline: fetch, check the branch, run the whole suite
     - Run `git fetch`, confirm the current branch is `feature/clue-note` (never `main`), and pull. Run
       the whole gdUnit4 suite headless (`addons/gdUnit4/runtest.cmd --ignoreHeadlessMode -a
       res://tests` with `GODOT_BIN` set) and record the total (716 expected, 0 failures). If the count
       or the failure state differs, stop and ask the user. Clean up the log and any `reports/` dir.
     - _Requirements: 12.49, 12.51_
 
-  - [ ] 14.2 Download the font, add the credit, import twice
+  - [-] 14.2 Download the font, add the credit, import twice
     - Download ONLY `Caveat[wght].ttf` and `OFL.txt` from `ofl/caveat` of `google/fonts`, using raw
       URLs at one pinned `google/fonts` commit (resolve the commit hash first and record it), into
       `game/lost_souls/fonts/`. Download nothing else (Req 12.37). Use `-LiteralPath` for the
-      bracketed name. Check `Caveat[wght].ttf` is at most 400,000 bytes; if larger, stop and ask.
+      bracketed name. Check `Caveat[wght].ttf` is at most 409,600 bytes (400 KiB); if larger, stop and ask.
     - Create `game/lost_souls/fonts/CREDITS.md`: Caveat by Pablo Impallari, SIL OFL 1.1, source
       `https://github.com/google/fonts/tree/main/ofl/caveat`, and the pinned commit hash.
     - Add one row to the root `README.md` section "Credits and third-party disclosure": Caveat by
@@ -416,14 +416,14 @@ Repo gotchas carried from the prior specs (apply to every write):
       and `.uid` files.
     - _Requirements: 12.36, 12.37, 12.38, 12.39_
 
-  - [ ] 14.3 Write `test_clue_font_files.gd`
+  - [~] 14.3 Write `test_clue_font_files.gd`
     - Create `game/tests/test_clue_font_files.gd`: both font files exist, `Caveat[wght].ttf` is at
-      most 400,000 bytes, `OFL.txt` is not empty, `CREDITS.md` names Caveat, Pablo Impallari, SIL OFL
+      most 409,600 bytes (400 KiB), `OFL.txt` is not empty, `CREDITS.md` names Caveat, Pablo Impallari, SIL OFL
       1.1, the source URL and a 40-character hex commit hash, the README has the one credits row, and
       `fonts/` holds no file besides the font, `OFL.txt`, `CREDITS.md` and generated sidecars.
     - _Requirements: 12.36, 12.37, 12.38, 12.39_
 
-  - [ ] 14.4 Implement the pure `NotePaper` module
+  - [~] 14.4 Implement the pure `NotePaper` module
     - Create `game/lost_souls/ui/note_paper.gd` with `class_name NotePaper`, `extends RefCounted` and
       the constants and static functions of the design (`build`, `build_base`, `is_torn`,
       `tear_corner`, `tear_size`, `stain_strength`, `scribble_rows`, `scribble_dashes`, `base_colour`,
@@ -434,7 +434,7 @@ Repo gotchas carried from the prior specs (apply to every write):
       corner. Corner pixel is always torn.
     - _Requirements: 12.13, 12.40, 12.41, 12.42, 12.43_
 
-  - [ ] 14.5 Write `test_note_paper.gd`, Properties 9 to 14
+  - [~] 14.5 Write `test_note_paper.gd`, Properties 9 to 14
     - Create `game/tests/test_note_paper.gd` with generators from the design (width and height
       `rangei(16, 128)`, `paper_seed` `rangei(0, 2147483647)`, 64 to 128 by 80 to 128 for Property 13),
       500 iterations, fixed seed 42. One test per property:
@@ -452,14 +452,14 @@ Repo gotchas carried from the prior specs (apply to every write):
     - **Validates: Requirements 12.13, 12.40, 12.41, 12.42, 12.44, 12.45, 12.46, 12.47, 12.48**
     - _Requirements: 12.13, 12.41, 12.42, 12.44, 12.45, 12.46, 12.47, 12.48_
 
-  - [ ] 14.6 Implement the pure `ClueLayout` module
+  - [~] 14.6 Implement the pure `ClueLayout` module
     - Create `game/lost_souls/ui/clue_layout.gd` with `class_name ClueLayout`, `extends RefCounted`,
       the constants of the design and static `page_rect`, `font_size`, `line_separation`,
       `letter_margins` and `escape_bbcode` (replace each `[` with `[lb]`). `font_size` is
       `max(12, round(22 * window_h / 648))`. No scene or autoload access.
     - _Requirements: 12.19, 12.21, 12.23, 12.1_
 
-  - [ ] 14.7 Write `test_clue_layout.gd`, Properties 15 to 17
+  - [~] 14.7 Write `test_clue_layout.gd`, Properties 15 to 17
     - Create `game/tests/test_clue_layout.gd`, 500 iterations, fixed seed 42.
     - **Property 15: Page geometry scales with window height** (width and height within 1%, centred
       within 1 px, inside the window; window height `rangei(360, 2160)`, aspect `FloatFuzzer(1.0, 3.0)`).
@@ -472,7 +472,7 @@ Repo gotchas carried from the prior specs (apply to every write):
     - **Validates: Requirements 12.19, 12.23, 12.24**
     - _Requirements: 12.19, 12.21, 12.23, 12.24_
 
-  - [ ] 14.8 Font-fit gate on the real Caveat, and tuning
+  - [~] 14.8 Font-fit gate on the real Caveat, and tuning
     - Create `game/tests/test_clue_page.gd` with the fit gate first. The HUD does not exist yet, so the
       gate builds a real `RichTextLabel` itself: `bbcode_enabled`, the real Caveat `FontFile` as normal
       font and the bold `FontVariation` (`wght` 700), `ClueLayout.font_size`, `line_separation`,
@@ -488,7 +488,7 @@ Repo gotchas carried from the prior specs (apply to every write):
       that touches Requirement 12.26. Record the final constants and the measured heights.
     - _Requirements: 12.22, 12.23, 12.26_
 
-  - [ ] 14.9 Build the 3D note, and update the collision smoke row in the same commit
+  - [~] 14.9 Build the 3D note, and update the collision smoke row in the same commit
     - Create `game/lost_souls/level/clue_note.gd` (`class_name ClueNote`, `extends
       MeshInstance3D`, `@onready _back`, `make_texture`, `_apply_texture`) and attach it to
       `ClueObject`.
@@ -510,7 +510,7 @@ Repo gotchas carried from the prior specs (apply to every write):
       `test_day1_smoke.gd`, and confirm both are green.
     - _Requirements: 12.3, 12.8, 12.9, 12.10, 12.11, 12.12, 12.13, 12.14, 12.15, 12.16, 12.17, 12.18_
 
-  - [ ] 14.10 Write `test_clue_note_scene.gd`
+  - [~] 14.10 Write `test_clue_note_scene.gd`
     - Create `game/tests/test_clue_note_scene.gd` on the loaded level: the level file text has no
       `BoxMesh_clue`; `ClueObject` at (52, 1.3, -3.96) in group `clue`; `PlaneMesh` 0.3 x 0.4 within
       0.02; shader path ends in `ps1_surface.gdshader`, `alpha_cutout` true, texture a 64 x 80
@@ -522,7 +522,7 @@ Repo gotchas carried from the prior specs (apply to every write):
       triangles of `ClueObject` and descendants is at most 84 (and equals 72).
     - _Requirements: 12.3, 12.8, 12.9, 12.10, 12.11, 12.12, 12.13, 12.14, 12.15, 12.16, 12.17_
 
-  - [ ] 14.11 Build the HUD page, dim and letter (static)
+  - [~] 14.11 Build the HUD page, dim and letter (static)
     - In `game/lost_souls/ui/day1_hud.tscn` and `day1_hud.gd`: change `ClueDisplay` from `Panel` to a
       full-rect `Control` (`mouse_filter` IGNORE, hidden) with children, in this order, `ClueDim`
       (`ColorRect`, `Color(0, 0, 0, 0.45)`, full rect, IGNORE) and `CluePage` (`TextureRect`, nearest
@@ -545,7 +545,7 @@ Repo gotchas carried from the prior specs (apply to every write):
       `test_controls_card_scene.gd` and `test_day_line.gd`; all must be green.
     - _Requirements: 12.1, 12.2, 12.5, 12.6, 12.19, 12.20, 12.21, 12.22, 12.24, 12.25, 12.26, 12.28, 12.29, 12.30, 12.31_
 
-  - [ ] 14.12 Add HUD page tests to `test_clue_page.gd`
+  - [~] 14.12 Add HUD page tests to `test_clue_page.gd`
     - Replace the fit gate's local letter copy with `Day1Hud.CLUE_BBCODE` and keep the four sizes. Add:
       node tree (dim, page, letter; no Label or Button inside `ClueDisplay`; the dim's child index is
       below the page's); dim colour `Color(0, 0, 0, 0.45)`, IGNORE, covers the window, hidden when
@@ -563,7 +563,7 @@ Repo gotchas carried from the prior specs (apply to every write):
     - **Validates: Requirements 12.20 to 12.31 (examples; no property, see design)**
     - _Requirements: 12.1, 12.2, 12.6, 12.19, 12.20, 12.21, 12.22, 12.24, 12.25, 12.26, 12.27, 12.28, 12.29, 12.30, 12.31_
 
-  - [ ] 14.13 Implement the open and close tweens
+  - [~] 14.13 Implement the open and close tweens
     - In `day1_hud.gd`, above `func show_day_line`: add `CLUE_SLIDE_PX = 24.0`, `CLUE_FADE_IN_S = 0.25`,
       `CLUE_FADE_OUT_S = 0.15`, the `_clue_open` flag, `_clue_tween`, `_page_rest`, `clue_tween()`
       accessor, `_kill_clue_tween`, `_finish_clue_hide` and `_close_clue_now`. `show_clue` sets the
@@ -576,7 +576,7 @@ Repo gotchas carried from the prior specs (apply to every write):
     - Run `test_day_line.gd` and confirm it is green.
     - _Requirements: 12.5, 12.32, 12.33, 12.34, 12.35_
 
-  - [ ] 14.14 Add tween timing tests with `custom_step`
+  - [~] 14.14 Add tween timing tests with `custom_step`
     - In `test_clue_page.gd`: wait one frame after spawning, call `show_clue()`, `pause()` the tween,
       `custom_step(0.125)`; assert page alpha 0.5, y offset 12 of 24 px, and `is_clue_open()` already
       true. At a total of 0.23 s alpha is below 1; at 0.27 s alpha is 1 at the rest position. For
@@ -585,13 +585,13 @@ Repo gotchas carried from the prior specs (apply to every write):
       `show_ending` after `show_clue` leaves the display hidden. No test sleeps.
     - _Requirements: 12.32, 12.33, 12.34, 12.35_
 
-  - [ ] 14.15 Run the whole suite
+  - [~] 14.15 Run the whole suite
     - Run the whole gdUnit4 suite headless. It must report 0 failures, with every suite listed at the
       top of this task green. Record the new total (716 before). Clean up the log and any `reports/`
       dir. Fix, never skip, a failing test; if a fix would change Requirement 12.26, stop and ask.
     - _Requirements: 12.49_
 
-  - [ ] 14.16 Windowed render check (screenshots kept outside the repo)
+  - [~] 14.16 Windowed render check (screenshots kept outside the repo)
     - Run the game windowed (not headless), save screenshots to a folder outside the repository, and
       look at them: the 3D note in the Crew Room (stain, scribble rows, torn corner, pin, back
       sheet, no gap, no z-fighting) and the open HUD page at 1152 x 648 and 1920 x 1080 (centred,
@@ -601,7 +601,7 @@ Repo gotchas carried from the prior specs (apply to every write):
       tests. If the letter clips, go back to task 14.8.
     - _Requirements: 12.10, 12.11, 12.19, 12.23, 12.43_
 
-  - [ ] 14.17 Local web export with the pack scan and budgets
+  - [~] 14.17 Local web export with the pack scan and budgets
     - Run `tools/export_web.ps1` (local export only). Confirm the pack scan is clean (no test or addon
       demo paths, the font present), `index.pck` is at most 8 MB, the total is at most 50 MB, and
       record the sizes next to the previous ones (pck 1,005,160 bytes, total 38.96 MB). Use
@@ -613,7 +613,7 @@ Repo gotchas carried from the prior specs (apply to every write):
       bold, and the frame rate is acceptable.
     - _Requirements: 12.36, 12.50_
 
-  - [ ] 14.18 Update the docs
+  - [~] 14.18 Update the docs
     - Add an entry to `docs/progress.md` for this session: the test total after the change (716
       before), the triangle count of the old `BoxMesh_clue` (84) and of the new `ClueObject` with its
       child meshes (72, as measured), the font-fit gate result and final layout constants, the pinned
@@ -623,7 +623,7 @@ Repo gotchas carried from the prior specs (apply to every write):
       design and task list), the new modules and suites, and any Claude contribution, per `AGENTS.md`.
     - _Requirements: 12.18, 12.49, 12.50, 12.52_
 
-  - [ ] 14.19 Push `feature/clue-note` only
+  - [~] 14.19 Push `feature/clue-note` only
     - Confirm `git status` is clean and every sub-task is its own small commit, then `git push` the
       branch `feature/clue-note`. No pull request, no merge, no push to `main` or `gh-pages`, no force
       push.

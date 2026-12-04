@@ -439,6 +439,154 @@
         "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
         "timestamp": 1794730335999
       }
+    ],
+    "14.1 Baseline: fetch, check the branch, run the whole suite": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376323894
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376332318
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376632619
+      }
+    ],
+    "14.2 Download the font, add the credit, import twice": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376323955
+      },
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376633318
+      }
+    ],
+    "14.3 Write `test_clue_font_files.gd`": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376323993
+      }
+    ],
+    "14.4 Implement the pure `NotePaper` module": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324054
+      }
+    ],
+    "14.5 Write `test_note_paper.gd`, Properties 9 to 14": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324098
+      }
+    ],
+    "14.6 Implement the pure `ClueLayout` module": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324151
+      }
+    ],
+    "14.7 Write `test_clue_layout.gd`, Properties 15 to 17": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324217
+      }
+    ],
+    "14.8 Font-fit gate on the real Caveat, and tuning": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324259
+      }
+    ],
+    "14.9 Build the 3D note, and update the collision smoke row in the same commit": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324307
+      }
+    ],
+    "14.10 Write `test_clue_note_scene.gd`": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324347
+      }
+    ],
+    "14.11 Build the HUD page, dim and letter (static)": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324415
+      }
+    ],
+    "14.12 Add HUD page tests to `test_clue_page.gd`": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324451
+      }
+    ],
+    "14.13 Implement the open and close tweens": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324486
+      }
+    ],
+    "14.14 Add tween timing tests with `custom_step`": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324522
+      }
+    ],
+    "14.15 Run the whole suite": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324561
+      }
+    ],
+    "14.16 Windowed render check (screenshots kept outside the repo)": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324603
+      }
+    ],
+    "14.17 Local web export with the pack scan and budgets": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324646
+      }
+    ],
+    "14.18 Update the docs": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324687
+      }
+    ],
+    "14.19 Push `feature/clue-note` only": [
+      {
+        "executionId": "a4ddfb57-3a97-408f-bd66-75144b5524d9",
+        "chatSessionId": "sess_49b2abf3-12ca-4c8d-bdff-5b7a287fd30a",
+        "timestamp": 1796376324726
+      }
     ]
   }
 }

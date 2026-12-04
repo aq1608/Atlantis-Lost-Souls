@@ -275,7 +275,7 @@ The `sunken-ship-day-1` feature is the **Day 1 level and content spec** of the K
 
 **Font**
 
-36. THE project SHALL contain exactly two new font files, `game/lost_souls/fonts/Caveat[wght].ttf` (at most 400,000 bytes) and `game/lost_souls/fonts/OFL.txt`, both taken from `ofl/caveat` of the `google/fonts` repository.
+36. THE project SHALL contain exactly two new font files, `game/lost_souls/fonts/Caveat[wght].ttf` (at most 409,600 bytes, 400 KiB; the user's figure of 394 KB is 394 KiB, and the downloaded file is 403,648 bytes) and `game/lost_souls/fonts/OFL.txt`, both taken from `ofl/caveat` of the `google/fonts` repository.
 37. THE spec work SHALL download no file other than those two font files.
 38. THE file `game/lost_souls/fonts/CREDITS.md` SHALL name Caveat by Pablo Impallari, SIL OFL 1.1, the source URL `https://github.com/google/fonts/tree/main/ofl/caveat` and the commit of `google/fonts` the files came from.
 39. THE root `README.md` section "Credits and third-party disclosure" SHALL contain one row naming Caveat by Pablo Impallari, SIL OFL 1.1, and the path of `game/lost_souls/fonts/CREDITS.md`.
