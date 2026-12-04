@@ -53,7 +53,7 @@ shader_parameter/alpha_cutout = true
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_note_back"]
 render_priority = 0
 shader = ExtResource("1_shader")
-shader_parameter/albedo_color = Color(1, 1, 1, 1)
+shader_parameter/albedo_color = Color(0.56, 0.53, 0.5, 1)
 shader_parameter/uv_scale = Vector2(1, 1)
 shader_parameter/uv_offset = Vector2(0, 0)
 shader_parameter/use_vertex_color = false

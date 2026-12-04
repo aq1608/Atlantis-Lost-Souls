@@ -1328,7 +1328,10 @@ The windowed render review of task 14 found four faults. Each fix is small and l
   `Color(0.64, 0.62, 0.60)`. Windowed opengl3 render, inner 60% of the sheet, flashlight on, eye 1.6 m:
   1.4 m mean (240.7, 208.4, 152.4), B/R 0.633. 2.8 m mean (173.1, 148.2, 106.3), B/R 0.615. No
   all-channel clipping. Scribbles, stain and pin stay visible.
-  `test_sheet_albedo_tint_is_warm_and_reduced` pins the tint and requires blue below red.
+  `ShaderMaterial_note_back` (back sheet) sets `albedo_color` to `Color(0.56, 0.53, 0.50)`, slightly darker
+  than the front, because untinted it showed as a white strip along the lower-right edge in the 1.4 m render.
+  `test_sheet_albedo_tint_is_warm_and_reduced` pins both tints, requires blue below red on each and the back
+  tint no brighter than the front.
 - **Pin (Req 12.55).** Give the pin head a darker material, or raise the `Pin` cylinder one size step,
   so the head separates from the sheet at 1.4 m. The triangle count stays unchanged or within 72.
 - **Criterion 34 reworded.** `show_clue()` sets the `_clue_open` flag in the same frame. The

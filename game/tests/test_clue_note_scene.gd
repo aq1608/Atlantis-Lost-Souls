@@ -20,6 +20,7 @@ const TRIANGLE_MAX: int = 84
 const TRIANGLE_EXPECTED: int = 72
 const EPS: float = 0.0001
 const SHEET_TINT: Color = Color(0.64, 0.62, 0.60, 1.0)
+const BACK_TINT: Color = Color(0.56, 0.53, 0.50, 1.0)
 const PROMPT_READ_TEXT: String = "[E] Read note"
 
 
@@ -130,9 +131,18 @@ func test_back_sheet_is_offset_in_plane_with_same_rules() -> void:
 
 
 func test_sheet_albedo_tint_is_warm_and_reduced() -> void:
-	var tint: Color = _material(_clue(_level())).get_shader_parameter("albedo_color") as Color
+	var clue: MeshInstance3D = _clue(_level())
+	var tint: Color = _material(clue).get_shader_parameter("albedo_color") as Color
 	assert_bool(tint.is_equal_approx(SHEET_TINT)).is_true()
 	assert_float(tint.b).is_less(tint.r)
+	var back: MeshInstance3D = clue.get_node_or_null("SheetBack") as MeshInstance3D
+	assert_object(back).is_not_null()
+	var back_tint: Color = _material(back).get_shader_parameter("albedo_color") as Color
+	assert_bool(back_tint.is_equal_approx(BACK_TINT)).is_true()
+	assert_float(back_tint.b).is_less(back_tint.r)
+	assert_float(back_tint.r).is_less_equal(tint.r)
+	assert_float(back_tint.g).is_less_equal(tint.g)
+	assert_float(back_tint.b).is_less_equal(tint.b)
 func test_pin_is_small_dark_and_at_top_centre() -> void:
 	var clue: MeshInstance3D = _clue(_level())
 	var pin: MeshInstance3D = clue.get_node_or_null("Pin") as MeshInstance3D
