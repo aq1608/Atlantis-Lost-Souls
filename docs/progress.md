@@ -506,3 +506,35 @@ This one entry replaces the partial entries recorded for 7819ed0 / e127347 (swel
   - Day 1 audio after the prologue.
 - Note: the tag was created and pushed before the browser check, at the user's request. The Chrome check of da88e97 happened afterwards and found it OK.
 - docs/web-build.md was updated to match: the Chrome cells of rows C, D, E, F and G are recorded as the user's overall check, and every Firefox cell and statement now says dropped by the user, not tested.
+## Spec: sunken-ship-day-1 task 14 (clue note as paper)
+- Branch feature/clue-note, cut from main 4a5602e. Not pushed until 14.19, no PR.
+- Spec: Requirement 12 with 52 criteria plus Open Questions and a Resolved Decision, the design section "Clue note presentation", and task 14 (14.1-14.19).
+- The font limit was corrected to 409,600 bytes (400 KiB). The file is 403,648 bytes (394 KiB, the user's "394 KB").
+### Font
+- `Caveat[wght].ttf` and `OFL.txt` only, from google/fonts commit 82823f5bc3fb17ba48b58c0b66dadfe4bb546fa9 (ofl/caveat), SHA-256 0BDB6B66…7988.
+- `fonts/CREDITS.md` and a README row were added. Hinting is None.
+### Pure modules
+- `NotePaper`: 6 properties at 500 iterations each, seed 42.
+- `ClueLayout`: 3 properties.
+### 3D note
+- `BoxMesh_clue` (84 triangles) is replaced by two 0.3 x 0.4 `PlaneMesh` sheets and a pin, 72 triangles in total. Tilt -6 degrees.
+- The torn corner uses the existing `alpha_cutout` uniform of `ps1_surface`, so there is no addon change.
+- Front sheet at z -3.982, wall face at -4.0.
+- In the render the torn corner is faint in 3D and the back sheet is not visible.
+### HUD
+- `CLUE_BBCODE` letter in Caveat, ink Color(0.16, 0.11, 0.08). "in stages," and "under us" at 40% alpha.
+- 45% black dim with `mouse_filter` IGNORE. Page 46% x 78% of window height, -1.5 degrees, nearest-filtered.
+- 0.25 s slide/fade in, 0.15 s fade out. `is_clue_open` is instant. The API and `CLUE_TEXT` are unchanged.
+- Font fit measured on real Caveat. Spare height: 25.8 px at 1152x648, 27.2 at 1280x720, 48.3 at 1920x1080, 85.4 at 2560x1440. No tuning needed.
+### Render-check finding
+- The paper's scribble rows struck through the HUD letter, so the page now uses `NotePaper.build_base` (paper, stain and torn corner, no scribbles).
+- The 3D sheet keeps the scribbles. Recorded as a Resolved Decision in the spec.
+### Deviation
+- Criterion 12.34 says `show_clue` sets the GameState flag, but the HUD never touches GameState. The level script sets it, unchanged, and the tests check the existing flow.
+### Tests and export
+- Suite: 761 tests, 0 failures, 0 orphans (was 716). This was measured before the last test was added: `test_clue_page.gd` +1, so 762 is expected. 14.19 re-runs the suite.
+- Local web export (not published): pack scan clean, `index.pck` 1,267,380 B (1.21 MB of 8), total 39.21 MB, zip 10.74 MB. gh-pages is unchanged (da88e97).
+- Screenshots (outside the repo): `%TEMP%\clue_check`.
+### Not verified
+- A user check: in Chrome, that the note is readable with no font fallback boxes.
+- The frame rate.
