@@ -6,6 +6,8 @@ The `sunken-ship-day-1` feature is the **Day 1 level and content spec** of the K
 
 **Why this matters (for a beginner):** so far the project has a player who can walk and look, a flashlight to carry, and a renderer that makes everything look like a PlayStation 1 game, but it only has a single gray box room to test in. This spec turns that into a real level: a small coherent ship interior of corridors and a few rooms, built from simple shapes, that the player can walk through from a spawn point to an exit. Along the way the player finds one clue about what happened to the ship, and once they have the clue and reach the exit, the game fades to a "6 days remain" screen. This is the slice the judges will actually play in the browser.
 
+**Change request:** Requirement 12 (task 14, branch `feature/clue-note`) supersedes Requirement 4.9 only where they differ; Requirement 4.9 (the Interact_Prompt and the Clue_Text stay legible in the web build) still holds.
+
 **Builds on (four completed specs — this spec MUST NOT modify the addon and MUST consume these unchanged):**
 - `ps1-renderer-core` (complete) and `ps1-post-process` (complete): together these built the reusable `ps1_resurrect` addon and the `PS1Viewport` node (`class_name PS1Viewport`) that renders 3D content at 320x240 with PS1 quirks. `PS1Viewport.content_root()` is where game content mounts. The `ps1_surface` material from `ps1-renderer-core` is applied to level surfaces.
 - `first-person-controller` (complete): the first-person `CharacterBody3D` `Player` (`class_name Player`, `game/lost_souls/player/player.tscn`, `player.gd`) with a camera rig (PitchPivot + Camera3D) and a `footstep` signal, plus the top-level `fp_scene.tscn` (+ `fp_scene.gd`) that mounts the player and room under `content_root()` and forwards input. This spec MIRRORS the pure game-side `PlayerMath` module + gdUnit4 property-suite pattern for its own pure logic.
@@ -56,6 +58,16 @@ The `sunken-ship-day-1` feature is the **Day 1 level and content spec** of the K
 - **Mark_Clue_Found**: The pure GameStateLogic progress transition `mark_clue_found(state) -> state` that returns a new progress state with the clue recorded as found, without mutating its input. GameState calls this transition rather than flipping the boolean inline, so the state change is testable.
 - **Route_Lighting**: The baked and/or placed lighting of the Ship_Interior — a dim base/ambient light plus a few placed lights along the main route — provided so the main route is visibly traversable even when the Flashlight is off or its battery is dead, while staying dim enough that the flashlight beam reads against it.
 - **Input_Map_Action**: A named action defined in the Godot Input Map, used instead of hardcoded physical key constants.
+- **Note_Paper**: The pure, static GDScript class `NotePaper` (proposed `game/lost_souls/ui/note_paper.gd`) that builds the paper `Image` in code from a seed and a size, with no scene access and no file read. Both the Clue_Sheet and the Clue_Page use it.
+- **Clue_Sheet**: The thin sheet mesh (`PlaneMesh` or `QuadMesh`) that replaces `BoxMesh_clue` as the mesh of the Clue_Object, textured with the Note_Paper image and drawn with the Surface_Material.
+- **Clue_Page**: The portrait paper page on the HUD that shows the Clue_Text as a letter while the Clue_Display is open. It replaces the black panel of the Clue_Display.
+- **Clue_Dim**: A full-screen `ColorRect` placed under the Clue_Page while the Clue_Display is open.
+- **CLUE_BBCODE**: A new `String` constant on `Day1Hud` holding the BBCode layout of the letter shown on the Clue_Page. `CLUE_TEXT` stays the plain-text source of truth and keeps its exact wording.
+- **Ink_Colour**: The text colour of the letter on the Clue_Page, `Color(0.16, 0.11, 0.08)`.
+- **Water_Damage**: The faded-ink effect on two phrases of the letter ("in stages," and "under us"), drawn at about 40% opacity.
+- **Caveat_Font**: The Caveat variable font by Pablo Impallari (SIL OFL 1.1), stored as `game/lost_souls/fonts/Caveat[wght].ttf` with `OFL.txt` and `CREDITS.md` beside it.
+- **Paper_Colour_Range**: The inclusive per-channel range of colours that every opaque pixel of the Note_Paper image must lie in (yellowed off-white, brown stain and scribble lines included). Its bounds are constants of Note_Paper and are fixed in the design phase.
+- **Torn_Corner**: The group of pixels at one corner of the Note_Paper image that have alpha `0`, forming the alpha cutout.
 - **Stalker_Placeholder**: An optional inert, clearly-labeled marker or reserved area in the Ship_Interior indicating where the stalker enemy will later be introduced. It carries no enemy behavior and is owned by the later `stalker-enemy` spec.
 
 ## Requirements
@@ -210,3 +222,86 @@ The `sunken-ship-day-1` feature is the **Day 1 level and content spec** of the K
 3. THE Day1_Level SHALL reference no `lost_souls` game symbol from inside `game/addons/ps1_resurrect/`, such that the addon remains free of game-code dependencies.
 4. THE Day1_Level SHALL read every named action, including the `interact` action, by polling (for example `Input.is_action_just_pressed`), and WHERE the Day1_Level reads raw mouse-look or raw input events near the camera, THE Day1_Level SHALL forward them from the top-level `_input` and SHALL NOT use `_unhandled_input`, such that the PS1Viewport full-window Controls cannot consume those events first.
 5. WHERE the game runs as a single-threaded web export in a browser, THE Day1_Level SHALL load and run within that export without requiring server threading headers, such that Day 1 is playable in the browser build.
+
+### Requirement 12: Change request: the clue note reads as a real piece of paper (task 14)
+
+**User Story:** As a player, I want the crew note to look like a stained, handwritten sheet pinned to the wall and, when I read it, to appear as a paper letter in handwriting, so that the clue feels like a real object left by a real crew member instead of a black box with text.
+
+#### Acceptance Criteria
+
+**Unchanged behaviour**
+
+1. THE Day1Hud SHALL keep the public methods `show_clue(text)`, `hide_clue()` and `is_clue_open()` with their current signatures.
+2. THE Day1Hud SHALL keep the `CLUE_TEXT` constant with its exact current wording.
+3. THE Clue_Object SHALL stay at position `(52.0, 1.3, -3.96)` and in the `clue` group.
+4. THE Day1_Level SHALL keep the `2.0` metre range and the `35` degree tolerance in the `is_targetable` call, and SHALL keep the prompt text `[E] Read note`.
+5. WHEN the Clue_Display closes, THE Day1_Level SHALL keep the existing GameState flow and the existing chase start after the note closes, with no change to their order or timing.
+6. THE Clue_Page SHALL show no close hint text, no button and no key prompt.
+7. THE spec change SHALL create or modify no file under `game/addons/ps1_resurrect/`.
+
+**A. The note in the world**
+
+8. THE Clue_Object SHALL use a Clue_Sheet of `PlaneMesh` or `QuadMesh` type with a size of 0.3 m by 0.4 m (tolerance 0.02 m per side).
+9. THE `day1_level.tscn` scene SHALL contain no `BoxMesh_clue` resource.
+10. THE Clue_Sheet SHALL lie with its back face within 0.02 m of the Crew Room wall surface, such that the sheet shows no gap larger than 0.02 m.
+11. THE Clue_Sheet SHALL have its front face toward the room and SHALL not intersect the wall surface.
+12. THE Clue_Sheet SHALL use a `ShaderMaterial` whose shader is `ps1_surface.gdshader`, such that vertex jitter and affine warp apply to it.
+13. THE Clue_Sheet material SHALL use the Note_Paper image of 64 by 80 pixels as its albedo texture, with nearest filtering and an image that has no mipmaps.
+14. THE Clue_Sheet SHALL be rotated by an angle of 5 to 8 degrees (absolute value, either sign) in its own plane, about the axis normal to the wall.
+15. THE Clue_Object SHALL have a pin as a child node: a mesh of at most 0.03 m in each dimension, with every colour channel at most 0.2, placed at the top centre of the Clue_Sheet.
+16. WHERE a second loose sheet is added behind the Clue_Sheet, THE second sheet SHALL be offset from the Clue_Sheet by 0.01 m to 0.05 m in the sheet plane, and SHALL use the same size, material and texture rules as criteria 8, 12 and 13.
+17. THE Clue_Object and its child meshes together SHALL have a triangle count less than or equal to the triangle count of the old `BoxMesh_clue` (84 triangles by the old subdivision values 2, 2, 1; to be confirmed by measurement).
+18. WHEN the work is finished, THE progress notes SHALL report the triangle count of the old `BoxMesh_clue` and of the new Clue_Object with its child meshes.
+
+**B. The note when read**
+
+19. WHILE the Clue_Display is open, THE Clue_Page SHALL be centred on the screen with a width of 46% of the window height (tolerance 1%) and a height of 78% of the window height (tolerance 1%), measured at 1152 by 648 and at 1920 by 1080.
+20. THE Clue_Page SHALL be drawn with the Note_Paper image scaled up with nearest filtering (`StyleBoxTexture` or `TextureRect`).
+21. THE Clue_Page SHALL be rotated by -1.5 degrees (tolerance 0.1 degrees).
+22. THE Clue_Page letter SHALL use the Ink_Colour as its text colour and the Caveat_Font as its font.
+23. THE Clue_Page letter SHALL use a font size of at least 22 px at a window height of 648, scaled in proportion to the window height, such that the full letter fits inside the Clue_Page without clipping or scrolling at 1152 by 648 and at 1920 by 1080.
+24. THE Clue_Page SHALL show the letter in a `RichTextLabel` with `bbcode_enabled` set to `true`.
+25. WHEN `show_clue()` is called with its default argument, THE Day1Hud SHALL show the `CLUE_BBCODE` letter.
+26. THE `CLUE_BBCODE` constant SHALL lay the letter out as these lines in order: "To whoever finds this —", a blank line, "The Atlantis went down wrong. Fast, and in stages, like the sea was taking her a deck at a time.", a blank line, "Water came through bulkheads that were sealed an hour ago.", a blank line, "Whatever drowned the old land under us is taking the ship the same way.", a blank line, "This was no accident." in bold (`[b]`), a blank line, and "— crew" right-aligned.
+27. WHEN every BBCode tag is removed from `CLUE_BBCODE`, THE remaining words SHALL be the words of `CLUE_TEXT` in the same order, comparing words ignoring punctuation and case, apart from the placement of the greeting and signature listed in Open Question 1.
+28. THE `CLUE_BBCODE` constant SHALL fade the phrases "in stages," and "under us" to an opacity between 35% and 45% through a colour tag that carries the Ink_Colour with alpha.
+29. THE `CLUE_BBCODE` constant SHALL leave every word outside those two phrases at the full Ink_Colour, so that "water", "bulkheads" and "no accident" are never faded.
+30. WHEN the Clue_Display is open, THE Clue_Dim SHALL be visible with the colour `Color(0, 0, 0, 0.45)`, SHALL cover the whole window, SHALL have `mouse_filter` set to `MOUSE_FILTER_IGNORE`, and SHALL be drawn under the Clue_Page.
+31. WHEN the Clue_Display is closed, THE Clue_Dim SHALL be hidden.
+32. WHEN `show_clue()` is called, THE Clue_Page SHALL slide up by 24 px (tolerance 2 px) and fade its opacity from 0 to 1 over 0.25 s (tolerance 0.02 s), using a tween driven by the engine delta.
+33. WHEN `hide_clue()` is called, THE Clue_Page SHALL fade its opacity from 1 to 0 over 0.15 s (tolerance 0.02 s).
+34. WHEN `show_clue()` is called, THE Day1Hud SHALL make `is_clue_open()` return `true` and set the GameState flag in the same frame, without waiting for the fade-in to end.
+35. WHEN `hide_clue()` is called, THE Day1Hud SHALL make `is_clue_open()` return `false` in the same frame, before the 0.15 s fade-out ends.
+
+**Font**
+
+36. THE project SHALL contain exactly two new font files, `game/lost_souls/fonts/Caveat[wght].ttf` (at most 400,000 bytes) and `game/lost_souls/fonts/OFL.txt`, both taken from `ofl/caveat` of the `google/fonts` repository.
+37. THE spec work SHALL download no file other than those two font files.
+38. THE file `game/lost_souls/fonts/CREDITS.md` SHALL name Caveat by Pablo Impallari, SIL OFL 1.1, the source URL `https://github.com/google/fonts/tree/main/ofl/caveat` and the commit of `google/fonts` the files came from.
+39. THE root `README.md` section "Credits and third-party disclosure" SHALL contain one row naming Caveat by Pablo Impallari, SIL OFL 1.1, and the path of `game/lost_souls/fonts/CREDITS.md`.
+
+**Paper texture**
+
+40. THE Note_Paper class SHALL provide static functions that build the paper `Image` from a size and an integer seed, with no scene access, no autoload access, no file read and no network call.
+41. THE Clue_Sheet and the Clue_Page SHALL both build their texture through Note_Paper with a fixed seed, with no texture file downloaded.
+42. THE Note_Paper image SHALL show a yellowed off-white base, a brownish water stain, a Torn_Corner and 6 to 8 rows of scribble lines that are darker than the base, with every opaque pixel inside the Paper_Colour_Range.
+43. THE Note_Paper image SHALL contain no legible text, such that the scribble rows are line strokes and not glyphs (checked visually).
+44. FOR ALL sizes in the tested range (see Open Question 4) and 500 or more seeds drawn with a fixed fuzzer seed, THE Note_Paper image SHALL have exactly the requested width and height.
+45. FOR ALL sizes and seeds in the tested range, with 500 or more iterations, building the Note_Paper image twice with the same seed and size SHALL produce byte-identical image data.
+46. FOR ALL sizes and seeds in the tested range, with 500 or more iterations, every pixel of the Note_Paper image with alpha greater than `0` SHALL have alpha `1` and every colour channel inside the Paper_Colour_Range.
+47. FOR ALL sizes and seeds in the tested range, with 500 or more iterations, every pixel of the Note_Paper image with alpha `0` SHALL belong to the Torn_Corner.
+48. FOR ALL sizes of 64 by 80 pixels or larger and seeds in the tested range, with 500 or more iterations, THE Torn_Corner SHALL contain at least one pixel with alpha `0`.
+
+**Checks**
+
+49. WHEN the whole gdUnit4 suite runs, THE suite SHALL report 0 failures, and THE progress notes SHALL record the total number of tests after the change (716 before this change).
+50. THE progress notes SHALL record, as a check for the user to run, that the web export was opened in Chrome and that the Clue_Sheet and the Clue_Page are readable and show no font fallback boxes, because the agent cannot run Chrome.
+51. THE work SHALL be split into small commits on `feature/clue-note`.
+52. WHEN the session ends, THE session SHALL update `docs/progress.md` and SHALL record the hooks and the spec work in `docs/kiro-usage.md`.
+
+#### Open Questions
+
+1. **Wording difference between CLUE_TEXT and the letter.** `CLUE_TEXT` reads "The Atlantis went down wrong — fast, and in stages, ..." (em dash, lower-case "fast") and ends "This was no accident. — crew, to whoever finds this". The requested letter reads "...went down wrong. Fast, and in stages, ..." and moves "to whoever finds this" into a greeting line "To whoever finds this —" with a separate "— crew" signature. The words match; the punctuation, one capital letter and the greeting and signature placement differ. `CLUE_TEXT` is not changed. The design phase must confirm that the letter keeps this form. Criterion 27 compares the words ignoring punctuation and case.
+2. **Alpha cutout in `ps1_surface.gdshader`.** The shader has no `discard` and no alpha output, and the addon may not change. The design phase must decide how the Torn_Corner appears on the Clue_Sheet (for example a mesh with the corner cut off, or a transparency setting on the material that needs no shader change) and how it stays within the triangle budget of criterion 17.
+3. **Crew Room wall plane.** The Clue_Object position stays `(52.0, 1.3, -3.96)`, so the design phase must read the wall surface position from the scene and offset the sheet mesh locally to meet criteria 10 and 11.
+4. **Tested range for Note_Paper.** The earlier text left "tested range" undefined. This version assumes widths and heights of 16 to 128 pixels inclusive, always including 64 by 80. The design phase must confirm or change this range and fix the `Paper_Colour_Range` bounds.
